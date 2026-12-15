@@ -44,12 +44,14 @@ Browser ──▶ Docker container
       sample marker, UI shell (filter panel placeholder).
       Done: verified SRI hashes for Leaflet 1.9.4, path-traversal-safe static
       serving, zero npm dependencies.
-- [x] **M2 (data layer) — Chargecloud Core API integration**:
-      OAuth client (token + refresh), paginated fetch of locations/chargepoints/plugs,
-      transform to charger model (DACH countries, kW as UI filter — slider
-      50–1000, default 500, so a sparse demo tenant stays explorable),
-      24 h cache (memory + file), sample-mode fallback. **Pending: demo API
-      key to run live.**
+- [~] **M2 (data layer) — Chargecloud Core API integration**:
+      code complete (OAuth client, paginated fetch, transform, 24 h cache,
+      sample-mode fallback) but **demo key not obtainable** → blocked on
+      credentials. See `DATA_SOURCES.md` for the alternative path (Open
+      Charge Map as primary source, free self-service key).
+- [ ] **M2-alt — Open Charge Map integration** (see DATA_SOURCES.md):
+      free API key → OCM as primary data source (DACH, CPO, kW, availability);
+      chargecloud Core API remains as secondary when credentials appear.
 - [x] **M3 — Filters**: CPO checkboxes + min-kW slider (50–1000, default
       500). kW filtering is client-side over the full tenant dataset; “power
       unknown” chargers always pass. Verify against live data.
