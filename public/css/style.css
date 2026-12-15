@@ -67,6 +67,13 @@ header .meta {
   overflow-y: auto;
 }
 
+#panel section {
+  background: #212a36;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
 #panel h2 {
   font-size: 13px;
   margin: 0 0 8px;
@@ -75,16 +82,24 @@ header .meta {
   letter-spacing: 0.04em;
 }
 
+/* The CPO block is a light card on the dark panel, so the operator list
+   clearly reads as a list at a glance. */
+.cpo-card {
+  background: #e9ecef;
+  border-color: #adb5bd;
+}
+
+.cpo-card h2 {
+  color: #343a40;
+}
+
 .filter-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
   max-height: 40vh;
   overflow-y: auto;
-  background: #e9ecef; /* light gray so the list reads as a list */
-  border-radius: 6px;
-  padding: 8px 10px;
-  margin: -4px -6px;
+  padding: 2px;
 }
 
 .filter-list label {
@@ -98,6 +113,10 @@ header .meta {
 
 .filter-list .hint {
   color: #495057;
+}
+
+.power-card h2 {
+  color: var(--text);
 }
 
 .hint { color: var(--muted); font-size: 13px; margin: 0; }
