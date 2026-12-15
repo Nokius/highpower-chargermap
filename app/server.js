@@ -18,8 +18,9 @@
  *   CACHE_TTL_MS    default 24 h
  *   COUNTRIES       informational; per-provider ownership in merge.js is
  *                   authoritative
- *   NL_NDW_BASE_URL / BE_ROADIO_URLS / IE_TII_URL / FI_AFIR_BASE_URL
- *                   override a provider's source URL (tests / mirrors)
+ *   NL_NDW_BASE_URL / BE_ROADIO_URLS / IE_TII_URL / FI_AFIR_BASE_URL /
+ *   FR_IRVE_STATIC_URL / FR_IRVE_DYNAMIC_URL / PL_EIPA_BASE_URL /
+ *   LT_VIALIETUVA_BASE_URL — override a provider's source URL (tests / mirrors)
  */
 import http from "node:http";
 import { readFile, writeFile, mkdir } from "node:fs/promises";

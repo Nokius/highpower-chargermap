@@ -109,6 +109,27 @@ header .meta {
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  flex-wrap: wrap;
+}
+
+/* small CPO logo / initials badge in the filter list and popups */
+.cpo-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #fff;
+  object-fit: contain;
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.cpo-logo-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .power-card h2 {
@@ -198,6 +219,9 @@ header .meta {
 .popup-cpo {
   font-size: 12px;
   color: #555;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .popup-kw {

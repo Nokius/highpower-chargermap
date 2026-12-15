@@ -28,7 +28,10 @@ merge.js  (ownership + de-dup backstop + per-provider fallback)
  ├─ finland-afir   FI   Digitraffic AFIR national access point
  ├─ ndw-ocpi       NL   opendata.ndw.nu (Rijkswaterstaat) OCPI snapshot
  ├─ be-roadio      BE   transportdata.be (Belgian NAP) OCPI snapshot
- └─ ie-tii         IE   TII national OCPI service (data.gov.ie)
+ ├─ ie-tii         IE   TII national OCPI service (data.gov.ie)
+ ├─ fr-irve        FR   Base nationale des IRVE (data.gouv.fr) two CSVs
+ ├─ pl-eipa        PL   UDT EIPA register (eipa.udt.gov.pl)
+ └─ lt-vialietuva  LT   data.gov.lt / ev.vialietuva.lt DATEX2 publication
 ```
 
 `OWNERSHIP` in `app/merge.js` maps each country to its owner provider; the
@@ -36,7 +39,8 @@ merge drops any point a non-owner emits in an owned country. A provider that
 fails re-serves its country from the last merged cache (a failed feed never
 blanks a country). Sources are URL-overridable via env vars
 (`SWISS_OCPI_BASE_URL`, `FI_AFIR_BASE_URL`, `NL_NDW_BASE_URL`,
-`BE_ROADIO_URLS`, `IE_TII_URL`) for mirrors/tests.
+`BE_ROADIO_URLS`, `IE_TII_URL`, `FR_IRVE_STATIC_URL`, `FR_IRVE_DYNAMIC_URL`,
+`PL_EIPA_BASE_URL`, `LT_VIALIETUVA_BASE_URL`) for mirrors/tests.
 
 Key policy: **no API keys anywhere in the running app**. Countries that need
 a free key (AT, DK, DE) are tracked in `API_KEYS.md`.
@@ -51,9 +55,9 @@ a free key (AT, DK, DE) are tracked in `API_KEYS.md`.
 | 🇧🇪 BE | ✅ live | transportdata.be → road.io | `https://roaming.road.io/files/9ef09c78-…/locations.json` (OCPI-style, status per EVSE) | 2026-12-15: 3,588 locations, live statuses (the other listed feeds — eco-movement DATEX — need auth; road.io is the public one). Connectors are **snake_case** (`max_electric_power`) like NDW — read both spellings. The feed is mostly AC workplace chargers: 33 DC ≥300 kW sites (31 E-Flux, max 500 kW); the AFIR rapid-charge CPOs sit in the authed DATEX feed |
 | 🇮🇪 IE | ✅ live | TII OCPI service (data.gov.ie) | `https://dxp.tii.ie/ocpi/static` — OCPI CPO profile, one GET | 2026-12-15: 13 CPOs / 1,472 locations / 192 connectors ≥350 kW (max 500). Static profile → no live status (`unknown` in UI) |
 | 🇩🇪 DE | 🟡 found | BNA Ladesäulenregister via NAP marketplace (mobilithek.info) | catalog: `POST /mdp-api/mdp-msa-metadata/v2/offers/search` (public, 144 charging offers, incl. BNA register + per-CPO AFIR feeds). Final distribution endpoint to be pulled from the offer detail | key possibly needed (`API_KEYS.md`) |
-| 🇫🇷 FR | 🟡 found | Base nationale des IRVE (transport.data.gouv.fr) | static ~131 MB CSV (resource 84013: `nom_operateur`, `puissance_nominale`, `prise_type_combo_ccs`…) + dynamic ~1.8 MB CSV (resource 84098: `id_pdc_itinerance`, `etat_pdc`, `occupation_pdc`) | columns confirmed; download+parse to implement |
-| 🇵🇱 PL | 🟡 found | UDT EIPA register (eipa.udt.gov.pl, SPA) | `/ajax/point_stats`, `/ajax/charging_stats`, `/ajax/nearest/…` discovered in the app bundle; base = `statistics.udt.gov.pl/s3/` | endpoints to probe |
-| 🇱🇹 LT | 🟡 found | NAP "Nacionālā piekļuves punkta datu kopas" (data.gov.lt CKAN → transportdata.gov.lv) | EV card: `transportdata.gov.lv/lv/card/978835ee-f55b-481c-9791-ba0395d3619a` ("Elektroauto uzlādes infrastruktūra"); backend `transportdata.gov.lv/sc-backend` (SPA) | dataset located; data endpoint to resolve |
+| 🇫🇷 FR | ✅ live | Base nationale des IRVE (transport.data.gouv.fr) | rolling CSVs via `proxy.transport.data.gouv.fr/resource/consolidation-transport-irve-statique` (~131 MB: `nom_operateur`, `puissance_nominale` kW, `prise_type_combo_ccs`…) + `…/irve-dynamique` (~10 MB: `id_pdc_itinerance`, `etat_pdc`, `occupation_pdc`); joined on `id_pdc_itinerance` | 2026-12-15: 182k PDC rows → 53,888 stations, **2,281 DC ≥300 kW** (~67% carry live status). Streaming parser (a whole-file string segfaults V8 on constrained hosts); rows folded straight into station aggregates. File also carries overseas-territory + a few foreign stations — geo-filtered to European France | 
+| 🇵🇱 PL | ✅ live | UDT EIPA register (eipa.udt.gov.pl, SPA) | index page embeds the full `pools` JSON array (coordinates, `power_range` kW, numeric connector codes 29=CCS2/30=CCS1/11=CHADEMO); targets enriched via `/ajax/pool_html/{id}` (operator, title, address, per-point kW) + `/ajax/status` (live point states). All endpoints need `X-Requested-With: XMLHttpRequest` | 2026-12-15: ~6k pools → **212 DC ≥300 kW** (GreenWay 65, ANWIM 36, ORLEN 24, IONITY 18, …), max 1.2 MW, ~190 with live availability; enrichment ≈3 s at concurrency 6, degrades gracefully per pool | 
+| 🇱🇹 LT | ✅ live | data.gov.lt dataset 1854 → ev.vialietuva.lt | DATEX2 XML: `…/publicdata/EnergyInfrastructureTablePublication` (~23 MB: site → station (operator, lat/lon) → refillPoint → connector `connectorType` + `maxPowerAtSocket` kW) + `…/EnergyInfrastructureStatusPublication` (~3.4 MB: `isAvailable` + per-point status, keyed by station id + 1-based `connectorIndex`) | 2026-12-15: 3,712 stations / 47,642 connectors (CCS (Combo 2) / CHAdeMO / Type 2) → **85 DC ≥300 kW** (EV Infrastruktūra 23, Elektrum 12, Ignitis 10, Eldrive 10, Enefit 9, …), max 500 kW, live status. No site names/addresses in the feed — markers named after the CPO |
 | 🇨🇾 CY | 🟡 found | data.gov.cy dataset 1081 | `https://www.data.gov.cy/sites/default/files/e-Charging%20Locations_0.csv` (cols: `Locatrion_Code, Municipality, Name, Address, Hours, Tel_No, No_of_Connectors, Latitude, Longitude` — **no power column**) | CSV verified; low value (no kW) — implement as fallback only |
 | 🇦🇹 AT | 🟡 key | E-Control Ladestellenverzeichnis (via mobilitydata.gv.at) | `https://api.e-control.at/charge/1.0/` — free API key required (register: admin.ladestellen.at) | 401 verified; see `API_KEYS.md` |
 | 🇩🇰 DK | ❌ blocked | NAP "data exchanger" (dataudveksler.app.vd.dk) | API bases found in `env.js` (businessservice/distribution); all endpoints 401 anonymously | SSO token needed; see `API_KEYS.md` |
@@ -99,14 +103,30 @@ a free key (AT, DK, DE) are tracked in `API_KEYS.md`.
   in the container for headroom.
 - 2026-12-15: per-country source attribution page added to the UI
   (`/sources.html`) + `source` shown in every popup.
+- 2026-12-15: **FR + PL + LT go live** (8 countries):
+  - FR: Base nationale des IRVE, two rolling CSVs (131 MB static + 10 MB
+    dynamic) joined on `id_pdc_itinerance`; 2,281 DC ≥300 kW. The static
+    file is parsed as a **stream** — one whole-file string segfaulted V8 on
+    this host (same transient OOM class as the Finland "segfault" from
+    before). Rows are folded directly into station aggregates; the file also
+    carries overseas-territory + a few foreign stations, geo-filtered out.
+  - PL: the EIPA index page embeds the full `pools` array; DC ≥300 kW sites
+    (~212) are enriched one by one via `/ajax/pool_html/{id}` for operator,
+    name, address and per-point kW (all endpoints require the
+    `X-Requested-With: XMLHttpRequest` header or they answer 400). ~3 s at
+    concurrency 6, per-pool failures degrade gracefully. The `/ajax/status`
+    file is keyed by the register's *internal* numeric point ids (the
+    `pointsToRefresh.push(…)` values in the detail HTML), not EIPA ids.
+  - LT: the data.gov.lt dataset resolves to two DATEX2 XML publications on
+    `ev.vialietuva.lt` (no auth): a table (operator, coordinates, connectors
+    with kW) + a status file keyed by station id + 1-based `connectorIndex`
+    → 85 DC ≥300 kW with live availability. **Note:** the previously
+    identified "LT" endpoint (transportdata.gov.lv) is actually the Latvian
+    NAP — sources.html fixed.
 
 ## Open
 - [ ] DE: pull the BNA register distribution endpoint from the mobilithek
       offer detail (or get the free key — `API_KEYS.md`).
 - [ ] AT/DK: wire providers once the free keys arrive (`API_KEYS.md`).
-- [ ] FR: implement the two-CSV join (static 84013 × dynamic 84098 on
-      `id_pdc_itinerance`).
-- [ ] PL: probe `eipa.udt.gov.pl` ajax endpoints.
-- [ ] LT: resolve the transportdata.gov.lv data endpoint behind the SPA.
 - [ ] Remaining countries (PT, CZ, SK, HR, RO, BG, SE, MT): follow the
       AFIR-NAP pattern (CKAN / OCPI / DATEX II).

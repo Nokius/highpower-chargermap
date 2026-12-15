@@ -8,6 +8,9 @@
  *   NL -> ndw-ocpi      (opendata.ndw.nu, Rijkswaterstaat)
  *   BE -> be-roadio     (transportdata.be, Belgian NAP)
  *   IE -> ie-tii        (TII national OCPI service, data.gov.ie)
+ *   FR -> fr-irve       (Base nationale des IRVE, data.gouv.fr)
+ *   PL -> pl-eipa       (UDT EIPA register, eipa.udt.gov.pl)
+ *   LT -> lt-vialietuva (data.gov.lt / ev.vialietuva.lt, DATEX2 publication)
  *   DE, AT -> none yet (see API_KEYS.md — E-Control key / OCM fallback)
  *
  * Rules:
@@ -26,6 +29,9 @@ import { load as loadFinland } from "./providers/finland-afir.js";
 import { load as loadNetherlands } from "./providers/ndw-ocpi.js";
 import { load as loadBelgium } from "./providers/be-roadio.js";
 import { load as loadIreland } from "./providers/ie-tii.js";
+import { load as loadFrance } from "./providers/fr-irve.js";
+import { load as loadPoland } from "./providers/pl-eipa.js";
+import { load as loadLithuania } from "./providers/lt-vialietuva.js";
 
 /**
  * We map DC fast chargers: the dataset keeps sites that (a) have at least
@@ -61,6 +67,9 @@ const OWNERSHIP = {
   NL: "ndw-ocpi",
   BE: "be-roadio",
   IE: "ie-tii",
+  FR: "fr-irve",
+  PL: "pl-eipa",
+  LT: "lt-vialietuva",
   // DE: needs the BNA/E-Control-adjacent feed (see DATA_SOURCES.md)
   // AT: "at-econtrol" — official E-Control register, free API key required
 };
@@ -71,6 +80,9 @@ const PROVIDERS = {
   "ndw-ocpi": { load: loadNetherlands, countries: ["NL"] },
   "be-roadio": { load: loadBelgium, countries: ["BE"] },
   "ie-tii": { load: loadIreland, countries: ["IE"] },
+  "fr-irve": { load: loadFrance, countries: ["FR"] },
+  "pl-eipa": { load: loadPoland, countries: ["PL"] },
+  "lt-vialietuva": { load: loadLithuania, countries: ["LT"] },
 };
 
 export function providerNames() {
@@ -96,11 +108,19 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
       const result = await provider.load({ retained: prev.retained || {} });
       const allowed = new Set(provider.countries);
       const mine = result.chargers.filter((c) => allowed.has(c.country));
-      chargers.push(...mine);
       stats[name] = { fetched: result.chargers.length, kept: mine.length };
       // Only cross-refresh state (e.g. status maps) is retained; the charger
       // list itself lives once, in the server's merged cache.
       retainedOut[name] = { retained: result.retained || {} };
+      // Filter immediately (not after all providers ran): a provider's raw
+      // list (NL ~90k, FR ~54k) must not stay resident while the next one
+      // downloads — the peak is one raw list, not their sum.
+      const good = mine.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c));
+      stats[name] = { ...stats[name], kept: good.length };
+      stats.dcOnly = stats.dcOnly || { before: 0, after: 0, minKw: MIN_KW };
+      stats.dcOnly.before += mine.length;
+      stats.dcOnly.after += good.length;
+      chargers.push(...good);
     } catch (err) {
       // A provider failure must not blank its country: re-serve the last
       // good copy of that country's chargers (from the merged list).
@@ -116,10 +136,12 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
     }
   }
 
-  // Dataset = DC chargers with a known power of at least MIN_KW.
-  // This drops AC-only sites AND sites with unknown power (max_kw 0).
+  // Dataset = DC chargers with a known power of at least MIN_KW. Each
+  // provider's output was already filtered per-provider (above) so the
+  // resident set stays small; this line keeps the dcOnly stats honest for
+  // the stale-cache fallback path.
   const kept = chargers.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c));
-  stats.dcOnly = { before: chargers.length, after: kept.length, minKw: MIN_KW };
+  stats.dcOnly = stats.dcOnly || { before: kept.length, after: kept.length, minKw: MIN_KW };
 
   // Ownership backstop: in each owned country only the owner's points survive.
   const byOwner = new Map(); // dedupeKey -> charger

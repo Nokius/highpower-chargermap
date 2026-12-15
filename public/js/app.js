@@ -49,6 +49,39 @@ function escapeHtml(s) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
+/**
+ * Small CPO logo for the filter list and popups. The manifest (cpo-logos.js)
+ * maps a lowercased CPO name to a 64 px favicon; the same company often
+ * appears under several spellings across feeds ("IONITY" vs
+ * "IONITY GmbH Sp. z o.o."), so the exact key is tried first, then the
+ * first word of the name. Anything unknown gets a colored initial-letter
+ * badge instead.
+ * @param {string} cpo operator name
+ * @param {number} [size] px (default 20)
+ */
+function logoHtml(cpo, size = 20) {
+  const name = String(cpo);
+  const manifest = window.CPO_LOGOS || {};
+  const key = name.toLowerCase();
+  const firstWord = key.split(/\s+/)[0];
+  const entry = manifest[key] || manifest[firstWord];
+  if (entry && entry.file) {
+    return `<img class="cpo-logo" width="${size}" height="${size}" loading="lazy"
+      alt="" src="/${entry.file}" onerror="this.outerHTML='" +
+      escapeHtml(initialBadge(cpo, size)) +
+      "'" />`;
+  }
+  return initialBadge(cpo, size);
+}
+
+function initialBadge(cpo, size) {
+  const s = String(cpo).trim();
+  const letter = (s[0] || "?").toUpperCase();
+  const hue = (s.length ? [...s].reduce((a, c) => a + c.charCodeAt(0), 0) : 0) % 360;
+  return `<span class="cpo-logo cpo-logo-fallback" style="width:${size}px;height:${size}px;
+    background:hsl(${hue},45%,30%);color:#fff;font-size:${Math.max(9, Math.round(size / 2))}px">${escapeHtml(letter)}</span>`;
+}
+
 async function load() {
   const [chargersRes, statusRes] = await Promise.all([
     fetch("/api/chargers"),
@@ -137,7 +170,9 @@ function buildCpoFilter() {
       else activeCpos.delete(cpo);
       applyFilters();
     });
-    label.append(cb, " " + cpo);
+    label.append(cb);
+    label.insertAdjacentHTML("beforeend", logoHtml(cpo, 20));
+    label.append(" " + cpo);
     box.append(label);
   }
 }
@@ -170,7 +205,7 @@ function popupHtml(c) {
   return `
     <div class="popup">
       <div class="popup-name">${escapeHtml(c.name)}</div>
-      <div class="popup-cpo">${escapeHtml(c.cpo)}</div>
+      <div class="popup-cpo">${logoHtml(c.cpo, 22)} ${escapeHtml(c.cpo)}</div>
       <div class="popup-kw">${kw}${conn}</div>
       <div class="popup-status ${statusClass}">${status}</div>
       <div class="popup-addr">${escapeHtml([c.address, c.postal_code, c.city, c.country].filter(Boolean).join(", "))}</div>

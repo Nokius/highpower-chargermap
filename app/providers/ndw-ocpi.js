@@ -10,6 +10,9 @@
  * Country ownership: NL (see merge.js).
  */
 
+import { Readable } from "node:stream";
+import { fetchWithRetry } from "../httputil.js";
+
 const BASE =
   process.env.NL_NDW_BASE_URL ||
   "https://opendata.ndw.nu/charging_point_locations_ocpi.json.gz";
@@ -82,23 +85,76 @@ function gunzip(buf) {
  * @returns {Promise<{chargers: Array, retained: Object}>}
  */
 export async function load() {
-  let raw;
+  let locations;
   if (BASE.startsWith("file://")) {
-    // local mirror / offline test: read a .json.gz from disk
     const { readFile } = await import("node:fs/promises");
-    raw = await readFile(new URL(BASE));
+    const raw = await readFile(new URL(BASE));
+    const text = Buffer.from(await gunzip(raw));
+    locations = JSON.parse(text);
+    if (!Array.isArray(locations)) throw new Error("unexpected NDW answer");
   } else {
-    const res = await fetch(BASE, {
+    // Stream the gunzipped body straight into a JSON parser that yields each
+    // top-level element (a location object) as it completes — the ~224 MB
+    // decompressed text never sits in memory (raw 19 MB + text + 90k objects
+    // together exceed what a 2 GB VPS can give one process).
+    const res = await fetchWithRetry(BASE, {
       headers: { accept: "*/*", "user-agent": "charge-map/0.1" },
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      timeoutMs: FETCH_TIMEOUT_MS,
+      onRetry: (s, w) => console.log(`ndw-ocpi: retry after ${s} in ${w} ms`),
     });
     if (!res.ok) throw new Error(`GET ${BASE} -> ${res.status}`);
-    raw = Buffer.from(await res.arrayBuffer());
+    const { createGunzip } = await import("node:zlib");
+    const stream = Readable.fromWeb(res.body).pipe(createGunzip());
+    locations = [];
+    // Parser state persists across chunks (a location object can span many
+    // chunks); only `val` holds the in-progress top-level object.
+    let depth = 0; // 0 = array level, 1 = inside a top-level object
+    let inStr = false;
+    let esc = false;
+    let val = "";
+    let pending = ""; // raw-bytes tail held back (a split multi-byte char)
+    for await (const rawChunk of stream) {
+      let buf = pending.length ? Buffer.concat([pending, rawChunk]) : rawChunk;
+      pending = "";
+      if (buf.length) {
+        let start = -1;
+        for (let back = 0; back < 4 && buf.length - 1 - back >= 0; back++) {
+          const b = buf[buf.length - 1 - back];
+          if ((b & 0xc0) !== 0x80) { start = buf.length - 1 - back; break; }
+        }
+        if (start === -1) start = 0;
+        const lead = buf[start];
+        const needed = lead < 0x80 ? 1 : lead < 0xe0 ? 2 : lead < 0xf0 ? 3 : 4;
+        const have = buf.length - start;
+        if (have < needed) { pending = buf.slice(buf.length - have); buf = buf.slice(0, buf.length - have); }
+      }
+      if (!buf.length) continue;
+      const text = buf.toString("utf8");
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inStr) {
+          val += ch;
+          if (esc) esc = false;
+          else if (ch === "\\") esc = true;
+          else if (ch === '"') inStr = false;
+          continue;
+        }
+        if (ch === '"') { inStr = true; val += ch; }
+        else if (ch === "{") {
+          if (depth === 0) { depth = 1; val = "{"; }
+          else { depth++; val += ch; }
+        } else if (ch === "}") {
+          depth--;
+          val += ch;
+          if (depth === 0) { locations.push(JSON.parse(val)); val = ""; }
+        } else if (depth > 0) {
+          val += ch;
+        }
+      }
+    }
+    if (!locations.length) throw new Error("empty or unparseable NDW payload");
   }
-  const text = Buffer.from(await gunzip(raw));
-  const locations = JSON.parse(text);
   if (!Array.isArray(locations)) throw new Error("unexpected NDW answer");
-
   const chargers = [];
   for (const loc of locations) {
     const coords = loc?.coordinates;

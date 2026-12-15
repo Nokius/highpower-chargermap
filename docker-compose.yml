@@ -7,7 +7,7 @@ services:
       - "8080:8080"
     restart: unless-stopped
     environment:
-      COUNTRIES: "CH,FI,NL,BE,IE" # informational; ownership is per provider
+      COUNTRIES: "CH,FI,NL,BE,IE,FR,PL,LT" # informational; ownership is per provider
       # Optional: point a provider at a mirror / different feed
       # NL_NDW_BASE_URL: https://opendata.ndw.nu/charging_point_locations_ocpi.json.gz
       # BE_ROADIO_URLS:  https://roaming.road.io/files/…/locations.json

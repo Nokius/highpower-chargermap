@@ -58,16 +58,6 @@
             <td>Transport Infrastructure Ireland (TII), via data.gov.ie</td>
             <td><a href="https://data.gov.ie/" target="_blank" rel="noopener">data.gov.ie</a></td>
           </tr>
-        </tbody>
-      </table>
-
-      <h2>In progress</h2>
-      <p class="hint">These national sources are identified; markers appear as each country goes live.</p>
-      <table>
-        <thead>
-          <tr><th>Country</th><th>Source</th><th>Provider</th><th>Link</th></tr>
-        </thead>
-        <tbody>
           <tr>
             <td>🇫🇷 France</td>
             <td>Base nationale des IRVE — static (locations, power, operator) + dynamic (availability)</td>
@@ -82,10 +72,20 @@
           </tr>
           <tr>
             <td>🇱🇹 Lithuania</td>
-            <td>Elektromobilių įkrovos stotelės — EV charging stations (national AFIR data set)</td>
-            <td>Lithuanian Open Data Portal / transportdata.gov.lv (NAP)</td>
-            <td><a href="https://data.gov.lt/datasets/1854/" target="_blank" rel="noopener">data.gov.lt</a></td>
+            <td>Elektromobilių įkrovos stotelės — EV charging stations (DATEX2 table + live status)</td>
+            <td>Lithuanian Open Data Portal → ev.vialietuva.lt (road-operator EV platform)</td>
+            <td><a href="https://data.gov.lt/datasets/1854/" target="_blank" rel="noopener">data.gov.lt/datasets/1854</a></td>
           </tr>
+        </tbody>
+      </table>
+
+      <h2>In progress</h2>
+      <p class="hint">These national sources are identified; markers appear as each country goes live.</p>
+      <table>
+        <thead>
+          <tr><th>Country</th><th>Source</th><th>Provider</th><th>Link</th></tr>
+        </thead>
+        <tbody>
           <tr>
             <td>🇨🇾 Cyprus</td>
             <td>Στάθμοι Φόρτισης Ηλεκτρικών Αυτοκινήτων (EV charging stations)</td>
@@ -119,7 +119,7 @@
         <li><strong>Update cycle:</strong> the app refetches each source once a day and caches the result; the last refresh time is shown in the map footer.</li>
         <li><strong>Availability:</strong> reported by operators (or the CPO's roaming network) and can be delayed. A charger marked “in use” or “unknown” may in fact be free.</li>
         <li><strong>Coverage:</strong> registers only contain points operators have reported; some private or very recent chargers may be missing.</li>
-        <li><strong>More countries:</strong> DE, FR, PL, LT, CY, AT, SI are being wired in — see the repository's <code>DATA_SOURCES.md</code> for the full status per country.</li>
+        <li><strong>More countries:</strong> DE, CY, AT, SI are being wired in — see the repository's <code>DATA_SOURCES.md</code> for the full status per country.</li>
       </ul>
     </main>
   </div>
