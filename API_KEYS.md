@@ -7,9 +7,10 @@ once you have one, add the value to `docker-compose.yml` `environment:` (or
 
 | Country | What to request | Where (copy/paste) | Env var to set | Notes |
 |---|---|---|---|---|
-| 🇦🇹 Austria | E-Control "Ladestellenverzeichnis" API key | Register at **https://admin.ladestellen.at/#/api/registrieren** (the official register's partner portal; the key is issued free of charge) | `AT_ECONTROL_API_KEY` | API base `https://api.e-control.at/charge/1.0/` (401 without the key). Covers the whole country: operator, address, power, live availability |
-| 🇩🇰 Denmark | Access token for the NAP "data exchange" (du-portal) | Account/login via the Danish Transport Agency SSO (**https://idp.vejdirektoratet.dk/runtime/oauth2**, used by https://du-portal-ui.dataudveksler.app.vd.dk); the portal then issues tokens for its `distribution.*.app.vd.dk/api/` service | `DK_DISTRIBUTION_TOKEN` | All endpoints returned 401 anonymously. AFIR static+dynamic for DK |
-| 🇩🇪 Germany | Key for a BNA Ladesäulenregister feed via the NAP marketplace | https://mobilithek.info — log in, open the "Bundesnetzagentur Ladesäulenregister" offer, subscribe (free) | `DE_BNA_API_KEY` | The marketplace catalog itself is public (we already read it); the register feed may need the subscription key |
+| 🇦🇹 Austria | ✅ none needed (ladestellen.at XLS/XLSX feeds) | N/A – public download per state | N/A | Provider `at-ladestellen` uses public Excel files; no API key required. |
+| 🇩🇰 Denmark | ✅ none needed (du-portal data) | https://du-portal-ui.dataudveksler.app.vd.dk/data/1170/overview | N/A | Provider `dk-du-portal` uses public data; no API key required. |
+| 🇩🇪 Germany | ✅ none needed (Bundesnetzagentur Ladesäulenkarte) | Public download / API via Bundesnetzagentur website | N/A | Provider `de-bundesnetz` uses public data; no API key required. |
+| 🇸🇪 Sweden | ✅ none needed (TrafficData.SE – Eco‑Movement DATEX‑II XML) | https://trafficdata.se/dataset/public-charging-infrastructure-datex-ii-afir-from-eco-movement | N/A | Provider `se-trafficdata` uses public XML feed; no API key required. |
 
 ## How to add a key
 

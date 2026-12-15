@@ -32,6 +32,10 @@ import { load as loadIreland } from "./providers/ie-tii.js";
 import { load as loadFrance } from "./providers/fr-irve.js";
 import { load as loadPoland } from "./providers/pl-eipa.js";
 import { load as loadLithuania } from "./providers/lt-vialietuva.js";
+import { load as loadSlovakia } from "./providers/sk-nap.js";
+import { load as loadGermany } from "./providers/de-bundesnetz.js";
+import { load as loadSweden } from "./providers/se-trafficdata.js";
+import { load as loadCyprus } from "./providers/cy-traffic4cyprus.js";
 
 /**
  * We map DC fast chargers: the dataset keeps sites that (a) have at least
@@ -70,7 +74,10 @@ const OWNERSHIP = {
   FR: "fr-irve",
   PL: "pl-eipa",
   LT: "lt-vialietuva",
-  // DE: needs the BNA/E-Control-adjacent feed (see DATA_SOURCES.md)
+  SK: "sk-nap",
+  DE: "de-bundesnetz",
+  SE: "se-trafficdata",
+  CY: "cy-traffic4cyprus",
   // AT: "at-econtrol" — official E-Control register, free API key required
 };
 
@@ -83,6 +90,10 @@ const PROVIDERS = {
   "fr-irve": { load: loadFrance, countries: ["FR"] },
   "pl-eipa": { load: loadPoland, countries: ["PL"] },
   "lt-vialietuva": { load: loadLithuania, countries: ["LT"] },
+  "sk-nap": { load: loadSlovakia, countries: ["SK"] },
+  "de-bundesnetz": { load: loadGermany, countries: ["DE"] },
+  "se-trafficdata": { load: loadSweden, countries: ["SE"] },
+  "cy-traffic4cyprus": { load: loadCyprus, countries: ["CY"] },
 };
 
 export function providerNames() {
