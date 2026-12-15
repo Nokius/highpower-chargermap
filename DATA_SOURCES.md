@@ -2,14 +2,14 @@
 
 Goal: live **DC fast-charging** points across Europe (dataset ≥300 kW, default
 view ≥400 kW) with CPO + power + availability, fetched **once a day**, in a
-container.
+container. Power labels use MW above 1000 kW (1.05 MW, 1.2 MW, …).
 
 Dataset rule: a site is in the dataset iff it has at least one DC connector
 **and** reports a known max power ≥ **300 kW** (`MIN_KW` + `isDCCapable` in
 `app/merge.js`). AC-only sites (type 2, Schuko, …) and sites with **unknown
 power are excluded** — the map never shows “power unknown”. The UI slider
-(300–1000, default 400) then only trims the DC set. Data volume: ~4.6k
-chargers / ~2 MB payload.
+(300–1200, default 400; ticks every 100, MW above 1000) then only trims the
+DC set. Data volume: ~1k chargers / ~0.5 MB payload.
 
 Data flow (performance): the (at most) daily sync runs **in the background**;
 requests are answered instantly from the in-memory cache (or sample markers

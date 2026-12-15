@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.3] — 2026-12-15
+
+### Changed
+- Slider: "Min. power" → **"Power"**, maximum 1000 → **1200 kW** (ticks every
+  100 up to 1200); power labels now use **MW above 1000 kW** (1.05 MW, 1.2 MW)
+  — in the slider readout and in the marker popups
+- CPO section renamed to **"Charge Point Operator (CPO)"**; the operator list
+  now sits on a light-gray background so it clearly reads as a list
+- Text fixes: corrected the mangled Greek data-set title on the sources page
+  and a "data set set" phrase
+
 ## [0.2.2] — 2026-12-15
 
 ### Changed

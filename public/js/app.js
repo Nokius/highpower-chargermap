@@ -34,6 +34,16 @@ const activeCpos = new Set();
 
 const el = (id) => document.getElementById(id);
 
+// 300..950 -> "kW", 1000+ -> "MW" (1 MW, 1.05 MW, 1.2 MW, …)
+function fmtPower(kw) {
+  const k = Number(kw);
+  if (k >= 1000) {
+    const mw = parseFloat((k / 1000).toFixed(2));
+    return `${mw} MW`;
+  }
+  return `${k} kW`;
+}
+
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (ch) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -134,7 +144,7 @@ function buildCpoFilter() {
 
 function applyFilters() {
   const minKw = Number(el("kw-slider").value);
-  el("kw-value").textContent = minKw;
+  el("kw-value").textContent = fmtPower(minKw);
 
   let visibleCount = 0;
   for (const c of allChargers) {
@@ -155,7 +165,7 @@ function applyFilters() {
 function popupHtml(c) {
   const status = statusLabels[String(c.status ?? "").toLowerCase()] ?? c.status;
   const statusClass = "status-" + (c.status ?? "UNKNOWN").toLowerCase();
-  const kw = c.max_kw ? `${c.max_kw} kW` : "power unknown";
+  const kw = c.max_kw ? fmtPower(c.max_kw) : "power unknown";
   const conn = c.connectors?.length ? ` · ${c.connectors.map(prettyPlug).join(" + ")}` : "";
   return `
     <div class="popup">

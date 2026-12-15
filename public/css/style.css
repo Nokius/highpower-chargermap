@@ -81,6 +81,10 @@ header .meta {
   gap: 6px;
   max-height: 40vh;
   overflow-y: auto;
+  background: #e9ecef; /* light gray so the list reads as a list */
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: -4px -6px;
 }
 
 .filter-list label {
@@ -89,6 +93,11 @@ header .meta {
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  color: #212529;
+}
+
+.filter-list .hint {
+  color: #495057;
 }
 
 .hint { color: var(--muted); font-size: 13px; margin: 0; }
@@ -98,7 +107,7 @@ header .meta {
   accent-color: var(--accent);
 }
 
-/* value scale under the min-power slider (min 300, max 1000, step 50) */
+/* value scale under the power slider (min 300, max 1200, ticks every 100) */
 .slider-scale {
   display: flex;
   justify-content: space-between;
