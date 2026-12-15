@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.1] — 2026-12-15
+
+### Changed
+- Map is now **DC fast-charging only**: AC-only sites (type 2, Schuko, …) are
+  filtered out server-side (103k → ~4.8k chargers, payload 43 MB → 2.2 MB)
+- Min-power slider now **400–1000 kW** (default 400) with a printed value scale
+- **Non-blocking data flow**: the at-most-daily fetch runs in the background;
+  page loads answer instantly from cache (or sample data on first boot) and
+  swap in the fresh set once the sync finishes — no more slow first load, no
+  per-page-load fetching. The browser polls a tiny status endpoint while a
+  sync is in flight, never the dataset
+
+### Fixed
+- Slow app response (the 43 MB payload / 97k markers) — see DC filter above
+
 ## [0.2.0] — 2026-12-15
 
 ### Added

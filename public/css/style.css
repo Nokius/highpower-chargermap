@@ -98,6 +98,37 @@ header .meta {
   accent-color: var(--accent);
 }
 
+/* value scale under the min-power slider (min 400, max 1000, step 50) */
+.slider-scale {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1;
+  user-select: none;
+}
+
+.slider-scale span {
+  position: relative;
+}
+
+.slider-scale span::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 1px;
+  height: 3px;
+  background: var(--muted);
+  transform: translateX(-50%);
+}
+
+.slider-scale span:first-child::before,
+.slider-scale span:last-child::before {
+  display: none;
+}
+
 #panel footer {
   margin-top: auto;
   display: flex;

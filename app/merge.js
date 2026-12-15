@@ -27,6 +27,30 @@ import { load as loadNetherlands } from "./providers/ndw-ocpi.js";
 import { load as loadBelgium } from "./providers/be-roadio.js";
 import { load as loadIreland } from "./providers/ie-tii.js";
 
+// We map DC fast chargers. These connector names are AC-only and are
+// dropped wherever a site has at least one DC option. (Normalized names
+// from the providers + raw OCPI standards as a backstop.)
+const AC_CONNECTORS = new Set([
+  "type2",
+  "type2_socket",
+  "type2_cable",
+  "type1",
+  "domestic_f",
+  "domestic_b",
+  "type_j",
+  "iec_62196_t2",
+  "iec_62196_t2_socket",
+  "iec_62196_t2_cable",
+  "iec_62196_t1",
+]);
+
+/** Sites without connector info are kept (power unknown ≠ AC). */
+export function isDCCapable(c) {
+  const cs = c.connectors;
+  if (!cs || !cs.length) return true;
+  return cs.some((p) => !AC_CONNECTORS.has(String(p).toLowerCase()));
+}
+
 const OWNERSHIP = {
   CH: "swiss-ocpi",
   FI: "finland-afir",
@@ -88,9 +112,13 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
     }
   }
 
+  // DC fast-charging only: drop AC-only sites (type 2, Schuko, …).
+  const dc = chargers.filter(isDCCapable);
+  stats.dcOnly = { before: chargers.length, after: dc.length };
+
   // Ownership backstop: in each owned country only the owner's points survive.
   const byOwner = new Map(); // dedupeKey -> charger
-  for (const c of chargers) {
+  for (const c of dc) {
     const owner = OWNERSHIP[c.country];
     if (owner && c.provider !== owner) continue; // foreign point in owned country -> drop
     const key = `${c.country}|${c.lat.toFixed(4)}|${c.lon.toFixed(4)}`; // ~11 m

@@ -53,12 +53,42 @@ async function load() {
   }
   buildCpoFilter();
   applyFilters();
-  if (statusRes) setStatusBadge(await statusRes.json().catch(() => null));
+  const status = await statusRes.json().catch(() => null);
+  setStatusBadge(status);
+  // While the (at most) daily sync runs in the background, watch the tiny
+  // /api/status and swap in the fresh dataset once it lands — never poll
+  // the full charger list.
+  if (status && status.refreshing) watchRefresh();
 }
 
-async function loadStatus() {
-  const res = await fetch("/api/status").catch(() => null);
-  if (res) setStatusBadge(await res.json().catch(() => null));
+function watchRefresh() {
+  if (window.__watching) return;
+  window.__watching = true;
+  const timer = setInterval(async () => {
+    const res = await fetch("/api/status").catch(() => null);
+    if (!res) return;
+    const status = await res.json().catch(() => null);
+    if (!status) return;
+    setStatusBadge(status);
+    if (status.refreshing) return; // still syncing
+    clearInterval(timer);
+    window.__watching = false;
+    if (status.fetchedAt && status.count && status.count !== allChargers.length) {
+      // fresh data is ready — one small load, then we're done
+      const d = await (await fetch("/api/chargers")).json();
+      for (const m of markers.values()) map.removeLayer(m);
+      markers.clear();
+      allChargers = d;
+      for (const c of allChargers) addMarker(c);
+      if (allChargers.length) {
+        const bounds = L.latLngBounds(allChargers.map((c) => [c.lat, c.lon]));
+        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
+      }
+      buildCpoFilter();
+      applyFilters();
+      setStatusBadge(await (await fetch("/api/status")).json().catch(() => null));
+    }
+  }, 5000);
 }
 
 function setStatusBadge(status) {
@@ -66,17 +96,16 @@ function setStatusBadge(status) {
   if (!status) return;
   let label;
   switch (status.mode) {
-    case "live":
-      label = "live data";
+    case "cache":
+      label = status.refreshing ? "updating…" : `updated ${new Date(status.fetchedAt).toLocaleString([], { day: "2-digit", month: "2-digit" })}`;
       badge.classList.remove("badge-sample");
       break;
-    case "cache":
     case "stale-cache":
-      label = `cached ${new Date(status.fetchedAt).toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
+      label = status.refreshing ? "updating…" : `cached ${new Date(status.fetchedAt).toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
       badge.classList.add("badge-sample");
       break;
     default:
-      label = "sample data";
+      label = status.refreshing ? "loading data…" : "sample data";
       badge.classList.add("badge-sample");
   }
   if (status.error) label += ` (sync error: ${String(status.error).slice(0, 40)})`;
@@ -149,9 +178,7 @@ function prettyPlug(s) {
 
 el("kw-slider").addEventListener("input", applyFilters);
 
-load()
-  .catch((err) => {
-    console.error(err);
-    el("meta").textContent = "error: " + err.message;
-  })
-  .finally(() => loadStatus());
+load().catch((err) => {
+  console.error(err);
+  el("meta").textContent = "error: " + err.message;
+});

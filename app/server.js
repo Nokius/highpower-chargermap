@@ -98,33 +98,48 @@ async function saveCacheFile() {
   );
 }
 
-async function refresh(force = false) {
-  if (!force && state.chargers && Date.now() - state.fetchedAt < CACHE_TTL_MS) {
-    return { chargers: state.chargers, mode: "cache" };
-  }
+let refreshing = false; // one sync at a time; requests never wait on it
 
-  try {
-    const result = await mergeAll({ retained: state.retained, prevChargers: state.chargers || [] });
-    if (result.chargers.length) {
-      state.chargers = result.chargers;
-      state.retained = result.retained;
-      state.fetchedAt = Date.now();
-      state.error = null;
-      state.stats = result.stats;
-      await saveCacheFile().catch(() => {});
-      console.log(`synced ${result.chargers.length} chargers from ${providerNames().join(", ")} (${JSON.stringify(result.stats)})`);
-      return { chargers: result.chargers, mode: "live" };
+/**
+ * Request path — never blocks on a network fetch:
+ *   - fresh cache  -> serve it ("cache")
+ *   - stale cache  -> serve it while the background sync runs ("stale-cache")
+ *   - nothing yet  -> serve sample markers; the background sync replaces it
+ * The (at most) daily fetch is scheduled in the background whenever the
+ * cache is not fresh; `?refresh=1` just forces that to happen now. A
+ * single in-flight sync is guaranteed by the `refreshing` flag.
+ */
+function scheduleRefresh(force) {
+  refreshing = true;
+  console.log(`background sync started (${force ? "forced" : "scheduled"})`);
+  (async () => {
+    try {
+      const result = await mergeAll({ retained: state.retained, prevChargers: state.chargers || [] });
+      if (result.chargers.length) {
+        state.chargers = result.chargers;
+        state.retained = result.retained;
+        state.fetchedAt = Date.now();
+        state.error = null;
+        state.stats = result.stats;
+        // persist asynchronously — the cache write must never block requests
+        saveCacheFile().catch((e) => console.error("cache write failed:", e.message));
+        console.log(`synced ${result.chargers.length} chargers from ${providerNames().join(", ")} (${JSON.stringify(result.stats)})`);
+      } else {
+        state.error = "providers returned no chargers";
+        if (!state.chargers) state.chargers = SAMPLE_CHARGERS;
+      }
+    } catch (err) {
+      console.error("refresh failed:", err.message);
+      state.error = err.message;
+      if (!state.chargers) state.chargers = SAMPLE_CHARGERS;
+    } finally {
+      refreshing = false;
     }
-    // providers ran but produced nothing
-    state.error = "providers returned no chargers";
-    if (state.chargers) return { chargers: state.chargers, mode: "stale-cache" };
-    return { chargers: SAMPLE_CHARGERS, mode: "sample", error: state.error };
-  } catch (err) {
-    console.error("refresh failed:", err.message);
-    state.error = err.message;
-    if (state.chargers) return { chargers: state.chargers, mode: "stale-cache" };
-    return { chargers: SAMPLE_CHARGERS, mode: "sample", error: err.message };
-  }
+  })();
+}
+
+function isFresh() {
+  return Boolean(state.chargers) && Date.now() - state.fetchedAt < CACHE_TTL_MS;
 }
 
 function json(res, code, body) {
@@ -155,12 +170,13 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     if (url.pathname === "/api/chargers") {
       const force = url.searchParams.get("refresh") === "1";
-      const result = await refresh(force);
-      return json(res, 200, result.chargers);
+      if (!isFresh() && !refreshing) scheduleRefresh(force);
+      return json(res, 200, state.chargers || SAMPLE_CHARGERS);
     }
     if (url.pathname === "/api/status") {
       return json(res, 200, {
-        mode: state.chargers ? (state.fetchedAt && Date.now() - state.fetchedAt < CACHE_TTL_MS ? "cache" : "stale-cache") : "sample",
+        mode: state.chargers ? (isFresh() ? "cache" : "stale-cache") : "sample",
+        refreshing,
         fetchedAt: state.fetchedAt ? new Date(state.fetchedAt).toISOString() : null,
         count: state.chargers?.length ?? 0,
         stats: state.stats,
@@ -179,6 +195,9 @@ const server = http.createServer(async (req, res) => {
 });
 
 await loadCacheFile();
+// Kick off the daily sync in the background at boot (and after a TTL lapse
+// on first request). Requests are served from cache/sample immediately.
+scheduleRefresh(false);
 server.listen(PORT, () =>
   console.log(
     `ChargeMap listening on :${PORT} (providers: ${providerNames().join(", ")}; ${

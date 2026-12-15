@@ -1,9 +1,16 @@
 # Data sources
 
-Goal: live ≥350 kW chargers across Europe with CPO + power + availability,
-fetched **once a day**, in a container. Threshold: **350 kW** (the real
-European high-power tier — Fastned, IONITY, JOYA, AVIA); the UI slider goes
-up to 1000 kW for the strict subset and down to 0 to explore sparse areas.
+Goal: live **DC fast-charging** points across Europe (default view ≥400 kW)
+with CPO + power + availability, fetched **once a day**, in a container.
+Threshold: **400 kW** on the slider (0-1000 range moved to 400-1000); the
+map shows DC sites only — AC-only sites (type 2, Schuko, …) are dropped in
+the merge layer (`isDCCapable` in `app/merge.js`). Data volume: ~4.8k
+chargers / 2.2 MB payload (was 103k / 43 MB before the DC filter).
+
+Data flow (performance): the (at most) daily sync runs **in the background**;
+requests are answered instantly from the in-memory cache (or sample markers
+on first boot) and the browser swaps in the fresh set via a tiny status
+poll. No request ever blocks on a provider fetch.
 
 ## Architecture
 
@@ -53,7 +60,15 @@ a free key (AT, DK, DE) are tracked in `API_KEYS.md`.
 | 🇵🇹 🇨🇿 🇸🇰 🇭🇷 🇷🇴 🇧🇬 🇸🇪 🇲🇹 | ⚪ open | — | not started | AFIR NAPs all exist; same pattern (CKAN/OCPI/DATEX II) expected |
 
 ## Decision log
+- 2026-12-15: **DC-only map + 400 kW default**; AC-only sites dropped
+  server-side (103,019 → 4,839; payload 43 MB → 2.2 MB). Rationale: the map
+  is for high-power DC charging, and the 100k AC sites made the app slow.
+- 2026-12-15: non-blocking data flow — background daily sync, instant
+  cache/sample responses, status-poll for the fresh swap-in. Fixes the slow
+  first page load; per-page-load fetching is gone.
 - 2026-12-15: threshold 500 → **350 kW** default; slider 0–1000, client-side.
+  (superseded by the 400 kW default above; the 350 kW tier is still one
+  slider step away)
 - 2026-12-15: Swiss ich-tanke-strom.ch OCPI adopted for CH (official, keyless,
   live status); status strategy = retained last-known map + recent deltas.
 - 2026-12-15: chargecloud **removed** — OAuth key not obtainable after
