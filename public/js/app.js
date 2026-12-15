@@ -6,11 +6,18 @@ const DACH_CENTER = [49.5, 10.0];
 const DACH_ZOOM = 6;
 
 const statusLabels = {
-  AVAILABLE: "available",
-  CHARGING: "in use",
-  OUTOFORDER: "out of order",
-  INOPERATIVE: "inoperative",
-  UNKNOWN: "unknown",
+  available: "available",
+  charging: "in use",
+  faulted: "out of order",
+  unavailable: "unavailable",
+  reserved: "reserved",
+  occupied: "occupied",
+  finishing: "finishing",
+  preparing: "preparing",
+  suspendedev: "suspended",
+  suspendedevse: "suspended",
+  undefined: "unknown",
+  unknown: "unknown",
 };
 
 /** @type {import('leaflet').Map} */
@@ -80,9 +87,9 @@ function applyFilters() {
 }
 
 function popupHtml(c) {
-  const status = statusLabels[c.status] ?? c.status;
+  const status = statusLabels[String(c.status ?? "").toLowerCase()] ?? c.status;
   const statusClass = "status-" + (c.status ?? "UNKNOWN").toLowerCase();
-  const conn = c.connectors?.length ? ` · ${c.connectors.join(" + ")}` : "";
+  const conn = c.connectors?.length ? ` · ${c.connectors.map(prettyPlug).join(" + ")}` : "";
   return `
     <div class="popup">
       <div class="popup-name">${escapeHtml(c.name)}</div>
@@ -96,6 +103,10 @@ function popupHtml(c) {
 function addMarker(charger) {
   const marker = L.marker([charger.lat, charger.lon]).bindPopup(popupHtml(charger));
   markers.set(charger.id, marker);
+}
+
+function prettyPlug(s) {
+  return String(s).replace(/_/g, " ").replace(/\bCCS\b/i, "CCS2");
 }
 
 el("kw-slider").addEventListener("input", applyFilters);

@@ -1,17 +1,40 @@
 /**
  * ChargeMap server: serves the static frontend and a /api/chargers endpoint.
  *
- * M1: sample data. M2 replaces SAMPLE_CHARGERS with the cached
- * chargecloud.de fetch (1-day TTL).
+ * Data modes:
+ *  - configured (CHARGECLOUD_TENANT + API keys set): fetches chargecloud
+ *    Core API data, filters >= MIN_KW in configured countries, caches
+ *    in memory + on disk (data/cache.json) with a 24 h TTL.
+ *  - otherwise: falls back to sample data (is_sample: true) so the UI
+ *    works without credentials.
+ *
+ * Env:
+ *   PORT                         default 8080
+ *   CHARGECLOUD_BASE_URL         https://demo.chargecloud.de (default) | https://api.chargecloud.dev
+ *   CHARGECLOUD_TENANT           your tenant id
+ *   CHARGECLOUD_API_KEY_PUBLIC   public key (OAuth username)
+ *   CHARGECLOUD_API_KEY_PRIVATE  private key (OAuth password)
+ *   CHARGECLOUD_CONTEXT          apikey (default) | user
+ *   MIN_KW                       default 500
+ *   COUNTRIES                    default DE,AT,CH
+ *   CACHE_TTL_MS                 default 24 h
  */
 import http from "node:http";
-import { readFile } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { makeClientFromEnv, isConfigured, buildChargers } from "./sync.js";
 
 const PORT = Number(process.env.PORT || 8080);
-const __dirname = fileURLToPath(new URL("..", import.meta.url));
-const PUBLIC_DIR = join(__dirname, "public");
+const MIN_KW = Number(process.env.MIN_KW || 500);
+const COUNTRIES = (process.env.COUNTRIES || "DE,AT,CH").split(",").map((s) => s.trim()).filter(Boolean);
+const CACHE_TTL_MS = Number(process.env.CACHE_TTL_MS || 24 * 3600 * 1000);
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = join(__dirname, "..", "public");
+const DATA_DIR = join(__dirname, "..", "data");
+const CACHE_FILE = join(DATA_DIR, "cache.json");
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -24,12 +47,12 @@ const MIME = {
   ".map": "application/json",
 };
 
-// M1 sample data — replaced by the chargecloud.de fetch in M2.
+// Sample data for unconfigured/demo mode (keeps the UI alive without credentials).
 const SAMPLE_CHARGERS = [
   {
     id: "sample-1",
     name: "Sample HPC — Autobahn Rasthof",
-    cpo: "IONITY",
+    cpo: "Sample CPO",
     address: "A2, Rasthof",
     postal_code: "53474",
     city: "Bad Neuenahr",
@@ -37,16 +60,76 @@ const SAMPLE_CHARGERS = [
     lat: 50.3815,
     lon: 7.5175,
     max_kw: 500,
-    status: "AVAILABLE",
-    connectors: ["CCS2"],
+    status: "available",
+    connectors: ["ccs2"],
     is_sample: true,
+    source: "sample",
   },
 ];
 
+const cache = {
+  fetchedAt: 0,
+  data: null,
+  error: null,
+};
+
+async function loadCacheFile() {
+  try {
+    const raw = await readFile(CACHE_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed.data)) {
+      cache.fetchedAt = parsed.fetchedAt || 0;
+      cache.data = parsed.data;
+      cache.error = null;
+    }
+  } catch {
+    /* no cache yet */
+  }
+}
+
+async function saveCacheFile() {
+  if (!cache.data) return;
+  await mkdir(DATA_DIR, { recursive: true });
+  await writeFile(CACHE_FILE, JSON.stringify({ fetchedAt: cache.fetchedAt, data: cache.data }));
+}
+
+async function fetchAll(client) {
+  const [locations, chargepoints, plugs] = await Promise.all([
+    client.listAll("/api/v1/assets/locations"),
+    client.listAll("/api/v1/assets/chargepoints"),
+    client.listAll("/api/v1/assets/plugs"),
+  ]);
+  return { locations, chargepoints, plugs };
+}
+
+async function refresh(force = false) {
+  if (!isConfigured()) {
+    return { chargers: SAMPLE_CHARGERS, mode: "sample" };
+  }
+  if (!force && cache.data && Date.now() - cache.fetchedAt < CACHE_TTL_MS) {
+    return { chargers: cache.data, mode: "cache" };
+  }
+  const client = makeClientFromEnv();
+  try {
+    const raw = await fetchAll(client);
+    const chargers = buildChargers(raw, { minKw: MIN_KW, countries: COUNTRIES });
+    cache.fetchedAt = Date.now();
+    cache.data = chargers;
+    cache.error = null;
+    await saveCacheFile().catch(() => {});
+    console.log(`synced ${chargers.length} high-power chargers (${raw.chargepoints.length} chargepoints)`);
+    return { chargers, mode: "live" };
+  } catch (err) {
+    console.error("chargecloud sync failed:", err.message);
+    cache.error = err.message;
+    if (cache.data) return { chargers: cache.data, mode: "stale-cache" };
+    return { chargers: SAMPLE_CHARGERS, mode: "sample", error: err.message };
+  }
+}
+
 function json(res, code, body) {
-  const payload = JSON.stringify(body);
   res.writeHead(code, { "content-type": MIME[".json"] });
-  res.end(payload);
+  res.end(JSON.stringify(body));
 }
 
 async function serveStatic(req, res) {
@@ -69,10 +152,19 @@ async function serveStatic(req, res) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    if (req.url === "/api/chargers" || req.url.startsWith("/api/chargers?")) {
-      return json(res, 200, SAMPLE_CHARGERS);
+    const url = new URL(req.url, "http://localhost");
+    if (url.pathname === "/api/chargers") {
+      const force = url.searchParams.get("refresh") === "1";
+      const result = await refresh(force);
+      return json(res, 200, result.chargers);
     }
-    if (req.url.startsWith("/api/")) {
+    if (url.pathname === "/api/status") {
+      const result = cache.data
+        ? { mode: "cache", fetchedAt: new Date(cache.fetchedAt).toISOString(), count: cache.data.length, error: cache.error }
+        : { mode: "sample", configured: isConfigured() };
+      return json(res, 200, result);
+    }
+    if (url.pathname.startsWith("/api/")) {
       return json(res, 404, { error: "unknown endpoint" });
     }
     await serveStatic(req, res);
@@ -82,4 +174,9 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`ChargeMap listening on :${PORT}`));
+await loadCacheFile();
+server.listen(PORT, () =>
+  console.log(
+    `ChargeMap listening on :${PORT} (${isConfigured() ? "chargecloud " + (process.env.CHARGECLOUD_BASE_URL || "demo") : "sample data — set CHARGECLOUD_* env vars to enable live data"})`,
+  ),
+);

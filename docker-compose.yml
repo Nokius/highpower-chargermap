@@ -6,3 +6,12 @@ services:
     ports:
       - "8080:8080"
     restart: unless-stopped
+    environment:
+      # chargecloud credentials — set these to switch from sample to live data
+      CHARGECLOUD_BASE_URL: https://demo.chargecloud.de   # prod: https://api.chargecloud.dev
+      CHARGECLOUD_TENANT: ""
+      CHARGECLOUD_API_KEY_PUBLIC: ""
+      CHARGECLOUD_API_KEY_PRIVATE: ""
+      CHARGECLOUD_CONTEXT: apikey
+      MIN_KW: "500"
+      COUNTRIES: "DE,AT,CH"

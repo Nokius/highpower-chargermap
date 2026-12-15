@@ -160,8 +160,9 @@ header .meta {
 
 .popup-status.status-available { background: #d3f9d8; color: #2b8a3e; }
 .popup-status.status-charging { background: #a5d8ff; color: #1971c2; }
-.popup-status.status-outofoorder { background: #ffe3e3; color: #c92a2a; }
-.popup-status.status-inoperative { background: #ffe3e3; color: #c92a2a; }
+.popup-status.status-faulted { background: #ffe3e3; color: #c92a2a; }
+.popup-status.status-unavailable { background: #ffe3e3; color: #c92a2a; }
+.popup-status.status-occupied { background: #ffe3e3; color: #c92a2a; }
 
 .popup-addr {
   font-size: 12px;

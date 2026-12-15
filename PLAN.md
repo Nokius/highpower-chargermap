@@ -13,14 +13,21 @@ Webapp showing high-power (≥500 kW) charging points on an open-source map
 - Deploy: container image only; user handles deployment
 
 ## Data Source (researched)
-```
-GET https://app.chargecloud.de/emobility:ocpi/{operator_id}/app/2.0/locations/{evse_id}
-```
-- Per-EVSE endpoint works (that's what pychargecloud uses).
-- Known operator (CPO) IDs: Maingau, SW Kiel, Rheinenergie, Chargemaker,
-  TNK, Mainova, CKW, WienEnergie (from pychargecloud).
-- Full per-operator location list returns HTTP 500 → **M2: find bulk list
-  endpoint or alternative public source for the ≥500 kW point set.**
+Official **chargecloud Core API** v1 (https://chargecloud.dev/api/core-api):
+- Servers: `https://demo.chargecloud.de` (sandbox), `https://api.chargecloud.dev` (prod)
+- Auth: OAuth 2.0 — API key (public/private, created in chargecloud OS) →
+  `POST /api/v1/oauth/token` → Bearer JWT. **No public/demo credentials exist;
+  key must be created in chargecloud OS (user is obtaining a demo key).**
+- Endpoints used: `GET /api/v1/assets/{locations,chargepoints,plugs}` —
+  paginated (limit 25, `page`), all tenant-scoped
+- Mapping: locations → marker (geo/CPO/address), chargepoints → status
+  (OCPP: Available/Charging/Faulted/…), plugs → max_power (kW) → ≥500 kW filter
+- Verified: both servers healthy; token endpoint live; app falls back to
+  sample data on auth failure; transform tested against doc-shaped fixtures
+
+(Old idea, superseded: public OCPI endpoint on app.chargecloud.de — no key,
+but only per-EVSE, no bulk list. Kept as fallback for availability if the
+Core API token turns out to be restricted.)
 
 ## Architecture
 ```
@@ -37,15 +44,18 @@ Browser ──▶ Docker container
       sample marker, UI shell (filter panel placeholder).
       Done: verified SRI hashes for Leaflet 1.9.4, path-traversal-safe static
       serving, zero npm dependencies.
-- [ ] **M2 — Data**: resolve bulk source, fetch ≥500 kW set (DACH),
-      daily cache, markers with availability in popups.
-- [ ] **M3 — Filters**: CPO checkboxes + min-kW slider (UI in M1, wired in M3).
+- [x] **M2 (data layer) — Chargecloud Core API integration**:
+      OAuth client (token + refresh), paginated fetch of locations/chargepoints/plugs,
+      transform to charger model (≥500 kW, DACH), 24 h cache (memory + file),
+      sample-mode fallback. **Pending: demo API key to run live.**
+- [ ] **M3 — Filters**: CPO checkboxes + min-kW slider — UI done in M1 and
+      wired to the charger model; verify against live data.
 - [ ] **M4 — Deploy**: polish README, image tags, final container.
 
 ## Open questions
-1. Availability per point: OCPI status (AVAILABLE/CHARGING/OUTOFORDER) from
-   chargecloud — sufficient, or per-connector status wanted?
-2. For M2, OK to use a second public source (e.g. Open Charge Map data) for
-   the point list, with chargecloud used only for live status where possible?
-3. CPO set for DACH: only the 8 known chargecloud operators, or any CPO
-   running ≥500 kW chargers in DACH?
+1. Demo API key: pending (user obtaining). Required permissions on the key:
+   `asset:locations:list`, `asset:chargepoints:list`, `asset:plugs:list`.
+2. Does the demo tenant contain ≥500 kW chargers? If not, the map is empty —
+   expected until production credentials.
+3. CPO set: whatever the tenant's locations expose (Core API is tenant-scoped,
+   so the CPO filter shows that tenant's operators).
