@@ -1,0 +1,10 @@
+{{- if .Values.frontend.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "charge-map.fullname" . }}-static-assets
+  labels:
+    {{- include "charge-map.labels" . | nindent 4 }}
+data:
+{{- (.Files.Glob "public/**").AsConfig | indent 2 }}
+{{- end }}

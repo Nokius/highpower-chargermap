@@ -1,0 +1,29 @@
+{{- if .Values.api.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "charge-map.fullname" . }}-api
+  labels:
+    {{- include "charge-map.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.api.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "charge-map.fullname" . }}-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "charge-map.fullname" . }}-api
+    spec:
+      containers:
+        - name: api
+          image: "{{ .Values.api.image.repository }}:{{ .Values.api.image.tag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: 8080
+          env:
+            - name: REDIS_URL
+              value: "redis://{{ include \"charge-map.fullname\" . }}-redis:6379"
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}
+{{- end }}

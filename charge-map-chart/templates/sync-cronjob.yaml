@@ -1,0 +1,33 @@
+{{- if .Values.sync.enabled }}
+{{- range $idx, $country := .Values.sync.countries }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "charge-map.fullname" $ }}-sync-{{ lower $country }}
+  labels:
+    {{- include "charge-map.labels" $ | nindent 4 }}
+spec:
+  schedule: "{{ $.Values.sync.schedule }}"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            job-name: {{ include "charge-map.fullname" $ }}-sync-{{ lower $country }}
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: sync
+              image: "{{ $.Values.sync.image.repository }}:{{ $.Values.sync.image.tag }}"
+              imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
+              command: ["/run-sync.sh"]
+              env:
+                - name: COUNTRY
+                  value: "{{ $country }}"
+                - name: REDIS_URL
+                  value: "redis://{{ include \"charge-map.fullname\" $ }}-redis:6379"
+              resources:
+                {{- toYaml $.Values.sync.resources | nindent 16 }}
+{{- end }}
+{{- end }}
