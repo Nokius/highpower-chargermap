@@ -102,6 +102,20 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
   const retainedOut = {};
   const stats = {};
 
+  // Helper to normalise CPO names: case‑insensitive, strip trailing country/region tokens.
+  const normalizeCPO = (cpo) => {
+    if (!cpo) return cpo;
+    // Lower‑case the whole string and strip any trailing country/region token.
+    let parts = cpo.toLowerCase().split(/\s+/);
+    const possibleCountry = parts[parts.length - 1].toUpperCase();
+    if (Object.keys(OWNERSHIP).includes(possibleCountry)) {
+      // Drop the last token if it matches a known ISO‑2 country code.
+      parts = parts.slice(0, -1);
+    }
+    // Return the first word (brand) – this collapses "Allego FR" and "Allego".
+    return parts[0];
+  };
+
   for (const [name, provider] of Object.entries(PROVIDERS)) {
     const prev = retained[name] || {};
     try {
@@ -115,7 +129,13 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
       // Filter immediately (not after all providers ran): a provider's raw
       // list (NL ~90k, FR ~54k) must not stay resident while the next one
       // downloads — the peak is one raw list, not their sum.
-      const good = mine.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c));
+      const good = mine
+        .filter((c) => c.max_kw >= MIN_KW && isDCCapable(c))
+        .map((c) => {
+          // Normalise the CPO field so identical operators from different feeds map to one.
+          c.cpo = normalizeCPO(c.cpo);
+          return c;
+        });
       stats[name] = { ...stats[name], kept: good.length };
       stats.dcOnly = stats.dcOnly || { before: 0, after: 0, minKw: MIN_KW };
       stats.dcOnly.before += mine.length;
@@ -127,7 +147,12 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
       console.error(`provider ${name} failed: ${err.message}`);
       stats[name] = { error: err.message };
       const allowed = new Set(provider.countries);
-      const mine = prevChargers.filter((c) => c.provider === name && allowed.has(c.country));
+      const mine = prevChargers
+        .filter((c) => c.provider === name && allowed.has(c.country))
+        .map((c) => {
+          c.cpo = normalizeCPO(c.cpo);
+          return c;
+        });
       if (mine.length) {
         chargers.push(...mine);
         stats[name] = { stale: mine.length, error: err.message };
