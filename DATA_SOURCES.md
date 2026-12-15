@@ -1,42 +1,84 @@
-# Data-source subtasks (M2 alternative path)
+# Data sources
 
-Context: chargecloud OAuth key not obtainable after account creation (no
-developer onboarding). This doc tracks alternative sources for the
-≥500 kW charger set. Each item is verified with real probes (2026-12-15).
+Goal: live ≥350 kW chargers across Europe with CPO + power + availability,
+fetched **once a day**, in a container. Threshold: **350 kW** (the real
+European high-power tier — Fastned, IONITY, JOYA, AVIA); the UI slider goes
+up to 1000 kW for the strict subset and down to 0 to explore sparse areas.
 
-## Verified findings
+## Architecture
 
-| Source | Status | Notes |
-|---|---|---|
-| chargecloud Core API | ✗ blocked | Needs API key created in chargecloud OS; not granted to our account |
-| chargecloud OCPI (app.chargecloud.de) | ⚠️ partial | No auth, but per-EVSE only; location list variants (near/search/count) all fail/timeout — cannot enumerate |
-| **Open Charge Map (OCM)** | ✓ best candidate | API v3/v4, free self-service API key (register at openchargemap.org). One feed covers EU incl. IONITY, Electra, Tesla, CPO, kW **and availability** |
-| Tesla (tesla.com/superchargers JSON) | ⚠️ maybe | 403 from this server (Akamai); browser/residential network may work. No live availability |
-| IONITY | ✗ public API | Site is client-rendered; api.ionity.eu 403; no public dev program found |
-| Electra | ✗ public API | SPA site, no public API found |
-| Hubject | ✗ unreachable | API host did not resolve from this network |
+Provider layer with **one owner per country** — no two providers may serve
+the same country, so duplicates are structurally impossible:
 
-## Subtasks
+```
+merge.js  (ownership + de-dup backstop + per-provider fallback)
+ ├─ swiss-ocpi     CH   ich-tanke-strom.ch (BFE) OCPI + live status
+ ├─ finland-afir   FI   Digitraffic AFIR national access point
+ ├─ ndw-ocpi       NL   opendata.ndw.nu (Rijkswaterstaat) OCPI snapshot
+ ├─ be-roadio      BE   transportdata.be (Belgian NAP) OCPI snapshot
+ └─ ie-tii         IE   TII national OCPI service (data.gov.ie)
+```
 
-- [ ] **ST1 — Register OCM API key** (user): free account at
-  openchargemap.org → API key. No support ticket, self-service.
-- [ ] **ST2 — Integrate OCM as primary data source**:
-  - [ ] ST2a `app/ocm.js`: `GET https://api.openchargemap.io/v4/pocs`
-        (key in `x-api-key` header), DACH bbox filter
-  - [ ] Map OCM fields → charger model: `NetworkName` → cpo, `PowerkW` →
-        max_kw, availability fields → status, `AddressInfo`/geo
-  - [ ] Server: OCM primary, chargecloud Core API stays as secondary
-        (auto-enables when CHARGECLOUD_* env vars appear)
-- [ ] **ST3 — Verify coverage**: count of ≥500 kW points per CPO in DACH
-  from OCM (IONITY, Tesla, Electra, …) — confirms the map won't be empty
-- [ ] **ST4 — IONITY/Electra live status**: optional. OCM already carries
-  availability for many of them; only dig into their app-internal APIs if
-  OCM availability proves stale. (Descope if not needed.)
-- [ ] **ST5 — Tesla JSON (bonus)**: try `all_superchargers_v3.json` from a
-  residential network; if it works, merge Tesla-only data with OCM.
-  Drop if it stays 403.
-- [ ] **ST6 — Docs**: README source section → OCM primary + attribution
+`OWNERSHIP` in `app/merge.js` maps each country to its owner provider; the
+merge drops any point a non-owner emits in an owned country. A provider that
+fails re-serves its country from the last merged cache (a failed feed never
+blanks a country). Sources are URL-overridable via env vars
+(`SWISS_OCPI_BASE_URL`, `FI_AFIR_BASE_URL`, `NL_NDW_BASE_URL`,
+`BE_ROADIO_URLS`, `IE_TII_URL`) for mirrors/tests.
 
-## Decision point for user
-1. Register the free OCM API key (ST1) → I implement ST2/ST3/ST6
-2. Or keep waiting on chargecloud / pick another CPO with a dev program
+Key policy: **no API keys anywhere in the running app**. Countries that need
+a free key (AT, DK, DE) are tracked in `API_KEYS.md`.
+
+## Country status
+
+| Country | Status | Source | Endpoint(s) | Verified |
+|---|---|---|---|---|
+| 🇨🇭 CH | ✅ live | ich-tanke-strom.ch (BFE/swisstopo) | `…/ocpi/locations?limit=1000` (Link next), `…/ocpi/status?date_from=…` | 2026-12-15: 2,548 markers, 65 ≥350 kW, max 400 kW, live status |
+| 🇫🇮 FI | ✅ live | AFIR NAP — Digitraffic | `https://afir.digitraffic.fi/api/charging-network/v1/locations?limit=500&cursor=…` (GeoJSON) + `/locations/statuses/all` (full snapshot; **ignores limit**) | 2026-12-15: 4,984 locations / 26,944 statuses, 1,480 ≥350 kW, max 1200 kW. (An earlier "segfault" was transient machine memory pressure; full pipeline verified stable, ~210 MB RSS.) |
+| 🇳🇱 NL | ✅ live | opendata.ndw.nu (NDW/Rijkswaterstaat) | `https://opendata.ndw.nu/charging_point_locations_ocpi.json.gz` — one gzip file, OCPI array, status per EVSE | 2026-12-15: 90,759 locations / 229k EVSEs, 208 ≥350 kW (Fastned 59, E-Flux 46, IONITY 21, …). Note: snake_case `max_electric_power`; ~14/229k values corrupt (guarded at 3000 kW) |
+| 🇧🇪 BE | ✅ live | transportdata.be → road.io | `https://roaming.road.io/files/9ef09c78-…/locations.json` (OCPI-style, status per EVSE) | 2026-12-15: 545 KB, live statuses (the other listed feeds — eco-movement DATEX — need auth; road.io is the public one) |
+| 🇮🇪 IE | ✅ live | TII OCPI service (data.gov.ie) | `https://dxp.tii.ie/ocpi/static` — OCPI CPO profile, one GET | 2026-12-15: 13 CPOs / 1,472 locations / 192 connectors ≥350 kW (max 500). Static profile → no live status (`unknown` in UI) |
+| 🇩🇪 DE | 🟡 found | BNA Ladesäulenregister via NAP marketplace (mobilithek.info) | catalog: `POST /mdp-api/mdp-msa-metadata/v2/offers/search` (public, 144 charging offers, incl. BNA register + per-CPO AFIR feeds). Final distribution endpoint to be pulled from the offer detail | key possibly needed (`API_KEYS.md`) |
+| 🇫🇷 FR | 🟡 found | Base nationale des IRVE (transport.data.gouv.fr) | static ~131 MB CSV (resource 84013: `nom_operateur`, `puissance_nominale`, `prise_type_combo_ccs`…) + dynamic ~1.8 MB CSV (resource 84098: `id_pdc_itinerance`, `etat_pdc`, `occupation_pdc`) | columns confirmed; download+parse to implement |
+| 🇵🇱 PL | 🟡 found | UDT EIPA register (eipa.udt.gov.pl, SPA) | `/ajax/point_stats`, `/ajax/charging_stats`, `/ajax/nearest/…` discovered in the app bundle; base = `statistics.udt.gov.pl/s3/` | endpoints to probe |
+| 🇱🇹 LT | 🟡 found | NAP "Nacionālā piekļuves punkta datu kopas" (data.gov.lt CKAN → transportdata.gov.lv) | EV card: `transportdata.gov.lv/lv/card/978835ee-f55b-481c-9791-ba0395d3619a` ("Elektroauto uzlādes infrastruktūra"); backend `transportdata.gov.lv/sc-backend` (SPA) | dataset located; data endpoint to resolve |
+| 🇨🇾 CY | 🟡 found | data.gov.cy dataset 1081 | `https://www.data.gov.cy/sites/default/files/e-Charging%20Locations_0.csv` (cols: `Locatrion_Code, Municipality, Name, Address, Hours, Tel_No, No_of_Connectors, Latitude, Longitude` — **no power column**) | CSV verified; low value (no kW) — implement as fallback only |
+| 🇦🇹 AT | 🟡 key | E-Control Ladestellenverzeichnis (via mobilitydata.gv.at) | `https://api.e-control.at/charge/1.0/` — free API key required (register: admin.ladestellen.at) | 401 verified; see `API_KEYS.md` |
+| 🇩🇰 DK | ❌ blocked | NAP "data exchanger" (dataudveksler.app.vd.dk) | API bases found in `env.js` (businessservice/distribution); all endpoints 401 anonymously | SSO token needed; see `API_KEYS.md` |
+| 🇭🇺 HU | ❌ empty | napportal.kozut.hu (Angular, config in `assets/app-config.json`) | `https://napportal.kozut.hu/napp-portal-proxy/api/Map/GetFillingStations` — works but returns `[]` (likely geo-fenced/behind the map's own params) | revisit later |
+| 🇬🇷 GR | ❌ none | data.nap.gov.gr (CKAN) | no EV register present — only road weather/toll/MSS datasets | check the Hellenic Electricity / EVSE operators later |
+| 🇮🇹 IT | ❌ blocked | piattaformaunicanazionale.it (GSE PUN, React) | `/chargers` is the SPA route; data API not exposed to anonymous clients | revisit: look for the PUN data portal (open data) |
+| 🇸🇮 SI | ❌ none | nap.si (NAP, Realis CMS) | e-mobility section is informational; no public data endpoint found | check their data portal later |
+| 🇪🇸 ES | ⚪ open | datos.gob.es catalog (MITECO CKAN behind it) | dataset 6ee8d46f-… / resource 8b73c0ea-… — MITECO host unreachable from this network | retry from another network |
+| 🇵🇹 🇨🇿 🇸🇰 🇭🇷 🇷🇴 🇧🇬 🇸🇪 🇲🇹 | ⚪ open | — | not started | AFIR NAPs all exist; same pattern (CKAN/OCPI/DATEX II) expected |
+
+## Decision log
+- 2026-12-15: threshold 500 → **350 kW** default; slider 0–1000, client-side.
+- 2026-12-15: Swiss ich-tanke-strom.ch OCPI adopted for CH (official, keyless,
+  live status); status strategy = retained last-known map + recent deltas.
+- 2026-12-15: chargecloud **removed** — OAuth key not obtainable after
+  account creation, and the national registers now cover its value (DE/AT
+  would come from the official registers / OCM instead).
+- 2026-12-15: Finland AFIR verified (the "segfault" was transient memory
+  pressure; stable in the full pipeline). `/statuses/all` returns the full
+  snapshot in one page — treat as snapshot, not paginated.
+- 2026-12-15: NL/BE/IE wired in from verified keyless feeds (NDW gzip file,
+  road.io via transportdata.be, TII OCPI). NDW connectors are snake_case and
+  contain a few corrupt power values (>3 MW) — guarded.
+- 2026-12-15: cache stores each charger exactly once (per-provider `retained`
+  keeps only cross-refresh state, e.g. the Swiss status map); NL parse spikes
+  RSS to ~1.6 GB transiently → set `NODE_OPTIONS=--max-old-space-size=4096`
+  in the container for headroom.
+- 2026-12-15: per-country source attribution page added to the UI
+  (`/sources.html`) + `source` shown in every popup.
+
+## Open
+- [ ] DE: pull the BNA register distribution endpoint from the mobilithek
+      offer detail (or get the free key — `API_KEYS.md`).
+- [ ] AT/DK: wire providers once the free keys arrive (`API_KEYS.md`).
+- [ ] FR: implement the two-CSV join (static 84013 × dynamic 84098 on
+      `id_pdc_itinerance`).
+- [ ] PL: probe `eipa.udt.gov.pl` ajax endpoints.
+- [ ] LT: resolve the transportdata.gov.lv data endpoint behind the SPA.
+- [ ] Remaining countries (PT, CZ, SK, HR, RO, BG, SE, MT): follow the
+      AFIR-NAP pattern (CKAN / OCPI / DATEX II).

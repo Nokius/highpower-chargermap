@@ -2,8 +2,8 @@
 // Fetches /api/chargers, renders Leaflet markers with popups,
 // and wires the CPO checkboxes + min-kW slider.
 
-const DACH_CENTER = [49.5, 10.0];
-const DACH_ZOOM = 6;
+const EU_CENTER = [50.5, 12.0];
+const EU_ZOOM = 4;
 
 const statusLabels = {
   available: "available",
@@ -21,7 +21,7 @@ const statusLabels = {
 };
 
 /** @type {import('leaflet').Map} */
-const map = L.map("map").setView(DACH_CENTER, DACH_ZOOM);
+const map = L.map("map").setView(EU_CENTER, EU_ZOOM);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
   attribution:
@@ -47,6 +47,10 @@ async function load() {
   if (!chargersRes.ok) throw new Error(`GET /api/chargers -> ${chargersRes.status}`);
   allChargers = await chargersRes.json();
   for (const c of allChargers) addMarker(c);
+  if (allChargers.length) {
+    const bounds = L.latLngBounds(allChargers.map((c) => [c.lat, c.lon]));
+    map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
+  }
   buildCpoFilter();
   applyFilters();
   if (statusRes) setStatusBadge(await statusRes.json().catch(() => null));
@@ -130,6 +134,7 @@ function popupHtml(c) {
       <div class="popup-kw">${kw}${conn}</div>
       <div class="popup-status ${statusClass}">${status}</div>
       <div class="popup-addr">${escapeHtml([c.address, c.postal_code, c.city, c.country].filter(Boolean).join(", "))}</div>
+      ${c.source && !c.is_sample ? `<div class="popup-src">source: ${escapeHtml(c.source)}</div>` : ""}
     </div>`;
 }
 

@@ -1,64 +1,30 @@
 # ChargeMap
 
-Map of **high-power EV chargers (≥500 kW)** in Europe — DACH first — on an
-open-source map (Leaflet + OSM tiles), with data from **chargecloud.de**.
+Map of **high-power EV chargers (default view ≥350 kW)** in Europe on an
+open-source map (Leaflet + OSM tiles), built entirely from **national
+open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE,
+IE. More countries are wired in as their national access points are verified
+(see `DATA_SOURCES.md`).
 
-Status: **M1** — working skeleton with a sample marker. Live charger data
-lands in M2 (see `PLAN.md`).
+## Features
+- Map of charging points with popup: name, CPO, max kW, availability, source
+- Filter by CPO (checkboxes) and minimum power (slider, 0–1000 kW)
+- Data cached for 24 h (one fetch per day per source)
+- Live availability where the source provides it (CH, FI, NL, BE); IE shows
+  registered locations (OCPI static profile)
+- Footer badge: live / cached (with timestamp) / sample
 
-## Features (target)
-- Map of ≥500 kW charging points with popup: name, CPO, max kW, availability
-- Filter by CPO (checkboxes) and minimum power (slider)
-- Data cached for 24 h (one fetch per day)
-- Statuses from chargecloud OCPP data (Available / Charging / Faulted / …)
+Every source is **keyless open data** published by the national access points
+mandated under the EU AFIR regulation (or the national e-mobility platforms
+where those exist). The full per-country list, verified endpoints and what
+is still missing lives in [`DATA_SOURCES.md`](DATA_SOURCES.md); the in-app
+**Data sources** page (linked from the header) shows the same to end users.
 
-## Data source: chargecloud Core API
-
-[chargecloud.dev/api/core-api](https://chargecloud.dev/api/core-api) — OAuth 2.0
-bearer tokens, no public keyless access:
-
-1. Create an **API key** in the chargecloud OS (admin console; the key has a
-   *public key* and a *private key* — see the chargecloud Help Center linked in
-   the docs). This is the step you need to do for the demo tenant.
-2. The app then does the rest automatically:
-
-```http
-POST {base}/api/v1/oauth/token        # public key + private key + tenant → JWT
-GET  {base}/api/v1/assets/locations   # sites: geo, CPO, address
-GET  {base}/api/v1/assets/chargepoints# per-point status (OCPP)
-GET  {base}/api/v1/assets/plugs       # max_power per point (kW)
-```
-
-All list endpoints are paginated (limit 25, `page`); the server follows pages
-until a short page comes back. Servers: `https://demo.chargecloud.de`
-(sandbox) and `https://api.chargecloud.dev` (production). Both are up
-(health endpoint returns 200).
-
-### Configuration (env)
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `CHARGECLOUD_BASE_URL` | `https://demo.chargecloud.de` | sandbox vs production |
-| `CHARGECLOUD_TENANT` | — | your tenant id |
-| `CHARGECLOUD_API_KEY_PUBLIC` | — | public key (OAuth username) |
-| `CHARGECLOUD_API_KEY_PRIVATE` | — | private key (OAuth password) |
-| `CHARGECLOUD_CONTEXT` | `apikey` | `apikey` or `user` |
-| `COUNTRIES` | `DE,AT,CH` | country filter (extend later, e.g. `DE,AT,CH,FR,ES,IT,PL,NL,LU`) |
-| `CACHE_TTL_MS` | `86400000` | 24 h cache |
-
-The **≥500 kW threshold is a UI concern** (slider, default 500 kW, range
-50–1000), not a data filter: the API serves every charger of the tenant and
-the map lets you slide down if there's nothing high-power — useful on the
-demo tenant. Locations without plug data appear as “power unknown” and are
-always shown.
-
-Without the three `CHARGECLOUD_*` credentials the app runs in **sample mode**
-(marker on the map, clearly labelled) — handy for UI development. If a sync
-fails, the last good cache is served (with a warning in the logs).
-
-The token is cached until ~60 s before expiry and refreshed transparently;
-the charger dataset is re-fetched at most once per `CACHE_TTL_MS` (env var,
-24 h default) and persisted to `data/cache.json`.
+The combined set is re-fetched at most once per `CACHE_TTL_MS` (env var,
+24 h default) and persisted to `data/cache.json`. If a fetch fails, the last
+good cache is served (with a warning in the logs and the UI badge). If there
+is no cache yet and no live data, the app serves clearly-labelled sample
+markers so the UI is always usable.
 
 ## Run with Docker
 CI (`.github/workflows/build-image.yml`) builds a container image on every
@@ -95,21 +61,30 @@ node app/server.js   # PORT env var, default 8080
 
 ## Layout
 ```
-app/server.js      Node.js server: static files + /api/chargers (24 h cache)
-app/chargecloud.js chargecloud Core API client (OAuth token + paginated lists)
-app/sync.js        env config → charger model (≥500 kW, DACH)
-public/            Frontend: index.html, js/app.js (Leaflet), css/style.css
-Dockerfile         node:22-alpine, no npm dependencies
+app/server.js         Node.js server: static files + /api/chargers (24 h cache)
+app/merge.js          provider registry, per-country ownership, dedupe, merge
+app/providers/        one module per national source, each: load() -> {chargers}
+  swiss-ocpi.js      CH  ich-tanke-strom.ch (BFE) OCPI, live status
+  finland-afir.js    FI  Digitraffic AFIR national access point
+  ndw-ocpi.js        NL  opendata.ndw.nu (Rijkswaterstaat) OCPI snapshot
+  be-roadio.js       BE  transportdata.be (Belgian NAP) OCPI snapshot
+  ie-tii.js          IE  TII national OCPI service (data.gov.ie)
+public/               Frontend: index.html, js/app.js (Leaflet), css/
+Dockerfile            node:22-alpine, no npm dependencies
 docker-compose.yml
-PLAN.md            Milestones + data-source research
+DATA_SOURCES.md       every source, verified endpoints, and what's still missing
+PLAN.md               Milestones + data-source research
 ```
 
 ## Data source
-chargecloud Core API (https://chargecloud.dev/api/core-api): OAuth 2.0 bearer
-token from an API key created in the chargecloud OS. Requires `CHARGECLOUD_*`
-env vars (see above); falls back to sample data until then.
+National open-data registers, one owner provider per country (no duplicates).
+Each provider fetches its source once a day; see [`DATA_SOURCES.md`](DATA_SOURCES.md)
+for the current per-country status. Sources are overridable via env vars
+(`NL_NDW_BASE_URL`, `BE_ROADIO_URLS`, `IE_TII_URL`, `FI_AFIR_BASE_URL`,
+`SWISS_OCPI_BASE_URL`) for mirrors or tests.
 
 ## Attribution & license
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
-- Charger data © chargecloud.de (displayed with attribution in the UI)
+- Charger data © the respective national data owners (see DATA_SOURCES.md);
+  each marker shows its source in the popup
 - This software: MIT (see `LICENSE`, `DISCLAIMER.md`)

@@ -7,10 +7,11 @@ services:
       - "8080:8080"
     restart: unless-stopped
     environment:
-      # chargecloud credentials — set these to switch from sample to live data
-      CHARGECLOUD_BASE_URL: https://demo.chargecloud.de   # prod: https://api.chargecloud.dev
-      CHARGECLOUD_TENANT: ""
-      CHARGECLOUD_API_KEY_PUBLIC: ""
-      CHARGECLOUD_API_KEY_PRIVATE: ""
-      CHARGECLOUD_CONTEXT: apikey
-      COUNTRIES: "DE,AT,CH"
+      COUNTRIES: "CH,FI,NL,BE,IE" # informational; ownership is per provider
+      # Optional: point a provider at a mirror / different feed
+      # NL_NDW_BASE_URL: https://opendata.ndw.nu/charging_point_locations_ocpi.json.gz
+      # BE_ROADIO_URLS:  https://roaming.road.io/files/…/locations.json
+      # IE_TII_URL:      https://dxp.tii.ie/ocpi/static
+      # FI_AFIR_BASE_URL: https://afir.digitraffic.fi/api/charging-network/v1
+    volumes:
+      - ./data:/app/data # keep the cache across container rebuilds

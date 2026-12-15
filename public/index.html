@@ -7,11 +7,13 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/sources.css" />
 </head>
 <body>
   <div id="app">
     <header>
-      <h1>ChargeMap <span class="sub">high-power chargers (≥500 kW) in DACH</span></h1>
+      <h1>ChargeMap <span class="sub">high-power EV chargers in Europe</span></h1>
+      <a class="src-link" href="/sources.html">Data sources</a>
       <span id="meta" class="meta"></span>
     </header>
     <div id="main">
@@ -23,12 +25,12 @@
           </div>
         </section>
         <section>
-          <h2>Min. power: <span id="kw-value">500</span> kW</h2>
-          <input type="range" id="kw-slider" min="0" max="1000" value="500" step="50" />
+          <h2>Min. power: <span id="kw-value">350</span> kW</h2>
+          <input type="range" id="kw-slider" min="0" max="1000" value="350" step="50" />
         </section>
         <footer>
           <span id="mode-badge" class="badge">loading…</span>
-          <span class="attribution">Charger data: chargecloud.de · Map: © OpenStreetMap contributors</span>
+          <span class="attribution">National open-data registers · Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>
         </footer>
       </aside>
       <div id="map"></div>

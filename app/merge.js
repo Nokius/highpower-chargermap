@@ -1,0 +1,105 @@
+/**
+ * Provider merge layer: combines per-country data sources into one charger
+ * list with a single owner per country (no duplicate data for a country).
+ *
+ * Ownership:
+ *   CH -> swiss-ocpi    (ich-tanke-strom.ch, official BFE/swisstopo platform)
+ *   FI -> finland-afir  (Digitraffic AFIR national access point)
+ *   NL -> ndw-ocpi      (opendata.ndw.nu, Rijkswaterstaat)
+ *   BE -> be-roadio     (transportdata.be, Belgian NAP)
+ *   IE -> ie-tii        (TII national OCPI service, data.gov.ie)
+ *   DE, AT -> none yet (see API_KEYS.md — E-Control key / OCM fallback)
+ *
+ * Rules:
+ *  - a provider may only contribute points in the countries it owns;
+ *  - points outside a provider's owned countries are dropped;
+ *  - duplicate detection is a backstop: if two sources did ever yield the
+ *    same (country, lat, lon), the owner's copy wins;
+ *  - a provider failure must not blank a country: the server keeps the
+ *    merged list and re-serves it ("stale-cache"); providers that need
+ *    cross-refresh state (e.g. the Swiss status map) keep it in `retained`.
+ *  - the cache file therefore holds each charger exactly once.
+ */
+
+import { load as loadSwiss } from "./providers/swiss-ocpi.js";
+import { load as loadFinland } from "./providers/finland-afir.js";
+import { load as loadNetherlands } from "./providers/ndw-ocpi.js";
+import { load as loadBelgium } from "./providers/be-roadio.js";
+import { load as loadIreland } from "./providers/ie-tii.js";
+
+const OWNERSHIP = {
+  CH: "swiss-ocpi",
+  FI: "finland-afir",
+  NL: "ndw-ocpi",
+  BE: "be-roadio",
+  IE: "ie-tii",
+  // DE: needs the BNA/E-Control-adjacent feed (see DATA_SOURCES.md)
+  // AT: "at-econtrol" — official E-Control register, free API key required
+};
+
+const PROVIDERS = {
+  "swiss-ocpi": { load: loadSwiss, countries: ["CH"] },
+  "finland-afir": { load: loadFinland, countries: ["FI"] },
+  "ndw-ocpi": { load: loadNetherlands, countries: ["NL"] },
+  "be-roadio": { load: loadBelgium, countries: ["BE"] },
+  "ie-tii": { load: loadIreland, countries: ["IE"] },
+};
+
+export function providerNames() {
+  return Object.keys(PROVIDERS);
+}
+
+/**
+ * @param {Object} opts
+ * @param {Object} opts.retained  retained state from previous refresh:
+ *   { "<provider>": { retained: {...} }, ... }
+ * @param {Array} [opts.prevChargers] last merged charger list, used so a
+ *   provider that fails this round still re-serves its country's chargers
+ * @returns {Promise<{chargers: Array, retained: Object, stats: Object}>}
+ */
+export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
+  const chargers = [];
+  const retainedOut = {};
+  const stats = {};
+
+  for (const [name, provider] of Object.entries(PROVIDERS)) {
+    const prev = retained[name] || {};
+    try {
+      const result = await provider.load({ retained: prev.retained || {} });
+      const allowed = new Set(provider.countries);
+      const mine = result.chargers.filter((c) => allowed.has(c.country));
+      chargers.push(...mine);
+      stats[name] = { fetched: result.chargers.length, kept: mine.length };
+      // Only cross-refresh state (e.g. status maps) is retained; the charger
+      // list itself lives once, in the server's merged cache.
+      retainedOut[name] = { retained: result.retained || {} };
+    } catch (err) {
+      // A provider failure must not blank its country: re-serve the last
+      // good copy of that country's chargers (from the merged list).
+      console.error(`provider ${name} failed: ${err.message}`);
+      stats[name] = { error: err.message };
+      const allowed = new Set(provider.countries);
+      const mine = prevChargers.filter((c) => c.provider === name && allowed.has(c.country));
+      if (mine.length) {
+        chargers.push(...mine);
+        stats[name] = { stale: mine.length, error: err.message };
+      }
+      if (prev.retained) retainedOut[name] = { retained: prev.retained };
+    }
+  }
+
+  // Ownership backstop: in each owned country only the owner's points survive.
+  const byOwner = new Map(); // dedupeKey -> charger
+  for (const c of chargers) {
+    const owner = OWNERSHIP[c.country];
+    if (owner && c.provider !== owner) continue; // foreign point in owned country -> drop
+    const key = `${c.country}|${c.lat.toFixed(4)}|${c.lon.toFixed(4)}`; // ~11 m
+    if (!byOwner.has(key) || byOwner.get(key).provider !== owner) byOwner.set(key, c);
+  }
+
+  return {
+    chargers: [...byOwner.values()].sort((a, b) => b.max_kw - a.max_kw),
+    retained: retainedOut,
+    stats,
+  };
+}

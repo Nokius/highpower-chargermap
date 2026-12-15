@@ -1,0 +1,88 @@
+.sources {
+  padding: 24px 32px;
+  overflow-y: auto;
+  max-width: 1000px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.sources .lead {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.sources h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 28px 0 10px;
+}
+
+.sources table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.sources th,
+.sources td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.sources th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.sources td:first-child {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.sources a {
+  color: #74c0fc;
+  text-decoration: none;
+}
+
+.sources a:hover {
+  text-decoration: underline;
+}
+
+.sources .tech {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.sources .hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 0 8px;
+}
+
+.src-link {
+  color: #74c0fc;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.src-link:hover {
+  text-decoration: underline;
+}
+
+/* source line inside marker popups */
+.popup-src {
+  font-size: 10px;
+  color: #999;
+  margin-top: 6px;
+}

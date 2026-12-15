@@ -1,34 +1,33 @@
 /**
- * ChargeMap server: serves the static frontend and a /api/chargers endpoint.
+ * ChargeMap server: serves the static frontend and /api/chargers + /api/status.
  *
- * Data modes:
- *  - configured (CHARGECLOUD_TENANT + API keys set): fetches chargecloud
- *    Core API data for the configured countries, caches in memory + on
- *    disk (data/cache.json) with a 24 h TTL. All chargers are served;
- *    the kW threshold is a UI concern (slider, default 500) so the map
- *    stays explorable when a tenant has few/no high-power chargers.
- *  - otherwise: falls back to sample data (is_sample: true) so the UI
- *    works without credentials.
+ * Data: provider architecture (app/merge.js). Each country has exactly one
+ * owner provider so no two providers duplicate a country. Active providers:
+ *   - swiss-ocpi    CH  ich-tanke-strom.ch (BFE/swisstopo)
+ *   - finland-afir  FI  Digitraffic AFIR national access point
+ *   - ndw-ocpi      NL  opendata.ndw.nu (Rijkswaterstaat/NDW)
+ *   - be-roadio     BE  transportdata.be (Belgian NAP)
+ *   - ie-tii        IE  TII national OCPI service (data.gov.ie)
+ *
+ * The combined set is cached in memory + on disk (data/cache.json) with a
+ * 24 h TTL. Without any live data (and no cache yet) it falls back to
+ * sample markers so the UI is always usable.
  *
  * Env:
- *   PORT                         default 8080
- *   CHARGECLOUD_BASE_URL         https://demo.chargecloud.de (default) | https://api.chargecloud.dev
- *   CHARGECLOUD_TENANT           your tenant id
- *   CHARGECLOUD_API_KEY_PUBLIC   public key (OAuth username)
- *   CHARGECLOUD_API_KEY_PRIVATE  private key (OAuth password)
- *   CHARGECLOUD_CONTEXT          apikey (default) | user
- *   COUNTRIES                    default DE,AT,CH
- *   CACHE_TTL_MS                 default 24 h
+ *   PORT            default 8080
+ *   CACHE_TTL_MS    default 24 h
+ *   COUNTRIES       informational; per-provider ownership in merge.js is
+ *                   authoritative
+ *   NL_NDW_BASE_URL / BE_ROADIO_URLS / IE_TII_URL / FI_AFIR_BASE_URL
+ *                   override a provider's source URL (tests / mirrors)
  */
 import http from "node:http";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { existsSync } from "node:fs";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { makeClientFromEnv, isConfigured, buildChargers } from "./sync.js";
+import { mergeAll, providerNames } from "./merge.js";
 
 const PORT = Number(process.env.PORT || 8080);
-const COUNTRIES = (process.env.COUNTRIES || "DE,AT,CH").split(",").map((s) => s.trim()).filter(Boolean);
 const CACHE_TTL_MS = Number(process.env.CACHE_TTL_MS || 24 * 3600 * 1000);
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -47,13 +46,12 @@ const MIME = {
   ".map": "application/json",
 };
 
-// Sample data for unconfigured/demo mode (keeps the UI alive without
-// credentials; varied powers so the slider + CPO filter are testable).
+// Fallback so the UI works before any provider has delivered data.
 const SAMPLE_CHARGERS = [
   {
     id: "sample-1",
     name: "Sample HPC — Autobahn Rasthof",
-    cpo: "Sample CPO A",
+    cpo: "Sample CPO",
     address: "A2, Rasthof",
     postal_code: "53474",
     city: "Bad Neuenahr",
@@ -64,56 +62,27 @@ const SAMPLE_CHARGERS = [
     status: "available",
     connectors: ["ccs2"],
     is_sample: true,
-    source: "sample",
-  },
-  {
-    id: "sample-2",
-    name: "Sample 350 — Shopping Center",
-    cpo: "Sample CPO B",
-    address: "Messeplatz",
-    postal_code: "10557",
-    city: "Berlin",
-    country: "DE",
-    lat: 52.5139,
-    lon: 13.4144,
-    max_kw: 350,
-    status: "charging",
-    connectors: ["ccs2"],
-    is_sample: true,
-    source: "sample",
-  },
-  {
-    id: "sample-3",
-    name: "Sample 150 — City Garage",
-    cpo: "Sample CPO A",
-    address: "Ringstrasse",
-    postal_code: "1010",
-    city: "Wien",
-    country: "AT",
-    lat: 48.2082,
-    lon: 16.3738,
-    max_kw: 150,
-    status: "faulted",
-    connectors: ["ccs2", "chademo"],
-    is_sample: true,
+    provider: "sample",
     source: "sample",
   },
 ];
 
-const cache = {
+const state = {
   fetchedAt: 0,
-  data: null,
+  chargers: null, // last good charger list
+  retained: {}, // per-provider retained state (e.g. Swiss status map)
   error: null,
+  stats: {},
 };
 
 async function loadCacheFile() {
   try {
     const raw = await readFile(CACHE_FILE, "utf8");
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed.data)) {
-      cache.fetchedAt = parsed.fetchedAt || 0;
-      cache.data = parsed.data;
-      cache.error = null;
+    if (Array.isArray(parsed.chargers)) {
+      state.fetchedAt = parsed.fetchedAt || 0;
+      state.chargers = parsed.chargers;
+      state.retained = parsed.retained || {};
     }
   } catch {
     /* no cache yet */
@@ -121,41 +90,39 @@ async function loadCacheFile() {
 }
 
 async function saveCacheFile() {
-  if (!cache.data) return;
+  if (!state.chargers) return;
   await mkdir(DATA_DIR, { recursive: true });
-  await writeFile(CACHE_FILE, JSON.stringify({ fetchedAt: cache.fetchedAt, data: cache.data }));
-}
-
-async function fetchAll(client) {
-  const [locations, chargepoints, plugs] = await Promise.all([
-    client.listAll("/api/v1/assets/locations"),
-    client.listAll("/api/v1/assets/chargepoints"),
-    client.listAll("/api/v1/assets/plugs"),
-  ]);
-  return { locations, chargepoints, plugs };
+  await writeFile(
+    CACHE_FILE,
+    JSON.stringify({ fetchedAt: state.fetchedAt, chargers: state.chargers, retained: state.retained }),
+  );
 }
 
 async function refresh(force = false) {
-  if (!isConfigured()) {
-    return { chargers: SAMPLE_CHARGERS, mode: "sample" };
+  if (!force && state.chargers && Date.now() - state.fetchedAt < CACHE_TTL_MS) {
+    return { chargers: state.chargers, mode: "cache" };
   }
-  if (!force && cache.data && Date.now() - cache.fetchedAt < CACHE_TTL_MS) {
-    return { chargers: cache.data, mode: "cache" };
-  }
-  const client = makeClientFromEnv();
+
   try {
-    const raw = await fetchAll(client);
-    const chargers = buildChargers(raw, { countries: COUNTRIES });
-    cache.fetchedAt = Date.now();
-    cache.data = chargers;
-    cache.error = null;
-    await saveCacheFile().catch(() => {});
-    console.log(`synced ${chargers.length} high-power chargers (${raw.chargepoints.length} chargepoints)`);
-    return { chargers, mode: "live" };
+    const result = await mergeAll({ retained: state.retained, prevChargers: state.chargers || [] });
+    if (result.chargers.length) {
+      state.chargers = result.chargers;
+      state.retained = result.retained;
+      state.fetchedAt = Date.now();
+      state.error = null;
+      state.stats = result.stats;
+      await saveCacheFile().catch(() => {});
+      console.log(`synced ${result.chargers.length} chargers from ${providerNames().join(", ")} (${JSON.stringify(result.stats)})`);
+      return { chargers: result.chargers, mode: "live" };
+    }
+    // providers ran but produced nothing
+    state.error = "providers returned no chargers";
+    if (state.chargers) return { chargers: state.chargers, mode: "stale-cache" };
+    return { chargers: SAMPLE_CHARGERS, mode: "sample", error: state.error };
   } catch (err) {
-    console.error("chargecloud sync failed:", err.message);
-    cache.error = err.message;
-    if (cache.data) return { chargers: cache.data, mode: "stale-cache" };
+    console.error("refresh failed:", err.message);
+    state.error = err.message;
+    if (state.chargers) return { chargers: state.chargers, mode: "stale-cache" };
     return { chargers: SAMPLE_CHARGERS, mode: "sample", error: err.message };
   }
 }
@@ -192,10 +159,14 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, result.chargers);
     }
     if (url.pathname === "/api/status") {
-      const result = cache.data
-        ? { mode: "cache", fetchedAt: new Date(cache.fetchedAt).toISOString(), count: cache.data.length, error: cache.error }
-        : { mode: "sample", configured: isConfigured() };
-      return json(res, 200, result);
+      return json(res, 200, {
+        mode: state.chargers ? (state.fetchedAt && Date.now() - state.fetchedAt < CACHE_TTL_MS ? "cache" : "stale-cache") : "sample",
+        fetchedAt: state.fetchedAt ? new Date(state.fetchedAt).toISOString() : null,
+        count: state.chargers?.length ?? 0,
+        stats: state.stats,
+        error: state.error,
+        providers: providerNames(),
+      });
     }
     if (url.pathname.startsWith("/api/")) {
       return json(res, 404, { error: "unknown endpoint" });
@@ -210,6 +181,8 @@ const server = http.createServer(async (req, res) => {
 await loadCacheFile();
 server.listen(PORT, () =>
   console.log(
-    `ChargeMap listening on :${PORT} (${isConfigured() ? "chargecloud " + (process.env.CHARGECLOUD_BASE_URL || "demo") : "sample data — set CHARGECLOUD_* env vars to enable live data"})`,
+    `ChargeMap listening on :${PORT} (providers: ${providerNames().join(", ")}; ${
+      state.chargers ? `cache ${state.chargers.length} chargers from ${new Date(state.fetchedAt).toLocaleString()}` : "no cache yet"
+    })`,
   ),
 );
