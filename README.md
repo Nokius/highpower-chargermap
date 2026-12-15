@@ -13,15 +13,32 @@ lands in M2 (see `PLAN.md`).
 - No API key required (public OCPI endpoint of chargecloud.de)
 
 ## Run with Docker
+CI (`.github/workflows/build-image.yml`) builds a container image on every
+push to `main` and pushes it to GitHub Container Registry:
+
+```
+# image (see the "Build container image" run, or the Packages tab):
+ghcr.io/<owner>/highpower-chargemap:latest     # newest main build
+ghcr.io/<owner>/highpower-chargemap:vX.Y.Z      # tagged releases
+```
+
+```sh
+docker login ghcr.io
+docker pull ghcr.io/<owner>/highpower-chargemap:latest
+docker run -p 8080:8080 ghcr.io/<owner>/highpower-chargemap:latest
+```
+Then open http://localhost:8080.
+
+Build locally instead:
 ```sh
 docker build -t charge-map .
 docker run -p 8080:8080 charge-map
+# or: docker compose up -d
 ```
-or:
-```sh
-docker compose up -d
-```
-Then open http://localhost:8080.
+
+> Note: images built before the upstream repo exists are pushed under the
+> CI runner's context; once pushed to `Nokius/highpower-chargemap`, tags
+> become `ghcr.io/nokius/highpower-chargemap:*`.
 
 ## Run locally (dev)
 ```sh

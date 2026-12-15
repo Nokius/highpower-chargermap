@@ -1,7 +1,8 @@
 services:
-  charge-map:
+  highpower-chargemap:
     build: .
-    container_name: charge-map
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: highpower-chargemap
     ports:
       - "8080:8080"
     restart: unless-stopped
