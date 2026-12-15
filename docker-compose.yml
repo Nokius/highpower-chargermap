@@ -1,17 +1,87 @@
+version: "3.9"
+
+volumes:
+  redis-data:
+
 services:
-  highpower-chargemap:
-    build: .
+  # -------------------------------------------------
+  # Redis – shared cache & pub/sub
+  # -------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: chargemap-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  # -------------------------------------------------
+  # Per‑country sync workers (Node). Add more as needed.
+  # -------------------------------------------------
+  sync-ch:
     image: ghcr.io/nokius/highpower-chargemap:latest
-    container_name: highpower-chargemap
+    container_name: sync-ch
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "CH"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  sync-fi:
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: sync-fi
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "FI"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  sync-nl:
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: sync-nl
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "NL"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  # Add other sync services (BE, IE, FR, PL, LT …) by copying a block and changing COUNTRY.
+
+  # -------------------------------------------------
+  # API – tiny Go server that reads from Redis.
+  # -------------------------------------------------
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: chargemap-api
+    environment:
+      REDIS_URL: "redis://redis:6379"
     ports:
       - "8080:8080"
+    depends_on:
+      - redis
     restart: unless-stopped
-    environment:
-      COUNTRIES: "CH,FI,NL,BE,IE,FR,PL,LT" # informational; ownership is per provider
-      # Optional: point a provider at a mirror / different feed
-      # NL_NDW_BASE_URL: https://opendata.ndw.nu/charging_point_locations_ocpi.json.gz
-      # BE_ROADIO_URLS:  https://roaming.road.io/files/…/locations.json
-      # IE_TII_URL:      https://dxp.tii.ie/ocpi/static
-      # FI_AFIR_BASE_URL: https://afir.digitraffic.fi/api/charging-network/v1
+
+  # -------------------------------------------------
+  # Front‑end – Nginx serving static assets and proxying /api
+  # -------------------------------------------------
+  frontend:
+    image: nginx:alpine
+    container_name: chargemap-frontend
+    ports:
+      - "80:80"
     volumes:
-      - ./data:/app/data # keep the cache across container rebuilds
+      - ./public:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+    restart: unless-stopped

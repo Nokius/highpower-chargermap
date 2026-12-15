@@ -1,0 +1,115 @@
+# ----------------------------------------------------------------------
+# Global settings
+# ----------------------------------------------------------------------
+global:
+  imagePullPolicy: IfNotPresent
+  # Override the registry if you host your images elsewhere
+  registry: ghcr.io
+
+# ----------------------------------------------------------------------
+# Redis
+# ----------------------------------------------------------------------
+redis:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: "{{ .Values.global.registry }}/redis"
+    tag: "7-alpine"
+  resources:
+    limits:
+      cpu: "200m"
+      memory: "256Mi"
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+  persistence:
+    enabled: true
+    size: 1Gi
+    storageClass: ""    # set to your class or leave empty for default
+
+# ----------------------------------------------------------------------
+# Sync workers (CronJob)
+# ----------------------------------------------------------------------
+sync:
+  enabled: true
+  schedule: "0 3 * * *"   # daily at 03:00 UTC – adjust as needed
+  image:
+    repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap"
+    tag: "0.2.5"
+  # List every country you want a sync job for.
+  # The job will be created once per country, each running `run-sync.sh`.
+  countries:
+    - CH
+    - FI
+    - NL
+    - BE
+    - IE
+    - FR
+    - PL
+    - LT
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "4Gi"   # NL needs the larger heap for the streamed NDW file
+    requests:
+      cpu: "250m"
+      memory: "2Gi"
+
+# ----------------------------------------------------------------------
+# Go API
+# ----------------------------------------------------------------------
+api:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap-api"
+    tag: "0.2.5"
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    limits:
+      cpu: "200m"
+      memory: "256Mi"
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+
+# ----------------------------------------------------------------------
+# Front‑end (nginx)
+# ----------------------------------------------------------------------
+frontend:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: nginx
+    tag: "alpine"
+  service:
+    type: LoadBalancer   # change to ClusterIP if you expose via Ingress
+    port: 80
+  resources:
+    limits:
+      cpu: "200m"
+      memory: "128Mi"
+    requests:
+      cpu: "100m"
+      memory: "64Mi"
+
+# ----------------------------------------------------------------------
+# Ingress (optional – set enabled: true to expose via DNS)
+# ----------------------------------------------------------------------
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: chargemap.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []   # e.g. - secretName: chargemap-tls, hosts: [chargemap.example.com]
+
+# ----------------------------------------------------------------------
+# Common labels / selectors (you can override if you need a different naming)
+# ----------------------------------------------------------------------
+commonLabels: {}
