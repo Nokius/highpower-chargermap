@@ -1,0 +1,7 @@
+services:
+  charge-map:
+    build: .
+    container_name: charge-map
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

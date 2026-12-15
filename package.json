@@ -1,0 +1,14 @@
+{
+  "name": "charge-map",
+  "version": "0.1.0",
+  "description": "Map of high-power (>=500 kW) EV chargers in Europe, sourced from chargecloud.de",
+  "type": "module",
+  "main": "app/server.js",
+  "scripts": {
+    "start": "node app/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
