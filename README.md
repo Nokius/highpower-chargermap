@@ -32,7 +32,7 @@ good cache is served (with a warning in the logs and the UI badge). If there
 is no cache yet and no live data, the app serves clearly-labelled sample
 markers so the UI is always usable.
 
-## Run with Docker
+## Run with Docker (single‑container legacy mode)
 CI (`.github/workflows/build-image.yml`) builds a container image on every
 push to `main` and pushes it to GitHub Container Registry:
 
@@ -53,12 +53,72 @@ Build locally instead:
 ```sh
 docker build -t charge-map .
 docker run -p 8080:8080 charge-map
-# or: docker compose up -d
+# or: docker compose up -d   # legacy compose that runs the monolith
 ```
 
 > Note: images built before the upstream repo exists are pushed under the
 > CI runner's context; once pushed to `Nokius/highpower-chargemap`, tags
 > become `ghcr.io/nokius/highpower-chargemap:*`.
+
+## Run the micro‑service stack (Docker Compose)
+The repository now ships **docker‑compose.yml** that orchestrates the full
+micro‑service architecture:
+
+```yaml
+services:
+  redis:          # shared cache + pub/sub
+  sync‑ch:        # one sync job per country (CH, FI, NL, …)
+  sync‑fi:        # each runs /run‑sync.sh → loads that country only
+  sync‑nl:
+  ...
+  api:            # lightweight Go server (exposes /api/*)
+  frontend:       # Nginx serving the static UI and proxying /api/*
+```
+
+Typical workflow on a fresh host:
+```bash
+# 1️⃣ Build the Go API image (the Node sync image is already published)
+docker compose build api
+
+# 2️⃣ Bring the whole stack up (Redis + sync workers + API + Nginx)
+#    The sync workers run once on start and then exit.
+#    Schedule them with a host cron (see README section below) for daily refresh.
+
+docker compose up -d
+```
+
+* The UI is reachable at <http://localhost>.
+* `/api/chargers` returns the merged charger list (cached in Redis).
+* `/api/status` shows per‑country timestamps and whether a background refresh
+  is in progress.
+
+### Scheduling daily sync jobs
+The sync containers are **one‑shot** – they exit after finishing. In production
+you normally trigger them once per day with a host crontab:
+```cron
+0 3 * * * cd /path/to/repo && docker compose run --rm sync-ch
+0 3 * * * cd /path/to/repo && docker compose run --rm sync-fi
+0 3 * * * cd /path/to/repo && docker compose run --rm sync-nl
+# …add the other countries you have configured in docker‑compose.yml
+```
+Adjust the time (`0 3` = 03:00 UTC) as you wish.
+
+## Deploy with Helm
+A Helm chart (`charge‑map‑chart/`) is provided for Kubernetes deployments.
+It creates:
+* a Redis StatefulSet with optional persistence,
+* a **CronJob** per country (configured in `values.yaml.sync.countries`),
+* a Deployment for the Go API, and
+* a Deployment+Service for the Nginx front‑end.
+
+```bash
+# Install/upgrade the chart (use your own namespace, release name, etc.)
+helm upgrade --install chargemap ./charge-map-chart \
+  --set redis.persistence.storageClass=standard \
+  --set sync.schedule="0 2 * * *"   # daily at 02:00 UTC
+```
+Customize `values.yaml` to change the list of countries, replica counts, resource
+limits, or to enable an Ingress.
 
 ## Run locally (dev)
 ```sh
