@@ -13,7 +13,8 @@ redis:
   enabled: true
   replicaCount: 1
   image:
-    repository: "{{ .Values.global.registry }}/redis"
+    # Official Redis image from Docker Hub (the ghcr mirror doesn't exist).
+    repository: "redis"
     tag: "7-alpine"
   resources:
     limits:
@@ -35,8 +36,9 @@ sync:
   schedule: "0 3 * * *"   # daily at 03:00 UTC – adjust as needed
   image:
     repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap"
-    tag: "0.2.5"
-  # List every country you want a sync job for.
+    tag: "0.2.6"
+  # List every country you want a sync job for (one owner each; the full
+  # list of supported country codes is in app/merge.js COUNTRY_TO_PROVIDER).
   # The job will be created once per country, each running `run-sync.sh`.
   countries:
     - CH
@@ -49,6 +51,7 @@ sync:
     - LT
     - DE
     - SE
+    - CY
   resources:
     limits:
       cpu: "500m"
@@ -65,7 +68,7 @@ api:
   replicaCount: 2
   image:
     repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap-api"
-    tag: "0.2.5"
+    tag: "0.2.6"
   service:
     type: ClusterIP
     port: 8080

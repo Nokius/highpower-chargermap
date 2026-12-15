@@ -1,3 +1,6 @@
+# Ultra-light Go API (distroless, no shell, ~10 MB).
+# Build context is the api/ directory (see the -api CI job and docker-compose):
+#   docker build -f api/Dockerfile api/
 FROM golang:1.22-alpine AS builder
 WORKDIR /src
 COPY go.mod go.sum ./

@@ -56,3 +56,47 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # The Go API is a separate, much smaller image built from api/ (distroless).
+  # The chart expects <repo>-api so we tag the repo with the -api suffix.
+  build-and-push-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # GHCR image names must be lowercase; owner "Nokius" is not.
+      # GitHub expressions have no lower() filter, so do it in the shell.
+      # Append -api so the chart's <repo>-api reference resolves.
+      - name: Compute lowercase image reference
+        id: img
+        run: |
+          ref="${REGISTRY}/${GITHUB_REPOSITORY}"
+          echo "image=$(echo "$ref" | tr '[:upper:]' '[:lower:]')-api" >> "$GITHUB_OUTPUT"
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.img.outputs.image }}
+          tags: |
+            type=ref,event=tag
+            type=sha
+            type=raw,value=latest,enable={{ is_default_branch }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./api
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

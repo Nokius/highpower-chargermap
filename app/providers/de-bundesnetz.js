@@ -1,120 +1,212 @@
 /**
- * Germany provider – Bundesnetzagentur Ladesäulenregister.
+ * Germany provider — Bundesnetzagentur Ladesäulenregister (public CSV).
  *
- * The Bundesnetzagentur publishes a CSV file with all public charging points.
- * Example (as of 2026‑12‑08):
- *   https://data.bundesnetzagentur.de/Bundesnetzagentur/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenregister_BNetzA_2026-12-08.csv
- * The CSV columns include (but are not limited to):
- *   "Betreiber", "Straße", "Postleitzahl", "Ort", "Bundesland", "Breitengrad", "Längengrad",
- *   "Leistung (kW)" (or similar), "Steckerart", etc.
+ * The current file link is published on
+ *   https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenkarte/start.html
+ * (a versioned URL like
+ *   …/Ladesaeulenregister_BNetzA_2026-12-08.csv, ~56 MB, refreshed ~monthly).
+ * We scrape that page for the current link and fall back to the last known
+ * versioned URL. No auth, no key.
  *
- * This loader fetches the latest CSV (the URL may be updated over time – the
- * provider will try to fetch the most recent file using a generic pattern).
- * It parses rows into the common charger format used by the rest of the app.
+ * File format (verified 2026-12-15):
+ *   - semicolon-delimited, quoted fields, BOM, CRLF
+ *   - ~10 metadata/preamble lines; the real header is the first line that
+ *     starts with "Ladeeinrichtungs-ID"
+ *   - one row per charging facility (Ladeeinrichtung); coordinates use the
+ *     German decimal comma ("48,449424")
+ *   - up to six connector slots (Steckertypen1..6 / Nennleistung Stecker1..6
+ *     in kW / EVSE-ID1..6 / Public Key1..6); SteckertypenN may hold several
+ *     semicolon-separated types
+ *   - connector names are German prose: "DC Fahrzeugkupplung Typ Combo 2
+ *     (CCS)", "DC CHAdeMO", "DC Megawatt Charging System (MCS)",
+ *     "AC Typ 2 Steckdose", "AC Schuko", …
+ *   - no live status; "In Betrieb" (the only state we care about) just
+ *     means registered and operational
  *
- * If the CSV format changes, the parser attempts to fall back to the most
- * common column names; unknown columns are ignored. Rows lacking latitude,
- * longitude, or power are dropped, ensuring the downstream merge only sees
- * usable entries.
+ * Country ownership: DE (see merge.js).
  */
 
 import { fetchWithRetry } from "../httputil.js";
 
-// Default CSV URL – the Bundesnetzagentur page point to a version‑specific file.
-// We'll attempt a generic base URL and let the HTTP redirect give us the latest.
-const CSV_BASE_URL = "https://data.bundesnetzagentur.de/Bundesnetzagentur/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenregister.csv";
+const PAGE_URL =
+  process.env.DE_BNETZA_PAGE_URL ||
+  "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenkarte/start.html";
+// Last known good file; used if the page scrape fails.
+const FALLBACK_CSV_URL =
+  process.env.DE_BNETZA_CSV_URL ||
+  "https://data.bundesnetzagentur.de/Bundesnetzagentur/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenregister_BNetzA_2026-12-08.csv";
+const FETCH_TIMEOUT_MS = 300_000;
 
-/** Simple CSV parser – splits on commas, respecting quoted fields. */
-function parseCSV(text) {
+/** German decimal ("48,449424") / plain decimal -> Number. */
+function deNumber(s) {
+  if (s == null) return NaN;
+  return Number(String(s).trim().replace(",", "."));
+}
+
+/** Map the register's German connector names to our plug vocabulary. */
+function plugsFromGermanType(t) {
+  const s = t.toLowerCase();
+  if (s.includes("megawatt") || s.includes("mcs")) return ["mcs"];
+  if (s.includes("ccs") || s.includes("combo 2") || s.includes("combo2")) return ["ccs2"];
+  if (s.includes("chademo")) return ["chademo"];
+  if (s.includes("schuko") || s.includes("haushalts")) return ["domestic_f"];
+  if (s.includes("typ 2") || s.includes("t2") || s.includes("type 2")) return ["type2"];
+  if (s.includes("typ 1") || s.includes("t1") || s.includes("type 1")) return ["type1"];
+  if (s.trim()) return [s.trim()]; // unknown -> keep verbatim (counts as DC)
+  return [];
+}
+
+/**
+ * Semicolon CSV parser (quote-aware). The register quotes fields that
+ * themselves contain semicolons (e.g. the payment-systems column), so a
+ * plain split(";") is not enough.
+ * @param {string} text
+ * @returns {string[][]}
+ */
+function parseSemiCsv(text) {
   const rows = [];
-  const lines = text.split(/\r?\n/);
-  for (const line of lines) {
-    if (!line.trim()) continue;
-    const cols = [];
-    let cur = "";
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
+  let row = [];
+  let field = "";
+  let inq = false;
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1); // BOM
+  const unquote = (s) => (s.startsWith('"') && s.endsWith('"') && s.length >= 2 ? s.slice(1, -1) : s);
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inq) {
       if (ch === '"') {
-        // toggle quote, but handle escaped double quotes "" inside quoted field
-        if (inQuotes && line[i + 1] === '"') {
-          cur += '"';
-          i++; // skip next quote
-        } else {
-          inQuotes = !inQuotes;
-        }
-      } else if (ch === ',' && !inQuotes) {
-        cols.push(cur);
-        cur = "";
-      } else {
-        cur += ch;
-      }
+        if (text[i + 1] === '"') {
+          field += '""';
+          i++;
+        } else inq = false;
+      } else field += ch;
+    } else if (ch === '"') {
+      inq = true;
+    } else if (ch === ";") {
+      row.push(unquote(field));
+      field = "";
+    } else if (ch === "\n") {
+      row.push(unquote(field));
+      field = "";
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    } else if (ch !== "\r") {
+      field += ch;
     }
-    cols.push(cur);
-    rows.push(cols);
+  }
+  if (field.length || row.length) {
+    row.push(unquote(field));
+    rows.push(row);
   }
   return rows;
 }
 
+/** Find the current versioned CSV link on the download page. */
+async function resolveCsvUrl() {
+  try {
+    const r = await fetchWithRetry(PAGE_URL, { timeoutMs: 30_000, tries: 2 });
+    if (!r.ok) return FALLBACK_CSV_URL;
+    const html = await r.text();
+    const m = html.match(/https:\/\/data\.bundesnetzagentur\.de\/[^"'\s>]+Ladesaeulenregister_BNetzA_[0-9][0-9\-]*\.csv/);
+    return m ? m[0] : FALLBACK_CSV_URL;
+  } catch {
+    return FALLBACK_CSV_URL;
+  }
+}
+
 /** @returns {Promise<{chargers: Array, retained: Object}>} */
 export async function load() {
-  // Try the generic base URL first; if it 404s, fallback to the versioned file.
-  let url = CSV_BASE_URL;
-  let resp = await fetchWithRetry(url, { timeoutMs: 20000 });
-  if (!resp.ok) {
-    // Fallback to a known versioned URL (the one we discovered).
-    url = "https://data.bundesnetzagentur.de/Bundesnetzagentur/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenregister_BNetzA_2026-12-08.csv";
-    resp = await fetchWithRetry(url, { timeoutMs: 20000 });
-    if (!resp.ok) {
-      console.warn(`DE provider: unable to fetch CSV (${resp.status})`);
-      return { chargers: [], retained: {} };
-    }
-  }
+  const csvUrl = await resolveCsvUrl();
+  const res = await fetchWithRetry(csvUrl, {
+    headers: { accept: "text/csv,*/*", "user-agent": "charge-map/0.1" },
+    timeoutMs: FETCH_TIMEOUT_MS,
+    onRetry: (s, w) => console.log(`de-bundesnetz: retry after ${s} in ${w} ms`),
+  });
+  if (!res.ok) throw new Error(`GET ${csvUrl} -> ${res.status}`);
+  const text = await res.text();
 
-  const csvText = await resp.text();
-  const rows = parseCSV(csvText);
-  const header = rows.shift().map((h) => h.trim().toLowerCase());
+  const rows = parseSemiCsv(text);
+  // The real header is the first row starting with "Ladeeinrichtungs-ID"
+  // (there are preamble lines above it).
+  const headerIdx = rows.findIndex((r) => (r[0] || "").includes("Ladeeinrichtungs-ID"));
+  if (headerIdx < 0) throw new Error("BNetzA header row not found");
+  const header = rows[headerIdx];
+  const col = (name) => header.findIndex((h) => h.toLowerCase().includes(String(name).toLowerCase()));
 
-  // Map known column names to indices – flexible for minor naming changes.
-  const idx = {
-    operator: header.findIndex((h) => h.includes('betreiber') || h.includes('operator')),
-    street: header.findIndex((h) => h.includes('straße') || h.includes('street')),
-    postcode: header.findIndex((h) => h.includes('postleitzahl') || h.includes('postal')),
-    city: header.findIndex((h) => h.includes('ort') || h.includes('city')),
-    lat: header.findIndex((h) => h.includes('breitengrad') || h.includes('latitude')),
-    lon: header.findIndex((h) => h.includes('längengrad') || h.includes('longitude')),
-    power: header.findIndex((h) => h.includes('leistung') || h.includes('power')),
-    connectors: header.findIndex((h) => h.includes('stecker') || h.includes('connector')),
-  };
+  const iId = col("Ladeeinrichtungs-ID");
+  const iBetreiber = col("Betreiber");
+  const iName = col("Anzeigename");
+  const iStatus = col("Status");
+  const iStreet = col("Straße");
+  const iHouse = col("Hausnummer");
+  const iAddOn = col("Adresszusatz");
+  const iPlz = col("Postleitzahl");
+  const iOrt = col("Ort");
+  const iLat = col("Breitengrad");
+  const iLon = col("Längengrad");
+  // per-connector slots (Steckertypen1..6, Nennleistung Stecker1..6, EVSE-ID1..6)
+  const slotTypes = [1, 2, 3, 4, 5, 6].map((k) => col(`Steckertypen${k}`));
+  const slotPower = [1, 2, 3, 4, 5, 6].map((k) => col(`Nennleistung Stecker${k}`));
+  const slotEvse = [1, 2, 3, 4, 5, 6].map((k) => col(`EVSE-ID${k}`));
 
   const chargers = [];
-  for (let i = 0; i < rows.length; i++) {
+  for (let i = headerIdx + 1; i < rows.length; i++) {
     const r = rows[i];
-    const lat = parseFloat(r[idx.lat]);
-    const lon = parseFloat(r[idx.lon]);
-    if (isNaN(lat) || isNaN(lon)) continue;
-    const power = parseFloat(r[idx.power]);
-    const connRaw = idx.connectors >= 0 ? r[idx.connectors] : "";
-    const connectors = connRaw ? connRaw.split(/[;|,]/).map((c) => c.trim().toLowerCase()) : [];
+    const id = (r[iId] || "").trim();
+    if (!id) continue;
+
+    // Only facilities that are actually in service.
+    if (iStatus >= 0 && r[iStatus] && !/in\s*betrieb/i.test(r[iStatus])) continue;
+
+    const lat = deNumber(r[iLat]);
+    const lon = deNumber(r[iLon]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+
+    // One facility can list up to six connector slots; a slot may hold
+    // several semicolon-separated types. Power belongs to the slot.
+    const connectors = new Set();
+    const evses = [];
+    let best = 0;
+    for (let k = 0; k < 6; k++) {
+      const t = r[slotTypes[k]];
+      if (t == null || !t.trim()) continue;
+      const kw = deNumber(r[slotPower[k]]);
+      const power = Number.isFinite(kw) ? kw : 0;
+      if (power > 3000) continue; // corrupt value -> ignore
+      for (const t2 of t.split(";")) {
+        for (const p of plugsFromGermanType(t2)) {
+          if (p && !p.startsWith("ac")) connectors.add(p);
+        }
+      }
+      const ev = slotEvse[k] >= 0 ? (r[slotEvse[k]] || "").trim() : "";
+      if (ev) evses.push(ev);
+      if (power > best) best = power;
+    }
+    if (!connectors.size) continue; // AC-only or no data — not for this map
+
+    const betreiber = (r[iBetreiber] || "").trim();
+    const name = (r[iName] || "").trim() || betreiber;
+    const addressParts = [r[iHouse] ? `${r[iStreet] || ""} ${r[iHouse]}`.trim() : r[iStreet] || ""];
+    if (r[iAddOn]) addressParts.push(r[iAddOn]);
 
     chargers.push({
-      id: `DE-${i}`,
-      name: r[idx.operator] || "",
-      cpo: r[idx.operator] || "",
-      address: r[idx.street] || "",
-      postal_code: r[idx.postcode] || "",
-      city: r[idx.city] || "",
+      id: `de:bnetza:${id}`,
+      name,
+      cpo: betreiber || "unknown",
+      address: addressParts.filter(Boolean).join(", "),
+      postal_code: r[iPlz] || "",
+      city: r[iOrt] || "",
       country: "DE",
       lat,
       lon,
-      max_kw: isNaN(power) ? 0 : power,
-      status: "unknown", // Bundesnetzagentur does not provide live status in CSV
-      connectors,
-      evse_ids: [],
+      max_kw: best,
+      status: "unknown", // the register carries no live availability
+      connectors: [...connectors],
+      evse_ids: evses,
       provider: "de-bundesnetz",
-      source: "bundesnetzagentur",
+      source: "Bundesnetzagentur Ladesäulenregister",
     });
   }
+  if (!chargers.length) throw new Error("BNetzA CSV parsed empty");
 
   return { chargers, retained: {} };
 }
