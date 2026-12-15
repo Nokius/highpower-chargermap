@@ -11,5 +11,8 @@
 - chargecloud Core API integration: OAuth token client, paginated
   locations/chargepoints/plugs fetch, ≥500 kW DACH transform, 24 h cache
   (memory + `data/cache.json`), graceful fallback to sample data
+- kW threshold moved from server filter to UI slider (50–1000 kW, default
+  500) so sparse demo tenants stay explorable; “power unknown” chargers
+  always shown
 - README: API setup + env configuration table
 - `PLAN.md` with milestones and data-source research

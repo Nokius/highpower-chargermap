@@ -13,5 +13,4 @@ services:
       CHARGECLOUD_API_KEY_PUBLIC: ""
       CHARGECLOUD_API_KEY_PRIVATE: ""
       CHARGECLOUD_CONTEXT: apikey
-      MIN_KW: "500"
       COUNTRIES: "DE,AT,CH"

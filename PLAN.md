@@ -46,10 +46,13 @@ Browser ──▶ Docker container
       serving, zero npm dependencies.
 - [x] **M2 (data layer) — Chargecloud Core API integration**:
       OAuth client (token + refresh), paginated fetch of locations/chargepoints/plugs,
-      transform to charger model (≥500 kW, DACH), 24 h cache (memory + file),
-      sample-mode fallback. **Pending: demo API key to run live.**
-- [ ] **M3 — Filters**: CPO checkboxes + min-kW slider — UI done in M1 and
-      wired to the charger model; verify against live data.
+      transform to charger model (DACH countries, kW as UI filter — slider
+      50–1000, default 500, so a sparse demo tenant stays explorable),
+      24 h cache (memory + file), sample-mode fallback. **Pending: demo API
+      key to run live.**
+- [x] **M3 — Filters**: CPO checkboxes + min-kW slider (50–1000, default
+      500). kW filtering is client-side over the full tenant dataset; “power
+      unknown” chargers always pass. Verify against live data.
 - [ ] **M4 — Deploy**: polish README, image tags, final container.
 
 ## Open questions

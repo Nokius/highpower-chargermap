@@ -75,7 +75,8 @@ function applyFilters() {
   let visibleCount = 0;
   for (const c of allChargers) {
     const marker = markers.get(c.id);
-    const visible = activeCpos.has(c.cpo) && c.max_kw >= minKw;
+    // max_kw 0 = "power unknown" (no plug data) — always shown
+    const visible = activeCpos.has(c.cpo) && (c.max_kw === 0 || c.max_kw >= minKw);
     if (visible) {
       if (!map.hasLayer(marker)) marker.addTo(map);
       visibleCount++;
@@ -89,12 +90,13 @@ function applyFilters() {
 function popupHtml(c) {
   const status = statusLabels[String(c.status ?? "").toLowerCase()] ?? c.status;
   const statusClass = "status-" + (c.status ?? "UNKNOWN").toLowerCase();
+  const kw = c.max_kw ? `${c.max_kw} kW` : "power unknown";
   const conn = c.connectors?.length ? ` · ${c.connectors.map(prettyPlug).join(" + ")}` : "";
   return `
     <div class="popup">
       <div class="popup-name">${escapeHtml(c.name)}</div>
       <div class="popup-cpo">${escapeHtml(c.cpo)}</div>
-      <div class="popup-kw">${c.max_kw} kW${conn}</div>
+      <div class="popup-kw">${kw}${conn}</div>
       <div class="popup-status ${statusClass}">${status}</div>
       <div class="popup-addr">${escapeHtml([c.address, c.postal_code, c.city, c.country].filter(Boolean).join(", "))}</div>
     </div>`;

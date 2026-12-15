@@ -43,9 +43,14 @@ until a short page comes back. Servers: `https://demo.chargecloud.de`
 | `CHARGECLOUD_API_KEY_PUBLIC` | — | public key (OAuth username) |
 | `CHARGECLOUD_API_KEY_PRIVATE` | — | private key (OAuth password) |
 | `CHARGECLOUD_CONTEXT` | `apikey` | `apikey` or `user` |
-| `MIN_KW` | `500` | high-power threshold |
 | `COUNTRIES` | `DE,AT,CH` | country filter (extend later, e.g. `DE,AT,CH,FR,ES,IT,PL,NL,LU`) |
 | `CACHE_TTL_MS` | `86400000` | 24 h cache |
+
+The **≥500 kW threshold is a UI concern** (slider, default 500 kW, range
+50–1000), not a data filter: the API serves every charger of the tenant and
+the map lets you slide down if there's nothing high-power — useful on the
+demo tenant. Locations without plug data appear as “power unknown” and are
+always shown.
 
 Without the three `CHARGECLOUD_*` credentials the app runs in **sample mode**
 (marker on the map, clearly labelled) — handy for UI development. If a sync

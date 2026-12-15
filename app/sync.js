@@ -1,13 +1,14 @@
 /**
- * Build the high-power charger dataset from chargecloud Core API data.
+ * Build the charger dataset from chargecloud Core API data.
  *
  * Pipeline:
  *   locations   -> candidate sites (geo, CPO, address)
  *   chargepoints-> status per point (linked by location_uuid)
  *   plugs       -> max_power per point (linked by chargepoint_uuid)
  *
- * A charger marker = one location whose best (max) plug power is >= minKw,
- * filtered to the configured countries (DACH by default).
+ * One marker per location with at least one chargepoint, limited to the
+ * configured countries (DACH by default). No kW filter here: the UI slider
+ * (default 500 kW) handles that, so low-power chargers stay explorable.
  */
 import { ChargeCloudClient } from "./chargecloud.js";
 
@@ -32,7 +33,7 @@ export function isConfigured(env = process.env) {
 }
 
 /** Map raw chargecloud resources to the frontend charger model. */
-export function buildChargers({ locations, chargepoints, plugs }, { minKw = 500, countries = DACH } = {}) {
+export function buildChargers({ locations, chargepoints, plugs }, { countries = DACH } = {}) {
   const byLocation = new Map(); // location_uuid -> {location, points: []}
   for (const loc of locations) {
     byLocation.set(loc.uuid ?? loc.id, { location: loc, points: [] });
@@ -58,7 +59,6 @@ export function buildChargers({ locations, chargepoints, plugs }, { minKw = 500,
         if (p.plug_type) connectors.add(p.plug_type);
       }
     }
-    if (best < minKw) continue;
 
     // location status: available wins, then charging, then faulted, else first
     const statuses = points.map((p) => String(p.status ?? "").toLowerCase());

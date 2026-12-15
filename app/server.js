@@ -3,8 +3,10 @@
  *
  * Data modes:
  *  - configured (CHARGECLOUD_TENANT + API keys set): fetches chargecloud
- *    Core API data, filters >= MIN_KW in configured countries, caches
- *    in memory + on disk (data/cache.json) with a 24 h TTL.
+ *    Core API data for the configured countries, caches in memory + on
+ *    disk (data/cache.json) with a 24 h TTL. All chargers are served;
+ *    the kW threshold is a UI concern (slider, default 500) so the map
+ *    stays explorable when a tenant has few/no high-power chargers.
  *  - otherwise: falls back to sample data (is_sample: true) so the UI
  *    works without credentials.
  *
@@ -15,7 +17,6 @@
  *   CHARGECLOUD_API_KEY_PUBLIC   public key (OAuth username)
  *   CHARGECLOUD_API_KEY_PRIVATE  private key (OAuth password)
  *   CHARGECLOUD_CONTEXT          apikey (default) | user
- *   MIN_KW                       default 500
  *   COUNTRIES                    default DE,AT,CH
  *   CACHE_TTL_MS                 default 24 h
  */
@@ -27,7 +28,6 @@ import { fileURLToPath } from "node:url";
 import { makeClientFromEnv, isConfigured, buildChargers } from "./sync.js";
 
 const PORT = Number(process.env.PORT || 8080);
-const MIN_KW = Number(process.env.MIN_KW || 500);
 const COUNTRIES = (process.env.COUNTRIES || "DE,AT,CH").split(",").map((s) => s.trim()).filter(Boolean);
 const CACHE_TTL_MS = Number(process.env.CACHE_TTL_MS || 24 * 3600 * 1000);
 
@@ -47,12 +47,13 @@ const MIME = {
   ".map": "application/json",
 };
 
-// Sample data for unconfigured/demo mode (keeps the UI alive without credentials).
+// Sample data for unconfigured/demo mode (keeps the UI alive without
+// credentials; varied powers so the slider + CPO filter are testable).
 const SAMPLE_CHARGERS = [
   {
     id: "sample-1",
     name: "Sample HPC — Autobahn Rasthof",
-    cpo: "Sample CPO",
+    cpo: "Sample CPO A",
     address: "A2, Rasthof",
     postal_code: "53474",
     city: "Bad Neuenahr",
@@ -62,6 +63,38 @@ const SAMPLE_CHARGERS = [
     max_kw: 500,
     status: "available",
     connectors: ["ccs2"],
+    is_sample: true,
+    source: "sample",
+  },
+  {
+    id: "sample-2",
+    name: "Sample 350 — Shopping Center",
+    cpo: "Sample CPO B",
+    address: "Messeplatz",
+    postal_code: "10557",
+    city: "Berlin",
+    country: "DE",
+    lat: 52.5139,
+    lon: 13.4144,
+    max_kw: 350,
+    status: "charging",
+    connectors: ["ccs2"],
+    is_sample: true,
+    source: "sample",
+  },
+  {
+    id: "sample-3",
+    name: "Sample 150 — City Garage",
+    cpo: "Sample CPO A",
+    address: "Ringstrasse",
+    postal_code: "1010",
+    city: "Wien",
+    country: "AT",
+    lat: 48.2082,
+    lon: 16.3738,
+    max_kw: 150,
+    status: "faulted",
+    connectors: ["ccs2", "chademo"],
     is_sample: true,
     source: "sample",
   },
@@ -112,7 +145,7 @@ async function refresh(force = false) {
   const client = makeClientFromEnv();
   try {
     const raw = await fetchAll(client);
-    const chargers = buildChargers(raw, { minKw: MIN_KW, countries: COUNTRIES });
+    const chargers = buildChargers(raw, { countries: COUNTRIES });
     cache.fetchedAt = Date.now();
     cache.data = chargers;
     cache.error = null;
