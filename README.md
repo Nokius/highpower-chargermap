@@ -1,6 +1,7 @@
 # ChargeMap
 
-Map of **high-power DC EV chargers (default view ≥400 kW)** in Europe on an
+Map of **high-power DC EV chargers (dataset ≥300 kW, default view ≥400 kW)**
+in Europe on an
 open-source map (Leaflet + OSM tiles), built entirely from **national
 open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE,
 IE. More countries are wired in as their national access points are verified
@@ -9,7 +10,9 @@ IE. More countries are wired in as their national access points are verified
 ## Features
 - Map of DC fast-charging points (AC-only sites are excluded) with popup:
   name, CPO, max kW, availability, source
-- Filter by CPO (checkboxes) and minimum power (slider, 400–1000 kW, default 400)
+- Filter by CPO (checkboxes) and minimum power (slider, 300–1000 kW, default 400 —
+  the dataset only contains DC chargers with a known power of at least 300 kW,
+  so sliding down only shows genuinely slower DC chargers)
 - Fast: the dataset is fetched at most once a day, cached in memory + on
   disk; page loads never wait on a network fetch (sample/stale cache is
   served instantly, the fresh set swaps in as soon as the daily sync lands)

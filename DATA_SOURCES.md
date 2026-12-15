@@ -1,11 +1,15 @@
 # Data sources
 
-Goal: live **DC fast-charging** points across Europe (default view ≥400 kW)
-with CPO + power + availability, fetched **once a day**, in a container.
-Threshold: **400 kW** on the slider (0-1000 range moved to 400-1000); the
-map shows DC sites only — AC-only sites (type 2, Schuko, …) are dropped in
-the merge layer (`isDCCapable` in `app/merge.js`). Data volume: ~4.8k
-chargers / 2.2 MB payload (was 103k / 43 MB before the DC filter).
+Goal: live **DC fast-charging** points across Europe (dataset ≥300 kW, default
+view ≥400 kW) with CPO + power + availability, fetched **once a day**, in a
+container.
+
+Dataset rule: a site is in the dataset iff it has at least one DC connector
+**and** reports a known max power ≥ **300 kW** (`MIN_KW` + `isDCCapable` in
+`app/merge.js`). AC-only sites (type 2, Schuko, …) and sites with **unknown
+power are excluded** — the map never shows “power unknown”. The UI slider
+(300–1000, default 400) then only trims the DC set. Data volume: ~4.6k
+chargers / ~2 MB payload.
 
 Data flow (performance): the (at most) daily sync runs **in the background**;
 requests are answered instantly from the in-memory cache (or sample markers
@@ -60,6 +64,10 @@ a free key (AT, DK, DE) are tracked in `API_KEYS.md`.
 | 🇵🇹 🇨🇿 🇸🇰 🇭🇷 🇷🇴 🇧🇬 🇸🇪 🇲🇹 | ⚪ open | — | not started | AFIR NAPs all exist; same pattern (CKAN/OCPI/DATEX II) expected |
 
 ## Decision log
+- 2026-12-15: dataset tightened to **DC with known power ≥300 kW**
+  (`MIN_KW=300`): “power unknown” chargers are excluded from the dataset
+  entirely; slider minimum moved 400 → **300** (default stays 400) so users
+  can also see the 300–399 kW DC tier.
 - 2026-12-15: **DC-only map + 400 kW default**; AC-only sites dropped
   server-side (103,019 → 4,839; payload 43 MB → 2.2 MB). Rationale: the map
   is for high-power DC charging, and the 100k AC sites made the app slow.

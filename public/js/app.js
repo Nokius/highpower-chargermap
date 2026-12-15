@@ -139,8 +139,9 @@ function applyFilters() {
   let visibleCount = 0;
   for (const c of allChargers) {
     const marker = markers.get(c.id);
-    // max_kw 0 = "power unknown" (no plug data) — always shown
-    const visible = activeCpos.has(c.cpo) && (c.max_kw === 0 || c.max_kw >= minKw);
+    // the dataset only contains DC chargers >= 300 kW with known power,
+    // so the slider is a plain threshold
+    const visible = activeCpos.has(c.cpo) && c.max_kw >= minKw;
     if (visible) {
       if (!map.hasLayer(marker)) marker.addTo(map);
       visibleCount++;

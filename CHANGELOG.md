@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.2] — 2026-12-15
+
+### Changed
+- Dataset is now **DC chargers with known power ≥ 300 kW**: sites with
+  “power unknown” are excluded entirely (they were the long tail of the old
+  set). Result: 1,049 chargers / 0.54 MB payload (FI 342, NL 454, CH 202,
+  IE 51; 321 of them ≥400 kW, the default view)
+- Slider minimum lowered 400 → **300 kW** (default stays 400), scale updated,
+  so users can also see the 300–399 kW DC tier
+
 ## [0.2.1] — 2026-12-15
 
 ### Changed

@@ -27,9 +27,14 @@ import { load as loadNetherlands } from "./providers/ndw-ocpi.js";
 import { load as loadBelgium } from "./providers/be-roadio.js";
 import { load as loadIreland } from "./providers/ie-tii.js";
 
-// We map DC fast chargers. These connector names are AC-only and are
-// dropped wherever a site has at least one DC option. (Normalized names
-// from the providers + raw OCPI standards as a backstop.)
+/**
+ * We map DC fast chargers: the dataset keeps sites that (a) have at least
+ * one DC connector and (b) report a max power of MIN_KW or more. AC-only
+ * sites (type 2, Schuko, …) and sites with unknown power are dropped.
+ * Connector names below are normalized by the providers; raw OCPI
+ * standards are listed too as a backstop.
+ */
+const MIN_KW = 300;
 const AC_CONNECTORS = new Set([
   "type2",
   "type2_socket",
@@ -44,10 +49,9 @@ const AC_CONNECTORS = new Set([
   "iec_62196_t1",
 ]);
 
-/** Sites without connector info are kept (power unknown ≠ AC). */
 export function isDCCapable(c) {
   const cs = c.connectors;
-  if (!cs || !cs.length) return true;
+  if (!cs || !cs.length) return false;
   return cs.some((p) => !AC_CONNECTORS.has(String(p).toLowerCase()));
 }
 
@@ -112,13 +116,14 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
     }
   }
 
-  // DC fast-charging only: drop AC-only sites (type 2, Schuko, …).
-  const dc = chargers.filter(isDCCapable);
-  stats.dcOnly = { before: chargers.length, after: dc.length };
+  // Dataset = DC chargers with a known power of at least MIN_KW.
+  // This drops AC-only sites AND sites with unknown power (max_kw 0).
+  const kept = chargers.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c));
+  stats.dcOnly = { before: chargers.length, after: kept.length, minKw: MIN_KW };
 
   // Ownership backstop: in each owned country only the owner's points survive.
   const byOwner = new Map(); // dedupeKey -> charger
-  for (const c of dc) {
+  for (const c of kept) {
     const owner = OWNERSHIP[c.country];
     if (owner && c.provider !== owner) continue; // foreign point in owned country -> drop
     const key = `${c.country}|${c.lat.toFixed(4)}|${c.lon.toFixed(4)}`; // ~11 m
