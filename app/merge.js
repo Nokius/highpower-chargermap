@@ -11,7 +11,13 @@
  *   FR -> fr-irve       (Base nationale des IRVE, data.gouv.fr)
  *   PL -> pl-eipa       (UDT EIPA register, eipa.udt.gov.pl)
  *   LT -> lt-vialietuva (data.gov.lt / ev.vialietuva.lt, DATEX2 publication)
- *   DE, AT -> none yet (see API_KEYS.md — E-Control key / OCM fallback)
+ *   DE -> de-bundesnetz (Bundesnetzagentur Ladesäulenregister CSV)
+ *   SE -> se-trafficdata (TrafficData.SE CKAN -> Eco-Movement DATEX-II XML)
+ *   CY -> cy-traffic4cyprus (fixcyprus.cy DATEX-II XML)
+ *
+ * Not yet covered (see API_KEYS.md / DATA_SOURCES.md): AT, DK (both need an
+ * auth token / key), SI (nap.si = Slovenia, no public data endpoint found),
+ * SK (no keyless feed found), plus HU/GR/IT (blocked, see DATA_SOURCES.md).
  *
  * Rules:
  *  - a provider may only contribute points in the countries it owns;
@@ -32,7 +38,6 @@ import { load as loadIreland } from "./providers/ie-tii.js";
 import { load as loadFrance } from "./providers/fr-irve.js";
 import { load as loadPoland } from "./providers/pl-eipa.js";
 import { load as loadLithuania } from "./providers/lt-vialietuva.js";
-import { load as loadSlovakia } from "./providers/sk-nap.js";
 import { load as loadGermany } from "./providers/de-bundesnetz.js";
 import { load as loadSweden } from "./providers/se-trafficdata.js";
 import { load as loadCyprus } from "./providers/cy-traffic4cyprus.js";
@@ -44,7 +49,7 @@ import { load as loadCyprus } from "./providers/cy-traffic4cyprus.js";
  * Connector names below are normalized by the providers; raw OCPI
  * standards are listed too as a backstop.
  */
-const MIN_KW = 300;
+export const MIN_KW = 300;
 const AC_CONNECTORS = new Set([
   "type2",
   "type2_socket",
@@ -65,6 +70,25 @@ export function isDCCapable(c) {
   return cs.some((p) => !AC_CONNECTORS.has(String(p).toLowerCase()));
 }
 
+/**
+ * Collapse a list of chargers to one marker per ~11 m coordinate point, keeping
+ * the STRONGEST (highest max_kw) charger at each point. Used both by the single
+ * container merge and by the per-country sync worker, so both modes produce the
+ * same map — otherwise the micro-service path would leave overlapping markers
+ * (e.g. a 300 kW charger next to a 400 kW one at the same address).
+ * @param {Array} chargers
+ * @returns {Array} the de-duplicated list, sorted by power (desc)
+ */
+export function dedupeChargers(chargers) {
+  const byPoint = new Map(); // country|lat|lon -> charger
+  for (const c of chargers) {
+    const key = `${c.country}|${c.lat.toFixed(4)}|${c.lon.toFixed(4)}`; // ~11 m
+    const prev = byPoint.get(key);
+    if (!prev || c.max_kw > prev.max_kw) byPoint.set(key, c);
+  }
+  return [...byPoint.values()].sort((a, b) => b.max_kw - a.max_kw);
+}
+
 const OWNERSHIP = {
   CH: "swiss-ocpi",
   FI: "finland-afir",
@@ -74,7 +98,6 @@ const OWNERSHIP = {
   FR: "fr-irve",
   PL: "pl-eipa",
   LT: "lt-vialietuva",
-  SK: "sk-nap",
   DE: "de-bundesnetz",
   SE: "se-trafficdata",
   CY: "cy-traffic4cyprus",
@@ -90,7 +113,6 @@ const PROVIDERS = {
   "fr-irve": { load: loadFrance, countries: ["FR"] },
   "pl-eipa": { load: loadPoland, countries: ["PL"] },
   "lt-vialietuva": { load: loadLithuania, countries: ["LT"] },
-  "sk-nap": { load: loadSlovakia, countries: ["SK"] },
   "de-bundesnetz": { load: loadGermany, countries: ["DE"] },
   "se-trafficdata": { load: loadSweden, countries: ["SE"] },
   "cy-traffic4cyprus": { load: loadCyprus, countries: ["CY"] },
@@ -98,6 +120,21 @@ const PROVIDERS = {
 
 export function providerNames() {
   return Object.keys(PROVIDERS);
+}
+
+/** Country code -> owner provider (inverse of OWNERSHIP). */
+export const COUNTRY_TO_PROVIDER = Object.fromEntries(
+  Object.entries(OWNERSHIP).map(([country, provider]) => [country.toUpperCase(), provider]),
+);
+
+/**
+ * Resolve an ISO-2 country code to its owner provider.
+ * Returns { name, provider } or null if nothing is registered for that
+ * country. Used by the per-country sync worker (app/sync-country.js).
+ */
+export function providerForCountry(country) {
+  const name = COUNTRY_TO_PROVIDER[String(country || "").toUpperCase()];
+  return name ? { name, provider: PROVIDERS[name] } : null;
 }
 
 /**
@@ -179,17 +216,17 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
   const kept = chargers.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c));
   stats.dcOnly = stats.dcOnly || { before: kept.length, after: kept.length, minKw: MIN_KW };
 
-  // Ownership backstop: in each owned country only the owner's points survive.
-  const byOwner = new Map(); // dedupeKey -> charger
-  for (const c of kept) {
+  // Ownership backstop: in each owned country only the owner's points survive;
+  // foreign points in an owned country are dropped. Then collapse each country's
+  // points to the strongest charger per ~11 m coordinate point.
+  const owned = kept.filter((c) => {
     const owner = OWNERSHIP[c.country];
-    if (owner && c.provider !== owner) continue; // foreign point in owned country -> drop
-    const key = `${c.country}|${c.lat.toFixed(4)}|${c.lon.toFixed(4)}`; // ~11 m
-    if (!byOwner.has(key) || byOwner.get(key).provider !== owner) byOwner.set(key, c);
-  }
+    return !owner || c.provider === owner;
+  });
+  const chargersOut = dedupeChargers(owned);
 
   return {
-    chargers: [...byOwner.values()].sort((a, b) => b.max_kw - a.max_kw),
+    chargers: chargersOut,
     retained: retainedOut,
     stats,
   };
