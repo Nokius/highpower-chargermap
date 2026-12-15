@@ -8,7 +8,8 @@ Dataset rule: a site is in the dataset iff it has at least one DC connector
 **and** reports a known max power ≥ **300 kW** (`MIN_KW` + `isDCCapable` in
 `app/merge.js`). AC-only sites (type 2, Schuko, …) and sites with **unknown
 power are excluded** — the map never shows “power unknown”. The UI slider
-(300–1200, default 400; ticks every 100, MW above 1000) then only trims the
+(300–1200, default 400; only the min and max are labelled, MW above 1000)
+then only trims the
 DC set. Data volume: ~1k chargers / ~0.5 MB payload.
 
 Data flow (performance): the (at most) daily sync runs **in the background**;
@@ -47,7 +48,7 @@ a free key (AT, DK, DE) are tracked in `API_KEYS.md`.
 | 🇨🇭 CH | ✅ live | ich-tanke-strom.ch (BFE/swisstopo) | `…/ocpi/locations?limit=1000` (Link next), `…/ocpi/status?date_from=…` | 2026-12-15: 2,548 markers, 65 ≥350 kW, max 400 kW, live status |
 | 🇫🇮 FI | ✅ live | AFIR NAP — Digitraffic | `https://afir.digitraffic.fi/api/charging-network/v1/locations?limit=500&cursor=…` (GeoJSON) + `/locations/statuses/all` (full snapshot; **ignores limit**) | 2026-12-15: 4,984 locations / 26,944 statuses, 1,480 ≥350 kW, max 1200 kW. (An earlier "segfault" was transient machine memory pressure; full pipeline verified stable, ~210 MB RSS.) |
 | 🇳🇱 NL | ✅ live | opendata.ndw.nu (NDW/Rijkswaterstaat) | `https://opendata.ndw.nu/charging_point_locations_ocpi.json.gz` — one gzip file, OCPI array, status per EVSE | 2026-12-15: 90,759 locations / 229k EVSEs, 208 ≥350 kW (Fastned 59, E-Flux 46, IONITY 21, …). Note: snake_case `max_electric_power`; ~14/229k values corrupt (guarded at 3000 kW) |
-| 🇧🇪 BE | ✅ live | transportdata.be → road.io | `https://roaming.road.io/files/9ef09c78-…/locations.json` (OCPI-style, status per EVSE) | 2026-12-15: 545 KB, live statuses (the other listed feeds — eco-movement DATEX — need auth; road.io is the public one) |
+| 🇧🇪 BE | ✅ live | transportdata.be → road.io | `https://roaming.road.io/files/9ef09c78-…/locations.json` (OCPI-style, status per EVSE) | 2026-12-15: 3,588 locations, live statuses (the other listed feeds — eco-movement DATEX — need auth; road.io is the public one). Connectors are **snake_case** (`max_electric_power`) like NDW — read both spellings. The feed is mostly AC workplace chargers: 33 DC ≥300 kW sites (31 E-Flux, max 500 kW); the AFIR rapid-charge CPOs sit in the authed DATEX feed |
 | 🇮🇪 IE | ✅ live | TII OCPI service (data.gov.ie) | `https://dxp.tii.ie/ocpi/static` — OCPI CPO profile, one GET | 2026-12-15: 13 CPOs / 1,472 locations / 192 connectors ≥350 kW (max 500). Static profile → no live status (`unknown` in UI) |
 | 🇩🇪 DE | 🟡 found | BNA Ladesäulenregister via NAP marketplace (mobilithek.info) | catalog: `POST /mdp-api/mdp-msa-metadata/v2/offers/search` (public, 144 charging offers, incl. BNA register + per-CPO AFIR feeds). Final distribution endpoint to be pulled from the offer detail | key possibly needed (`API_KEYS.md`) |
 | 🇫🇷 FR | 🟡 found | Base nationale des IRVE (transport.data.gouv.fr) | static ~131 MB CSV (resource 84013: `nom_operateur`, `puissance_nominale`, `prise_type_combo_ccs`…) + dynamic ~1.8 MB CSV (resource 84098: `id_pdc_itinerance`, `etat_pdc`, `occupation_pdc`) | columns confirmed; download+parse to implement |
@@ -88,6 +89,10 @@ a free key (AT, DK, DE) are tracked in `API_KEYS.md`.
 - 2026-12-15: NL/BE/IE wired in from verified keyless feeds (NDW gzip file,
   road.io via transportdata.be, TII OCPI). NDW connectors are snake_case and
   contain a few corrupt power values (>3 MW) — guarded.
+- 2026-12-15: **BE bug** — road.io also uses snake_case `max_electric_power`,
+  which be-roadio.js did not read, so every Belgian charger had max_kw 0 and
+  the ≥300 kW filter silently dropped the whole country. Fixed (read both
+  spellings + 3000 kW guard); 33 BE sites restored (30 E-Flux).
 - 2026-12-15: cache stores each charger exactly once (per-provider `retained`
   keeps only cross-refresh state, e.g. the Swiss status map); NL parse spikes
   RSS to ~1.6 GB transiently → set `NODE_OPTIONS=--max-old-space-size=4096`

@@ -2,12 +2,23 @@
 
 ## [0.2.3] — 2026-12-15
 
+### Fixed
+- **Belgium empty map**: road.io (the BE feed) serializes connector power as
+  `max_electric_power` (snake_case, like NDW) — the BE provider only read the
+  camelCase form, so every Belgian charger was `max_kw 0` and the ≥300 kW
+  dataset rule dropped the whole country. Reads both spellings now (+ 3000 kW
+  corrupt-value guard); **33 Belgian sites restored** (E-Flux, Van Mossel,
+  Powerstation; max 500 kW)
+- **Invisible CPO names**: the light CPO card lost to higher-specificity
+  `#panel` rules (dark text on a dark section). Colors are now scoped with
+  `#panel .cpo-card …` so the list always reads dark-on-light
+
 ### Changed
-- Slider: "Min. power" → **"Power"**, maximum 1000 → **1200 kW** (ticks every
-  100 up to 1200); power labels now use **MW above 1000 kW** (1.05 MW, 1.2 MW)
-  — in the slider readout and in the marker popups
+- Slider: "Min. power" → **"Power"**, maximum 1000 → **1200 kW**; the scale
+  shows only the **min and max** labels (300 / 1200); values ≥1000 kW are
+  shown as MW (1.05 MW, 1.2 MW) in the readout and popups
 - CPO section renamed to **"Charge Point Operator (CPO)"**; the operator list
-  now sits on a light-gray background so it clearly reads as a list
+  is a light card on the dark panel so it clearly reads as a list
 - Text fixes: corrected the mangled Greek data-set title on the sources page
   and a "data set set" phrase
 

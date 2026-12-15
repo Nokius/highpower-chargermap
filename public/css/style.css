@@ -74,23 +74,24 @@ header .meta {
   padding: 10px 12px;
 }
 
-#panel h2 {
-  font-size: 13px;
-  margin: 0 0 8px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
 /* The CPO block is a light card on the dark panel, so the operator list
-   clearly reads as a list at a glance. */
-.cpo-card {
+   clearly reads as a list at a glance. These rules must out-specify the
+   `#panel` / `#panel section` rules above (hence the `#panel` prefix). */
+#panel .cpo-card {
   background: #e9ecef;
   border-color: #adb5bd;
 }
 
-.cpo-card h2 {
+#panel .cpo-card h2 {
   color: #343a40;
+}
+
+#panel .cpo-card .filter-list label {
+  color: #212529;
+}
+
+#panel .cpo-card .hint {
+  color: #495057;
 }
 
 .filter-list {
@@ -108,11 +109,6 @@ header .meta {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  color: #212529;
-}
-
-.filter-list .hint {
-  color: #495057;
 }
 
 .power-card h2 {
@@ -126,7 +122,7 @@ header .meta {
   accent-color: var(--accent);
 }
 
-/* value scale under the power slider (min 300, max 1200, ticks every 100) */
+/* value scale under the power slider — only the min (300) and max (1200) */
 .slider-scale {
   display: flex;
   justify-content: space-between;

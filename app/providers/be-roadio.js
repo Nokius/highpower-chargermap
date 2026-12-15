@@ -85,7 +85,10 @@ export async function load() {
     for (const ev of evses) {
       statuses.push(statusFromOcpi(ev.status));
       for (const c of ev.connectors || []) {
-        const kw = (c.maxElectricPower || 0) / 1000;
+        // road.io serializes connectors snake_case (max_electric_power),
+        // other OCPI feeds use camelCase. Accept both.
+        let kw = ((c.max_electric_power ?? c.maxElectricPower) || 0) / 1000;
+        if (kw > 3000) kw = 0; // guard against corrupt values
         if (kw > best) best = kw;
         const pl = PLUG_NAMES[c.standard] || (c.standard ? String(c.standard).toLowerCase() : null);
         if (pl) connectors.add(pl);
