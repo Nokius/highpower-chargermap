@@ -40,12 +40,43 @@ function escapeHtml(s) {
 }
 
 async function load() {
-  const res = await fetch("/api/chargers");
-  if (!res.ok) throw new Error(`GET /api/chargers -> ${res.status}`);
-  allChargers = await res.json();
+  const [chargersRes, statusRes] = await Promise.all([
+    fetch("/api/chargers"),
+    fetch("/api/status").catch(() => null),
+  ]);
+  if (!chargersRes.ok) throw new Error(`GET /api/chargers -> ${chargersRes.status}`);
+  allChargers = await chargersRes.json();
   for (const c of allChargers) addMarker(c);
   buildCpoFilter();
   applyFilters();
+  if (statusRes) setStatusBadge(await statusRes.json().catch(() => null));
+}
+
+async function loadStatus() {
+  const res = await fetch("/api/status").catch(() => null);
+  if (res) setStatusBadge(await res.json().catch(() => null));
+}
+
+function setStatusBadge(status) {
+  const badge = el("mode-badge");
+  if (!status) return;
+  let label;
+  switch (status.mode) {
+    case "live":
+      label = "live data";
+      badge.classList.remove("badge-sample");
+      break;
+    case "cache":
+    case "stale-cache":
+      label = `cached ${new Date(status.fetchedAt).toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
+      badge.classList.add("badge-sample");
+      break;
+    default:
+      label = "sample data";
+      badge.classList.add("badge-sample");
+  }
+  if (status.error) label += ` (sync error: ${String(status.error).slice(0, 40)})`;
+  badge.textContent = label;
 }
 
 function buildCpoFilter() {
@@ -113,7 +144,9 @@ function prettyPlug(s) {
 
 el("kw-slider").addEventListener("input", applyFilters);
 
-load().catch((err) => {
-  console.error(err);
-  el("meta").textContent = "error: " + err.message;
-});
+load()
+  .catch((err) => {
+    console.error(err);
+    el("meta").textContent = "error: " + err.message;
+  })
+  .finally(() => loadStatus());
