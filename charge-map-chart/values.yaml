@@ -47,6 +47,8 @@ sync:
     - FR
     - PL
     - LT
+    - DE
+    - SE
   resources:
     limits:
       cpu: "500m"
