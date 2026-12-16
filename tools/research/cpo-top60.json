@@ -183,10 +183,11 @@
    "note": "generic German municipal utility"
   },
   "energie": {
-   "display": "Energie",
-   "domain": "",
-   "confidence": "low",
-   "note": "generic utility word"
+   "display": "Energie Südbayern",
+   "domain": "esb.de",
+   "confidence": "high",
+   "note": "DE part = Energie Südbayern GmbH (esb.de, orange ESB mark). NB: the same data key also holds ~42 AT chargers from a different operator truncated to 'Energie' by the AT feed — not yet splittable (no operator field in the source).",
+   "file": "logos/energie.png"
   },
   "neste": {
    "display": "Neste",
@@ -194,10 +195,11 @@
    "confidence": "high"
   },
   "charging": {
-   "display": "Charging",
-   "domain": "",
-   "confidence": "low",
-   "note": "generic PT label"
+   "display": "Bp Pulse",
+   "domain": "iberdrola-bppulse.es",
+   "confidence": "high",
+   "note": "Iberdrola's Bp Pulse (PT); 'Charging' was a generic label in the PT feed",
+   "file": "logos/charging.png"
   },
   "plugit": {
    "display": "PlugIt",

@@ -189,11 +189,12 @@
    "domain": "galp.com",
    "confidence": "high"
   },
-  "ignitis,": {
+  "ignitis": {
    "display": "Ignitis",
-   "domain": "ignitis.lt",
+   "domain": "ignitis.lv",
    "confidence": "high",
-   "note": "feed key has trailing comma"
+   "file": "logos/ignitis.png",
+   "note": "Ignitis (ignitis.lv); official favicon via Google service rendered to 32×32 PNG"
   },
   "eldrive": {
    "display": "Eldrive",
@@ -248,8 +249,10 @@
   },
   "yaway": {
    "display": "Yaway",
-   "domain": "",
-   "confidence": "low"
+   "domain": "yaway-recharge.eu",
+   "confidence": "high",
+   "file": "logos/yaway.png",
+   "note": "Yaway (yaway-recharge.eu), official cropped-Group-53-32x32 favicon"
   },
   "alterna": {
    "display": "Alterna",
@@ -277,9 +280,11 @@
    "confidence": "low"
   },
   "chargeforce": {
-   "display": "ChargeForce",
-   "domain": "",
-   "confidence": "low"
+   "display": "CUT POWER AG",
+   "domain": "cut-power.com",
+   "confidence": "high",
+   "file": "logos/chargeforce.png",
+   "note": "CUT POWER AG (cut-power.com); data key is 'ChargeForce' (product name)"
   },
   "ekoen": {
    "display": "Ekoen",
@@ -971,9 +976,11 @@
    "confidence": "low"
   },
   "electrofleet": {
-   "display": "Electrofleet",
-   "domain": "",
-   "confidence": "low"
+   "display": "ElectroFleet",
+   "domain": "electrofleet.com",
+   "confidence": "high",
+   "file": "logos/electrofleet.png",
+   "note": "ElectroFleet (electrofleet.com); site serves only an SVG favicon, rendered to 32x32 PNG"
   },
   "nanuq": {
    "display": "Nanuq",
