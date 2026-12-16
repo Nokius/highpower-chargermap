@@ -114,11 +114,17 @@ async function load() {
   ]);
   if (!chargersRes.ok) throw new Error(`GET /api/chargers -> ${chargersRes.status}`);
   allChargers = await chargersRes.json();
+  
+  // Validate that we have chargers with valid coordinates before fitting bounds
+  const validChargers = allChargers.filter(c => c.lat && c.lon);
   for (const c of allChargers) addMarker(c);
-  if (allChargers.length) {
-    const bounds = L.latLngBounds(allChargers.map((c) => [c.lat, c.lon]));
+  
+  // Only fit bounds if we have valid chargers with coordinates
+  if (validChargers.length) {
+    const bounds = L.latLngBounds(validChargers.map((c) => [c.lat, c.lon]));
     map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
   }
+  
   buildCpoFilter();
   updateZoneCounts();  // Calculate zone counts from current data
   buildTicks();
@@ -150,8 +156,10 @@ function watchRefresh() {
       markers.clear();
       allChargers = d;
       for (const c of allChargers) addMarker(c);
-      if (allChargers.length) {
-        const bounds = L.latLngBounds(allChargers.map((c) => [c.lat, c.lon]));
+      // Only fit bounds if we have valid chargers with coordinates
+      const validChargers = allChargers.filter(c => c.lat && c.lon);
+      if (validChargers.length) {
+        const bounds = L.latLngBounds(validChargers.map((c) => [c.lat, c.lon]));
         map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
       }
       buildCpoFilter();
@@ -436,8 +444,8 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   const t = e.target.closest(".cpd-stat-click[data-cpo]");
   if (t) {
-    // Find the checkbox and toggle it
-    const cb = document.querySelector(`input[type=checkbox][data-cpo="${escapeHtml(t.dataset.cpo)}"]`);
+    // Find the checkbox and ensure it's checked, then apply filters to show the chargers
+    const cb = document.querySelector(`label[data-cpo="${escapeHtml(t.dataset.cpo)}"] input`);
     if (cb) {
       cb.checked = true;
       cb.dispatchEvent(new Event("change", { bubbles: true }));
@@ -574,6 +582,6 @@ function buildTicks() {
 el("kw-slider").addEventListener("input", applyFilters);
 
 load().catch((err) => {
-  console.error(err);
+  console.error("Failed to load chargers:", err);
   el("meta").textContent = "error: " + err.message;
 });
