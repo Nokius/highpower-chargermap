@@ -71,9 +71,10 @@
    "confidence": "high"
   },
   "ads-tec": {
-   "display": "ADS-TEC",
+   "display": "ads-tec Energy",
    "domain": "ads-tec-energy.com",
-   "confidence": "high"
+   "confidence": "high",
+   "file": "logos/ads-tec.png"
   },
   "audi": {
    "display": "Audi",

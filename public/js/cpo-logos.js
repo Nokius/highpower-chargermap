@@ -24,7 +24,7 @@ window.CPO_LOGOS = {
   "omv": { display: "OMV", file: "logos/omv.png", domain: "omv.com" },
   "joya": { display: "joya", file: "logos/joya-swisscharge.png", domain: "joya.ch" },
   "e.on": { display: "E.ON", file: "logos/eon.png", domain: "eon.com" },
-  "abc": { display: "ABC", file: "logos/abc.png", domain: "abcasemat.fi" },
+  "abc": { display: "ABC! LATAUS", file: "logos/abc-lataus.png", domain: "abcasemat.fi" },
   "jet": { display: "Jet", file: "logos/jet.png", domain: "jet.de" },
   "circle": { display: "Circle K", file: "logos/circle-k.png", domain: "circlek.com" },
   "e-flux": { display: "E-Flux", file: "logos/e-flux-by-road.png", domain: "road.be" },
