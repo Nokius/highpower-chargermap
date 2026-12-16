@@ -103,6 +103,23 @@ header .meta {
   padding: 2px;
 }
 
+/* master “All” checkbox – pinned to the top of the scrolling list */
+.filter-list label.cpo-all {
+  position: sticky;
+  top: -2px;
+  z-index: 2;
+  background: var(--panel);
+  font-weight: 600;
+  padding: 4px 2px;
+  margin: 0 -2px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+#panel .cpo-card .filter-list label.cpo-all {
+  background: #e9ecef;
+  color: #212529;
+}
+
 .filter-list label {
   font-size: 14px;
   display: flex;
@@ -143,6 +160,24 @@ header .meta {
   accent-color: var(--accent);
 }
 
+/* row of value-less tick marks between the labelled min and max: one per
+   slider step, so the stepped scale is visible without labelling every step */
+.slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 5px;
+  margin: 2px 0 -1px;
+}
+
+.slider-ticks .tick {
+  width: 1px;
+  height: 5px;
+  background: var(--muted);
+  opacity: 0.55;
+  flex: 0 0 auto;
+}
+
 /* value scale under the power slider — only the min (300) and max (1200) */
 .slider-scale {
   display: flex;
@@ -173,6 +208,34 @@ header .meta {
 .slider-scale span:last-child::before {
   display: none;
 }
+
+/* map marker icons: CPO favicon on a white disc, or an initial-letter badge */
+.map-cpo-wrap { background: none !important; border: none !important; }
+.map-cpo {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1.5px #fff;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+.map-cpo img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  border-radius: 50%;
+}
+.map-cpo span {
+  font-weight: 700;
+  font-size: 13px;
+  color: #fff;
+  line-height: 1;
+}
+.map-cpo-letter { color: #fff; }
 
 #panel footer {
   margin-top: auto;
