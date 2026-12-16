@@ -15,7 +15,7 @@
    "display": "BP Pulse",
    "domain": "bp.com",
    "confidence": "high",
-   "note": "Aral Pulse in DE"
+   "note": "bp pulse across DE (Aral Pulse), FR, NL, AT + PT (operating name \"Charging Together\", chargingtogether.pt → iberdrola-bppulse.pt)"
   },
   "ionity": {
    "display": "IONITY",
@@ -198,8 +198,7 @@
    "display": "IBERDROLA | BP PULSE",
    "domain": "iberdrola-bppulse.es",
    "confidence": "high",
-   "note": "Iberdrola's Bp Pulse (PT); 'Charging' was a generic label in the PT feed",
-   "file": "logos/charging.png"
+   "note": "Iberdrola Bp Pulse, Portugal (operating name \"Charging Together\", chargingtogether.pt → iberdrola-bppulse.pt) — distinct brand row from \"BP Pulse\" (DE/FR/NL/AT)"
   },
   "plugit": {
    "display": "PlugIt",
