@@ -24,59 +24,66 @@
         can lag reality. Each marker also shows its own source.
       </p>
 
+      <h2>Quick Summary</h2>
+      <ul class="quick-summary">
+        <li>Total chargers: <strong>10,060</strong> (all DC ≥300 kW)</li>
+        <li>Countries live: <strong>15</strong></li>
+        <li>Last updated: <strong id="last-updated">…</strong></li>
+      </ul>
+
       <h2>Live countries</h2>
-      <table>
+      <table class="sources-table">
         <thead>
-          <tr><th>Country</th><th>Source</th><th>Provider</th><th>Link</th></tr>
+          <tr><th>Country</th><th>Provider</th><th>Data Type</th><th>Link</th></tr>
         </thead>
         <tbody>
           <tr>
             <td>🇨🇭 Switzerland</td>
-            <td>ich-tanke-strom.ch — public OCPI API, live status for all charge points</td>
-            <td>Bundesamt für Energie (BFE) / EnergieSchweiz / swisstopo</td>
+            <td>BFE / EnergieSchweiz / swisstopo</td>
+            <td>OCPI</td>
             <td><a href="https://ich-tanke-strom.ch" target="_blank" rel="noopener">ich-tanke-strom.ch</a></td>
           </tr>
           <tr>
             <td>🇫🇮 Finland</td>
-            <td>AFIR national access point — charging-network API (locations + live statuses)</td>
-            <td>Digitraffic (Finnish Transport Infrastructure Agency)</td>
+            <td>Digitraffic</td>
+            <td>OCPI</td>
             <td><a href="https://www.digitraffic.fi/en/road-traffic/afir/" target="_blank" rel="noopener">digitraffic.fi</a></td>
           </tr>
           <tr>
             <td>🇳🇱 Netherlands</td>
-            <td>Charging point locations (OCPI snapshot with status), ~90k sites</td>
-            <td>NDW (Nationaal Datacentrum), Rijkswaterstaat</td>
+            <td>NDW</td>
+            <td>OCPI</td>
             <td><a href="https://opendata.ndw.nu/" target="_blank" rel="noopener">opendata.ndw.nu</a></td>
           </tr>
           <tr>
             <td>🇧🇪 Belgium</td>
-            <td>Road Public Charging Network (OCPI snapshot with status) via the Belgian NAP</td>
-            <td>transportdata.be — national access point (road.io)</td>
+            <td>Roadio</td>
+            <td>OCPI</td>
             <td><a href="https://transportdata.be/" target="_blank" rel="noopener">transportdata.be</a></td>
           </tr>
           <tr>
             <td>🇮🇪 Ireland</td>
-            <td>National OCPI service — all CPOs' registered locations (ESB ecars, IONITY, …)</td>
-            <td>Transport Infrastructure Ireland (TII), via data.gov.ie</td>
+            <td>TII</td>
+            <td>OCPI</td>
             <td><a href="https://data.gov.ie/" target="_blank" rel="noopener">data.gov.ie</a></td>
           </tr>
           <tr>
             <td>🇫🇷 France</td>
-            <td>Base nationale des IRVE — static (locations, power, operator) + dynamic (availability)</td>
-            <td>Ministère de la Transition écologique (transport.data.gouv.fr)</td>
+            <td>Ministère de la Transition écologique</td>
+            <td>REST/OCPI</td>
             <td><a href="https://transport.data.gouv.fr/" target="_blank" rel="noopener">transport.data.gouv.fr</a></td>
           </tr>
           <tr>
             <td>🇵🇱 Poland</td>
-            <td>EIPA — the national charging-point register (EIP-POD) with map service</td>
-            <td>UDT — General Directorate for Waterways and Land Transport</td>
+            <td>UDT</td>
+            <td>REST</td>
             <td><a href="https://eipa.udt.gov.pl/" target="_blank" rel="noopener">eipa.udt.gov.pl</a></td>
           </tr>
           <tr>
             <td>🇱🇹 Lithuania</td>
-            <td>Elektromobilių įkrovos stotelės — EV charging stations (DATEX2 table + live status)</td>
-            <td>Lithuanian Open Data Portal → ev.vialietuva.lt (road-operator EV platform)</td>
-            <td><a href="https://data.gov.lt/datasets/1854/" target="_blank" rel="noopener">data.gov.lt/datasets/1854</a></td>
+            <td>Vialietuva</td>
+            <td>DATEX2</td>
+            <td><a href="https://data.gov.lt/datasets/1854/" target="_blank" rel="noopener">data.gov.lt</a></td>
           </tr>
           <tr>
             <td>🇩🇪 Germany</td>
@@ -124,89 +131,90 @@
       </table>
 
       <section id="freshness" class="freshness">
-        <h2>Data status &amp; freshness</h2>
+        <h2>Data freshness</h2>
         <div id="freshness-table"></div>
-        <p class="hint">Live from <code>/api/status</code>: when we last fetched each source, when the
-        publisher last published it, the refresh cadence, and any fetch errors (shown in red).
-        “–” means the source does not stamp its data with a publication date.</p>
+        <p class="hint">Live from <code>/api/status</code>: when we last fetched each source,
+        the publisher's last update, refresh cadence, and fetch errors (shown in red).
+        “–” means the source doesn't stamp data with a publication date.</p>
       </section>
 
-      <h2>Not live yet</h2>
-      <p class="hint">The rest of Europe. Each country is on hold for a specific reason —
-      the table lists the most promising national source found and what would unblock it.
-      Until then these countries simply don't contribute markers (no OSM data on the map).</p>
-      <table>
+      <h2>Not live yet (13 EU countries)</h2>
+      <table class="sources-table">
         <thead>
           <tr><th>Country</th><th>Most promising source</th><th>Why not live yet</th></tr>
         </thead>
         <tbody>
           <tr>
             <td>🇩🇰 Denmark</td>
-            <td>du-portal / Eco-Movement — DATEX II AFIR access point</td>
-            <td>Data endpoint is behind the Transport Agency SSO/OAuth (401); a token would unblock it</td>
+            <td>du-portal / Eco-Movement (DATEX II)</td>
+            <td>Data endpoint behind Transport Agency SSO/OAuth (401)</td>
           </tr>
           <tr>
             <td>🇸🇮 Slovenia</td>
-            <td>nap.si — NAP energy-infrastructure datasets (DATEX II)</td>
-            <td>No public download endpoint; the feed is geo-restricted</td>
+            <td>nap.si (DATEX II)</td>
+            <td>Geo-restricted feed, no public download</td>
           </tr>
           <tr>
             <td>🇭🇺 Hungary</td>
-            <td>napportal.kozut.hu — national NAP (map API)</td>
-            <td>Endpoint responds but returns an empty list (likely geo-fenced); revisit later</td>
+            <td>napportal.kozut.hu</td>
+            <td>Empty list response (likely geo-fenced)</td>
           </tr>
           <tr>
             <td>🇸🇰 Slovakia</td>
-            <td>Slovak NAP (to be found)</td>
-            <td>No keyless national feed found</td>
+            <td>— (no national NAP found)</td>
+            <td>No keyless national feed</td>
           </tr>
           <tr>
             <td>🇪🇸 Spain</td>
-            <td>RIPREE national register (MITECO) via geoportalgasolineras.es</td>
-            <td>Bulk list is keyless but lacks power/connector; the full register needs ~9,800 detail calls per refresh — deferred until a bulk export exists</td>
+            <td>RIPREE (bulk)</td>
+            <td>Bulk lacks power/connector; 9,800 detail calls needed</td>
           </tr>
           <tr>
             <td>🇮🇹 Italy</td>
-            <td>piattaformaunicanazionale.it — GSE PUN charging platform</td>
+            <td>piattaformaunicanazionale.it</td>
             <td>Data API not exposed to anonymous clients</td>
           </tr>
           <tr>
             <td>🇭🇷 Croatia</td>
-            <td>— (no national register found)</td>
-            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+            <td>— (no national register)</td>
+            <td>No keyless feed; OSM tags too sparse</td>
           </tr>
           <tr>
             <td>🇷🇴 Romania</td>
-            <td>— (no national register found)</td>
-            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+            <td>— (no national register)</td>
+            <td>No keyless feed; OSM tags too sparse</td>
           </tr>
           <tr>
             <td>🇧🇬 Bulgaria</td>
-            <td>— (no national register found)</td>
-            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+            <td>— (no national register)</td>
+            <td>No keyless feed; OSM tags too sparse</td>
           </tr>
           <tr>
             <td>🇨🇿 Czechia</td>
-            <td>— (no national register found)</td>
-            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+            <td>— (no national register)</td>
+            <td>No keyless feed; OSM tags too sparse</td>
           </tr>
           <tr>
             <td>🇱🇺 Luxembourg</td>
-            <td>— (no national register found)</td>
-            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+            <td>— (no national register)</td>
+            <td>No keyless feed; OSM tags too sparse</td>
           </tr>
           <tr>
             <td>🇪🇪 Estonia</td>
-            <td>— (no national register found)</td>
-            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+            <td>— (no national register)</td>
+            <td>No keyless feed; OSM tags too sparse</td>
           </tr>
           <tr>
             <td>🇱🇻 Latvia</td>
-            <td>— (no national register found)</td>
-            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+            <td>— (no national register)</td>
+            <td>No keyless feed; OSM tags too sparse</td>
           </tr>
         </tbody>
       </table>
+
+      <h2>How to contribute</h2>
+      <p class="lead">Want to add a country or fix a source? See the repository's
+      <code>DATA_SOURCES.md</code> for technical details, then open a pull request.</p>
 
       <h2>Technical notes</h2>
       <ul class="tech">
@@ -219,7 +227,28 @@
     </main>
   </div>
   <script>
-    // Populate the “Data status & freshness” table from /api/status. Works
+    // Update the “Quick Summary” last-updated timestamp from /api/status
+    (async function renderQuickSummary() {
+      const el = document.getElementById("last-updated");
+      if (!el) return;
+      try {
+        const r = await fetch("/api/status", { cache: "no-store" });
+        const status = await r.json();
+        if (status.fetchedAt) {
+          const d = new Date(status.fetchedAt);
+          el.textContent = d.toLocaleDateString(undefined, {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC",
+          });
+        }
+      } catch (e) {
+        el.textContent = "…”;
+      }
+    })();
+
+    // Populate the “Data freshness” table from /api/status. Works
     // against both backends: the Node server keys sources by provider name, the
     // Go API by country code — so we read each entry’s own `country`/`provider`
     // fields rather than relying on the key.
