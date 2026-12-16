@@ -204,22 +204,21 @@
         return Math.round(s / 86400) + " d ago";
       };
       const cells = [];
+      const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       for (const s of entries) {
         const tier = tiers[s.tier] || { intervalMs: 24 * 3600 * 1000, label: s.tier };
-        const hasData = s.fetchedAt && (s.kept || s.kept === 0) && !s.error;
         const stale = s.fetchedAt && (now - new Date(s.fetchedAt).getTime()) > (tier.intervalMs || 24 * 3600 * 1000);
         let state, cls;
-        if (s.error) { state = "error: " + s.error; cls = "err"; }
+        if (s.error) { state = "error: " + esc(s.error); cls = "err"; }
         else if (!s.fetchedAt) { state = "not fetched yet"; cls = "warn"; }
         else if (stale) { state = "stale"; cls = "warn"; }
         else { state = "fresh"; cls = "ok"; }
-        const flag = (s.country || "").length === 2 ? s.country.toLocaleUpperCase() : (s.country || "");
         cells.push(`<tr class="${cls}">
-          <td>${(s.country ? s.country + " " : "")}<span class="muted">${s.source || ""}</span></td>
-          <td>${s.publisher || "–"}</td>
+          <td>${s.country ? s.country + " " : ""}<span class="muted">${esc(s.source)}</span></td>
+          <td>${esc(s.publisher) || "–"}</td>
           <td>${fmtAbs(s.publishedAt)}</td>
-          <td><a href="${s.url || "#"}" target="blank" rel="noopener">${(s.source || s.provider || "source").replace(/</g, "&lt;")}</a></td>
-          <td>${s.tier === "live" ? "6 h" : "24 h"} <span class="muted">(${tier.label})</span></td>
+          <td><a href="${esc(s.url) || "#"}" target="_blank" rel="noopener">${esc(s.source || s.provider) || "source"}</a></td>
+          <td>${s.tier === "live" ? "6 h" : "24 h"} <span class="muted">(${esc(tier.label)})</span></td>
           <td>${fmtAbs(s.fetchedAt)} <span class="muted">${rel(s.fetchedAt)}</span></td>
           <td>${state}</td>
         </tr>`);
