@@ -189,10 +189,23 @@
       // Most recent fetch first (nulls last), so the newest activity is on top.
       entries.sort((a, b) => (new Date(b.fetchedAt || 0) - new Date(a.fetchedAt || 0)));
       const now = Date.now();
+      // Absolute timestamp for the freshness table. UTC + explicit year so
+      // every viewer reads the same date ("16 Dec 2026"), not a locale-format
+      // day/month that silently assumes "this year".
       const fmtAbs = (iso) => {
         if (!iso) return "–";
         const d = new Date(iso);
-        return isNaN(d) ? "–" : d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        if (isNaN(d)) return "–";
+        // Always day‑month‑year with an explicit year, rendered in UTC so the
+        // ordering is never locale‑ambiguous ("16 Dec 2026", not "12/16/2026").
+        const date = d.toLocaleDateString(undefined, {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC",
+        });
+        const p = (x) => String(x).padStart(2, "0");
+        return `${date} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
       };
       const rel = (iso) => {
         if (!iso) return "–";

@@ -26,7 +26,10 @@
         </section>
         <section class="power-card">
           <h2>Power: <span id="kw-value">400 kW</span></h2>
-          <input type="range" id="kw-slider" min="300" max="1200" value="400" step="50" />
+          <!-- The slider follows the real product bands (300/350/400/450/500/
+               600/700/800/1000/1200) instead of a uniform 50 kW step, which
+               would leave ~95% of the track above 450 kW nearly empty. -->
+          <input type="range" id="kw-slider" min="0" max="9" value="2" step="1" />
           <div class="slider-ticks" id="kw-ticks" aria-hidden="true"></div>
           <div class="slider-scale" aria-hidden="true">
             <span>300</span><span>1200</span>
@@ -38,6 +41,14 @@
         </footer>
       </aside>
       <div id="map"></div>
+    </div>
+    <!-- In-app CPO detail view. Opened by clicking a CPO name (from the
+         filter list or a map popup). Filled by openCpoDetail() in app.js. -->
+    <div id="cpo-detail" class="cpo-detail" hidden>
+      <div class="cpo-detail-backdrop" id="cpo-detail-backdrop"></div>
+      <div class="cpo-detail-card" role="dialog" aria-modal="true">
+        <div id="cpo-detail-body"></div>
+      </div>
     </div>
   </div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"

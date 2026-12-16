@@ -35,8 +35,9 @@
   },
   "electra": {
    "display": "Electra",
-   "domain": "electra.io",
-   "confidence": "high"
+   "domain": "go-electra.com",
+   "confidence": "high",
+   "file": "logos/electra.png"
   },
   "pfalzwerke": {
    "display": "Pfalzwerke",
@@ -104,7 +105,7 @@
   },
   "e.on": {
    "display": "E.ON",
-   "domain": "",
+   "domain": "eon.com",
    "confidence": "high",
    "note": "bot-walled; letter badge"
   },
@@ -163,7 +164,7 @@
   },
   "greenway": {
    "display": "Greenway",
-   "domain": "greenwaypolska.pl",
+   "domain": "greenwaynetwork.com",
    "confidence": "high"
   },
   "vattenfall": {

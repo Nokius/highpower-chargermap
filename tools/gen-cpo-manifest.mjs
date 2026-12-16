@@ -2,7 +2,7 @@
 // existing logo files where they match, download favicons for the rest, and
 // regenerate public/js/cpo-logos.js keyed by the *data* CPO key (first word),
 // each entry carrying the official display name + favicon file + domain.
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 const run = promisify(execFile);
@@ -174,6 +174,20 @@ for (const p of Object.values(plan)) {
   }
 }
 if (dropped) console.log(`validation: dropped ${dropped} unusable logo reference(s)`);
+
+// ---- orphan prune: any public/logos/*.png not referenced by a plan entry
+// is dead weight (usually a leftover from a failed acquisition or a renamed
+// CPO). Remove it so the logo directory always matches the manifest and the
+// 32x32-PNG standard can be audited against exactly the referenced files.
+const referenced = new Set(Object.values(plan).map((p) => p.file).filter(Boolean));
+let pruned = 0;
+for (const f of readdirSync(`${ROOT}/public/logos`)) {
+  if (!referenced.has("logos/" + f)) {
+    unlinkSync(`${ROOT}/public/logos/${f}`);
+    pruned++;
+  }
+}
+if (pruned) console.log(`orphan prune: removed ${pruned} unreferenced logo file(s)`);
 
 // ---- emit cpo-logos.js (keyed by data key). Every key gets its official
 // `display` name (so the UI never shows a raw lowercased key); `file` is a
