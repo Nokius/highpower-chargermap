@@ -253,13 +253,7 @@ function buildCpoFilter() {
   masters.append(all, topBox);
   box.append(masters);
 
-  // Individual checkboxes are tracked by data attribute so the all-box can
-  // stay in sync (individual ticks never un-check the master; un-checking the
-  // last one is fine — the master just represents "everything on").
-  // The top-20 block gets its own header row so it reads as a distinct
-  // "brand awareness" section; everything after the last top CPO is the
-  // (alphabetical) long tail. A search field sits right below the top-20
-  // block and filters the rows of both sections by operator name.
+  // Search field sits below the master checkboxes, filters CPO rows by name.
   const searchWrap = document.createElement("div");
   searchWrap.className = "cpo-search";
   const searchInput = document.createElement("input");
@@ -268,6 +262,8 @@ function buildCpoFilter() {
   searchInput.placeholder = "Search CPO…";
   searchInput.setAttribute("aria-label", "Search charge point operators");
   searchWrap.append(searchInput);
+  box.append(searchWrap);
+
   const cpoRows = []; // { cpo, label, inTop }
   let topHead = null;
   let restHead = null;
@@ -282,7 +278,6 @@ function buildCpoFilter() {
       topStarted = true;
     }
     if (topStarted && !top.includes(cpo) && !restHeaderDone) {
-      box.append(searchWrap);
       restHead = document.createElement("div");
       restHead.className = "cpo-section-head";
       restHead.textContent = "Other operators";

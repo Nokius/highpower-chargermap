@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="css/sources.css" />
 </head>
 <body>
-  <div id="app">
+  <div id="app" class="sources">
     <header>
-      <h1>ChargeMap <span class="sub">data sources</span></h1>
+      <h1>Data sources</h1>
       <a class="src-link" href="/">← Back to map</a>
     </header>
     <main class="sources">
@@ -205,14 +205,13 @@
 
       <h2>How to contribute</h2>
       <p class="lead">Want to add a country or fix a source? See the repository's
-      <code>DATA_SOURCES.md</code> for technical details, then open a pull request.</p>
+      <a href="https://github.com/Nokius/highpower-chargemap/blob/main/DATA_SOURCES.md"><code>DATA_SOURCES.md</code></a> for technical details, then open a pull request.</p>
 
       <h2>Technical notes</h2>
       <ul class="tech">
         <li><strong>Update cycle:</strong> a two-tier schedule — live availability feeds (CH, FI, BE, IE, PT) are refreshed every 6 h, while the large static registers (DE, FR, NL, AT, …) are refreshed once a day. Only the sources whose cadence has elapsed are re-fetched; the rest are served from cache. Per-source times and errors are shown above.</li>
         <li><strong>Availability:</strong> reported by operators (or the CPO's roaming network) and can be delayed. A charger marked "in use" or "unknown" may in fact be free.</li>
         <li><strong>Coverage:</strong> registers only contain points operators have reported; some private or very recent chargers may be missing.</li>
-        <li><strong>More countries:</strong> the remaining EU countries are listed under "Not live yet" — DK needs an auth token, ES awaits a bulk export with power data, and SI/SK/IT/HU/HR/RO/BG/CZ/LU/EE/LV have no usable keyless national register today. See the repository's <code>DATA_SOURCES.md</code> for the full status per country.</li>
       </ul>
     </main>
   </div>

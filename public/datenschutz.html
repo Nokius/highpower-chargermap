@@ -1,137 +1,119 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Datenschutzerklärung — ChargeMap</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/sources.css" />
-  <style>
-    .datenschutz { max-width: 700px; margin: 0 auto; padding: 20px 20px 40px; }
-    .datenschutz h1 { font-size: 1.8em; margin-bottom: 30px; }
-    .datenschutz h2 { font-size: 1.3em; margin-top: 25px; margin-bottom: 10px; border-bottom: 1px solid #444; padding-bottom: 5px; }
-    .datenschutz p, .datenschutz ul { line-height: 1.6; }
-    .datenschutz ul { padding-left: 20px; }
-    .datenschutz li { margin-bottom: 8px; }
-    .back-link { margin-top: 30px; font-size: 0.9em; }
-    .back-link a { text-decoration: none; }
-    .back-link a:hover { text-decoration: underline; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Datenschutz – ChargeMap</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sources.css">
 </head>
 <body>
-  <div id="app">
+  <div id="app" class="sources">
     <header>
-      <h1>Datenschutzerklärung</h1>
-      <a class="src-link" href="/">← Zurück zur Karte</a>
+      <h1>Datenschutz</h1>
+      <a class="src-link" href="/">← Back to map</a>
     </header>
-    <main class="datenschutz">
-      <section>
-        <h2>1. Verantwortliche Stelle</h2>
-        <p>
-          <strong>Nokius</strong><br>
-          Email: <a href="mailto:foss@nokius.net">foss@nokius.net</a>
-        </p>
-      </section>
+    <main class="sources">
+      <p class="lead">
+        Verantwortliche Stelle für den Datenschutz dieser Website ist:
+      </p>
+      <ul class="tech">
+        <li><strong>Nokius</strong><br>Email: <a href="mailto:foss@nokius.net">foss@nokius.net</a></li>
+      </ul>
 
-      <section>
-        <h2>2. Erhebung und Speicherung personenbezogener Daten</h2>
-        <p>
-          Wir erheben und speichern automatisch folgende Daten beim Zugriff auf diese Website:
-        </p>
-        <ul>
-          <li><strong>IP-Adresse:</strong> Wird in Server-Logs erfasst</li>
-          <li><strong>Zeitpunkt des Zugriffs:</strong> Timestamp</li>
-          <li><strong>Browser-Typ und -Version:</strong> User-Agent Header</li>
-          <li><strong>Seiten, die aufgerufen wurden:</strong> Request-Pfad</li>
-        </ul>
+      <h2>Datenverarbeitung bei Zugriff auf die Website</h2>
+      <p class="lead">
+        Bei jedem Zugriff auf diese Website werden automatisch folgende Daten in Server-Logs erfasst:
+      </p>
+      <ul class="tech">
+        <li>IP-Adresse (in Server-Logs)</li>
+        <li>Zeitpunkt des Zugriffs</li>
+        <li>Browser-Typ und -Version (User-Agent Header)</li>
+        <li>Aufgerufene Seiten (Request-Pfad)</li>
+      </ul>
 
-        <p><strong>Zweck der Verarbeitung:</strong></p>
-        <ul>
-          <li>Betriebssicherheit der Website</li>
-          <li>Fehlersuche und Wartung</li>
-          <li>Analyse von Zugriffsmustern (anonymisiert)</li>
-          <li>Einhaltung von rechtlichen Aufbewahrungspflichten</li>
-        </ul>
+      <p class="lead">
+        <strong>Zweck der Verarbeitung:</strong>
+      </p>
+      <ul class="tech">
+        <li>Betriebssicherheit der Website</li>
+        <li>Fehlersuche und Wartung</li>
+        <li>Analyse von Zugriffsmustern (anonymisiert)</li>
+        <li>Einhaltung von rechtlichen Aufbewahrungspflichten</li>
+      </ul>
 
-        <p><strong>Rechtsgrundlage:</strong></p>
-        <p>
-          Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 S. 1 lit. f DSGVO
-          (legitimate Interesse) zur Gewährleistung der Betriebssicherheit.
-        </p>
-      </section>
+      <p class="lead">
+        <strong>Rechtsgrundlage:</strong>
+      </p>
+      <p>
+        Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 S. 1 lit. f DSGVO
+        (legitimes Interesse) zur Gewährleistung der Betriebssicherheit.
+      </p>
 
-      <section>
-        <h2>3. Speicherdauer</h2>
-        <p>
-          IP-Adressen werden in Server-Logs für <strong>90 Tage</strong> gespeichert
-          und anschließend gelöscht.
-        </p>
-      </section>
+      <h2>Speicherdauer</h2>
+      <p class="lead">
+        IP-Adressen werden in Server-Logs für <strong>90 Tage</strong> gespeichert
+        und anschließend gelöscht.
+      </p>
 
-      <section>
-        <h2>4. Weitergabe von Daten</h2>
-        <p>
-          Es erfolgt <strong>keine</strong> Weitergabe Ihrer personenbezogenen Daten
-          an Dritte. Wir geben Ihre Daten nicht an staatliche Stellen oder private
-          Unternehmen weiter.
-        </p>
-      </section>
+      <h2>Datenweitergabe</h2>
+      <p class="lead">
+        Es erfolgt <strong>keine</strong> Weitergabe Ihrer personenbezogenen Daten
+        an Dritte. Wir geben Ihre Daten nicht an staatliche Stellen oder private
+        Unternehmen weiter.
+      </p>
 
-      <section>
-        <h2>5. Cookies</h2>
-        <p>
-          Diese Website verwendet <strong>keine Tracking-Cookies</strong>.
-          Die Kartenfunktion basiert auf Leaflet.js, welches ebenfalls keine
-          Cookies setzt.
-        </p>
-        <p>
-          Es werden keine Einwilligungen für Cookies benötigt.
-        </p>
-      </section>
+      <h2>Cookies</h2>
+      <p class="lead">
+        Diese Website verwendet <strong>keine Tracking-Cookies</strong>.
+        Die Kartenfunktion basiert auf Leaflet.js, welches ebenfalls keine
+        Cookies setzt.
+      </p>
+      <p>
+        Es werden keine Einwilligungen für Cookies benötigt.
+      </p>
 
-      <section>
-        <h2>6. Rechte der Nutzer</h2>
-        <p>
-          Gemäß DSGVO haben Sie folgende Rechte:
-        </p>
-        <ul>
-          <li><strong>Auskunftsrecht:</strong> Sie können Auskunft über Ihre gespeicherten Daten verlangen</li>
-          <li><strong>Berichtigungsrecht:</strong> Fehlerhafte Daten können korrigiert werden</li>
-          <li><strong>Löschungsrecht:</strong> Daten können gelöscht werden</li>
-          <li><strong>Einschränkungsrecht:</strong> Verarbeitung kann eingeschränkt werden</li>
-          <li><strong>Datenübertragbarkeit:</strong> Daten können in einem maschinenlesbaren Format erhalten</li>
-          <li><strong>Widerspruchsrecht:</strong> Widerspruch gegen die Verarbeitung</li>
-          <li><strong>Beschwerderecht:</strong> Beschwerde bei einer Aufsichtsbehörde</li>
-        </ul>
+      <h2>Rechte der Nutzer</h2>
+      <p class="lead">
+        Gemäß DSGVO haben Sie folgende Rechte:
+      </p>
+      <ul class="tech">
+        <li><strong>Auskunftsrecht:</strong> Sie können Auskunft über Ihre gespeicherten Daten verlangen</li>
+        <li><strong>Berichtigungsrecht:</strong> Fehlerhafte Daten können korrigiert werden</li>
+        <li><strong>Löschungsrecht:</strong> Daten können gelöscht werden</li>
+        <li><strong>Einschränkungsrecht:</strong> Verarbeitung kann eingeschränkt werden</li>
+        <li><strong>Datenübertragbarkeit:</strong> Daten können in einem maschinenlesbaren Format erhalten</li>
+        <li><strong>Widerspruchsrecht:</strong> Widerspruch gegen die Verarbeitung</li>
+        <li><strong>Beschwerderecht:</strong> Beschwerde bei einer Aufsichtsbehörde</li>
+      </ul>
 
-        <p>
-          Für Auskünfte oder Widerrufe wenden Sie sich bitte an:
-          <a href="mailto:foss@nokius.net">foss@nokius.net</a>
-        </p>
-      </section>
+      <p>
+        Für Auskünfte oder Widerrufe wenden Sie sich bitte an:
+        <a href="mailto:foss@nokius.net">foss@nokius.net</a>
+      </p>
 
-      <section>
-        <h2>7. Sicherheit</h2>
-        <p>
-          Wir treffen technische und organisatorische Sicherheitsmaßnahmen, um Ihre
-          Daten gegen unbefugten Zugriff, Verlust oder Zerstörung zu schützen.
-        </p>
-      </section>
+      <h2>Sicherheit</h2>
+      <p class="lead">
+        Wir treffen technische und organisatorische Sicherheitsmaßnahmen, um Ihre
+        Daten gegen unbefugten Zugriff, Verlust oder Zerstörung zu schützen.
+      </p>
 
-      <section>
-        <h2>8. Änderungen dieser Datenschutzerklärung</h2>
-        <p>
-          Wir können diese Datenschutzerklärung bei Änderungen der gesetzlichen
-          Vorschriften oder unseres Services anpassen. Aktuelle Version ist immer
-          unter diesem Link verfügbar.
-        </p>
-      </section>
+      <h2>Änderungen dieser Datenschutzerklärung</h2>
+      <p class="lead">
+        Wir können diese Datenschutzerklärung bei Änderungen der gesetzlichen
+        Vorschriften oder unseres Services anpassen. Aktuelle Version ist immer
+        unter diesem Link verfügbar.
+      </p>
     </main>
+    <footer>
+      <div class="footer-secondary">
+        <a class="src-link" href="/impressum.html">Impressum</a>
+        <a class="src-link" href="/datenschutz.html">Datenschutz</a>
+      </div>
+      <div class="footer-bottom">
+        <span class="copyright">© 2026</span>
+      </div>
+    </footer>
   </div>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      console.log('Datenschutzerklärung page loaded');
-    });
-  </script>
 </body>
 </html>
