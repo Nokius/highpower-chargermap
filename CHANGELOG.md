@@ -63,6 +63,16 @@
   RO, BG, SK, SI) is now in DATA_SOURCES.md: none has a keyless national
   register today — only OSM-based data, which is deliberately deferred.
 
+### Fixed
+- `dcOnly` stats computed from the final merged sets (the per-source
+  accumulator undercounted once refreshes became selective).
+- `/api/status` values escaped before `innerHTML` in the sources page
+  (provider errors can carry fragments of upstream responses); `target="blank"`
+  → `target="_blank"`.
+- AT: XML entities (`&amp;`, …) decoded in operator/station names.
+- PT: “Industrial” sockets (CEE 3-phase AC) no longer mapped to CCS2.
+- MT: per-plug power/connector pairing instead of pillar-wide max power.
+
 ### Notes
 - ES (Spain) has a keyless and complete register (RIPREE), but its bulk
   export lacks power/connector data and the detail endpoint needs ~9,800
