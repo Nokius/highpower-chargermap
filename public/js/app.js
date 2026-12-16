@@ -412,7 +412,12 @@ function openCpoDetail(cpo) {
       <button class="cpd-close" type="button" aria-label="Close">&times;</button>
     </div>
     ${site ? `<a class="cpd-site" href="${site}" target="_blank" rel="noopener">${escapeHtml(site.replace(/^https:\/\//, ""))} &nearr;</a>` : ""}
-    <div class="cpd-stats">${stats.map(([v, l]) => `<div class="cpd-stat${l === "countries" ? " cpd-stat-flags" : ""}"><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span><span class="l">${escapeHtml(l)}</span></div>`).join("")}</div>
+    <div class="cpd-stats">
+      ${stats.map(([v, l]) => {
+        const cls = l === "countries" ? " cpd-stat-flags" : l === "in this dataset" ? " cpd-stat-click" : "";
+        return `<div class="cpd-stat${cls}"${l === "in this dataset" ? ' data-cpo="' + escapeHtml(cpo) + '"' : ""}><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span><span class="l">${escapeHtml(l)}</span></div>`;
+      }).join("")}
+    </div>
   `;
   body.querySelector(".cpd-close").addEventListener("click", closeCpoDetail);
   el("cpo-detail").hidden = false;
@@ -428,6 +433,19 @@ function closeCpoDetail() {
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-cpo].cpo-name");
   if (t) openCpoDetail(t.dataset.cpo);
+});
+// Click on the "X charger(s) in this dataset" stat shows all chargers for that CPO.
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".cpd-stat-click[data-cpo]");
+  if (t) {
+    // Find the checkbox and toggle it
+    const cb = document.querySelector(`input[type=checkbox][data-cpo="${escapeHtml(t.dataset.cpo)}"]`);
+    if (cb) {
+      cb.checked = true;
+      cb.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    closeCpoDetail();
+  }
 });
 // Close the detail view: backdrop click or Escape.
 el("cpo-detail-backdrop").addEventListener("click", closeCpoDetail);

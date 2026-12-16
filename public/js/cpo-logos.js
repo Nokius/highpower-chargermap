@@ -103,7 +103,7 @@ window.CPO_LOGOS = {
   "enefit": { display: "Enefit", file: "logos/enefit.png", domain: "enefit.com" },
   "robert": { display: "Robert", file: "", domain: "" },
   "galp": { display: "Galp", file: "logos/galp.png", domain: "galp.com" },
-  "ignitis": { display: "Ignitis", file: "", domain: "" },
+  "ignitis": { display: "Ignitis", file: "logos/ignitis.png", domain: "ignitis.lv" },
   "eldrive": { display: "Eldrive", file: "logos/eldrive.png", domain: "eldrive.eu" },
   "süc": { display: "SÜC", file: "", domain: "" },
   "energielösung": { display: "Energielösung", file: "", domain: "" },
