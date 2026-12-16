@@ -337,6 +337,7 @@ header .meta {
 .footer-secondary {
   display: flex;
   gap: 12px;
+  justify-content: center;
 }
 
 .copyright {
