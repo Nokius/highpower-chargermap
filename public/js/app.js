@@ -259,16 +259,16 @@ function buildCpoFilter() {
   masters.append(all, topBox);
   box.append(masters);
 
-  // Search field sits below the master checkboxes, filters CPO rows by name.
-  const searchWrap = document.createElement("div");
-  searchWrap.className = "cpo-search";
+  // Search field lives OUTSIDE the scrollable list (in its own #cpo-search
+  // slot below the list) so it is always visible and usable, not scrolled
+  // away with the rows. It filters the rows of both sections by name.
+  const searchWrap = el("cpo-search");
   const searchInput = document.createElement("input");
   searchInput.type = "text";
   searchInput.className = "cpo-search-input";
   searchInput.placeholder = "Search CPO…";
   searchInput.setAttribute("aria-label", "Search charge point operators");
   searchWrap.append(searchInput);
-  box.append(searchWrap);
 
   const cpoRows = []; // { cpo, label, inTop }
   let topHead = null;
@@ -438,18 +438,35 @@ document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-cpo].cpo-name");
   if (t) openCpoDetail(t.dataset.cpo);
 });
-// Click on the "X charger(s) in this dataset" stat shows all chargers for that CPO.
+// Clicking the "N charger(s) in this dataset" stat isolates that CPO: every
+// other operator is switched off so the map shows ONLY this operator's chargers
+// (and zooms to them). Toggling the "All" box afterwards restores the full set.
+function isolateCpo(cpo) {
+  const box = el("cpo-filter");
+  activeCpos.clear();
+  activeCpos.add(cpo);
+  box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
+    cb.checked = cb.dataset.cpo === cpo;
+  });
+  // The "All" master mirrors the individual state; with a single CPO active it
+  // must read unchecked so the user can re-select everything from there.
+  const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+  if (allMaster) allMaster.checked = false;
+  const topMaster = box.querySelector(".cpo-top-all input");
+  if (topMaster) topMaster.checked = false;
+  applyFilters();
+  // Zoom the map to just this operator's chargers (respecting the kW filter).
+  const minKw = KW_STEPS[Number(el("kw-slider").value)];
+  const mine = allChargers.filter((c) => c.cpo === cpo && c.max_kw >= minKw && c.lat && c.lon);
+  if (mine.length) {
+    const b = L.latLngBounds(mine.map((c) => [c.lat, c.lon]));
+    map.fitBounds(b, { padding: [40, 40], maxZoom: 10 });
+  }
+  closeCpoDetail();
+}
 document.addEventListener("click", (e) => {
   const t = e.target.closest(".cpd-stat-click[data-cpo]");
-  if (t) {
-    // Find the checkbox and ensure it's checked, then apply filters to show the chargers
-    const cb = document.querySelector(`label[data-cpo="${escapeHtml(t.dataset.cpo)}"] input`);
-    if (cb) {
-      cb.checked = true;
-      cb.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    closeCpoDetail();
-  }
+  if (t) isolateCpo(t.dataset.cpo);
 });
 // Close the detail view: backdrop click or Escape.
 el("cpo-detail-backdrop").addEventListener("click", closeCpoDetail);
