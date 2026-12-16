@@ -15,21 +15,12 @@
     </header>
     <main class="sources">
       <p class="lead">
-        Every charger on the map comes from an <strong>official open-data source</strong> of its
-        country — the national registers and access points mandated by the EU AFIR regulation,
-        plus the national e-mobility data platforms where they exist. No API keys, no scraping.
-        Data is refreshed on a <strong>two-tier schedule</strong>: live availability feeds every 6
-        hours and the large static registers once a day — so the map stays current without
-        hammering the big sources. Availability is exactly what the operator last reported, so it
-        can lag reality. Each marker also shows its own source.
+        This map shows high-power EV chargers across Europe, sourced from official
+        national registers and EU AFIR access points. Data is refreshed daily,
+        with live availability feeds updated every 6 hours. Availability data
+        comes directly from operators and may not reflect real-time status.
+        Each marker shows where its data comes from.
       </p>
-
-      <h2>Quick Summary</h2>
-      <ul class="quick-summary">
-        <li>Total chargers: <strong>10,060</strong> (all DC ≥300 kW)</li>
-        <li>Countries live: <strong>15</strong></li>
-        <li>Last updated: <strong id="last-updated">…</strong></li>
-      </ul>
 
       <h2>Live countries</h2>
       <table class="sources-table">
@@ -218,37 +209,15 @@
 
       <h2>Technical notes</h2>
       <ul class="tech">
-        <li><strong>Map:</strong> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, rendered with Leaflet.</li>
         <li><strong>Update cycle:</strong> a two-tier schedule — live availability feeds (CH, FI, BE, IE, PT) are refreshed every 6 h, while the large static registers (DE, FR, NL, AT, …) are refreshed once a day. Only the sources whose cadence has elapsed are re-fetched; the rest are served from cache. Per-source times and errors are shown above.</li>
-        <li><strong>Availability:</strong> reported by operators (or the CPO's roaming network) and can be delayed. A charger marked “in use” or “unknown” may in fact be free.</li>
+        <li><strong>Availability:</strong> reported by operators (or the CPO's roaming network) and can be delayed. A charger marked "in use" or "unknown" may in fact be free.</li>
         <li><strong>Coverage:</strong> registers only contain points operators have reported; some private or very recent chargers may be missing.</li>
-        <li><strong>More countries:</strong> the remaining EU countries are listed under “Not live yet” — DK needs an auth token, ES awaits a bulk export with power data, and SI/SK/IT/HU/HR/RO/BG/CZ/LU/EE/LV have no usable keyless national register today. See the repository's <code>DATA_SOURCES.md</code> for the full status per country.</li>
+        <li><strong>More countries:</strong> the remaining EU countries are listed under "Not live yet" — DK needs an auth token, ES awaits a bulk export with power data, and SI/SK/IT/HU/HR/RO/BG/CZ/LU/EE/LV have no usable keyless national register today. See the repository's <code>DATA_SOURCES.md</code> for the full status per country.</li>
       </ul>
     </main>
   </div>
   <script>
-    // Update the “Quick Summary” last-updated timestamp from /api/status
-    (async function renderQuickSummary() {
-      const el = document.getElementById("last-updated");
-      if (!el) return;
-      try {
-        const r = await fetch("/api/status", { cache: "no-store" });
-        const status = await r.json();
-        if (status.fetchedAt) {
-          const d = new Date(status.fetchedAt);
-          el.textContent = d.toLocaleDateString(undefined, {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-            timeZone: "UTC",
-          });
-        }
-      } catch (e) {
-        el.textContent = "…”;
-      }
-    })();
-
-    // Populate the “Data freshness” table from /api/status. Works
+    // Populate the "Data freshness" table from /api/status. Works
     // against both backends: the Node server keys sources by provider name, the
     // Go API by country code — so we read each entry’s own `country`/`provider`
     // fields rather than relying on the key.
@@ -339,5 +308,14 @@
       setTimeout(renderFreshness, 60000);
     })();
   </script>
+  <footer>
+    <div class="footer-secondary">
+      <a class="src-link" href="/impressum.html">Impressum</a>
+      <a class="src-link" href="/datenschutz.html">Datenschutz</a>
+    </div>
+    <div class="footer-bottom">
+      <span class="copyright">© 2026</span>
+    </div>
+  </footer>
 </body>
 </html>
