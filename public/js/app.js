@@ -255,22 +255,35 @@ function buildCpoFilter() {
   // last one is fine — the master just represents "everything on").
   // The top-20 block gets its own header row so it reads as a distinct
   // "brand awareness" section; everything after the last top CPO is the
-  // (alphabetical) long tail.
+  // (alphabetical) long tail. A search field sits right below the top-20
+  // block and filters the rows of both sections by operator name.
+  const searchWrap = document.createElement("div");
+  searchWrap.className = "cpo-search";
+  const searchInput = document.createElement("input");
+  searchInput.type = "text";
+  searchInput.className = "cpo-search-input";
+  searchInput.placeholder = "Search CPO…";
+  searchInput.setAttribute("aria-label", "Search charge point operators");
+  searchWrap.append(searchInput);
+  const cpoRows = []; // { cpo, label, inTop }
+  let topHead = null;
+  let restHead = null;
   let topStarted = false;
   let restHeaderDone = false;
   for (const cpo of cpos) {
     if (cpo === top[0] && !topStarted) {
-      const div = document.createElement("div");
-      div.className = "cpo-section-head";
-      div.textContent = "Top 20 — brand awareness";
-      box.append(div);
+      topHead = document.createElement("div");
+      topHead.className = "cpo-section-head";
+      topHead.textContent = "Top 20 — brand awareness";
+      box.append(topHead);
       topStarted = true;
     }
     if (topStarted && !top.includes(cpo) && !restHeaderDone) {
-      const div2 = document.createElement("div");
-      div2.className = "cpo-section-head";
-      div2.textContent = "Other operators";
-      box.append(div2);
+      box.append(searchWrap);
+      restHead = document.createElement("div");
+      restHead.className = "cpo-section-head";
+      restHead.textContent = "Other operators";
+      box.append(restHead);
       restHeaderDone = true;
     }
     const label = document.createElement("label");
@@ -309,7 +322,26 @@ function buildCpoFilter() {
       label.append(badge);
     }
     box.append(label);
+    cpoRows.push({ cpo, label, inTop: top.includes(cpo) });
   }
+  searchInput.addEventListener("input", () => applyCpoSearch(searchInput.value, cpoRows, topHead, restHead));
+}
+
+// Hide the CPO rows that don't match the query (checked against both the
+// data key and the official display name); a section header disappears when
+// all of its rows are hidden. An empty query shows everything again. Search is
+// purely visual — it never touches the activeCpos filter state.
+function applyCpoSearch(query, rows, topHead, restHead) {
+  const q = String(query || "").trim().toLowerCase();
+  let topHits = 0;
+  let restHits = 0;
+  for (const { cpo, label, inTop } of rows) {
+    const hit = !q || cpo.toLowerCase().includes(q) || cpoDisplay(cpo).toLowerCase().includes(q);
+    label.style.display = hit ? "" : "none";
+    if (hit) { if (inTop) topHits++; else restHits++; }
+  }
+  if (topHead) topHead.style.display = topHits ? "" : "none";
+  if (restHead) restHead.style.display = restHits ? "" : "none";
 }
 
 function applyFilters() {
@@ -343,6 +375,13 @@ function cpoSite(cpo) {
 // In-app CPO detail view: clicking a CPO name (filter list or map popup)
 // shows the operator's brand info and its footprint in the dataset.
 let detailOpen = false;
+// A two-letter ISO-2 code as a flag emoji ("FI" -> 🇫🇮); anything else passes
+// through escaped.
+function flagOf(cc) {
+  if (typeof cc !== "string" || !/^[A-Z]{2}$/.test(cc)) return escapeHtml(cc);
+  return cc.split("").map((c) => String.fromCodePoint(127397 + c.charCodeAt(0))).join("");
+}
+
 function openCpoDetail(cpo) {
   const key = String(cpo ?? "").toLowerCase();
   const entry = (window.CPO_LOGOS || {})[key] || (window.CPO_LOGOS || {})[key.split(/\s+/)[0]] || {};
@@ -354,18 +393,18 @@ function openCpoDetail(cpo) {
   const countries = [...new Set(mine.map((c) => c.country))].sort();
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw || 0), 0);
   const body = el("cpo-detail-body");
+  // The top-20 row only appears for top-20 brands (showing "no" is noise);
+  // countries appear once — as flags in the stats grid, codes in the tooltip.
   const stats = [
     [mine.length + " charger" + (mine.length === 1 ? "" : "s"), "in this dataset"],
-    [countries.length ? countries.join(", ") : "—", "countries"],
+    [countries.length ? countries.map(flagOf).join(" ") : "—", "countries"],
     [maxKw ? fmtPower(maxKw) : "—", "strongest"],
-    [isTop ? "yes" : "no", "top-20 brand"],
-  ]
-    .map(([v, l]) => `<div class="cpd-stat"><span class="v">${escapeHtml(v)}</span><span class="l">${escapeHtml(l)}</span></div>`)
-    .join("");
-  const logo = entry.file ? `<img class="cpd-logo" width="44" height="44" src="/${entry.file}" alt="" onerror="this.outerHTML='<span class=\"cpd-logo cpd-logo-fallback\">'" />` : "";
+  ];
+  if (isTop) stats.push(["yes", "top-20 brand"]);
+  const flagsTitle = countries.join(", ");
   body.innerHTML = `
     <div class="cpd-head">
-      ${logo || logoHtml(cpo, 44)}
+      ${logoHtml(cpo, 44)}
       <div class="cpd-title">
         <span class="cpd-name">${escapeHtml(display)}${isTop ? ' <span class="cpo-top-badge">top</span>' : ""}</span>
         <span class="cpd-sub">Charge Point Operator</span>
@@ -373,8 +412,7 @@ function openCpoDetail(cpo) {
       <button class="cpd-close" type="button" aria-label="Close">&times;</button>
     </div>
     ${site ? `<a class="cpd-site" href="${site}" target="_blank" rel="noopener">${escapeHtml(site.replace(/^https:\/\//, ""))} &nearr;</a>` : ""}
-    <div class="cpd-stats">${stats}</div>
-    ${countries.length ? `<div class="cpd-countries"><span class="l">Countries</span><span>${countries.map(escapeHtml).join(", ")}</span></div>` : ""}
+    <div class="cpd-stats">${stats.map(([v, l]) => `<div class="cpd-stat${l === "countries" ? " cpd-stat-flags" : ""}"><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span><span class="l">${escapeHtml(l)}</span></div>`).join("")}</div>
   `;
   body.querySelector(".cpd-close").addEventListener("click", closeCpoDetail);
   el("cpo-detail").hidden = false;
