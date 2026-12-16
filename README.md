@@ -7,10 +7,16 @@ open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE
 
 ## Features
 - Map of DC fast-charging points (AC-only sites are excluded) with popup:
-  name, CPO, max kW, availability, source
-- Filter by CPO (checkboxes) and minimum power (slider, 300–1200 kW, default 400 —
-  values ≥1000 kW are shown as MW; the dataset only contains DC chargers with a
-  known power of at least 300 kW, so sliding down only shows genuinely slower DC chargers)
+  name, CPO, max kW, availability, source. Each marker shows the **operator's
+  own icon** (favicon, or a coloured initial-letter badge where none is
+  available) so CPOs are recognisable directly on the map.
+- Filter by CPO (checkboxes with the operator's logo and official brand name,
+  a master **deselect-all** box, and the 20 best-known CPOs listed first) and
+  minimum power (slider, 300–1200 kW, default 400 — values ≥1000 kW are shown
+  as MW; the slider only shows its min/max labels but carries **ticks** so the
+  50 kW steps are visible; the dataset only contains DC chargers with a known
+  power of at least 300 kW, so sliding down only shows genuinely slower DC
+  chargers)
 - Fast: the dataset is refreshed on a **two-tier cadence** — live availability
   feeds every 6 h, large static registers once a day — cached in memory + on
   disk; page loads never wait on a network fetch (sample/stale cache is served
