@@ -34,6 +34,16 @@ redis:
 sync:
   enabled: true
   schedule: "0 3 * * *"   # daily at 03:00 UTC – adjust as needed
+  # Live-tier sources (availability feeds) refresh more often than the static
+  # registers. List the countries to put on `liveSchedule` instead of the
+  # daily `schedule` above. Leave empty to run everything on `schedule`.
+  liveSchedule: "0 3/6 * * *"   # live feeds: 6-hourly (03:00/09:00/15:00/21:00)
+  liveCountries:
+    - CH
+    - FI
+    - BE
+    - IE
+    - PT
   image:
     repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap"
     tag: "0.3.0"

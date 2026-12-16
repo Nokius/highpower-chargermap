@@ -18,9 +18,19 @@
         Every charger on the map comes from an <strong>official open-data source</strong> of its
         country — the national registers and access points mandated by the EU AFIR regulation,
         plus the national e-mobility data platforms where they exist. No API keys, no scraping.
-        We refresh the data <strong>once per day</strong>; availability is exactly what the
-        operator last reported, so it can lag reality. Each marker also shows its own source.
+        Data is refreshed on a <strong>two-tier schedule</strong>: live availability feeds every 6
+        hours and the large static registers once a day — so the map stays current without
+        hammering the big sources. Availability is exactly what the operator last reported, so it
+        can lag reality. Each marker also shows its own source.
       </p>
+
+      <section id="freshness" class="freshness">
+        <h2>Data status &amp; freshness</h2>
+        <p class="hint">Live from <code>/api/status</code>: when we last fetched each source, when the
+        publisher last published it, the refresh cadence, and any fetch errors (shown in red).
+        “–” means the source does not stamp its data with a publication date.</p>
+        <div id="freshness-table"></div>
+      </section>
 
       <h2>Live countries</h2>
       <table>
@@ -146,12 +156,81 @@
       <h2>Technical notes</h2>
       <ul class="tech">
         <li><strong>Map:</strong> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, rendered with Leaflet.</li>
-        <li><strong>Update cycle:</strong> the app refetches each source once a day and caches the result; the last refresh time is shown in the map footer.</li>
+        <li><strong>Update cycle:</strong> a two-tier schedule — live availability feeds (CH, FI, BE, IE, PT) are refreshed every 6 h, while the large static registers (DE, FR, NL, AT, …) are refreshed once a day. Only the sources whose cadence has elapsed are re-fetched; the rest are served from cache. Per-source times and errors are shown above.</li>
         <li><strong>Availability:</strong> reported by operators (or the CPO's roaming network) and can be delayed. A charger marked “in use” or “unknown” may in fact be free.</li>
         <li><strong>Coverage:</strong> registers only contain points operators have reported; some private or very recent chargers may be missing.</li>
         <li><strong>More countries:</strong> DK and SI are pending — DK needs an auth token and SI's data endpoint is not yet public; see the repository's <code>DATA_SOURCES.md</code> for the full status per country.</li>
       </ul>
     </main>
   </div>
+  <script>
+    // Populate the “Data status & freshness” table from /api/status. Works
+    // against both backends: the Node server keys sources by provider name, the
+    // Go API by country code — so we read each entry’s own `country`/`provider`
+    // fields rather than relying on the key.
+    (async function renderFreshness() {
+      const el = document.getElementById("freshness-table");
+      if (!el) return;
+      let status;
+      try {
+        const r = await fetch("/api/status", { cache: "no-store" });
+        status = await r.json();
+      } catch (e) {
+        el.innerHTML = `<p class="hint">Could not load status: ${e.message}</p>`;
+        return;
+      }
+      const sources = status.sources || {};
+      const tiers = status.tiers || {};
+      if (!Object.keys(sources).length) {
+        el.innerHTML = `<p class="hint">No source data yet — the first sync has not completed.</p>`;
+        return;
+      }
+      const entries = Object.values(sources);
+      // Most recent fetch first (nulls last), so the newest activity is on top.
+      entries.sort((a, b) => (new Date(b.fetchedAt || 0) - new Date(a.fetchedAt || 0)));
+      const now = Date.now();
+      const fmtAbs = (iso) => {
+        if (!iso) return "–";
+        const d = new Date(iso);
+        return isNaN(d) ? "–" : d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      };
+      const rel = (iso) => {
+        if (!iso) return "–";
+        const s = Math.round((now - new Date(iso).getTime()) / 1000);
+        if (isNaN(s)) return "–";
+        if (s < 60) return s + "s ago";
+        if (s < 3600) return Math.round(s / 60) + " min ago";
+        if (s < 86400) return Math.round(s / 3600) + " h ago";
+        return Math.round(s / 86400) + " d ago";
+      };
+      const cells = [];
+      for (const s of entries) {
+        const tier = tiers[s.tier] || { intervalMs: 24 * 3600 * 1000, label: s.tier };
+        const hasData = s.fetchedAt && (s.kept || s.kept === 0) && !s.error;
+        const stale = s.fetchedAt && (now - new Date(s.fetchedAt).getTime()) > (tier.intervalMs || 24 * 3600 * 1000);
+        let state, cls;
+        if (s.error) { state = "error: " + s.error; cls = "err"; }
+        else if (!s.fetchedAt) { state = "not fetched yet"; cls = "warn"; }
+        else if (stale) { state = "stale"; cls = "warn"; }
+        else { state = "fresh"; cls = "ok"; }
+        const flag = (s.country || "").length === 2 ? s.country.toLocaleUpperCase() : (s.country || "");
+        cells.push(`<tr class="${cls}">
+          <td>${(s.country ? s.country + " " : "")}<span class="muted">${s.source || ""}</span></td>
+          <td>${s.publisher || "–"}</td>
+          <td>${fmtAbs(s.publishedAt)}</td>
+          <td><a href="${s.url || "#"}" target="blank" rel="noopener">${(s.source || s.provider || "source").replace(/</g, "&lt;")}</a></td>
+          <td>${s.tier === "live" ? "6 h" : "24 h"} <span class="muted">(${tier.label})</span></td>
+          <td>${fmtAbs(s.fetchedAt)} <span class="muted">${rel(s.fetchedAt)}</span></td>
+          <td>${state}</td>
+        </tr>`);
+      }
+      el.innerHTML = `<table class="freshness-tbl">
+        <thead><tr><th>Source</th><th>Publisher</th><th>Published</th><th>Link</th><th>Cadence</th><th>Last fetched</th><th>Status</th></tr></thead>
+        <tbody>${cells.join("")}</tbody>
+      </table>`;
+      // Re-poll lightly so relative times / stale flags stay current while open.
+      setTimeout(renderFreshness, 60000);
+    })();
+  </script>
 </body>
 </html>

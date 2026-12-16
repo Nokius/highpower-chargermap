@@ -66,6 +66,7 @@ async function getJson(url) {
 async function fetchAll(url) {
   const out = [];
   let cursor = null;
+  let modifiedAt = null;
   for (let page = 0; page < 200; page++) {
     const u = new URL(url);
     u.searchParams.set("limit", String(PAGE_LIMIT));
@@ -73,10 +74,11 @@ async function fetchAll(url) {
     const body = await getJson(u.toString());
     const items = body.features ?? body.statuses ?? [];
     out.push(...items);
+    if (modifiedAt == null) modifiedAt = body.modifiedAt || null;
     cursor = body.pagination?.nextCursor || null;
     if (!cursor) break;
   }
-  return out;
+  return { items: out, modifiedAt };
 }
 
 function bestStatusFor(statuses) {
@@ -94,10 +96,13 @@ function bestStatusFor(statuses) {
  * @returns {Promise<{chargers: Array, retained: Object}>}
  */
 export async function load({ retained = {} } = {}) {
-  const [features, statusRows] = await Promise.all([
+  const [locRes, statusRes] = await Promise.all([
     fetchAll(`${BASE}/locations`),
     fetchAll(`${BASE}/locations/statuses/all`),
   ]);
+  const features = locRes.items;
+  const statusRows = statusRes.items;
+  const publishedAt = locRes.modifiedAt || null;
 
   // evseId (normalized) -> status; snapshot replaces the retained map
   const statusById = new Map();
@@ -159,5 +164,5 @@ export async function load({ retained = {} } = {}) {
   }
 
   // Nothing to retain: the /statuses/all snapshot is complete each fetch.
-  return { chargers, retained: {} };
+  return { chargers, publishedAt, retained: {} };
 }
