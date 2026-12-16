@@ -122,6 +122,11 @@ export async function load() {
     onRetry: (s, w) => console.log(`de-bundesnetz: retry after ${s} in ${w} ms`),
   });
   if (!res.ok) throw new Error(`GET ${csvUrl} -> ${res.status}`);
+  // The register is versioned by publication date in the file name
+  // (…Ladesaeulenregister_BNetzA_2026-12-08.csv) — that is the data's
+  // publication date.
+  const publishedAt =
+    /Ladesaeulenregister_BNetzA_(\d{4}-\d{2}-\d{2})\.csv/.exec(csvUrl)?.[1] || null;
   const text = await res.text();
 
   const rows = parseSemiCsv(text);
@@ -208,5 +213,5 @@ export async function load() {
   }
   if (!chargers.length) throw new Error("BNetzA CSV parsed empty");
 
-  return { chargers, retained: {} };
+  return { chargers, publishedAt, retained: {} };
 }
