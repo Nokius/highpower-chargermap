@@ -176,12 +176,24 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
     // Lower‑case the whole string and strip any trailing country/region token.
     let parts = cpo.toLowerCase().split(/\s+/);
     const possibleCountry = parts[parts.length - 1].toUpperCase();
-    if (Object.keys(OWNERSHIP).includes(possibleCountry)) {
-      // Drop the last token if it matches a known ISO‑2 country code.
+    // Drop the last token if it matches a known ISO‑2 country code — but only
+    // when there is a brand word left (an operator named after a country,
+    // e.g. "AT", must keep its key rather than collapse to undefined).
+    if (Object.keys(OWNERSHIP).includes(possibleCountry) && parts.length > 1) {
       parts = parts.slice(0, -1);
     }
+    let first = parts[0];
+    // Some feeds break hyphenated brands on the space ("Mercedes- Benz AG")
+    // — re-join continuation tokens while the brand word is pending them.
+    for (const t of parts.slice(1)) {
+      if (first.endsWith("-")) first += t;
+      else break;
+    }
+    // "Eleport, UAB" leaves a trailing comma glued to the first word — strip
+    // it so "eleport" and "eleport," collapse to one CPO.
+    first = first.replace(/[;,]+$/, "");
     // Return the first word (brand) – this collapses "Allego FR" and "Allego".
-    return parts[0];
+    return first;
   };
 
   // Refresh cadence: by default re-fetch only the sources whose tier says it
@@ -272,9 +284,53 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
       // A provider failure must not blank its country: re-serve the last
       // good copy of that country's chargers (from the merged list).
       console.error(`provider ${name} failed: ${err.message}`);
+      // One in-pass retry before giving up: a large feed (FR's 54k-row
+      // national base) can lose the race for bandwidth when all sources pull
+      // at once, and a transient abort would otherwise drop a country from
+      // the map until the next scheduled run.
+      let result = null;
+      if (!prev.retained || !prevChargers.some((c) => c.provider === name)) {
+        try {
+          console.log(`provider ${name}: retrying after failure`);
+          await new Promise((r) => setTimeout(r, 2000));
+          const r2 = await provider.load({ retained: prev.retained || {} });
+          const allowedR = new Set(provider.countries);
+          if (r2.chargers.some((c) => allowedR.has(c.country))) result = r2;
+        } catch (err2) {
+          console.error(`provider ${name} retry failed: ${err2.message}`);
+        }
+      }
+      if (result) {
+        const allowed = new Set(provider.countries);
+        const mine = result.chargers.filter((c) => allowed.has(c.country));
+        stats[name] = { fetched: result.chargers.length, kept: mine.length };
+        const src = sourceForProvider(name) || {};
+        sourceInfo[name] = {
+          country: src.country,
+          publisher: src.publisher,
+          source: src.source,
+          url: src.url,
+          desc: src.desc,
+          tier: src.tier || "daily",
+          fetchedAt: new Date().toISOString(),
+          publishedAt: result.publishedAt || null,
+          fetched: result.chargers.length,
+          kept: mine.length,
+          error: null,
+        };
+        retainedOut[name] = { retained: result.retained || {} };
+        const good = mine
+          .filter((c) => c.max_kw >= MIN_KW && isDCCapable(c))
+          .map((c) => {
+            c.cpo = normalizeCPO(c.cpo);
+            return c;
+          });
+        stats[name] = { ...stats[name], kept: good.length };
+        sourceInfo[name].kept = good.length;
+        chargers.push(...good);
+        continue;
+      }
       stats[name] = { error: err.message };
-      // Keep the source visible (stale data) and mark the error so the
-      // data-sources page can show "last good fetch … ago".
       const src = sourceForProvider(name) || {};
       sourceInfo[name] = {
         country: src.country,
