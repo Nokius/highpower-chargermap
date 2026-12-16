@@ -39,6 +39,7 @@ const el = (id) => document.getElementById(id);
 // A uniform 50 kW step would leave ~95% of the track above 450 kW empty —
 // 98.6% of all chargers sit at 300–450 kW, and the 700–1200 range holds only
 // ~12 stations (1.2% each). The index is the slider value; see index.html.
+// Zone labels show the grouped kW ranges: 300-400, 450-600, 700-1000, 1 MW-1.2 MW.
 const KW_STEPS = [300, 350, 400, 450, 500, 600, 700, 800, 1000, 1200];
 
 /**
@@ -119,6 +120,7 @@ async function load() {
     map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
   }
   buildCpoFilter();
+  updateZoneCounts();  // Calculate zone counts from current data
   buildTicks();
   applyFilters();
   const status = await statusRes.json().catch(() => null);
@@ -153,6 +155,7 @@ function watchRefresh() {
         map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
       }
       buildCpoFilter();
+      updateZoneCounts();  // Recalculate zone counts
       applyFilters();
       setStatusBadge(await (await fetch("/api/status")).json().catch(() => null));
     }
@@ -412,7 +415,12 @@ function openCpoDetail(cpo) {
       <button class="cpd-close" type="button" aria-label="Close">&times;</button>
     </div>
     ${site ? `<a class="cpd-site" href="${site}" target="_blank" rel="noopener">${escapeHtml(site.replace(/^https:\/\//, ""))} &nearr;</a>` : ""}
-    <div class="cpd-stats">${stats.map(([v, l]) => `<div class="cpd-stat${l === "countries" ? " cpd-stat-flags" : ""}"><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span><span class="l">${escapeHtml(l)}</span></div>`).join("")}</div>
+    <div class="cpd-stats">
+      ${stats.map(([v, l]) => {
+        const cls = l === "countries" ? " cpd-stat-flags" : l === "in this dataset" ? " cpd-stat-click" : "";
+        return `<div class="cpd-stat${cls}"${l === "in this dataset" ? ' data-cpo="' + escapeHtml(cpo) + '"' : ""}><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span><span class="l">${escapeHtml(l)}</span></div>`;
+      }).join("")}
+    </div>
   `;
   body.querySelector(".cpd-close").addEventListener("click", closeCpoDetail);
   el("cpo-detail").hidden = false;
@@ -428,6 +436,19 @@ function closeCpoDetail() {
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-cpo].cpo-name");
   if (t) openCpoDetail(t.dataset.cpo);
+});
+// Click on the "X charger(s) in this dataset" stat shows all chargers for that CPO.
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".cpd-stat-click[data-cpo]");
+  if (t) {
+    // Find the checkbox and toggle it
+    const cb = document.querySelector(`input[type=checkbox][data-cpo="${escapeHtml(t.dataset.cpo)}"]`);
+    if (cb) {
+      cb.checked = true;
+      cb.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    closeCpoDetail();
+  }
 });
 // Close the detail view: backdrop click or Escape.
 el("cpo-detail-backdrop").addEventListener("click", closeCpoDetail);
@@ -507,9 +528,25 @@ function thumbWidth(input) {
   return 14; // typical default thumb width
 }
 
+// Calculate charger counts for each zone
+function updateZoneCounts() {
+  const powers = allChargers.map(c => c.max_kw || 0).filter(k => k >= 300);
+  KW_ZONES.forEach(z => {
+    z.count = powers.filter(k => k >= z.min && k < z.max).length;
+  });
+}
+
 // Render one tick per slider stop (the 10 banded thresholds) so the scale is
 // readable. Only the min (300) and max (1200) are labelled; the ticks are
 // value-less indicators.
+// Zone labels show the actual kW range for each band.
+const KW_ZONES = [
+  { min: 300, max: 400, label: "300-400 kW", count: 0 },
+  { min: 450, max: 600, label: "450-600 kW", count: 0 },
+  { min: 700, max: 1000, label: "700-1000 kW", count: 0 },
+  { min: 1000, max: 1201, label: "1 MW-1.2 MW", count: 0 },  // 1201 to include 1200
+];
+
 function buildTicks() {
   const slider = el("kw-slider");
   const min = Number(slider.min);
@@ -523,6 +560,20 @@ function buildTicks() {
   box.style.paddingLeft = half + "px";
   box.style.paddingRight = half + "px";
   box.innerHTML = Array.from({ length: n }, () => '<span class="tick"></span>').join("");
+  
+  // Render zone labels (one per zone, centered within its band) with counts
+  const scale = el("kw-scale");
+  if (!scale) return;
+  scale.innerHTML = KW_ZONES.map(z => {
+    // Calculate position based on slider range (0-9)
+    const idxMin = KW_STEPS.indexOf(z.min);
+    const idxMax = KW_STEPS.indexOf(z.max);
+    if (idxMin === -1 || idxMax === -1) return '';
+    const pct = ((idxMin + idxMax) / 2) / (KW_STEPS.length - 1) * 100;
+    const count = z.count.toLocaleString();
+    return '<span class="zone-label" style="left: ' + pct + '%">' + 
+           escapeHtml(z.label) + ' <span class="zone-count">(' + count + ')</span></span>';
+  }).join('');
 }
 
 el("kw-slider").addEventListener("input", applyFilters);

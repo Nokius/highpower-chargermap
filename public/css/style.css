@@ -276,6 +276,24 @@ header .meta {
   display: none;
 }
 
+/* zone labels under the slider */
+.zone-label {
+  position: absolute;
+  top: 12px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 9px;
+  color: var(--accent);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.zone-count {
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 2px;
+}
+
 /* map marker icons: CPO favicon on a white disc, or an initial-letter badge */
 .map-cpo-wrap { background: none !important; border: none !important; }
 .map-cpo {
@@ -525,6 +543,16 @@ header .meta {
   font-size: 11px;
   color: var(--muted);
   margin-top: 2px;
+}
+.cpd-stat.cpd-stat-click {
+  cursor: pointer;
+}
+.cpd-stat.cpd-stat-click:hover {
+  background: #2c3847;
+  border-color: var(--accent);
+}
+.cpd-stat.cpd-stat-click .v {
+  color: var(--text);
 }
 .cpd-countries {
   margin-top: 12px;

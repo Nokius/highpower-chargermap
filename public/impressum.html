@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Impressum — ChargeMap</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/sources.css" />
+  <style>
+    .impressum { max-width: 700px; margin: 0 auto; padding: 20px 20px 40px; }
+    .impressum h1 { font-size: 1.8em; margin-bottom: 30px; }
+    .impressum h2 { font-size: 1.3em; margin-top: 25px; margin-bottom: 10px; border-bottom: 1px solid #444; padding-bottom: 5px; }
+    .impressum p, .impressum ul { line-height: 1.6; }
+    .impressum ul { padding-left: 20px; }
+    .impressum li { margin-bottom: 8px; }
+    .impressum .label { font-weight: 600; color: #333; display: block; margin-top: 8px; }
+    .impressum .value { margin-left: 0; }
+    .back-link { margin-top: 30px; font-size: 0.9em; }
+    .back-link a { text-decoration: none; }
+    .back-link a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Impressum</h1>
+      <a class="src-link" href="/">← Zurück zur Karte</a>
+    </header>
+    <main class="impressum">
+      <section>
+        <h2>Angaben gemäß §5 TMG</h2>
+        <div class="contact">
+          <span class="label">Name / Unternehmen:</span>
+          <span class="value">Nokius</span>
+          
+          <span class="label">Anschrift:</span>
+          <span class="value">[Ihre Straße und Hausnummer]
+  [Ihre PLZ und Stadt]</span>
+          
+          <span class="label">E-Mail:</span>
+          <a href="mailto:foss@nokius.net" class="value">foss@nokius.net</a>
+          
+          <span class="label">Vertretungsberechtigt:</span>
+          <span class="value">Nokius</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Verantwortlich für Inhalte</h2>
+        <p>
+          <strong>Nokius</strong><br>
+          <a href="mailto:foss@nokius.net">foss@nokius.net</a>
+        </p>
+      </section>
+
+      <section>
+        <h2>Haftungsausschluss</h2>
+        <p>
+          Bitte beachten Sie auch unseren <a href="/disclaimer.html">Haftungsausschluss</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Datenschutzerklärung</h2>
+        <p>
+          Bitte beachten Sie auch unsere <a href="/datenschutz.html">Datenschutzerklärung</a>.
+        </p>
+      </section>
+    </main>
+  </div>
+  <script>
+    // Basic page initialization
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Impressum page loaded');
+    });
+  </script>
+</body>
+</html>
