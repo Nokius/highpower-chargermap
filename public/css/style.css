@@ -103,7 +103,6 @@ header .meta {
   padding: 2px;
 }
 
-/* master “All” checkbox – pinned to the top of the scrolling list */
 /* section headers inside the CPO list (“Top 20 — brand awareness” /
    “Other operators”) — the two blocks read as distinct lists */
 .filter-list .cpo-section-head {
@@ -130,11 +129,30 @@ header .meta {
   padding: 0 5px;
   line-height: 1.5;
 }
-.filter-list label.cpo-all {
+/* master “All” + “Top 20” checkboxes – one sticky row at the top of the list */
+.filter-list .cpo-masters {
+  display: flex;
+  gap: 14px;
   position: sticky;
   top: -2px;
   z-index: 2;
   background: var(--panel);
+  padding: 4px 2px;
+  margin: 0 -2px 2px;
+  border-bottom: 1px solid var(--border);
+}
+#panel .cpo-card .filter-list .cpo-masters {
+  background: #e9ecef;
+}
+.cpo-masters label {
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.filter-list label.cpo-all {
+  position: relative;
   font-weight: 600;
   padding: 4px 2px;
   margin: 0 -2px 2px;
@@ -313,6 +331,28 @@ header .meta {
   gap: 6px;
 }
 
+/* Clickable CPO name: in the map popup it's a span (delegated click), in the
+   filter list it's a real <button>. Both open the in-app operator detail view
+   — the accent colour + pointer make the affordance obvious. */
+.cpo-name,
+.cpo-name-btn {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+}
+.cpo-name:hover,
+.cpo-name-btn:hover {
+  text-decoration: underline;
+}
+.cpo-name-btn {
+  font-size: 14px;
+}
+
 .popup-kw {
   font-size: 13px;
   font-weight: 600;
@@ -341,6 +381,127 @@ header .meta {
   font-size: 12px;
   color: #555;
   margin-top: 4px;
+}
+
+/* In-app CPO detail view (opened by clicking a CPO name). A centred card over a
+   dimmed backdrop; closes on backdrop click, the × button, or Escape. */
+.cpo-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 1200; /* above Leaflet popups (400) and the controls */
+}
+.cpo-detail-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 10, 15, 0.6);
+  backdrop-filter: blur(2px);
+}
+.cpo-detail-card {
+  position: relative;
+  width: min(440px, 92vw);
+  margin: 12vh auto 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  padding: 18px 20px 20px;
+}
+.cpo-detail[hidden] { display: none; }
+
+.cpd-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cpd-logo,
+.cpd-head .cpo-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #fff;
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.cpd-logo-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 20px;
+}
+.cpd-title { flex: 1; min-width: 0; }
+.cpd-name {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.cpd-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.cpd-close {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.cpd-close:hover { color: var(--text); }
+
+.cpd-site {
+  display: inline-block;
+  margin: 14px 0 4px;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  word-break: break-all;
+}
+.cpd-site:hover { text-decoration: underline; }
+
+.cpd-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.cpd-stat {
+  background: #212a36;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.cpd-stat .v {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.cpd-stat .l {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.cpd-countries {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.cpd-countries .l {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+  margin-bottom: 2px;
 }
 
 @media (max-width: 700px) {

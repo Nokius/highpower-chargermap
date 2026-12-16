@@ -170,7 +170,10 @@ function isFresh() {
   // on the same single merge pass, so no extra network load for them.
   for (const name of Object.keys(state.sourceInfo || {})) {
     const info = state.sourceInfo[name];
-    if (!info?.fetchedAt) continue;
+    // A source with no fetchedAt (it failed) keeps the cache stale so the
+    // next request retries it — without this a transient failure would hide
+    // the country for up to a full TTL.
+    if (!info?.fetchedAt || info.error) return false;
     const tier = TIERS[SOURCES[name]?.tier] || TIERS.daily;
     if (now - new Date(info.fetchedAt).getTime() > tier.intervalMs) return false;
   }
@@ -204,8 +207,10 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
     if (url.pathname === "/api/chargers") {
+      // `?refresh=1` always re-syncs (every source); otherwise only when the
+      // cache is stale (a source is past its tier window or failed last time).
       const force = url.searchParams.get("refresh") === "1";
-      if (!isFresh() && !refreshing) scheduleRefresh(force);
+      if ((!isFresh() || force) && !refreshing) scheduleRefresh(force);
       return json(res, 200, state.chargers || SAMPLE_CHARGERS);
     }
     if (url.pathname === "/api/status") {

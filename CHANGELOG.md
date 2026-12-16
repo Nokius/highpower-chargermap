@@ -2,20 +2,52 @@
 
 ## [0.3.2] — 2026-12-16
 
+### Added (UI)
+- **Operator detail view** — clicking a CPO name (in the filter list or in a
+  map popup) opens an in-app detail panel: the operator's logo and official
+  name, its website, and its footprint in the dataset (charger count, the
+  countries it serves, its strongest charger, and whether it's a top-20 brand).
+  Closes via the backdrop, the × button, or Escape.
+- **Clickable CPO names** — the operator name in the filter list and popups is
+  now an affordance (accent colour + pointer) that opens that detail view.
+- **Banded power slider** — the minimum-power slider now steps through the real
+  product thresholds that exist in the data (300/350/400/450/500/600/700/800/
+  1000/1200 kW) instead of a uniform 50 kW step that left ~95% of the track
+  above 450 kW empty; one tick per band.
+
 ### Changed (UI)
-- **Top 20 as a distinct block** — the CPO filter now reads as two sections:
+- **Top-20 group checkbox** — alongside the “All” box, a “Top 20” box toggles
+  the whole brand-awareness set in one click; both master boxes stay in sync
+  with the individual rows.
+- **Top 20 as a distinct block** — the CPO filter reads as two sections:
   “Top 20 — brand awareness” (each row carries a small “top” chip) above the
   alphabetical “Other operators” list.
 - **Top-20 roster** — **Pfalzwerke** (386 stations, DE/AT) replaces **Lidl**
   (24) as the 20th entry.
 - **Correct official favicons** — Atlante (black logo from atlante.energy),
-  Milence, Zunder, Pevna, MER, **InCharge** (GR) and **Plénitude** now use their operators' own favicon URLs.
-- **Logo hygiene** — every logo in the repo is now a true **32×32 PNG**
-  (uniform standard, ~0.6–3 KB each). 27 files that were actually ICO bytes
-  and 1 JPEG behind a `.png` name — invisible to browsers — were re-decoded;
-  the generator's validation now rejects any non-PNG logo reference, so this
-  can't silently regress.
-- Logo count is now **97** of 440 CPOs (the rest keep the letter badge).
+  Milence, Zunder, Pevna, MER, **InCharge** (GR) and **Plénitude** now use their operators' own favicon URLs; **Greenway** points at greenwaynetwork.com.
+- **Logo hygiene** — every logo in the repo is a true **32×32 PNG** (uniform
+  standard, ~0.6–3 KB). Files that were actually ICO bytes / a JPEG / an SVG /
+  empty behind a `.png` name — invisible to browsers — are gone; the generator's
+  validation rejects any non-PNG reference and a new orphan-prune removes any
+  logo no longer mapped, so this can't silently regress.
+- **Date badge** — the freshness badge and the data-sources timestamps always
+  show the year and are rendered in UTC ("16 Dec 2026", not "16/12"), so the
+  display is identical and unambiguous for every viewer regardless of locale.
+- Logo count is now **96** of 438 CPOs (the rest keep the letter badge).
+
+### Fixed
+- **CPO de-duplication** — the normaliser now strips trailing commas/semicolons
+  from an operator token and re-joins hyphen-split continuations ("mercedes-"
+  + "benz" → "mercedes-benz"), so the same operator from different feeds merges
+  into one; a guard also keeps an operator named after a country (e.g. "AT").
+- **Failed-source recovery** — a provider whose fetch aborts (e.g. the 54k-row
+  FR national base losing the bandwidth race when all sources pull at once) is
+  retried once in-pass before falling back to its last good copy, so a country
+  is no longer dropped from the map until the next scheduled run.
+- **Stale-cache detection** — a source that failed (no timestamp) now keeps the
+  cache stale so the next request retries it; a transient failure no longer hides
+  a country for a full TTL.
 
 ## [0.3.1] — 2026-12-16
 
