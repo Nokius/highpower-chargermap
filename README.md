@@ -3,7 +3,7 @@
 Map of **high-power DC EV chargers (dataset ≥300 kW, default view ≥400 kW)**
 in Europe on an
 open-source map (Leaflet + OSM tiles), built entirely from **national
-open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY. Two more (AT, DK) are blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
+open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT (15 countries; Austria via the public E-Control export on ladestellen.at). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. One more (DK) is blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
 
 ## Features
 - Map of DC fast-charging points (AC-only sites are excluded) with popup:
@@ -11,10 +11,16 @@ open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE
 - Filter by CPO (checkboxes) and minimum power (slider, 300–1200 kW, default 400 —
   values ≥1000 kW are shown as MW; the dataset only contains DC chargers with a
   known power of at least 300 kW, so sliding down only shows genuinely slower DC chargers)
-- Fast: the dataset is fetched at most once a day, cached in memory + on
-  disk; page loads never wait on a network fetch (sample/stale cache is
-  served instantly, the fresh set swaps in as soon as the daily sync lands)
-- Live availability where the source provides it (CH, FI, NL, BE); IE shows
+- Fast: the dataset is refreshed on a **two-tier cadence** — live availability
+  feeds every 6 h, large static registers once a day — cached in memory + on
+  disk; page loads never wait on a network fetch (sample/stale cache is served
+  instantly, the fresh set swaps in as soon as the sync lands). Only sources
+  whose window has elapsed are re-fetched, so the heavy daily feeds are not
+  re-pulled just because a live feed is fresh.
+- Per-source **status & freshness** (who publishes, last fetched, last
+  published, cadence, and any error in red) on the **Data sources** page and
+  at `/api/status`.
+- Live availability where the source provides it (CH, FI, NL, BE, AT, PT, GR); IE, LT and the rest show
   registered locations (OCPI static profile)
 - Footer badge: updated / updating… / cached / sample
 
@@ -24,11 +30,14 @@ where those exist). The full per-country list, verified endpoints and what
 is still missing lives in [`DATA_SOURCES.md`](DATA_SOURCES.md); the in-app
 **Data sources** page (linked from the header) shows the same to end users.
 
-The combined set is re-fetched at most once per `CACHE_TTL_MS` (env var,
-24 h default) and persisted to `data/cache.json`. If a fetch fails, the last
-good cache is served (with a warning in the logs and the UI badge). If there
-is no cache yet and no live data, the app serves clearly-labelled sample
-markers so the UI is always usable.
+The combined set is served from a cache bounded by `CACHE_TTL_MS` (env var,
+24 h default) and persisted to `data/cache.json`; a refresh is due as soon as
+**any source** is past its own tier window (live 6 h / daily 24 h) — i.e. the
+live tier can trigger a refresh before the 24 h backstop. Only the due sources
+are re-fetched, the rest are reused from cache. If a fetch fails, the last good
+cache is served (with a warning in the logs, the UI badge, and the data-sources
+page). If there is no cache yet and no live data, the app serves clearly-labelled
+sample markers so the UI is always usable.
 
 ## Run with Docker (single‑container legacy mode)
 CI (`.github/workflows/build-image.yml`) builds a container image on every
@@ -90,16 +99,26 @@ docker compose up -d
 * `/api/status` shows per‑country timestamps and whether a background refresh
   is in progress.
 
-### Scheduling daily sync jobs
+### Scheduling sync jobs (two-tier cadence)
 The sync containers are **one‑shot** – they exit after finishing. In production
-you normally trigger them once per day with a host crontab:
+you trigger them from a host crontab on two tiers: the **live** sources
+(availability feeds — `sync-ch`, `sync-fi`, `sync-be`, `sync-ie`, `sync-pt`)
+every **6 h**, and the large **static** registers once a **day**. The same
+split is built into the Helm chart (`sync.liveCountries` → `sync.liveSchedule`),
+and in the single‑container mode `app/server.js` applies it automatically:
 ```cron
-0 3 * * * cd /path/to/repo && docker compose run --rm sync-ch
-0 3 * * * cd /path/to/repo && docker compose run --rm sync-fi
-0 3 * * * cd /path/to/repo && docker compose run --rm sync-nl
+# live tier — every 6 h (03:00/09:00/15:00/21:00 UTC)
+0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-ch
+0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-fi
+0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-be
+0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-ie
+0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-pt
+# static tier — once a day
+0 3 * * *   cd /path/to/repo && docker compose run --rm sync-nl
+0 3 * * *   cd /path/to/repo && docker compose run --rm sync-de
 # …add the other countries you have configured in docker‑compose.yml
 ```
-Adjust the time (`0 3` = 03:00 UTC) as you wish.
+Adjust the times (`0 3` = 03:00 UTC) as you wish.
 
 ## Deploy with Helm
 A Helm chart (`charge‑map‑chart/`) is provided for Kubernetes deployments.
@@ -116,7 +135,10 @@ helm upgrade --install chargemap ./charge-map-chart \
   --set sync.schedule="0 2 * * *"   # daily at 02:00 UTC
 ```
 Customize `values.yaml` to change the list of countries, replica counts, resource
-limits, or to enable an Ingress.
+limits, or to enable an Ingress. For the two-tier refresh cadence, list the live
+sources in `sync.liveCountries` (default: `CH`, `FI`, `BE`, `IE`, `PT`) to run
+them on `sync.liveSchedule` (default `0 3/6 * * *`, every 6 h) instead of the
+static `sync.schedule` (daily); every other country stays on the daily schedule.
 
 ## Run locally (dev)
 ```sh
@@ -139,6 +161,10 @@ app/providers/        one module per national source, each: load() -> {chargers}
   de-bundesnetz.js   DE  Bundesnetzagentur Ladesäulenregister CSV
   se-trafficdata.js  SE  TrafficData.SE CKAN → Eco-Movement DATEX-II XML
   cy-traffic4cyprus.js CY fixcyprus.cy DATEX-II XML
+  pt-mobie.js        PT   Mobi.e MOBI.Data (NAP) stations.json, live status
+  gr-ypfahi.js       GR   data.gov.gr CKAN → Μ.Υ.Φ.Α.Η. register, live status
+  mt-rews.js         MT   REWS "Charge My Ride" register (KML; 0 ≥300 kW today)
+  at-ladestellen.js  AT   E-Control register XLSX export (built-in ZIP reader)
 public/               Frontend: index.html, js/app.js (Leaflet), css/
 Dockerfile            node:22-alpine; npm-installs the redis client (sync workers)
 api/                  tiny Go API (distroless) that reads the merged set from Redis

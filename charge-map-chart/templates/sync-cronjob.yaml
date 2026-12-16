@@ -7,7 +7,11 @@ metadata:
   labels:
     {{- include "charge-map.labels" $ | nindent 4 }}
 spec:
-  schedule: "{{ $.Values.sync.schedule }}"
+  {{- $sched := $.Values.sync.schedule }}
+  {{- if has $country $.Values.sync.liveCountries }}
+  {{- $sched = $.Values.sync.liveSchedule }}
+  {{- end }}
+  schedule: "{{ $sched }}"
   concurrencyPolicy: Forbid
   jobTemplate:
     spec:

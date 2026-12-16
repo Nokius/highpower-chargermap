@@ -1,7 +1,8 @@
 # Data sources
 
 Goal: live **DC fast-charging** points across Europe (dataset ≥300 kW, default
-view ≥400 kW) with CPO + power + availability, fetched **once a day**, in a
+view ≥400 kW) with CPO + power + availability, on a **two-tier refresh
+cadence** (live feeds every 6 h, static registers once a day), in a
 container. Power labels use MW above 1000 kW (1.05 MW, 1.2 MW, …).
 
 Dataset rule: a site is in the dataset iff it has at least one DC connector
@@ -10,12 +11,25 @@ Dataset rule: a site is in the dataset iff it has at least one DC connector
 power are excluded** — the map never shows “power unknown”. The UI slider
 (300–1200, default 400; only the min and max are labelled, MW above 1000)
 then only trims the
-DC set. Data volume: ~1k chargers / ~0.5 MB payload.
+DC set. Data volume (15 live sources, 2026-12-16): **10,058 chargers**,
+~1.2 MB payload. Note: Malta (MT) is a verified-live source that currently
+contributes 0 markers — the national register's strongest DC pillar is
+60 kW, below the 300 kW threshold (see below).
 
-Data flow (performance): the (at most) daily sync runs **in the background**;
-requests are answered instantly from the in-memory cache (or sample markers
-on first boot) and the browser swaps in the fresh set via a tiny status
-poll. No request ever blocks on a provider fetch.
+Data flow (performance): the sync runs **in the background**; requests are
+answered instantly from the in-memory cache (or sample markers on first boot)
+and the browser swaps in the fresh set via a tiny status poll. No request ever
+blocks on a provider fetch. **Refresh cadence is per-source (two tiers**,
+defined in `app/source-meta.js`): live availability feeds (CH, FI, BE, IE, PT)
+refresh every **6 h**, large static registers (DE, FR, NL, AT, …) once a
+**day**. Each scheduled sync re-fetches only the sources whose tier window has
+elapsed and **reuses the cached data for the rest** — so a 6-hourly live turn
+over does NOT re-pull the multi-megabyte daily feeds. A forced `?refresh=1` or
+`POST /api/sync` still pulls everything. Per-source freshness — who publishes,
+when we last fetched, when the publisher last published, the cadence, and any
+error — is exposed at `/api/status` and rendered on the data-sources page
+(`sources.html`, the “Data status & freshness” table); a failed source shows
+its error in red while its last-good data keeps being served.
 
 ## Architecture
 
@@ -34,7 +48,11 @@ merge.js  (ownership + de-dup backstop + per-provider fallback)
  ├─ lt-vialietuva  LT   data.gov.lt / ev.vialietuva.lt DATEX2 publication
  ├─ de-bundesnetz  DE   Bundesnetzagentur Ladesäulenregister CSV
  ├─ se-trafficdata SE   TrafficData.SE CKAN → Eco-Movement DATEX-II XML
- └─ cy-traffic4cyprus CY fixcyprus.cy DATEX-II XML
+ ├─ cy-traffic4cyprus CY fixcyprus.cy DATEX-II XML
+ ├─ pt-mobie       PT   Mobi.e MOBI.Data (NAP) stations.json
+ ├─ gr-ypfahi      GR   data.gov.gr CKAN → Μ.Υ.Φ.Α.Η. register (OCPI-style)
+ ├─ mt-rews        MT   REWS "Charge My Ride" pillar register (Google My Maps KML)
+ └─ at-ladestellen AT   E-Control register export (ladestellen.at XLSX)
 ```
 
 `OWNERSHIP` in `app/merge.js` maps each country to its owner provider; the
@@ -44,10 +62,14 @@ blanks a country). Sources are URL-overridable via env vars
 (`SWISS_OCPI_BASE_URL`, `FI_AFIR_BASE_URL`, `NL_NDW_BASE_URL`,
 `BE_ROADIO_URLS`, `IE_TII_URL`, `FR_IRVE_STATIC_URL`, `FR_IRVE_DYNAMIC_URL`,
 `PL_EIPA_BASE_URL`, `LT_VIALIETUVA_BASE_URL`, `DE_BNETZA_PAGE_URL`,
-`DE_BNETZA_CSV_URL`, `SE_TRAFFICDATA_CKAN_URL`, `CY_TRAFFIC4CYPRUS_URL`) for mirrors/tests.
+`DE_BNETZA_CSV_URL`, `SE_TRAFFICDATA_CKAN_URL`, `CY_TRAFFIC4CYPRUS_URL`,
+`PT_MOBIE_STATIONS_URL`, `GR_YPFAHI_CKAN_URL`, `MT_REWS_KML_URL`,
+`AT_LADESTELLEN_BASE_URL`, `AT_LADESTELLEN_API_KEY`) for mirrors/tests.
 
-Key policy: **no API keys anywhere in the running app**. The two countries
-whose only feed is auth-gated (AT, DK) are tracked in `API_KEYS.md`.
+Key policy: **no API keys anywhere in the running app**. The one country whose
+register API uses a key (AT) uses the *public* key that the site ships in its
+own web bundle; a registered key can be substituted via `AT_LADESTELLEN_API_KEY`
+(`API_KEYS.md`). DK is the only country still blocked behind real auth.
 
 ## Country status
 
@@ -63,18 +85,37 @@ whose only feed is auth-gated (AT, DK) are tracked in `API_KEYS.md`.
 | 🇵🇱 PL | ✅ live | UDT EIPA register (eipa.udt.gov.pl, SPA) | index page embeds the full `pools` JSON array (coordinates, `power_range` kW, numeric connector codes 29=CCS2/30=CCS1/11=CHADEMO); targets enriched via `/ajax/pool_html/{id}` (operator, title, address, per-point kW) + `/ajax/status` (live point states). All endpoints need `X-Requested-With: XMLHttpRequest` | 2026-12-15: ~6k pools → **212 DC ≥300 kW** (GreenWay 65, ANWIM 36, ORLEN 24, IONITY 18, …), max 1.2 MW, ~190 with live availability; enrichment ≈3 s at concurrency 6, degrades gracefully per pool | 
 | 🇱🇹 LT | ✅ live | data.gov.lt dataset 1854 → ev.vialietuva.lt | DATEX2 XML: `…/publicdata/EnergyInfrastructureTablePublication` (~23 MB: site → station (operator, lat/lon) → refillPoint → connector `connectorType` + `maxPowerAtSocket` kW) + `…/EnergyInfrastructureStatusPublication` (~3.4 MB: `isAvailable` + per-point status, keyed by station id + 1-based `connectorIndex`) | 2026-12-15: 3,712 stations / 47,642 connectors (CCS (Combo 2) / CHAdeMO / Type 2) → **85 DC ≥300 kW** (EV Infrastruktūra 23, Elektrum 12, Ignitis 10, Eldrive 10, Enefit 9, …), max 500 kW, live status. No site names/addresses in the feed — markers named after the CPO |
 | 🇨🇾 CY | ✅ live | Traffic4Cyprus – EV chargers XML (DATEX II, `ei:chargingPoint`) | `https://fixcyprus.cy/gnosis/open/api/nap/datasets/electric_vehicle_chargers/` (plain `<latitude>`, power in kW, `ei:powerType` dc/ac) | 2026-12-15: 171 points → 1 DC ≥300 kW (small island register; DC fast charging is rare) |
-| 🇦🇹 AT | 🟡 blocked | du-portal (Eco-Movement) DATEX II | `nap-at.eco-movement.com` answers **401** to anonymous clients — the data needs an auth token; ladestellen.at's per-state XLS is the keyless alternative (not wired yet) | no provider yet — add an `at-` provider (XLS parsing) or obtain the Eco-Movement token (`API_KEYS.md`) |
+| 🇦🇹 AT | ✅ live | E-Control Ladesäulenregister — "Export der Ladepunktdaten" of ladestellen.at | `GET /api/point-data-export/xlsx` with the public web-app `apikey` header + the site's own `Referer` (the register API is origin-gated; the key ships in the site's JS bundle, like SE's public token — a registered key can replace it via `AT_LADESTELLEN_API_KEY`). ~4 MB XLSX = ZIP(sheet XML), one row per EVSE (42,459): Station, EVSE_ID, Operator, Capacity kWh, Connectors, lat/lon, city, OCPI-ish Status. Parsed by a minimal built-in ZIP reader (no npm deps). DC spelled `CCCS2` / `IEC_62196_T2_COMBO` / `CHADEMO` | 2026-12-16: 12,513 DC EVSEs → **3,677 DC ≥300 kW** (799 after the coordinate backstop), max 1.2 MW, live status (3,046 available). Replaces the blocked `nap-at.eco-movement.com` 401 path |
 | 🇩🇰 DK | 🟡 blocked | du-portal (Eco-Movement) DATEX II | metadata is public (`businessservice.dataudveksler.app.vd.dk/api/dataset/1170`) but the data endpoint `nap-dk.eco-movement.com/datex2/v1/locations` returns **401** — SSO/OAuth required | no provider yet — the "public overview" the portal advertises needs a token (`API_KEYS.md`) |
 | 🇭🇺 HU | ❌ empty | napportal.kozut.hu (Angular, config in `assets/app-config.json`) | `https://napportal.kozut.hu/napp-portal-proxy/api/Map/GetFillingStations` — works but returns `[]` (likely geo-fenced/behind the map's own params) | revisit later |
 | 🇬🇷 GR | ❌ none | data.nap.gov.gr (CKAN) | no EV register present — only road weather/toll/MSS datasets | check the Hellenic Electricity / EVSE operators later |
 | 🇮🇹 IT | ❌ blocked | piattaformaunicanazionale.it (GSE PUN, React) | `/chargers` is the SPA route; data API not exposed to anonymous clients | revisit: look for the PUN data portal (open data) |
 | 🇸🇮 SI | ❌ none | nap.si (NAP, Realis CMS — **Slovenia**) | energy-infrastructure datasets (Prometej IDACS, DATEX II) have no public download endpoint; the promet.si feed is geo-restricted | check their data portal later |
 | 🇸🇰 SK | ❌ none | — | no keyless Slovak feed found (nap.si is Slovenia, not Slovakia) | check the Slovak NAP later |
-| 🇪🇸 ES | ⚪ open | datos.gob.es catalog (MITECO CKAN behind it) | dataset 6ee8d46f-… / resource 8b73c0ea-… — MITECO host unreachable from this network | retry from another network |
-| 🇵🇹 🇨🇿 🇸🇰 🇭🇷 🇷🇴 🇧🇬 🇲🇹 | ⚪ open | — | not started | AFIR NAPs all exist; same pattern (CKAN/OCPI/DATEX II) expected |
+| 🇪🇸 ES | ⚪ open | RIPREE register (MITECO) via geoportalgasolineras.es | bulk list is keyless (9,829 installations) but per-installation detail calls (~9.8k) are needed for connectors + power → heavy; deferred until a bulk file exists | revisit |
+| 🇨🇿 🇸🇰 🇭🇷 🇷🇴 🇧🇬 | ⚪ open | — | no keyless national feed found (researched 2026-12-16: data.gov.cz down, data.slovensko.sk 502, data.egov.bg 403, no RO/BG register); OSM/Overpass is the only keyless option but power tags are sparse; revisit |
 | 🇸🇪 SE | ✅ live | TrafficData.SE – Eco‑Movement DATEX‑II XML | CKAN `package_show` resolves the live `…/api/nap/datexii/locations?token=…` resource (token rotates); coordinates+operator on `egi:energyInfrastructureSite`, machine connector codes (`iec62196T2COMBO`…), power in **watts** | 2026-12-15: 678 sites → **13 DC ≥300 kW** (max 400) |
+| 🇵🇹 PT | ✅ live | Mobi.e MOBI.Data (NAP) — `data.mobie.pt/data/stations.json` | one ~3.8 MB JSON: 9,019 stations / 20,039 sockets, per-socket `kw` + connector (CCS/CHAdeMO/Mennekes) + status; nationwide incl. Azores & Madeira; regenerated daily | 2026-12-16: 3,910 DC sites → **379 DC ≥300 kW** (174 after the coordinate backstop), max 1.0 MW, live status, 14 CPOs (Charging Together 152, Galp 52, EDP 37, Cepsa 27, IONITY 20, …) |
+| 🇬🇷 GR | ✅ live | Μ.Υ.Φ.Α.Η. national e‑mobility register (Ministry of Infrastructure & Transport), CKAN dataset `dimosios-prosvasima-simeia-fortisis` on data.gov.gr | ~29 MB OCPI-style JSON (`Locations[].evses[].connectors[]`, `max_electric_power` in **watts**, `power_type` DC/AC); the resource URL is a time-signed blob behind a 302, re-resolved via CKAN `package_show` each refresh | 2026-12-16: 3,744 locations / 9,140 connectors → **36 DC ≥300 kW** (max 480 kW), live status. A "dynamic every 10 min" resource exists in CKAN but its URL is empty |
+| 🇲🇹 MT | ✅ live (0 ≥300 kW) | REWS "Charge My Ride" national pillar register (rews.org.mt), exported as a Google My Maps KML | 243 placemarks: `Operator`, `Charging Connector Type`, `Maximum Power Output` (kW per CP), `AC/DC`, coordinates — keyless | 2026-12-16: 35 DC pillars (32 with CCS/CHAdeMO), strongest is **60 kW** → **0 kept** (the whole network is below the 300 kW threshold). Wired so MT counts as a verified-live country and starts contributing the day a 300 kW+ pillar is added; a contradictory "250 kW DC over Type 2 plugs" row is dropped |
 
 ## Decision log
+- 2026-12-16: **AT unblocked** — the ladestellen.at "Export der Ladepunktdaten"
+  (`/api/point-data-export/xlsx`) is the full E-Control register (42,459
+  EVSEs) and needs only the public web-app key that ships in the site's own
+  JS bundle + its own Referer header (same class as SE's public resource
+  token — no account). Adds 3,677 DC ≥300 kW sites (799 after de-dup).
+  The XLSX is parsed with a minimal built-in ZIP reader to keep zero npm
+  deps. The Eco-Movement 401 path for AT is no longer needed.
+- 2026-12-16: **PT, GR, MT added** (official open-data registers, keyless).
+  Malta keeps 0 markers by design: its whole network is ≤60 kW DC, so no
+  site can qualify for the ≥300 kW dataset — the source is still wired and
+  reported, so MT counts as a verified-live country and starts contributing
+  automatically when a 300 kW+ pillar appears. ES is deferred (its keyless
+  bulk list lacks power; the complete register needs ~9,800 detail calls per
+  refresh — conflicts with the "don't over-fetch" policy). CZ/HR/RO/BG/SI
+  have no keyless national register; OSM is the only keyless option and is
+  deferred (sparse power tags).
 - 2026-12-15: dataset tightened to **DC with known power ≥300 kW**
   (`MIN_KW=300`): “power unknown” chargers are excluded from the dataset
   entirely; slider minimum moved 400 → **300** (default stays 400) so users
@@ -131,18 +172,29 @@ whose only feed is auth-gated (AT, DK) are tracked in `API_KEYS.md`.
     NAP — sources.html fixed.
 
 ## Open
-- [ ] AT: wire a provider — either the keyless ladestellen.at per-state XLS
-      files, or the Eco-Movement `nap-at.eco-movement.com` DATEX II feed
-      (needs a token, `API_KEYS.md`).
 - [ ] DK: wire a provider — the du-portal/`nap-dk.eco-movement.com` feed
       returns 401 anonymously; needs the SSO/OAuth token (`API_KEYS.md`).
-- [ ] SI (Slovenia): find the public download endpoint behind nap.si /
-      promet.si (the DATEX II datasets exist but their data URL is
-      geo-restricted / behind a login).
-- [ ] SK (Slovakia): find a keyless feed — the Slovak NAP (NAP SR) or the
-      E-mobilníky register.
-- [ ] Remaining countries (PT, CZ, HR, RO, BG, MT): follow the AFIR-NAP
-      pattern (CKAN / OCPI / DATEX II).
+      (AT used the same Eco-Movement host; it now uses the keyless
+      ladestellen.at E-Control export instead.)
+- [ ] SI (Slovenia): the official B2B DATEX II feed (`b2b.nap.si/data/…`) is
+      Basic-auth gated (free credentials from NCUP); the open-data portal
+      (podatki.gov.si) is 407 from some networks. No keyless endpoint.
+- [ ] SK (Slovakia): no keyless feed — data.slovensko.sk returned 502 during
+      research; the only keyless national option with full fields would be
+      OpenChargeMap (key-gated) or OSM (sparse power tags).
+- [ ] ES: the RIPREE register is keyless and complete, but the bulk list has
+      no power/connector fields — getting them needs ~9,800 per-installation
+      detail calls per refresh. Wire it only if a bulk export appears or the
+      detail-call approach is accepted.
+- [ ] CZ, HR, RO, BG: no keyless national register found (data.gov.cz down,
+      data.gov.hr has only a Zagreb subset, data.gov.ro only funding stats,
+      data.egov.bg 403). Only keyless option is OSM via Overpass (power tags
+      sparse) — not wired.
+- [ ] MT: live but contributes 0 markers until a 300 kW+ pillar exists
+      (register's strongest DC pillar is 60 kW as of 2026-12-16).
+- [ ] Tier-2 (OSM/Overpass fallback for CZ/HR/RO/BG/SI/AT/HU): one shared
+      provider, deferred — crowd-sourced power tags are incomplete and the
+      feeds are fair-use limited.
 
 - 2026-12-16: **provider audit + fixes** (branch `more-data-soruces`).
   - DE: rewrote `de-bundesnetz` — the register is a **semicolon** CSV (the

@@ -141,7 +141,51 @@ services:
       - redis
     restart: unless-stopped
 
-  # Add more countries (AT, DK, …) the same way once a provider is wired.
+  sync-pt:
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: sync-pt
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "PT"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  sync-gr:
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: sync-gr
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "GR"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  sync-mt:
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: sync-mt
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "MT"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  sync-at:
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: sync-at
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "AT"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  # Add more countries (DK, …) the same way once a provider is wired.
 
   # -------------------------------------------------
   # API – tiny Go server that reads from Redis.

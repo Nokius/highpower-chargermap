@@ -41,6 +41,11 @@ import { load as loadLithuania } from "./providers/lt-vialietuva.js";
 import { load as loadGermany } from "./providers/de-bundesnetz.js";
 import { load as loadSweden } from "./providers/se-trafficdata.js";
 import { load as loadCyprus } from "./providers/cy-traffic4cyprus.js";
+import { load as loadPortugal } from "./providers/pt-mobie.js";
+import { load as loadGreece } from "./providers/gr-ypfahi.js";
+import { load as loadMalta } from "./providers/mt-rews.js";
+import { load as loadAustria } from "./providers/at-ladestellen.js";
+import { sourceForProvider, tierForProvider } from "./source-meta.js";
 
 /**
  * We map DC fast chargers: the dataset keeps sites that (a) have at least
@@ -101,7 +106,11 @@ const OWNERSHIP = {
   DE: "de-bundesnetz",
   SE: "se-trafficdata",
   CY: "cy-traffic4cyprus",
-  // AT: "at-econtrol" — official E-Control register, free API key required
+  PT: "pt-mobie",
+  GR: "gr-ypfahi",
+  MT: "mt-rews",
+  AT: "at-ladestellen",
+  // DK: "dk-..." — du-portal feed is SSO-gated (401 anonymously), see API_KEYS.md
 };
 
 const PROVIDERS = {
@@ -116,6 +125,10 @@ const PROVIDERS = {
   "de-bundesnetz": { load: loadGermany, countries: ["DE"] },
   "se-trafficdata": { load: loadSweden, countries: ["SE"] },
   "cy-traffic4cyprus": { load: loadCyprus, countries: ["CY"] },
+  "pt-mobie": { load: loadPortugal, countries: ["PT"] },
+  "gr-ypfahi": { load: loadGreece, countries: ["GR"] },
+  "mt-rews": { load: loadMalta, countries: ["MT"] },
+  "at-ladestellen": { load: loadAustria, countries: ["AT"] },
 };
 
 export function providerNames() {
@@ -143,12 +156,19 @@ export function providerForCountry(country) {
  *   { "<provider>": { retained: {...} }, ... }
  * @param {Array} [opts.prevChargers] last merged charger list, used so a
  *   provider that fails this round still re-serves its country's chargers
- * @returns {Promise<{chargers: Array, retained: Object, stats: Object}>}
+ * @param {Object} [opts.prevSourceInfo] previous per-source freshness map
+ *   (from the last refresh), used to decide which sources are due
+ * @param {number|null} [opts.maxAgeMs] override the per-source refresh
+ *   interval; `0` forces a full re-fetch of every source
+ * @returns {Promise<{chargers: Array, retained: Object, stats: Object, sourceInfo: Object}>}
  */
-export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
+export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInfo = null, maxAgeMs = null } = {}) {
   const chargers = [];
   const retainedOut = {};
   const stats = {};
+  // Carry the previous run's per-source freshness in so `isDue` can compare
+  // against the last time each source was actually fetched (not this run).
+  const sourceInfo = { ...(prevSourceInfo || {}) };
 
   // Helper to normalise CPO names: case‑insensitive, strip trailing country/region tokens.
   const normalizeCPO = (cpo) => {
@@ -164,13 +184,74 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
     return parts[0];
   };
 
+  // Refresh cadence: by default re-fetch only the sources whose tier says it
+  // is due (live feeds every 6 h, static registers every 24 h) and reuse the
+  // last merged data for the rest — so the big daily feeds are NOT re-pulled
+  // just because a live feed is fresh. `maxAgeMs: 0` (forced) re-fetches
+  // everything.
+  const isDue = (name) => {
+    if (maxAgeMs === 0) return true;
+    const prevInfo = sourceInfo[name];
+    if (!prevInfo?.fetchedAt) return true; // never fetched (first run) -> due
+    const interval = (maxAgeMs != null ? maxAgeMs : tierForProvider(name).intervalMs);
+    return Date.now() - new Date(prevInfo.fetchedAt).getTime() > interval;
+  };
+
   for (const [name, provider] of Object.entries(PROVIDERS)) {
     const prev = retained[name] || {};
+    const prevInfo = sourceInfo[name];
+    // Reuse the last good data for this source if it was fetched recently and
+    // we are not doing a full refresh. Keeps the heavy daily feeds quiet while
+    // the live feeds turn over on their own (shorter) schedule.
+    if (maxAgeMs !== 0 && prevInfo?.fetchedAt && prevInfo.error == null && !isDue(name)) {
+      const allowed = new Set(provider.countries);
+      const mine = prevChargers
+        .filter((c) => c.provider === name && allowed.has(c.country))
+        .map((c) => { c.cpo = normalizeCPO(c.cpo); return c; });
+      const good = mine.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c));
+      // Carry the source's existing freshness forward (its real fetchedAt /
+      // publishedAt), so per-source staleness is reported honestly.
+      sourceInfo[name] = {
+        country: prevInfo.country,
+        publisher: prevInfo.publisher,
+        source: prevInfo.source,
+        url: prevInfo.url,
+        desc: prevInfo.desc,
+        tier: prevInfo.tier || "daily",
+        fetchedAt: prevInfo.fetchedAt,
+        publishedAt: prevInfo.publishedAt || null,
+        fetched: prevInfo.fetched ?? good.length,
+        kept: good.length,
+        error: null,
+      };
+      stats[name] = { kept: good.length, reused: true };
+      retainedOut[name] = prev.retained ? { retained: prev.retained } : {};
+      chargers.push(...good);
+      continue;
+    }
+
     try {
       const result = await provider.load({ retained: prev.retained || {} });
       const allowed = new Set(provider.countries);
       const mine = result.chargers.filter((c) => allowed.has(c.country));
       stats[name] = { fetched: result.chargers.length, kept: mine.length };
+      // Per-source freshness metadata for the data-sources page / status API:
+      // fetchedAt = when WE last pulled it; publishedAt = when the publisher
+      // last refreshed the data (if the feed carries a stamp).
+      const src = sourceForProvider(name) || {};
+      sourceInfo[name] = {
+        country: src.country,
+        publisher: src.publisher,
+        source: src.source,
+        url: src.url,
+        desc: src.desc,
+        tier: src.tier || "daily",
+        fetchedAt: new Date().toISOString(),
+        publishedAt: result.publishedAt || null,
+        fetched: result.chargers.length,
+        kept: mine.length,
+        error: null,
+      };
       // Only cross-refresh state (e.g. status maps) is retained; the charger
       // list itself lives once, in the server's merged cache.
       retainedOut[name] = { retained: result.retained || {} };
@@ -185,15 +266,29 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
           return c;
         });
       stats[name] = { ...stats[name], kept: good.length };
-      stats.dcOnly = stats.dcOnly || { before: 0, after: 0, minKw: MIN_KW };
-      stats.dcOnly.before += mine.length;
-      stats.dcOnly.after += good.length;
+      if (sourceInfo[name]) sourceInfo[name].kept = good.length;
       chargers.push(...good);
     } catch (err) {
       // A provider failure must not blank its country: re-serve the last
       // good copy of that country's chargers (from the merged list).
       console.error(`provider ${name} failed: ${err.message}`);
       stats[name] = { error: err.message };
+      // Keep the source visible (stale data) and mark the error so the
+      // data-sources page can show "last good fetch … ago".
+      const src = sourceForProvider(name) || {};
+      sourceInfo[name] = {
+        country: src.country,
+        publisher: src.publisher,
+        source: src.source,
+        url: src.url,
+        desc: src.desc,
+        tier: src.tier || "daily",
+        fetchedAt: null,
+        publishedAt: null,
+        fetched: 0,
+        kept: 0,
+        error: err.message,
+      };
       const allowed = new Set(provider.countries);
       const mine = prevChargers
         .filter((c) => c.provider === name && allowed.has(c.country))
@@ -209,12 +304,12 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
     }
   }
 
-  // Dataset = DC chargers with a known power of at least MIN_KW. Each
-  // provider's output was already filtered per-provider (above) so the
-  // resident set stays small; this line keeps the dcOnly stats honest for
-  // the stale-cache fallback path.
+  // Final DC ≥ MIN_KW filter over the combined set (each provider's output
+  // was already filtered per-provider above, so the resident set stays small
+  // and this is a cheap pass). dcOnly counts are reported from these final
+  // sets so they stay honest no matter which sources were re-fetched vs
+  // reused this round.
   const kept = chargers.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c));
-  stats.dcOnly = stats.dcOnly || { before: kept.length, after: kept.length, minKw: MIN_KW };
 
   // Ownership backstop: in each owned country only the owner's points survive;
   // foreign points in an owned country are dropped. Then collapse each country's
@@ -224,10 +319,12 @@ export async function mergeAll({ retained = {}, prevChargers = [] } = {}) {
     return !owner || c.provider === owner;
   });
   const chargersOut = dedupeChargers(owned);
+  stats.dcOnly = { before: kept.length, after: chargersOut.length, minKw: MIN_KW };
 
   return {
     chargers: chargersOut,
     retained: retainedOut,
     stats,
+    sourceInfo,
   };
 }

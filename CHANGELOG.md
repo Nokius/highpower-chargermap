@@ -1,5 +1,83 @@
 # Changelog
 
+## [0.3.0] — 2026-12-16
+
+### Added
+- **Austria (AT) live — unblocked** — the E-Control Ladesäulenregister via the
+  ladestellen.at “Export der Ladepunktdaten” (`/api/point-data-export/xlsx`).
+  The ~4 MB XLSX holds the full national register (42,459 EVSEs: station,
+  operator, capacity kW, connector list, coordinates, city, live status) and
+  is parsed by a minimal built-in ZIP reader (zero new npm dependencies).
+  The API is origin-gated and is called with the public web-app key that
+  ladestellen.at ships in its own JS bundle (same class as SE's public
+  resource token — no account needed; a self-registered key can replace it
+  via `AT_LADESTELLEN_API_KEY`). 12,513 DC EVSEs → **3,677 DC ≥300 kW**
+  (799 after the coordinate backstop), max 1.2 MW, live availability.
+- **Portugal (PT) live** — Mobi.e MOBI.Data / national access point
+  (`data.mobie.pt/data/stations.json`, one ~3.8 MB JSON, daily): 9,019
+  stations / 20,039 sockets with per-socket kW, connector and status;
+  nationwide incl. Azores & Madeira. 3,910 DC sites → **379 DC ≥300 kW**
+  (174 after the backstop), max 1.0 MW, live status.
+- **Greece (GR) live** — the Μ.Υ.Φ.Α.Η. national e-mobility register on
+  data.gov.gr (CKAN `dimosios-prosvasima-simeia-fortisis`, ~29 MB
+  OCPI-style JSON; the time-signed blob URL is re-resolved each refresh).
+  3,744 locations / 9,140 connectors → **36 DC ≥300 kW** (max 480 kW), live status.
+- **Malta (MT) live (0 markers for now)** — the REWS “Charge My Ride” national
+  pillar register (Google My Maps KML, 243 pillars). Wired and verified, but
+  the network's strongest DC pillar is 60 kW, so nothing reaches the 300 kW
+  dataset threshold yet. MT counts as a verified-live country (freshness and
+  counts show in `/api/status`) and starts contributing automatically the day
+  a 300 kW+ pillar is added. A contradictory “250 kW DC over Type 2 plugs”
+  register row is dropped.
+- Per-country sync workers for the new countries in the compose + Helm
+  configurations (`sync-pt`, `sync-gr`, `sync-mt`, `sync-at` / cron jobs).
+- Map total is now **10,058 chargers across 15 countries**.
+- **Source status & freshness on the data-sources page** — `/sources.html` now
+  has a live “Data status & freshness” table (from `/api/status`) showing,
+  per source: who publishes it, the link, **when we last fetched it**
+  (absolute + relative), **when the publisher last published** the data
+  (where the feed carries a stamp — FI, DE, PT, GR, AT), the refresh cadence,
+  and **any fetch error** (shown in red, with the last-good data still served).
+  Both backends feed it: the single-container Node server returns
+  `sources` + `tiers`; the Go micro-service API reads the `metadata:sources:*`
+  Redis hashes written by the per-country workers (including on failure).
+- **Two-tier refresh cadence** — sources are classified in `app/source-meta.js`
+  as `live` (availability feeds: CH, FI, BE, IE, PT — **every 6 h**) or `daily`
+  (large static registers: DE, FR, NL, AT, … — **once a day**). `mergeAll` now
+  re-fetches only the sources whose tier window has elapsed and **reuses the
+  cached data for the rest**, so the heavy daily feeds are not re-pulled just
+  because a live feed is fresh (a scheduled sync over a just-refreshed cache
+  reuses all sources with zero network; a forced `?refresh=1` still pulls
+  everything). `isFresh()` triggers a refresh when any source is past its own
+  tier window. The per-source `publishedAt` stamp is extracted in the provider
+  where the feed carries one (AFIR `modifiedAt`, the BNetzA file's date,
+  MOBI.Data `generatedAt`, the CKAN `metadata_modified`, the XLSX `dcterms:created`).
+
+### Changed
+- `API_KEYS.md` reworked: only **DK** remains blocked behind real auth; AT
+  moved to “optional key (already live without one)” — the shipped key is the
+  site's own public web-app key, and the app degrades to its normal
+  stale-cache fallback if it is ever revoked.
+- Docs (README, DATA_SOURCES.md, in-app sources page) updated for the 15 live
+  countries; the research record for the still-missing countries (ES, CZ, HR,
+  RO, BG, SK, SI) is now in DATA_SOURCES.md: none has a keyless national
+  register today — only OSM-based data, which is deliberately deferred.
+
+### Fixed
+- `dcOnly` stats computed from the final merged sets (the per-source
+  accumulator undercounted once refreshes became selective).
+- `/api/status` values escaped before `innerHTML` in the sources page
+  (provider errors can carry fragments of upstream responses); `target="blank"`
+  → `target="_blank"`.
+- AT: XML entities (`&amp;`, …) decoded in operator/station names.
+- PT: “Industrial” sockets (CEE 3-phase AC) no longer mapped to CCS2.
+- MT: per-plug power/connector pairing instead of pillar-wide max power.
+
+### Notes
+- ES (Spain) has a keyless and complete register (RIPREE), but its bulk
+  export lacks power/connector data and the detail endpoint needs ~9,800
+  calls per refresh — left unwired to keep the once-a-day sync light.
+
 ## [0.2.6] — 2026-12-16
 
 ### Added

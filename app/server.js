@@ -27,8 +27,13 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mergeAll, providerNames } from "./merge.js";
+import { TIERS, SOURCES } from "./source-meta.js";
 
 const PORT = Number(process.env.PORT || 8080);
+// Whole-dataset staleness: once the merged set is older than this, a refresh
+// is due regardless of per-source tiers. Per-source tiers (source-meta.js)
+// can trigger a refresh earlier, on their own cadence: live feeds every 6 h,
+// static registers once a day.
 const CACHE_TTL_MS = Number(process.env.CACHE_TTL_MS || 24 * 3600 * 1000);
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -72,6 +77,7 @@ const state = {
   fetchedAt: 0,
   chargers: null, // last good charger list
   retained: {}, // per-provider retained state (e.g. Swiss status map)
+  sourceInfo: {}, // per-source freshness: { name: { country, publisher, …, fetchedAt, publishedAt, error } }
   error: null,
   stats: {},
 };
@@ -84,6 +90,7 @@ async function loadCacheFile() {
       state.fetchedAt = parsed.fetchedAt || 0;
       state.chargers = parsed.chargers;
       state.retained = parsed.retained || {};
+      state.sourceInfo = parsed.sourceInfo || {};
     }
   } catch {
     /* no cache yet */
@@ -95,7 +102,12 @@ async function saveCacheFile() {
   await mkdir(DATA_DIR, { recursive: true });
   await writeFile(
     CACHE_FILE,
-    JSON.stringify({ fetchedAt: state.fetchedAt, chargers: state.chargers, retained: state.retained }),
+    JSON.stringify({
+      fetchedAt: state.fetchedAt,
+      chargers: state.chargers,
+      retained: state.retained,
+      sourceInfo: state.sourceInfo,
+    }),
   );
 }
 
@@ -115,13 +127,23 @@ function scheduleRefresh(force) {
   console.log(`background sync started (${force ? "forced" : "scheduled"})`);
   (async () => {
     try {
-      const result = await mergeAll({ retained: state.retained, prevChargers: state.chargers || [] });
+      const result = await mergeAll({
+        retained: state.retained,
+        prevChargers: state.chargers || [],
+        prevSourceInfo: state.sourceInfo,
+        // A forced refresh re-fetches every source; a scheduled one only
+        // re-fetches the sources whose tier says it is due (live 6 h / daily
+        // 24 h) and reuses the rest — so the heavy daily feeds are quiet while
+        // the live feeds turn over on their own shorter schedule.
+        maxAgeMs: force ? 0 : null,
+      });
       if (result.chargers.length) {
         state.chargers = result.chargers;
         state.retained = result.retained;
         state.fetchedAt = Date.now();
         state.error = null;
         state.stats = result.stats;
+        if (result.sourceInfo) state.sourceInfo = result.sourceInfo;
         // persist asynchronously — the cache write must never block requests
         saveCacheFile().catch((e) => console.error("cache write failed:", e.message));
         console.log(`synced ${result.chargers.length} chargers from ${providerNames().join(", ")} (${JSON.stringify(result.stats)})`);
@@ -140,7 +162,19 @@ function scheduleRefresh(force) {
 }
 
 function isFresh() {
-  return Boolean(state.chargers) && Date.now() - state.fetchedAt < CACHE_TTL_MS;
+  const now = Date.now();
+  // A refresh is due when the merged set is older than the overall TTL, or
+  // when ANY source is older than its own tier's interval (live feeds 6 h,
+  // static registers 24 h). Live OCPI/AFIR sources thus refresh 4×/day while
+  // the big static feeds pull once a day — the static ones simply ride along
+  // on the same single merge pass, so no extra network load for them.
+  for (const name of Object.keys(state.sourceInfo || {})) {
+    const info = state.sourceInfo[name];
+    if (!info?.fetchedAt) continue;
+    const tier = TIERS[SOURCES[name]?.tier] || TIERS.daily;
+    if (now - new Date(info.fetchedAt).getTime() > tier.intervalMs) return false;
+  }
+  return Boolean(state.chargers) && now - state.fetchedAt < CACHE_TTL_MS;
 }
 
 function json(res, code, body) {
@@ -181,6 +215,10 @@ const server = http.createServer(async (req, res) => {
         fetchedAt: state.fetchedAt ? new Date(state.fetchedAt).toISOString() : null,
         count: state.chargers?.length ?? 0,
         stats: state.stats,
+        sources: state.sourceInfo,
+        tiers: Object.fromEntries(
+          Object.entries(TIERS).map(([k, v]) => [k, { label: v.label, intervalMs: v.intervalMs }]),
+        ),
         error: state.error,
         providers: providerNames(),
       });

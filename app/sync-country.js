@@ -15,6 +15,7 @@
  */
 import { redis } from "./redis-client.js";
 import { providerForCountry, COUNTRY_TO_PROVIDER, MIN_KW, isDCCapable, dedupeChargers } from "./merge.js";
+import { sourceForProvider } from "./source-meta.js";
 
 const COUNTRY = (process.env.COUNTRY || "").toUpperCase();
 if (!COUNTRY) {
@@ -31,7 +32,7 @@ if (!provider) {
 
 (async () => {
   console.log(`Sync started for ${COUNTRY} via ${entry.name}`);
-  const { chargers } = await provider.load({});
+  const { chargers, publishedAt } = await provider.load({});
 
   // Same dataset rule as merge.js: DC-capable and known power >= MIN_KW.
   const good = chargers.filter((c) => c.country === COUNTRY && c.max_kw >= MIN_KW && isDCCapable(c));
@@ -45,11 +46,57 @@ if (!provider) {
     await redis.hSet(key, c.id, JSON.stringify(c));
   }
   await redis.hSet("metadata:refresh", COUNTRY, new Date().toISOString());
+
+  // Per-source freshness metadata for the data-sources page / /api/status:
+  // when we last fetched, when the publisher last published, the tier,
+  // counts and (on failure) the error.
+  const src = sourceForProvider(entry.name) || {};
+  await redis.del(`metadata:sources:${COUNTRY}`);
+  await redis.hSet(`metadata:sources:${COUNTRY}`, {
+    provider: entry.name,
+    country: COUNTRY,
+    publisher: src.publisher || "",
+    source: src.source || "",
+    url: src.url || "",
+    desc: src.desc || "",
+    tier: src.tier || "daily",
+    fetchedAt: new Date().toISOString(),
+    publishedAt: publishedAt || "",
+    fetched: String(chargers.length),
+    kept: String(final.length),
+    error: "",
+  });
   await redis.publish("chargers:refresh", COUNTRY);
   console.log(`Sync finished for ${COUNTRY}: ${final.length}/${chargers.length} chargers written`);
   await redis.quit();
   process.exit(0);
 })().catch((err) => {
   console.error(`Sync ${COUNTRY} failed: ${err.message}`);
-  process.exit(1);
+  // Record the failure so the data-sources page can surface it; keep the
+  // last good chargers in Redis untouched (they stay served until the next
+  // successful sync). Include the source's static fields so the row still
+  // shows who/what it is and its refresh cadence even while failing.
+  const src = sourceForProvider(entry.name) || {};
+  redis
+    .hSet(`metadata:sources:${COUNTRY}`, {
+      provider: entry.name,
+      country: COUNTRY,
+      publisher: src.publisher || "",
+      source: src.source || "",
+      url: src.url || "",
+      desc: src.desc || "",
+      tier: src.tier || "daily",
+      fetchedAt: "",
+      publishedAt: "",
+      fetched: "0",
+      kept: "0",
+      error: err.message,
+    })
+    .catch(() => {})
+    .finally(async () => {
+      try {
+        await redis.quit();
+      } catch {}
+      process.exit(1);
+    });
 });
