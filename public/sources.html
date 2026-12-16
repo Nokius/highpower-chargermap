@@ -203,6 +203,16 @@
         if (s < 86400) return Math.round(s / 3600) + " h ago";
         return Math.round(s / 86400) + " d ago";
       };
+      // ISO-2 -> flag emoji + country name (same convention as the “Live countries” table).
+      const COUNTRY_NAMES = { AT: "Austria", BE: "Belgium", CH: "Switzerland", CY: "Cyprus", DE: "Germany", DK: "Denmark", ES: "Spain", FI: "Finland", FR: "France", GR: "Greece", HR: "Croatia", IE: "Ireland", IT: "Italy", LT: "Lithuania", LU: "Luxembourg", MT: "Malta", NL: "Netherlands", NO: "Norway", PL: "Poland", PT: "Portugal", RO: "Romania", SE: "Sweden", SI: "Slovenia", SK: "Slovakia" };
+      const flag = (cc) => {
+        if (!cc || cc.length !== 2) return "";
+        return [...cc.toUpperCase()].map((c) => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65)).join("");
+      };
+      const countryCell = (cc) => {
+        if (!cc) return "–";
+        return `${flag(cc)} ${COUNTRY_NAMES[cc.toUpperCase()] || cc.toUpperCase()}`;
+      };
       const cells = [];
       const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       for (const s of entries) {
@@ -214,7 +224,8 @@
         else if (stale) { state = "stale"; cls = "warn"; }
         else { state = "fresh"; cls = "ok"; }
         cells.push(`<tr class="${cls}">
-          <td>${s.country ? s.country + " " : ""}<span class="muted">${esc(s.source)}</span></td>
+          <td>${countryCell(s.country)}</td>
+          <td>${esc(s.source) || "–"}</td>
           <td>${esc(s.publisher) || "–"}</td>
           <td>${fmtAbs(s.publishedAt)}</td>
           <td><a href="${esc(s.url) || "#"}" target="_blank" rel="noopener">${esc(s.source || s.provider) || "source"}</a></td>
@@ -224,7 +235,7 @@
         </tr>`);
       }
       el.innerHTML = `<table class="freshness-tbl">
-        <thead><tr><th>Source</th><th>Publisher</th><th>Published</th><th>Link</th><th>Cadence</th><th>Last fetched</th><th>Status</th></tr></thead>
+        <thead><tr><th>Country</th><th>Source</th><th>Publisher</th><th>Published</th><th>Link</th><th>Cadence</th><th>Last fetched</th><th>Status</th></tr></thead>
         <tbody>${cells.join("")}</tbody>
       </table>`;
       // Re-poll lightly so relative times / stale flags stay current while open.
