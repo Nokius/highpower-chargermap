@@ -157,8 +157,9 @@
   },
   "plenitude": {
    "display": "Plénitude",
-   "domain": "plenitude.com",
-   "confidence": "high"
+   "domain": "eniplenitude.eu",
+   "confidence": "high",
+   "file": "logos/plenitude.png"
   },
   "greenway": {
    "display": "Greenway",
