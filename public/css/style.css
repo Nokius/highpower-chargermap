@@ -56,7 +56,7 @@ header .meta {
 }
 
 #panel {
-  width: 260px;
+  width: 300px;
   flex-shrink: 0;
   padding: 14px;
   background: var(--panel);
@@ -151,10 +151,10 @@ header .meta {
   gap: 4px;
   margin: 0;
 }
-/* CPO search field, placed just below the "Top 20" block. A light input that
-   matches the card; it filters the rows of both sections by name. */
+/* CPO search field — a standalone slot BELOW the scrollable CPO list (outside
+   of it), so it is always visible and usable while the list scrolls. */
 .cpo-search {
-  padding: 8px 2px 4px;
+  padding: 6px 2px 0;
 }
 .cpo-search-input {
   width: 100%;
@@ -442,8 +442,21 @@ a.badge:hover {
 .cpo-name-btn:hover {
   text-decoration: underline;
 }
+.cpo-name {
+  /* the span is a flex item inside .popup-cpo — same shrink guard as the button */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .cpo-name-btn {
   font-size: 14px;
+  /* A flex item's min-width is auto, so an unbreakable token (e.g. the 31-char
+     "sportwagenvertriebsgesellschaft") would widen the row and cause the list
+     to scroll sideways. min-width:0 lets the box shrink to the column and
+     overflow-wrap breaks the token across lines instead. */
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 
 .popup-kw {
@@ -531,6 +544,7 @@ a.badge:hover {
   font-size: 20px;
   font-weight: 700;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 .cpd-sub {
   display: block;
