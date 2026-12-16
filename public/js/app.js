@@ -259,16 +259,16 @@ function buildCpoFilter() {
   masters.append(all, topBox);
   box.append(masters);
 
-  // Search field sits below the master checkboxes, filters CPO rows by name.
-  const searchWrap = document.createElement("div");
-  searchWrap.className = "cpo-search";
+  // Search field lives OUTSIDE the scrollable list (in its own #cpo-search
+  // slot below the list) so it is always visible and usable, not scrolled
+  // away with the rows. It filters the rows of both sections by name.
+  const searchWrap = el("cpo-search");
   const searchInput = document.createElement("input");
   searchInput.type = "text";
   searchInput.className = "cpo-search-input";
   searchInput.placeholder = "Search CPO…";
   searchInput.setAttribute("aria-label", "Search charge point operators");
   searchWrap.append(searchInput);
-  box.append(searchWrap);
 
   const cpoRows = []; // { cpo, label, inTop }
   let topHead = null;
