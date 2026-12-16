@@ -104,6 +104,32 @@ header .meta {
 }
 
 /* master “All” checkbox – pinned to the top of the scrolling list */
+/* section headers inside the CPO list (“Top 20 — brand awareness” /
+   “Other operators”) — the two blocks read as distinct lists */
+.filter-list .cpo-section-head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 8px 2px 2px;
+  border-bottom: 1px solid var(--border);
+}
+#panel .cpo-card .filter-list .cpo-section-head {
+  background: #e9ecef;
+  color: #495057;
+}
+/* little “top” chip on the 20 brand-awareness rows */
+.cpo-top-badge {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 0 5px;
+  line-height: 1.5;
+}
 .filter-list label.cpo-all {
   position: sticky;
   top: -2px;

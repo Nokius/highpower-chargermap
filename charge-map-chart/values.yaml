@@ -46,7 +46,7 @@ sync:
     - PT
   image:
     repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap"
-    tag: "0.3.0"
+    tag: "0.3.2"
   # List every country you want a sync job for (one owner each; the full
   # list of supported country codes is in app/merge.js COUNTRY_TO_PROVIDER).
   # The job will be created once per country, each running `run-sync.sh`.
@@ -82,7 +82,7 @@ api:
   replicaCount: 2
   image:
     repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap-api"
-    tag: "0.3.0"
+    tag: "0.3.2"
   service:
     type: ClusterIP
     port: 8080
