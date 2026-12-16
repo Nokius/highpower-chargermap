@@ -401,8 +401,6 @@ a.badge:hover {
   transition: opacity 0.2s;
 }
 
-.attribution {
-
 #map {
   flex: 1;
 }
