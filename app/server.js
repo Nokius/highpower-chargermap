@@ -23,6 +23,7 @@
  *   LT_VIALIETUVA_BASE_URL — override a provider's source URL (tests / mirrors)
  */
 import http from "node:http";
+import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -181,21 +182,51 @@ function isFresh() {
 }
 
 function json(res, code, body) {
-  res.writeHead(code, { "content-type": MIME[".json"] });
+  res.writeHead(code, { "content-type": MIME[".json"], "cache-control": "no-store" });
   res.end(JSON.stringify(body));
+}
+
+/**
+ * Cache policy — important for deploy visibility:
+ *  - index.html: no-cache, so a browser that cached an older version (e.g. with
+ *    a broken integrity hash) revalidates and picks up the fix. Without this,
+ *    browsers heuristic-cache the "unmodified" HTML forever and silently replay
+ *    the stale copy — SRI failures produce no console error, so a broken map
+ *    looks like a black page with no trace of the cause.
+ *  - assets (js/css/img): short max-age + ETag. They are content-addressed in
+ *    practice (small, few); one hour is enough for the no-humans-in-the-loop
+ *    deploy flow, and ETag lets the revalidation be a cheap 304.
+ */
+function cacheHeaders(file) {
+  if (extname(file) === ".html") {
+    return { "cache-control": "no-cache" };
+  }
+  return { "cache-control": "max-age=600" };
 }
 
 async function serveStatic(req, res) {
   const urlPath = new URL(req.url, "http://localhost").pathname;
   const rel = urlPath === "/" ? "index.html" : urlPath.slice(1);
   const file = normalize(join(PUBLIC_DIR, rel));
-  if (!file.startsWith(PUBLIC_DIR)) {
+  // Trailing-separator guard: prevent sibling dirs with the same prefix
+  // (e.g. PUBLIC_DIR + "-evil") from passing the startsWith check.
+  if (file !== PUBLIC_DIR && !file.startsWith(PUBLIC_DIR + "/")) {
     res.writeHead(403);
     return res.end("Forbidden");
   }
   try {
     const data = await readFile(file);
-    res.writeHead(200, { "content-type": MIME[extname(file)] || "application/octet-stream" });
+    const etag = '"' + createHash("sha1").update(data).digest("hex").slice(0, 27) + '"';
+    if (req.headers["if-none-match"] === etag) {
+      res.writeHead(304, { "etag": etag });
+      return res.end();
+    }
+    res.writeHead(200, {
+      "content-type": MIME[extname(file)] || "application/octet-stream",
+      "etag": etag,
+      "x-content-type-options": "nosniff",
+      ...cacheHeaders(file),
+    });
     res.end(data);
   } catch {
     res.writeHead(404);
