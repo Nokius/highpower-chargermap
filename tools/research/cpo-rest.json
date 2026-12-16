@@ -276,8 +276,10 @@
   },
   "q1": {
    "display": "Q1",
-   "domain": "",
-   "confidence": "low"
+   "domain": "q1autostrom.de",
+   "confidence": "high",
+   "file": "logos/q1.png",
+   "note": "Q1 Autostrom (q1autostrom.de); 8 chargers in DE from Bundesnetzagentur"
   },
   "chargeforce": {
    "display": "CUT POWER AG",
