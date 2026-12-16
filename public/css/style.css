@@ -151,10 +151,10 @@ header .meta {
   gap: 4px;
   margin: 0;
 }
-/* CPO search field, placed just below the "Top 20" block. A light input that
-   matches the card; it filters the rows of both sections by name. */
+/* CPO search field — a standalone slot BELOW the scrollable CPO list (outside
+   of it), so it is always visible and usable while the list scrolls. */
 .cpo-search {
-  padding: 8px 2px 4px;
+  padding: 6px 2px 0;
 }
 .cpo-search-input {
   width: 100%;
