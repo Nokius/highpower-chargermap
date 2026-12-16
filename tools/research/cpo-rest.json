@@ -41,9 +41,10 @@
    "confidence": "high"
   },
   "power": {
-   "display": "Power",
-   "domain": "",
-   "confidence": "low"
+   "display": "powerdot",
+   "domain": "powerdot.eu",
+   "confidence": "high",
+   "file": "logos/powerdot.png"
   },
   "tanx": {
    "display": "Tanx",
@@ -71,9 +72,10 @@
    "confidence": "high"
   },
   "ads-tec": {
-   "display": "ADS-TEC",
+   "display": "ads-tec Energy",
    "domain": "ads-tec-energy.com",
-   "confidence": "high"
+   "confidence": "high",
+   "file": "logos/ads-tec.png"
   },
   "audi": {
    "display": "Audi",
@@ -276,8 +278,10 @@
   },
   "q1": {
    "display": "Q1",
-   "domain": "",
-   "confidence": "low"
+   "domain": "q1autostrom.de",
+   "confidence": "high",
+   "file": "logos/q1.png",
+   "note": "Q1 Autostrom (q1autostrom.de); 8 chargers in DE from Bundesnetzagentur"
   },
   "chargeforce": {
    "display": "CUT POWER AG",
@@ -671,8 +675,10 @@
   },
   "esg": {
    "display": "ESG",
-   "domain": "",
-   "confidence": "low"
+   "domain": "esg-solar.de",
+   "confidence": "high",
+   "file": "logos/esg.png",
+   "note": "ESG (esg-solar.de); official favicon (192×192 PNG) resized to 32×32"
   },
   "lanova": {
    "display": "Lanova",
