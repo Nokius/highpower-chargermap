@@ -7,8 +7,8 @@
 dataset" stat is now a real action: clicking it isolates the operator (all
 other CPOs off, filter list and master boxes synced) and zooms the map to
 that operator's chargers. Ticking "All" restores the full map.
-- **ESB (Ireland) logo** — the operator's official icon, sourced via the
-Google favicon service.
+- **ESB and Applegreen (Ireland) logos** — the operators' official marks,
+sourced via the Google favicon service.
 
 ### Changed (UI)
 - **CPO search field moved out of the list** — it now sits in its own slot
