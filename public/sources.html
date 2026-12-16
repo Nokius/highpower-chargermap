@@ -24,13 +24,6 @@
         can lag reality. Each marker also shows its own source.
       </p>
 
-      <h2>Quick Summary</h2>
-      <ul class="quick-summary">
-        <li>Total chargers: <strong>10,060</strong> (all DC ≥300 kW)</li>
-        <li>Countries live: <strong>15</strong></li>
-        <li>Last updated: <strong id="last-updated">…</strong></li>
-      </ul>
-
       <h2>Live countries</h2>
       <table class="sources-table">
         <thead>
@@ -226,28 +219,7 @@
     </main>
   </div>
   <script>
-    // Update the “Quick Summary” last-updated timestamp from /api/status
-    (async function renderQuickSummary() {
-      const el = document.getElementById("last-updated");
-      if (!el) return;
-      try {
-        const r = await fetch("/api/status", { cache: "no-store" });
-        const status = await r.json();
-        if (status.fetchedAt) {
-          const d = new Date(status.fetchedAt);
-          el.textContent = d.toLocaleDateString(undefined, {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-            timeZone: "UTC",
-          });
-        }
-      } catch (e) {
-        el.textContent = "…”;
-      }
-    })();
-
-    // Populate the “Data freshness” table from /api/status. Works
+    // Populate the "Data freshness" table from /api/status. Works
     // against both backends: the Node server keys sources by provider name, the
     // Go API by country code — so we read each entry’s own `country`/`provider`
     // fields rather than relying on the key.
