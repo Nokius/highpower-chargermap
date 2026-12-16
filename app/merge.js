@@ -267,9 +267,6 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
         });
       stats[name] = { ...stats[name], kept: good.length };
       if (sourceInfo[name]) sourceInfo[name].kept = good.length;
-      stats.dcOnly = stats.dcOnly || { before: 0, after: 0, minKw: MIN_KW };
-      stats.dcOnly.before += mine.length;
-      stats.dcOnly.after += good.length;
       chargers.push(...good);
     } catch (err) {
       // A provider failure must not blank its country: re-serve the last
@@ -307,12 +304,12 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
     }
   }
 
-  // Dataset = DC chargers with a known power of at least MIN_KW. Each
-  // provider's output was already filtered per-provider (above) so the
-  // resident set stays small; this line keeps the dcOnly stats honest for
-  // the stale-cache fallback path.
+  // Final DC ≥ MIN_KW filter over the combined set (each provider's output
+  // was already filtered per-provider above, so the resident set stays small
+  // and this is a cheap pass). dcOnly counts are reported from these final
+  // sets so they stay honest no matter which sources were re-fetched vs
+  // reused this round.
   const kept = chargers.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c));
-  stats.dcOnly = stats.dcOnly || { before: kept.length, after: kept.length, minKw: MIN_KW };
 
   // Ownership backstop: in each owned country only the owner's points survive;
   // foreign points in an owned country are dropped. Then collapse each country's
@@ -322,6 +319,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
     return !owner || c.provider === owner;
   });
   const chargersOut = dedupeChargers(owned);
+  stats.dcOnly = { before: kept.length, after: chargersOut.length, minKw: MIN_KW };
 
   return {
     chargers: chargersOut,
