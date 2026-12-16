@@ -120,5 +120,5 @@ export async function load() {
   }
   if (!chargers.length) throw new Error("Mobi.e stations.json parsed empty");
 
-  return { chargers, retained: {} };
+  return { chargers, publishedAt: body.generatedAt || null, retained: {} };
 }

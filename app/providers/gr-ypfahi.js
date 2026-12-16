@@ -59,7 +59,9 @@ const STATUS_MAP = {
   UNKNOWN: "unknown",
 };
 
-/** @returns {Promise<string>} the live JSON resource URL. */
+/** @returns {Promise<{url: string, publishedAt: (string|null)}>} the live JSON
+ *  resource URL and, when the CKAN record carries a modification stamp, the
+ *  dataset's last-modified time. */
 async function resolveJsonUrl() {
   try {
     const r = await fetchWithRetry(CKAN_URL, {
@@ -67,12 +69,13 @@ async function resolveJsonUrl() {
       timeoutMs: 60_000,
       tries: 2,
     });
-    if (!r.ok) return FALLBACK_JSON_URL;
+    if (!r.ok) return { url: FALLBACK_JSON_URL, publishedAt: null };
     const body = await r.json();
     const url = body?.result?.resources?.[0]?.url;
-    return url || FALLBACK_JSON_URL;
+    const publishedAt = body?.result?.metadata_modified || null;
+    return { url: url || FALLBACK_JSON_URL, publishedAt };
   } catch {
-    return FALLBACK_JSON_URL;
+    return { url: FALLBACK_JSON_URL, publishedAt: null };
   }
 }
 
@@ -90,7 +93,7 @@ function bestStatus(statuses) {
  * @returns {Promise<{chargers: Array, retained: Object}>}
  */
 export async function load() {
-  const jsonUrl = await resolveJsonUrl();
+  const { url: jsonUrl, publishedAt } = await resolveJsonUrl();
   const r = await fetchWithRetry(jsonUrl, {
     headers: { accept: "application/json,*/*", "user-agent": "charge-map/0.1" },
     timeoutMs: FETCH_TIMEOUT_MS,
@@ -159,5 +162,5 @@ export async function load() {
   }
   if (!chargers.length) throw new Error("Μ.Υ.Φ.Α.Η. register parsed empty");
 
-  return { chargers, retained: {} };
+  return { chargers, publishedAt, retained: {} };
 }

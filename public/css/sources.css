@@ -86,3 +86,41 @@
   color: #999;
   margin-top: 6px;
 }
+
+/* data status & freshness table (populated from /api/status) */
+.freshness .hint {
+  margin-bottom: 10px;
+}
+.freshness-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.freshness-tbl th,
+.freshness-tbl td {
+  text-align: left;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.freshness-tbl th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.freshness-tbl td.muted,
+.freshness-tbl .muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+.freshness-tbl td a {
+  color: #74c0fc;
+  text-decoration: none;
+}
+.freshness-tbl td a:hover { text-decoration: underline; }
+.freshness-tbl tr.ok td:last-child   { color: #7fd18a; font-weight: 600; }
+.freshness-tbl tr.warn td:last-child { color: #f4c95d; font-weight: 600; }
+.freshness-tbl tr.err td:last-child  { color: #f5838a; font-weight: 600; }
+.freshness-tbl tr.err td { background: rgba(245, 131, 138, 0.06); }

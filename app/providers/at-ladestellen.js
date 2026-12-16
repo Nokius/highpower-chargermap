@@ -156,8 +156,16 @@ export async function load() {
   if (!r.ok) throw new Error(`GET ${EXPORT_URL} -> ${r.status}`);
   const xlsx = Buffer.from(await r.arrayBuffer());
 
-  // XLSX = ZIP(sheet XML). We only need the one worksheet.
+  // XLSX = ZIP(sheet XML). We only need the one worksheet + the core
+  // properties (which carry the document generation time = aggregation).
   const sheetXml = zipEntry(xlsx, "xl/worksheets/sheet1.xml").toString("utf8");
+  let publishedAt = null;
+  try {
+    const core = zipEntry(xlsx, "docProps/core.xml").toString("utf8");
+    publishedAt = /<dcterms:created[^>]*>([^<]+)<\/dcterms:created>/.exec(core)?.[1] || null;
+  } catch {
+    /* core.xml missing — no publication stamp */
+  }
   const rows = parseSheetRows(sheetXml);
   if (rows.length < 2) throw new Error("ladestellen.at export: empty sheet");
 
@@ -203,5 +211,5 @@ export async function load() {
   }
   if (!chargers.length) throw new Error("ladestellen.at export parsed empty");
 
-  return { chargers, retained: {} };
+  return { chargers, publishedAt, retained: {} };
 }

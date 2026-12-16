@@ -32,6 +32,26 @@
 - Per-country sync workers for the new countries in the compose + Helm
   configurations (`sync-pt`, `sync-gr`, `sync-mt`, `sync-at` / cron jobs).
 - Map total is now **10,058 chargers across 15 countries**.
+- **Source status & freshness on the data-sources page** — `/sources.html` now
+  has a live “Data status & freshness” table (from `/api/status`) showing,
+  per source: who publishes it, the link, **when we last fetched it**
+  (absolute + relative), **when the publisher last published** the data
+  (where the feed carries a stamp — FI, DE, PT, GR, AT), the refresh cadence,
+  and **any fetch error** (shown in red, with the last-good data still served).
+  Both backends feed it: the single-container Node server returns
+  `sources` + `tiers`; the Go micro-service API reads the `metadata:sources:*`
+  Redis hashes written by the per-country workers (including on failure).
+- **Two-tier refresh cadence** — sources are classified in `app/source-meta.js`
+  as `live` (availability feeds: CH, FI, BE, IE, PT — **every 6 h**) or `daily`
+  (large static registers: DE, FR, NL, AT, … — **once a day**). `mergeAll` now
+  re-fetches only the sources whose tier window has elapsed and **reuses the
+  cached data for the rest**, so the heavy daily feeds are not re-pulled just
+  because a live feed is fresh (a scheduled sync over a just-refreshed cache
+  reuses all sources with zero network; a forced `?refresh=1` still pulls
+  everything). `isFresh()` triggers a refresh when any source is past its own
+  tier window. The per-source `publishedAt` stamp is extracted in the provider
+  where the feed carries one (AFIR `modifiedAt`, the BNetzA file's date,
+  MOBI.Data `generatedAt`, the CKAN `metadata_modified`, the XLSX `dcterms:created`).
 
 ### Changed
 - `API_KEYS.md` reworked: only **DK** remains blocked behind real auth; AT

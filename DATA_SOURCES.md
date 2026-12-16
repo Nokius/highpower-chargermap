@@ -1,7 +1,8 @@
 # Data sources
 
 Goal: live **DC fast-charging** points across Europe (dataset ≥300 kW, default
-view ≥400 kW) with CPO + power + availability, fetched **once a day**, in a
+view ≥400 kW) with CPO + power + availability, on a **two-tier refresh
+cadence** (live feeds every 6 h, static registers once a day), in a
 container. Power labels use MW above 1000 kW (1.05 MW, 1.2 MW, …).
 
 Dataset rule: a site is in the dataset iff it has at least one DC connector
@@ -15,10 +16,20 @@ DC set. Data volume (15 live sources, 2026-12-16): **10,058 chargers**,
 contributes 0 markers — the national register's strongest DC pillar is
 60 kW, below the 300 kW threshold (see below).
 
-Data flow (performance): the (at most) daily sync runs **in the background**;
-requests are answered instantly from the in-memory cache (or sample markers
-on first boot) and the browser swaps in the fresh set via a tiny status
-poll. No request ever blocks on a provider fetch.
+Data flow (performance): the sync runs **in the background**; requests are
+answered instantly from the in-memory cache (or sample markers on first boot)
+and the browser swaps in the fresh set via a tiny status poll. No request ever
+blocks on a provider fetch. **Refresh cadence is per-source (two tiers**,
+defined in `app/source-meta.js`): live availability feeds (CH, FI, BE, IE, PT)
+refresh every **6 h**, large static registers (DE, FR, NL, AT, …) once a
+**day**. Each scheduled sync re-fetches only the sources whose tier window has
+elapsed and **reuses the cached data for the rest** — so a 6-hourly live turn
+over does NOT re-pull the multi-megabyte daily feeds. A forced `?refresh=1` or
+`POST /api/sync` still pulls everything. Per-source freshness — who publishes,
+when we last fetched, when the publisher last published, the cadence, and any
+error — is exposed at `/api/status` and rendered on the data-sources page
+(`sources.html`, the “Data status & freshness” table); a failed source shows
+its error in red while its last-good data keeps being served.
 
 ## Architecture
 

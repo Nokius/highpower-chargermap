@@ -58,12 +58,44 @@ func statusHandler(w http.ResponseWriter, _ *http.Request) {
 	}
 	resp := map[string]any{
 		"cacheBuiltAt": cacheTS.UTC().Format(time.RFC3339),
+		// Two-tier refresh cadence (mirrors app/source-meta.js in the
+		// single-container server) so the data-sources page can label each
+		// source and test staleness against its own window.
+		"tiers": map[string]any{
+			"live":  map[string]any{"label": "live feed · refresh every 6 h", "intervalMs": 6 * 3600 * 1000},
+			"daily": map[string]any{"label": "daily register · refresh once a day", "intervalMs": 24 * 3600 * 1000},
+		},
 	}
 	var list []countryInfo
 	for cc, ts := range meta {
 		list = append(list, countryInfo{Country: strings.ToUpper(cc), Refreshed: ts})
 	}
 	resp["countries"] = list
+
+	// Per-source freshness (who publishes, when we last fetched, when the data
+	// was published, tier, counts, and any error) for the data-sources page.
+	if srcKeys, err := rdb.Keys(ctx, "metadata:sources:*").Result(); err == nil && len(srcKeys) > 0 {
+		sources := map[string]map[string]any{}
+		for _, k := range srcKeys {
+			m, err := rdb.HGetAll(ctx, k).Result()
+			if err != nil || len(m) == 0 {
+				continue
+			}
+			row := make(map[string]any, len(m))
+			for key, val := range m {
+				if val == "" {
+					row[key] = nil // "" means absent/no-error -> null in JSON
+				} else {
+					row[key] = val
+				}
+			}
+			cc := strings.ToUpper(strings.TrimPrefix(k, "metadata:sources:"))
+			sources[cc] = row
+		}
+		if len(sources) > 0 {
+			resp["sources"] = sources
+		}
+	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)
 }
