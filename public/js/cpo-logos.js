@@ -143,7 +143,7 @@ window.CPO_LOGOS = {
   "helen": { display: "Helen", file: "logos/helen-oy.png", domain: "helen.fi" },
   "tessol": { display: "Tessol", file: "", domain: "" },
   "new": { display: "New", file: "", domain: "" },
-  "applegreen": { display: "Applegreen", file: "", domain: "applegreen.ie" },
+  "applegreen": { display: "Applegreen", file: "logos/applegreen.png", domain: "applegreen.ie" },
   "og": { display: "OG", file: "", domain: "" },
   "evry": { display: "Evry", file: "", domain: "" },
   "esel.cab": { display: "Esel.cab", file: "", domain: "" },

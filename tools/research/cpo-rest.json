@@ -414,7 +414,8 @@
   "applegreen": {
    "display": "Applegreen",
    "domain": "applegreen.ie",
-   "confidence": "high"
+   "confidence": "high",
+   "file": "logos/applegreen.png"
   },
   "og": {
    "display": "OG",
