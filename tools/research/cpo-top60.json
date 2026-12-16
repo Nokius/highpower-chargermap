@@ -319,9 +319,10 @@
   },
   "recharge": {
    "display": "Recharge",
-   "domain": "",
-   "confidence": "low",
-   "note": "FI label"
+   "domain": "rechargeinfra.com",
+   "confidence": "high",
+   "file": "logos/recharge.png",
+   "note": "Recharge (rechargeinfra.com); Finnish McDonald's charging partner"
   },
   "edp": {
    "display": "EDP",
