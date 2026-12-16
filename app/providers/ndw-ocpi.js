@@ -104,7 +104,19 @@ export async function load() {
     });
     if (!res.ok) throw new Error(`GET ${BASE} -> ${res.status}`);
     const { createGunzip } = await import("node:zlib");
-    const stream = Readable.fromWeb(res.body).pipe(createGunzip());
+    // Wrap the web body with an error listener: a socket death mid-transfer
+    // would otherwise be an unhandled 'error' on the readable (undici emits it
+    // on the web body, the node stream re-emits it, no listener = process
+    // crash) instead of a catchable failure of this source.
+    const sourceStream = Readable.fromWeb(res.body);
+    const sourceErr = {
+      error: null,
+    };
+    sourceStream.on("error", (e) => {
+      sourceErr.error = e;
+      res.body.cancel(e).catch(() => {});
+    });
+    const stream = sourceStream.pipe(createGunzip());
     locations = [];
     // Parser state persists across chunks (a location object can span many
     // chunks); only `val` holds the in-progress top-level object.
@@ -152,6 +164,7 @@ export async function load() {
         }
       }
     }
+    if (sourceErr.error) throw sourceErr.error; // socket died mid-download
     if (!locations.length) throw new Error("empty or unparseable NDW payload");
   }
   if (!Array.isArray(locations)) throw new Error("unexpected NDW answer");
