@@ -385,8 +385,8 @@ header .meta {
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
-  background: #333;
-  color: #fff;
+  background: #222;
+  color: #74c0fc;
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 11px;
@@ -394,6 +394,7 @@ header .meta {
   opacity: 0;
   pointer-events: none;
   z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
 }
 .sources-link:hover::after {
   opacity: 1;
