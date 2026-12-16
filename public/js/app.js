@@ -34,6 +34,13 @@ const activeCpos = new Set();
 
 const el = (id) => document.getElementById(id);
 
+// The slider is banded, not linear: one stop per real product threshold that
+// actually exists in the data (300/350/400/450/500/600/700/800/1000/1200).
+// A uniform 50 kW step would leave ~95% of the track above 450 kW empty —
+// 98.6% of all chargers sit at 300–450 kW, and the 700–1200 range holds only
+// ~12 stations (1.2% each). The index is the slider value; see index.html.
+const KW_STEPS = [300, 350, 400, 450, 500, 600, 700, 800, 1000, 1200];
+
 /**
  * Official brand spelling for a CPO key ("EnBW", "IONITY", "E.ON", …).
  * The dataset only carries the lowercased first word as the CPO key, so the
@@ -152,17 +159,30 @@ function watchRefresh() {
   }, 5000);
 }
 
+// Render a timestamp as "16 Dec 2026" (or with time) in the viewer's locale
+// but in UTC, with the year always shown — "16/12" alone reads as "this
+// year" and looks wrong whenever the data was fetched a different year, and
+// the browser's regional format (12/16 vs 16/12) should not change the badge.
+const fmtDate = (ts, withTime = false) =>
+  new Date(ts).toLocaleDateString(undefined, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+    ... (withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+  });
+
 function setStatusBadge(status) {
   const badge = el("mode-badge");
   if (!status) return;
   let label;
   switch (status.mode) {
     case "cache":
-      label = status.refreshing ? "updating…" : `updated ${new Date(status.fetchedAt).toLocaleString([], { day: "2-digit", month: "2-digit" })}`;
+      label = status.refreshing ? "updating…" : `updated ${fmtDate(status.fetchedAt)}`;
       badge.classList.remove("badge-sample");
       break;
     case "stale-cache":
-      label = status.refreshing ? "updating…" : `cached ${new Date(status.fetchedAt).toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
+      label = status.refreshing ? "updating…" : `cached ${fmtDate(status.fetchedAt, true)}`;
       badge.classList.add("badge-sample");
       break;
     default:
@@ -184,24 +204,51 @@ function buildCpoFilter() {
   const box = el("cpo-filter");
   box.innerHTML = "";
 
-  // Select-all / deselect-all control above the list.
+  // Select-all / deselect-all control above the list, plus a "Top 20" group
+  // box so the brand-awareness set can be toggled as one.
   const all = document.createElement("label");
   all.className = "cpo-all";
   const allCb = document.createElement("input");
   allCb.type = "checkbox";
   allCb.checked = true;
   allCb.title = "Toggle all CPOs";
+  const topBox = document.createElement("label");
+  topBox.className = "cpo-all cpo-top-all";
+  const topCb = document.createElement("input");
+  topCb.type = "checkbox";
+  topCb.checked = top.every((k) => activeCpos.has(k));
+  topCb.title = "Toggle the top 20 CPOs";
+  // Both master boxes mirror the state derived from the individual checks.
+  const syncMasters = () => {
+    allCb.checked = cpos.every((k) => activeCpos.has(k));
+    topCb.checked = top.length > 0 && top.every((k) => activeCpos.has(k));
+  };
   allCb.addEventListener("change", () => {
     if (allCb.checked) cpos.forEach((cpo) => activeCpos.add(cpo));
     else cpos.forEach((cpo) => activeCpos.delete(cpo));
-    // reflect the new state on the individual boxes
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
       cb.checked = allCb.checked;
     });
+    syncMasters();
+    applyFilters();
+  });
+  topCb.addEventListener("change", () => {
+    for (const k of top) {
+      if (topCb.checked) activeCpos.add(k);
+      else activeCpos.delete(k);
+    }
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
+      if (top.includes(cb.dataset.cpo)) cb.checked = topCb.checked;
+    });
+    syncMasters();
     applyFilters();
   });
   all.append(allCb, " All");
-  box.append(all);
+  topBox.append(topCb, " Top 20");
+  const masters = document.createElement("div");
+  masters.className = "cpo-masters";
+  masters.append(all, topBox);
+  box.append(masters);
 
   // Individual checkboxes are tracked by data attribute so the all-box can
   // stay in sync (individual ticks never un-check the master; un-checking the
@@ -232,19 +279,29 @@ function buildCpoFilter() {
     const cb = document.createElement("input");
     cb.type = "checkbox";
     cb.checked = true;
+    cb.dataset.cpo = cpo; // so the master "All"/"Top 20" boxes can sync this box
     cb.addEventListener("change", () => {
       if (cb.checked) activeCpos.add(cpo);
-      else {
-        activeCpos.delete(cpo);
-        allCb.checked = false;
-      }
-      // if everything is on again, reflect it on the master box
-      if (cb.checked && activeCpos.size === cpos.length) allCb.checked = true;
+      else activeCpos.delete(cpo);
+      syncMasters();
       applyFilters();
     });
     label.append(cb);
     label.insertAdjacentHTML("beforeend", logoHtml(cpo, 20));
-    label.append(" " + cpoDisplay(cpo));
+    // The CPO name is a button that opens the operator's in-app detail view
+    // (brand, site, footprint). Clicking the checkbox toggles the filter;
+    // clicking the name never does.
+    const nameBtn = document.createElement("button");
+    nameBtn.type = "button";
+    nameBtn.className = "cpo-name-btn";
+    nameBtn.dataset.cpo = cpo;
+    nameBtn.textContent = cpoDisplay(cpo);
+    nameBtn.title = "Show operator details";
+    nameBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      openCpoDetail(cpo);
+    });
+    label.append(nameBtn);
     if (top.includes(cpo)) {
       const badge = document.createElement("span");
       badge.className = "cpo-top-badge";
@@ -256,7 +313,7 @@ function buildCpoFilter() {
 }
 
 function applyFilters() {
-  const minKw = Number(el("kw-slider").value);
+  const minKw = KW_STEPS[Number(el("kw-slider").value)];
   el("kw-value").textContent = fmtPower(minKw);
 
   let visibleCount = 0;
@@ -275,6 +332,71 @@ function applyFilters() {
   el("meta").textContent = `${visibleCount} of ${allChargers.length} chargers shown`;
 }
 
+// The operator's website (from the CPO_LOGOS manifest), https-qualified.
+function cpoSite(cpo) {
+  const key = String(cpo ?? "").toLowerCase();
+  const entry = (window.CPO_LOGOS || {})[key] || (window.CPO_LOGOS || {})[key.split(/\s+/)[0]];
+  if (!entry?.domain) return "";
+  return "https://" + entry.domain;
+}
+
+// In-app CPO detail view: clicking a CPO name (filter list or map popup)
+// shows the operator's brand info and its footprint in the dataset.
+let detailOpen = false;
+function openCpoDetail(cpo) {
+  const key = String(cpo ?? "").toLowerCase();
+  const entry = (window.CPO_LOGOS || {})[key] || (window.CPO_LOGOS || {})[key.split(/\s+/)[0]] || {};
+  const display = cpoDisplay(cpo);
+  const isTop = (window.CPO_TOP20 || []).includes(key);
+  const site = cpoSite(cpo);
+  // Footprint: everything this operator contributes to the current dataset.
+  const mine = allChargers.filter((c) => c.cpo === cpo);
+  const countries = [...new Set(mine.map((c) => c.country))].sort();
+  const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw || 0), 0);
+  const body = el("cpo-detail-body");
+  const stats = [
+    [mine.length + " charger" + (mine.length === 1 ? "" : "s"), "in this dataset"],
+    [countries.length ? countries.join(", ") : "—", "countries"],
+    [maxKw ? fmtPower(maxKw) : "—", "strongest"],
+    [isTop ? "yes" : "no", "top-20 brand"],
+  ]
+    .map(([v, l]) => `<div class="cpd-stat"><span class="v">${escapeHtml(v)}</span><span class="l">${escapeHtml(l)}</span></div>`)
+    .join("");
+  const logo = entry.file ? `<img class="cpd-logo" width="44" height="44" src="/${entry.file}" alt="" onerror="this.outerHTML='<span class=\"cpd-logo cpd-logo-fallback\">'" />` : "";
+  body.innerHTML = `
+    <div class="cpd-head">
+      ${logo || logoHtml(cpo, 44)}
+      <div class="cpd-title">
+        <span class="cpd-name">${escapeHtml(display)}${isTop ? ' <span class="cpo-top-badge">top</span>' : ""}</span>
+        <span class="cpd-sub">Charge Point Operator</span>
+      </div>
+      <button class="cpd-close" type="button" aria-label="Close">&times;</button>
+    </div>
+    ${site ? `<a class="cpd-site" href="${site}" target="_blank" rel="noopener">${escapeHtml(site.replace(/^https:\/\//, ""))} &nearr;</a>` : ""}
+    <div class="cpd-stats">${stats}</div>
+    ${countries.length ? `<div class="cpd-countries"><span class="l">Countries</span><span>${countries.map(escapeHtml).join(", ")}</span></div>` : ""}
+  `;
+  body.querySelector(".cpd-close").addEventListener("click", closeCpoDetail);
+  el("cpo-detail").hidden = false;
+  detailOpen = true;
+}
+function closeCpoDetail() {
+  el("cpo-detail").hidden = true;
+  detailOpen = false;
+}
+
+// Delegated click for the CPO name inside map popups (Leaflet renders them
+// outside the app's static tree). The filter list uses direct buttons.
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-cpo].cpo-name");
+  if (t) openCpoDetail(t.dataset.cpo);
+});
+// Close the detail view: backdrop click or Escape.
+el("cpo-detail-backdrop").addEventListener("click", closeCpoDetail);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && detailOpen) closeCpoDetail();
+});
+
 function popupHtml(c) {
   const status = statusLabels[String(c.status ?? "").toLowerCase()] ?? c.status;
   const statusClass = "status-" + (c.status ?? "UNKNOWN").toLowerCase();
@@ -283,7 +405,7 @@ function popupHtml(c) {
   return `
     <div class="popup">
       <div class="popup-name">${escapeHtml(c.name)}</div>
-      <div class="popup-cpo">${logoHtml(c.cpo, 22)} ${escapeHtml(cpoDisplay(c.cpo))}</div>
+      <div class="popup-cpo">${logoHtml(c.cpo, 22)} <span class="cpo-name" data-cpo="${escapeHtml(c.cpo)}" title="Show operator details">${escapeHtml(cpoDisplay(c.cpo))}</span></div>
       <div class="popup-kw">${kw}${conn}</div>
       <div class="popup-status ${statusClass}">${status}</div>
       <div class="popup-addr">${escapeHtml([c.address, c.postal_code, c.city, c.country].filter(Boolean).join(", "))}</div>
@@ -347,9 +469,9 @@ function thumbWidth(input) {
   return 14; // typical default thumb width
 }
 
-// Render one tick per slider step (300..1200 step 50 = 19) so the stepped
-// nature of the scale is visible. Only the min (300) and max (1200) are
-// labelled; the ticks are value-less indicators.
+// Render one tick per slider stop (the 10 banded thresholds) so the scale is
+// readable. Only the min (300) and max (1200) are labelled; the ticks are
+// value-less indicators.
 function buildTicks() {
   const slider = el("kw-slider");
   const min = Number(slider.min);
