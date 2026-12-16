@@ -22,6 +22,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Pulling public base images (node, golang) from Docker Hub through the
+      # shared runner's mirror intermittently fails with "401 Unauthorized:
+      # incorrect username or password" or hits the anonymous rate limit.
+      # Logging in with a personal read-only token (repo secrets
+      # DOCKERHUB_USERNAME / DOCKERHUB_TOKEN) makes pulls count against our
+      # account instead. The step is skipped when the secrets are unset
+      # (e.g. fork PRs), so the workflow degrades to anonymous pulls.
+      - name: Login to Docker Hub (base image pulls)
+        if: ${{ secrets.DOCKERHUB_TOKEN != '' }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -64,6 +78,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # Same Docker Hub pull hardening as the main build (see above).
+      - name: Login to Docker Hub (base image pulls)
+        if: ${{ secrets.DOCKERHUB_TOKEN != '' }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
