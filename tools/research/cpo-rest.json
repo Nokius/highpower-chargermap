@@ -41,9 +41,10 @@
    "confidence": "high"
   },
   "power": {
-   "display": "Power",
-   "domain": "",
-   "confidence": "low"
+   "display": "powerdot",
+   "domain": "powerdot.eu",
+   "confidence": "high",
+   "file": "logos/powerdot.png"
   },
   "tanx": {
    "display": "Tanx",
