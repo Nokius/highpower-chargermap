@@ -18,6 +18,10 @@ env:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    env:
+      # Exposed via env because the `secrets` context is not allowed inside
+      # an `if:` expression; the step below tests env instead.
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,7 +34,7 @@ jobs:
       # account instead. The step is skipped when the secrets are unset
       # (e.g. fork PRs), so the workflow degrades to anonymous pulls.
       - name: Login to Docker Hub (base image pulls)
-        if: ${{ secrets.DOCKERHUB_TOKEN != '' }}
+        if: ${{ env.DOCKERHUB_TOKEN != '' }}
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -75,13 +79,15 @@ jobs:
   # The chart expects <repo>-api so we tag the repo with the -api suffix.
   build-and-push-api:
     runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       # Same Docker Hub pull hardening as the main build (see above).
       - name: Login to Docker Hub (base image pulls)
-        if: ${{ secrets.DOCKERHUB_TOKEN != '' }}
+        if: ${{ env.DOCKERHUB_TOKEN != '' }}
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
