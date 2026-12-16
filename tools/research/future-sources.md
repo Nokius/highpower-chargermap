@@ -101,12 +101,41 @@ Drupal + React SPA, DATEX II 3.4 XML). Both CC0, both under EU RTTI
 
 ---
 
-## UK (reference)
+## UK (GB) — data is legally required but the endpoint is in flux
 
-- `planning.data.gov.uk` → **no charger data** (113 datasets, all planning:
-  boundaries, permissions, design codes). Confirmed exhaustively.
-- **National Charge Point Registry** (OLEV / DETR) is the UK-wide register,
-  updated daily: data.gov.uk `national-charge-point-registry`,
-  CKAN backend `ckan.publishing.service.gov.uk`. Data URL not exposed on the
-  registry page; CKAN hosts block automated access from this network. Candidate
-  for a future GB provider — needs the actual data endpoint located.
+**The good news:** the **Public Charge Point Regulations 2023** (in force
+2023-11-24, enforced by OPSS on behalf of OZEV) **legally mandate** that CPOs
+hold charge-point data via **OCPI** and that "certain data must be made
+public". So a national dataset genuinely exists — it's just not sitting at an
+easily-reachable bulk URL right now.
+- Guidance page: https://www.gov.uk/guidance/regulations-public-charge-points
+- The intended public source is the **National Charge Point Registry (NCPR)**:
+  "A real-time view of Publicly Accessible PiV Charge Points within the UK …
+  updated daily" (owner: Office for Low Emission Vehicles / OZEV).
+
+**The problem (as of 2026-12-16):** the documented endpoint has **moved / been
+relocated** and none of the old hosts are reachable from this server:
+| Host | Status |
+|---|---|
+| `chargepoints.dft.gov.uk/api/help` (the `taxonomy_url` in CKAN metadata) | **dead — no DNS** |
+| `data.gov.uk/dataset/e41d8155-...` (NCPR landing) | **404** |
+| `olev.gov.uk` / `ozev.gov.uk` | **no DNS** (OLEV→OZEV rebrand dropped the domains) |
+| `api.dft.gov.uk` | resolves, no chargepoint routes |
+| `data.dft.gov.uk` (new DFT open-data portal) | resolves, **404 on `/`** — content not served from here |
+- CKAN (`ckan.publishing.service.gov.uk`) still lists `national-charge-point-registry`
+  (id `1ce239a6-d720-4305-ab52-17793fedfac3`) but with an **empty resources
+  array** and the stale dead `taxonomy_url`.
+
+**Working alternatives (fragments, not national):** local-authority open-data
+portals have live charge-point datasets (Leicester, Oxford, London, Chelmsford,
+Perth & Kinross, Causeway Coast…), several served as **ArcGIS/Open Data** layers
+(CSV/GeoJSON/Parquet). These could seed a **partial GB** feed but are per-council,
+uneven in fields (many lack max-power), and not the clean single national source.
+
+**Verdict / to-do for a GB provider:** locate the **current NCPR endpoint**
+(likely behind the new `data.dft.gov.uk` portal, which I couldn't get to serve
+content from this server) — or ask OZEV for the post-migration bulk URL. Once
+found, check the fields: it must carry per-connector **max power** and **DC
+connector type** to satisfy our ≥300 kW filter (the NCPR historically carries
+max output per connector, so it should qualify). `planning.data.gov.uk` is a
+red herring (113 planning datasets, zero charger data).
