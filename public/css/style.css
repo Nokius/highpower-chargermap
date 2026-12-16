@@ -332,6 +332,7 @@ header .meta {
 .footer-top {
   display: flex;
   gap: 12px;
+  justify-content: center;
 }
 
 .footer-secondary {
