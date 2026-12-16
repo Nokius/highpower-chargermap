@@ -526,6 +526,16 @@ header .meta {
   color: var(--muted);
   margin-top: 2px;
 }
+.cpd-stat.cpd-stat-click {
+  cursor: pointer;
+}
+.cpd-stat.cpd-stat-click:hover {
+  background: #2c3847;
+  border-color: var(--accent);
+}
+.cpd-stat.cpd-stat-click .v {
+  color: var(--text);
+}
 .cpd-countries {
   margin-top: 12px;
   font-size: 13px;
