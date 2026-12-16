@@ -103,6 +103,22 @@ function zipEntry(buf, entryName) {
   throw new Error(`xlsx: entry not found: ${entryName}`);
 }
 
+/**
+ * Decode the XML entities that appear in cell text (this feed has 15k+ of
+ * them, mostly "&amp;" in company names like "… GmbH & Co KG").
+ * @param {string} s
+ * @returns {string}
+ */
+function unescapeXml(s) {
+  return s
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&amp;/g, "&"); // last: don't double-decode
+}
+
 /** Parse the single sheet's rows into cell maps { A: …, B: …, … }. */
 function parseSheetRows(xml) {
   const rows = [];
@@ -111,20 +127,11 @@ function parseSheetRows(xml) {
     for (const c of m[2].matchAll(
       /<c r="([A-Z])\d+"[^>]*>(?:<is><t[^>]*>([^<]*)<\/t><\/is>|<v>([^<]*)<\/v>)?<\/c>/g,
     )) {
-      cells[c[1]] = (c[2] ?? c[3] ?? "").trim();
+      cells[c[1]] = unescapeXml((c[2] ?? c[3] ?? "").trim());
     }
     rows.push(cells);
   }
   return rows;
-}
-
-function bestStatus(statuses) {
-  if (statuses.includes("available")) return "available";
-  if (statuses.includes("charging")) return "charging";
-  if (statuses.includes("faulted")) return "faulted";
-  if (statuses.includes("unavailable")) return "unavailable";
-  if (statuses.includes("reserved")) return "reserved";
-  return "unknown";
 }
 
 /**

@@ -33,12 +33,12 @@ const FETCH_TIMEOUT_MS = 120_000;
 const MAX_PLAUSIBLE_KW = 3000;
 
 // Mobi.e connector label -> our plug vocabulary (DC standards only).
+// "Mennekes" (Type 2) and "Industrial" (CEE three-phase) are AC and are
+// therefore not mapped: a station only qualifies via its DC sockets.
 const SOCKET_TO_PLUG = {
   CCS: "ccs2",
   CHAdeMO: "chademo",
   CHADEMO: "chademo",
-  Industrial: "ccs2",
-  industrial: "ccs2",
 };
 
 // Mobi.e socket status -> canonical UI status.
