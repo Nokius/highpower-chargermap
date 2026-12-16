@@ -1,0 +1,1924 @@
+{
+ "cpoMap": {
+  "avia": {
+   "display": "AVIA",
+   "domain": "avia.com",
+   "confidence": "high"
+  },
+  "lidl": {
+   "display": "Lidl",
+   "domain": "lidl.com",
+   "confidence": "high"
+  },
+  "stark": {
+   "display": "Stark",
+   "domain": "",
+   "confidence": "low"
+  },
+  "salzburg": {
+   "display": "Salzburg AG",
+   "domain": "salzburg-ag.at",
+   "confidence": "high"
+  },
+  "tango": {
+   "display": "Tango",
+   "domain": "",
+   "confidence": "low"
+  },
+  "eliso": {
+   "display": "Eliso",
+   "domain": "",
+   "confidence": "low"
+  },
+  "greenman": {
+   "display": "Greenman",
+   "domain": "",
+   "confidence": "low"
+  },
+  "mvv": {
+   "display": "MVV",
+   "domain": "mvv.de",
+   "confidence": "high"
+  },
+  "power": {
+   "display": "Power",
+   "domain": "",
+   "confidence": "low"
+  },
+  "tanx": {
+   "display": "Tanx",
+   "domain": "",
+   "confidence": "low"
+  },
+  "nxt50five": {
+   "display": "NXT50five",
+   "domain": "",
+   "confidence": "low"
+  },
+  "green": {
+   "display": "Green",
+   "domain": "",
+   "confidence": "low"
+  },
+  "freshmile": {
+   "display": "Freshmile",
+   "domain": "freshmile.com",
+   "confidence": "high"
+  },
+  "spie": {
+   "display": "SPIE",
+   "domain": "spie.com",
+   "confidence": "high"
+  },
+  "ads-tec": {
+   "display": "ADS-TEC",
+   "domain": "ads-tec-energy.com",
+   "confidence": "high"
+  },
+  "audi": {
+   "display": "Audi",
+   "domain": "audi.com",
+   "confidence": "high"
+  },
+  "faast": {
+   "display": "FaaSt",
+   "domain": "",
+   "confidence": "low"
+  },
+  "lichtblick": {
+   "display": "LichtBlick",
+   "domain": "lichtblick.de",
+   "confidence": "high"
+  },
+  "wels": {
+   "display": "Stadtwerke Wels",
+   "domain": "stadtwerke-wels.at",
+   "confidence": "high"
+  },
+  "dei": {
+   "display": "ΔΕΗ",
+   "domain": "dei.gr",
+   "confidence": "high",
+   "note": "Greek PPC/DEI"
+  },
+  "tank": {
+   "display": "Tank",
+   "domain": "",
+   "confidence": "low"
+  },
+  "lother": {
+   "display": "Lother",
+   "domain": "",
+   "confidence": "low"
+  },
+  "leikermoser": {
+   "display": "Leikermoser",
+   "domain": "",
+   "confidence": "low"
+  },
+  "illwerke": {
+   "display": "Illwerke",
+   "domain": "illwerkevkw.at",
+   "confidence": "high",
+   "note": "Vorarlberger Illwerke / illwerke vkw"
+  },
+  "autohaus": {
+   "display": "Autohaus",
+   "domain": "",
+   "confidence": "low"
+  },
+  "nxt": {
+   "display": "NXT",
+   "domain": "",
+   "confidence": "low"
+  },
+  "polenergia": {
+   "display": "Polenergia",
+   "domain": "polenergia.pl",
+   "confidence": "high"
+  },
+  "enio": {
+   "display": "Enio",
+   "domain": "",
+   "confidence": "low"
+  },
+  "elektrum": {
+   "display": "Elektrum",
+   "domain": "elektrum.lt",
+   "confidence": "high"
+  },
+  "obornes": {
+   "display": "Obornes",
+   "domain": "",
+   "confidence": "low"
+  },
+  "mblty": {
+   "display": "MBLty",
+   "domain": "",
+   "confidence": "low"
+  },
+  "westfalen": {
+   "display": "Westfalen",
+   "domain": "westfalen.de",
+   "confidence": "high",
+   "note": "Westfalen AG"
+  },
+  "mainova": {
+   "display": "Mainova",
+   "domain": "mainova.de",
+   "confidence": "high"
+  },
+  "esb": {
+   "display": "ESB",
+   "domain": "esb.ie",
+   "confidence": "high"
+  },
+  "incharge": {
+   "display": "InCharge",
+   "domain": "incharge.gr",
+   "confidence": "low",
+   "file": "logos/incharge.png"
+  },
+  "robert": {
+   "display": "Robert",
+   "domain": "",
+   "confidence": "low"
+  },
+  "galp": {
+   "display": "Galp",
+   "domain": "galp.com",
+   "confidence": "high"
+  },
+  "ignitis,": {
+   "display": "Ignitis",
+   "domain": "ignitis.lt",
+   "confidence": "high",
+   "note": "feed key has trailing comma"
+  },
+  "eldrive": {
+   "display": "Eldrive",
+   "domain": "eldrive.eu",
+   "confidence": "high"
+  },
+  "süc": {
+   "display": "SÜC",
+   "domain": "",
+   "confidence": "low"
+  },
+  "energielösung": {
+   "display": "Energielösung",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ew": {
+   "display": "EW",
+   "domain": "",
+   "confidence": "low"
+  },
+  "moon": {
+   "display": "Moon",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ecarup": {
+   "display": "eCarUp",
+   "domain": "ecarup.com",
+   "confidence": "high"
+  },
+  "wien": {
+   "display": "Wien Energie",
+   "domain": "wienenergie.at",
+   "confidence": "high"
+  },
+  "qovoltis": {
+   "display": "Qovoltis",
+   "domain": "qovoltis.com",
+   "confidence": "high"
+  },
+  "enefit,": {
+   "display": "Enefit",
+   "domain": "enefit.com",
+   "confidence": "high",
+   "note": "feed key has trailing comma"
+  },
+  "georg": {
+   "display": "Georg",
+   "domain": "",
+   "confidence": "low"
+  },
+  "yaway": {
+   "display": "Yaway",
+   "domain": "",
+   "confidence": "low"
+  },
+  "alterna": {
+   "display": "Alterna",
+   "domain": "",
+   "confidence": "low"
+  },
+  "autorecharge": {
+   "display": "AutoRecharge",
+   "domain": "",
+   "confidence": "low"
+  },
+  "driveco": {
+   "display": "Driveco",
+   "domain": "driveco.com",
+   "confidence": "high"
+  },
+  "fraport": {
+   "display": "Fraport",
+   "domain": "fraport.com",
+   "confidence": "high"
+  },
+  "q1": {
+   "display": "Q1",
+   "domain": "",
+   "confidence": "low"
+  },
+  "chargeforce": {
+   "display": "ChargeForce",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ekoen": {
+   "display": "Ekoen",
+   "domain": "",
+   "confidence": "low"
+  },
+  "home": {
+   "display": "Home",
+   "domain": "",
+   "confidence": "low"
+  },
+  "lew": {
+   "display": "LEW",
+   "domain": "lew.de",
+   "confidence": "high",
+   "note": "Lechwerke"
+  },
+  "energieversorgung": {
+   "display": "Energieversorgung",
+   "domain": "",
+   "confidence": "low"
+  },
+  "sachsenenergie": {
+   "display": "SachsenEnergie",
+   "domain": "sachsenenergie.de",
+   "confidence": "high"
+  },
+  "enable": {
+   "display": "Enable",
+   "domain": "",
+   "confidence": "low"
+  },
+  "mota-engil": {
+   "display": "Mota-Engil",
+   "domain": "mota-engil.pt",
+   "confidence": "high"
+  },
+  "strombox": {
+   "display": "Strombox",
+   "domain": "strombox.at",
+   "confidence": "high"
+  },
+  "e-laden": {
+   "display": "E-Laden",
+   "domain": "",
+   "confidence": "low"
+  },
+  "e-sprit": {
+   "display": "E-Sprit",
+   "domain": "",
+   "confidence": "low"
+  },
+  "in": {
+   "display": "In",
+   "domain": "",
+   "confidence": "low"
+  },
+  "powergo": {
+   "display": "PowerGo",
+   "domain": "powergo.eu",
+   "confidence": "high"
+  },
+  "ev": {
+   "display": "EV",
+   "domain": "",
+   "confidence": "low"
+  },
+  "stawag": {
+   "display": "STAWAG",
+   "domain": "stawag.de",
+   "confidence": "high"
+  },
+  "beletron": {
+   "display": "Beletron",
+   "domain": "",
+   "confidence": "low"
+  },
+  "eichberger": {
+   "display": "Eichberger",
+   "domain": "",
+   "confidence": "low"
+  },
+  "heinrich": {
+   "display": "Heinrich",
+   "domain": "",
+   "confidence": "low"
+  },
+  "enercity": {
+   "display": "enercity",
+   "domain": "enercity.de",
+   "confidence": "high"
+  },
+  "mercedes-benz": {
+   "display": "Mercedes-Benz",
+   "domain": "mercedes-benz.com",
+   "confidence": "high"
+  },
+  "präg": {
+   "display": "Präg",
+   "domain": "",
+   "confidence": "low"
+  },
+  "e-con": {
+   "display": "e-con",
+   "domain": "",
+   "confidence": "low"
+  },
+  "helen": {
+   "display": "Helen",
+   "domain": "helen.fi",
+   "confidence": "high"
+  },
+  "tessol": {
+   "display": "Tessol",
+   "domain": "",
+   "confidence": "low"
+  },
+  "new": {
+   "display": "New",
+   "domain": "",
+   "confidence": "low"
+  },
+  "applegreen": {
+   "display": "Applegreen",
+   "domain": "applegreen.ie",
+   "confidence": "high"
+  },
+  "og": {
+   "display": "OG",
+   "domain": "",
+   "confidence": "low"
+  },
+  "mercedes-": {
+   "display": "Mercedes-Benz",
+   "domain": "mercedes-benz.com",
+   "confidence": "low",
+   "note": "likely truncated 'Mercedes-Benz'"
+  },
+  "evry": {
+   "display": "Evry",
+   "domain": "",
+   "confidence": "low"
+  },
+  "esel.cab": {
+   "display": "Esel.cab",
+   "domain": "",
+   "confidence": "low"
+  },
+  "kelag": {
+   "display": "KELAG",
+   "domain": "kelag.at",
+   "confidence": "high"
+  },
+  "alva": {
+   "display": "Alva",
+   "domain": "",
+   "confidence": "low"
+  },
+  "chargepool": {
+   "display": "ChargePool",
+   "domain": "",
+   "confidence": "low"
+  },
+  "edri": {
+   "display": "EDRI",
+   "domain": "",
+   "confidence": "low"
+  },
+  "electrip": {
+   "display": "Electrip",
+   "domain": "",
+   "confidence": "low"
+  },
+  "rüdinger": {
+   "display": "Rüdinger",
+   "domain": "",
+   "confidence": "low"
+  },
+  "e-merge": {
+   "display": "E-Merge",
+   "domain": "",
+   "confidence": "low"
+  },
+  "rödl": {
+   "display": "Rödl",
+   "domain": "",
+   "confidence": "low"
+  },
+  "echo": {
+   "display": "Echo",
+   "domain": "",
+   "confidence": "low"
+  },
+  "cut!": {
+   "display": "CUT!",
+   "domain": "",
+   "confidence": "low"
+  },
+  "schwerter": {
+   "display": "Schwerter",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ps": {
+   "display": "PS",
+   "domain": "",
+   "confidence": "low"
+  },
+  "road": {
+   "display": "Road",
+   "domain": "",
+   "confidence": "low"
+  },
+  "sportwagen": {
+   "display": "Sportwagen",
+   "domain": "",
+   "confidence": "low"
+  },
+  "glinicke": {
+   "display": "Glinicke",
+   "domain": "glinicke.de",
+   "confidence": "high"
+  },
+  "zap": {
+   "display": "ZAP",
+   "domain": "",
+   "confidence": "low"
+  },
+  "z-e-n": {
+   "display": "Z-E-N",
+   "domain": "",
+   "confidence": "low"
+  },
+  "em2": {
+   "display": "EM2",
+   "domain": "",
+   "confidence": "low"
+  },
+  "backcharge": {
+   "display": "BackCharge",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ago": {
+   "display": "AGO",
+   "domain": "",
+   "confidence": "low"
+  },
+  "watthub": {
+   "display": "WattHub",
+   "domain": "watthub.nl",
+   "confidence": "high"
+  },
+  "bump": {
+   "display": "Bump",
+   "domain": "",
+   "confidence": "low"
+  },
+  "chargepoly": {
+   "display": "ChargePoly",
+   "domain": "chargepoly.com",
+   "confidence": "high"
+  },
+  "budimex": {
+   "display": "Budimex",
+   "domain": "budimex.pl",
+   "confidence": "high"
+  },
+  "minera": {
+   "display": "Minera",
+   "domain": "",
+   "confidence": "low"
+  },
+  "raiffeisen-warengenossenschaft": {
+   "display": "Raiffeisen-Warengenossenschaft",
+   "domain": "",
+   "confidence": "low"
+  },
+  "2a": {
+   "display": "2A",
+   "domain": "",
+   "confidence": "low"
+  },
+  "august": {
+   "display": "August",
+   "domain": "",
+   "confidence": "low"
+  },
+  "hölkemeier": {
+   "display": "Hölkemeier",
+   "domain": "",
+   "confidence": "low"
+  },
+  "otto": {
+   "display": "Otto",
+   "domain": "",
+   "confidence": "low"
+  },
+  "herbert": {
+   "display": "Herbert",
+   "domain": "",
+   "confidence": "low"
+  },
+  "via": {
+   "display": "Via",
+   "domain": "",
+   "confidence": "low"
+  },
+  "aae": {
+   "display": "AAE",
+   "domain": "",
+   "confidence": "low"
+  },
+  "virta": {
+   "display": "Virta",
+   "domain": "virta.fi",
+   "confidence": "high"
+  },
+  "izivia": {
+   "display": "Izivia",
+   "domain": "izivia.com",
+   "confidence": "high"
+  },
+  "soregies": {
+   "display": "SOREGIES",
+   "domain": "soregies.fr",
+   "confidence": "high"
+  },
+  "raben": {
+   "display": "Raben",
+   "domain": "",
+   "confidence": "low"
+  },
+  "elpefuture": {
+   "display": "ElpeFuture",
+   "domain": "elpefuture.gr",
+   "confidence": "high"
+  },
+  "avp": {
+   "display": "AVP",
+   "domain": "",
+   "confidence": "low"
+  },
+  "eleport,": {
+   "display": "Eleport",
+   "domain": "eleport.com",
+   "confidence": "high",
+   "note": "feed key has trailing comma"
+  },
+  "ecowerk": {
+   "display": "EcoWerk",
+   "domain": "",
+   "confidence": "low"
+  },
+  "allgäuer": {
+   "display": "Allgäuer",
+   "domain": "",
+   "confidence": "low"
+  },
+  "auto": {
+   "display": "Auto",
+   "domain": "",
+   "confidence": "low"
+  },
+  "volkswagen": {
+   "display": "Volkswagen",
+   "domain": "volkswagen.com",
+   "confidence": "high"
+  },
+  "univers": {
+   "display": "Univers",
+   "domain": "",
+   "confidence": "low"
+  },
+  "sonnenstrom": {
+   "display": "Sonnenstrom",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ella": {
+   "display": "Ella",
+   "domain": "",
+   "confidence": "low"
+  },
+  "esg": {
+   "display": "ESG",
+   "domain": "",
+   "confidence": "low"
+  },
+  "lanova": {
+   "display": "Lanova",
+   "domain": "",
+   "confidence": "low"
+  },
+  "greenflux": {
+   "display": "GreenFlux",
+   "domain": "greenflux.com",
+   "confidence": "high"
+  },
+  "sonnenwende": {
+   "display": "Sonnenwende",
+   "domain": "",
+   "confidence": "low"
+  },
+  "eviigo": {
+   "display": "Eviigo",
+   "domain": "",
+   "confidence": "low"
+  },
+  "arinea": {
+   "display": "Arinea",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ritter": {
+   "display": "Ritter",
+   "domain": "",
+   "confidence": "low"
+  },
+  "oest": {
+   "display": "OEST",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ernst": {
+   "display": "Ernst",
+   "domain": "",
+   "confidence": "low"
+  },
+  "eswe": {
+   "display": "ESWE",
+   "domain": "eswe-versorgung.de",
+   "confidence": "high"
+  },
+  "kirchner": {
+   "display": "Kirchner",
+   "domain": "",
+   "confidence": "low"
+  },
+  "wernsing": {
+   "display": "Wernsing",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ladesonne": {
+   "display": "Ladesonne",
+   "domain": "",
+   "confidence": "low"
+  },
+  "terhalle": {
+   "display": "Terhalle",
+   "domain": "",
+   "confidence": "low"
+  },
+  "jütten": {
+   "display": "Jütten",
+   "domain": "",
+   "confidence": "low"
+  },
+  "tanke": {
+   "display": "Tanke",
+   "domain": "",
+   "confidence": "low"
+  },
+  "flensburger": {
+   "display": "Flensburger",
+   "domain": "",
+   "confidence": "low"
+  },
+  "eisenacher": {
+   "display": "Eisenacher",
+   "domain": "",
+   "confidence": "low"
+  },
+  "siva": {
+   "display": "Siva",
+   "domain": "",
+   "confidence": "low"
+  },
+  "?": {
+   "display": "?",
+   "domain": "",
+   "confidence": "low"
+  },
+  "varo": {
+   "display": "Varo",
+   "domain": "",
+   "confidence": "low"
+  },
+  "van": {
+   "display": "Van",
+   "domain": "",
+   "confidence": "low"
+  },
+  "lemon": {
+   "display": "Lemon",
+   "domain": "",
+   "confidence": "low"
+  },
+  "swo": {
+   "display": "SWO",
+   "domain": "",
+   "confidence": "low"
+  },
+  "kamps": {
+   "display": "Kamps",
+   "domain": "",
+   "confidence": "low"
+  },
+  "pz": {
+   "display": "PZ",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ea": {
+   "display": "EA",
+   "domain": "",
+   "confidence": "low"
+  },
+  "gottfried": {
+   "display": "Gottfried",
+   "domain": "",
+   "confidence": "low"
+  },
+  "graf": {
+   "display": "Graf",
+   "domain": "",
+   "confidence": "low"
+  },
+  "continente": {
+   "display": "Continente",
+   "domain": "continente.pt",
+   "confidence": "high"
+  },
+  "laadnet": {
+   "display": "Laadnet",
+   "domain": "",
+   "confidence": "low"
+  },
+  "enefit": {
+   "display": "Enefit",
+   "domain": "enefit.com",
+   "confidence": "high"
+  },
+  "nexet": {
+   "display": "Nexet",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ladepark": {
+   "display": "Ladepark",
+   "domain": "",
+   "confidence": "low"
+  },
+  "hohe": {
+   "display": "Hohe",
+   "domain": "",
+   "confidence": "low"
+  },
+  "löhr": {
+   "display": "Löhr",
+   "domain": "",
+   "confidence": "low"
+  },
+  "e-mobilitätszentrum": {
+   "display": "E-Mobilitätszentrum",
+   "domain": "",
+   "confidence": "low"
+  },
+  "evota": {
+   "display": "Evota",
+   "domain": "",
+   "confidence": "low"
+  },
+  "kss": {
+   "display": "KSS",
+   "domain": "kss.fi",
+   "confidence": "high",
+   "note": "KSS Energia"
+  },
+  "geeve": {
+   "display": "Geeve",
+   "domain": "",
+   "confidence": "low"
+  },
+  "duda-cars": {
+   "display": "Duda-Cars",
+   "domain": "",
+   "confidence": "low"
+  },
+  "hoba": {
+   "display": "Hoba",
+   "domain": "",
+   "confidence": "low"
+  },
+  "regioladen+": {
+   "display": "Regioladen+",
+   "domain": "",
+   "confidence": "low"
+  },
+  "maier": {
+   "display": "Maier",
+   "domain": "",
+   "confidence": "low"
+  },
+  "beu": {
+   "display": "Beu",
+   "domain": "",
+   "confidence": "low"
+  },
+  "mayr": {
+   "display": "Mayr",
+   "domain": "",
+   "confidence": "low"
+  },
+  "meygo": {
+   "display": "Meygo",
+   "domain": "",
+   "confidence": "low"
+  },
+  "leea": {
+   "display": "Leea",
+   "domain": "",
+   "confidence": "low"
+  },
+  "osnabrücker": {
+   "display": "Osnabrücker",
+   "domain": "",
+   "confidence": "low"
+  },
+  "gartenwelt": {
+   "display": "Gartenwelt",
+   "domain": "",
+   "confidence": "low"
+  },
+  "emergy": {
+   "display": "Emergy",
+   "domain": "",
+   "confidence": "low"
+  },
+  "3w": {
+   "display": "3W",
+   "domain": "",
+   "confidence": "low"
+  },
+  "walter": {
+   "display": "Walter",
+   "domain": "",
+   "confidence": "low"
+  },
+  "hallewestfalen.net": {
+   "display": "Hallewestfalen.net",
+   "domain": "",
+   "confidence": "low"
+  },
+  "frank": {
+   "display": "Frank",
+   "domain": "",
+   "confidence": "low"
+  },
+  "bew": {
+   "display": "BEW",
+   "domain": "",
+   "confidence": "low"
+  },
+  "rhenag": {
+   "display": "Rhenag",
+   "domain": "rhenag.de",
+   "confidence": "high"
+  },
+  "mumme": {
+   "display": "Mumme",
+   "domain": "",
+   "confidence": "low"
+  },
+  "dex": {
+   "display": "Dex",
+   "domain": "",
+   "confidence": "low"
+  },
+  "brennholzwerk": {
+   "display": "Brennholzwerk",
+   "domain": "",
+   "confidence": "low"
+  },
+  "sonnenladen": {
+   "display": "Sonnenladen",
+   "domain": "",
+   "confidence": "low"
+  },
+  "electrofleet": {
+   "display": "Electrofleet",
+   "domain": "",
+   "confidence": "low"
+  },
+  "nanuq": {
+   "display": "Nanuq",
+   "domain": "",
+   "confidence": "low"
+  },
+  "energieberatung": {
+   "display": "Energieberatung",
+   "domain": "",
+   "confidence": "low"
+  },
+  "eiffage": {
+   "display": "Eiffage",
+   "domain": "eiffage.com",
+   "confidence": "high"
+  },
+  "r:loaded": {
+   "display": "R:loaded",
+   "domain": "",
+   "confidence": "low"
+  },
+  "pevna": {
+   "display": "Pevna",
+   "domain": "pevna.pl",
+   "confidence": "low",
+   "file": "logos/pevna.png"
+  },
+  "zarząd": {
+   "display": "Zarząd",
+   "domain": "",
+   "confidence": "low"
+  },
+  "peha": {
+   "display": "Peha",
+   "domain": "",
+   "confidence": "low"
+  },
+  "dachser": {
+   "display": "Dachser",
+   "domain": "dachser.com",
+   "confidence": "high"
+  },
+  "fleet": {
+   "display": "Fleet",
+   "domain": "",
+   "confidence": "low"
+  },
+  "mobilize": {
+   "display": "Mobilize",
+   "domain": "mobilize.com",
+   "confidence": "high",
+   "note": "Renault Mobilize"
+  },
+  "enerjump": {
+   "display": "Enerjump",
+   "domain": "",
+   "confidence": "low"
+  },
+  "bouygues": {
+   "display": "Bouygues",
+   "domain": "bouygues.com",
+   "confidence": "high"
+  },
+  "zetra": {
+   "display": "Zetra",
+   "domain": "",
+   "confidence": "low"
+  },
+  "elocity": {
+   "display": "Elocity",
+   "domain": "",
+   "confidence": "low"
+  },
+  "beready2go": {
+   "display": "BeReady2Go",
+   "domain": "",
+   "confidence": "low"
+  },
+  "hazel": {
+   "display": "Hazel",
+   "domain": "",
+   "confidence": "low"
+  },
+  "eleport": {
+   "display": "Eleport",
+   "domain": "eleport.com",
+   "confidence": "high"
+  },
+  "technische": {
+   "display": "Technische",
+   "domain": "",
+   "confidence": "low"
+  },
+  "julian": {
+   "display": "Julian",
+   "domain": "",
+   "confidence": "low"
+  },
+  "abfallwirtschaft": {
+   "display": "Abfallwirtschaft",
+   "domain": "",
+   "confidence": "low"
+  },
+  "swm": {
+   "display": "SWM",
+   "domain": "swm.de",
+   "confidence": "high",
+   "note": "Stadtwerke München"
+  },
+  "tankstelle": {
+   "display": "Tankstelle",
+   "domain": "",
+   "confidence": "low"
+  },
+  "em1": {
+   "display": "EM1",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ilzhöfer": {
+   "display": "Ilzhöfer",
+   "domain": "",
+   "confidence": "low"
+  },
+  "hermann": {
+   "display": "Hermann",
+   "domain": "",
+   "confidence": "low"
+  },
+  "baywa": {
+   "display": "BayWa",
+   "domain": "baywa.de",
+   "confidence": "high"
+  },
+  "berger": {
+   "display": "Berger",
+   "domain": "",
+   "confidence": "low"
+  },
+  "steil": {
+   "display": "Steil",
+   "domain": "",
+   "confidence": "low"
+  },
+  "suntec": {
+   "display": "Suntec",
+   "domain": "",
+   "confidence": "low"
+  },
+  "alfred": {
+   "display": "Alfred",
+   "domain": "",
+   "confidence": "low"
+  },
+  "voltpark": {
+   "display": "Voltpark",
+   "domain": "voltpark.de",
+   "confidence": "high"
+  },
+  "autostadt": {
+   "display": "Autostadt",
+   "domain": "autostadt.de",
+   "confidence": "high"
+  },
+  "gs": {
+   "display": "GS",
+   "domain": "",
+   "confidence": "low"
+  },
+  "vilsa-brunnen": {
+   "display": "Vilsa-Brunnen",
+   "domain": "",
+   "confidence": "low"
+  },
+  "feldhaus": {
+   "display": "Feldhaus",
+   "domain": "",
+   "confidence": "low"
+  },
+  "horstmann": {
+   "display": "Horstmann",
+   "domain": "",
+   "confidence": "low"
+  },
+  "eichsfelder": {
+   "display": "Eichsfelder",
+   "domain": "",
+   "confidence": "low"
+  },
+  "werner": {
+   "display": "Werner",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ds": {
+   "display": "DS",
+   "domain": "",
+   "confidence": "low"
+  },
+  "hs-c.": {
+   "display": "HS-C.",
+   "domain": "",
+   "confidence": "low"
+  },
+  "wessels": {
+   "display": "Wessels",
+   "domain": "",
+   "confidence": "low"
+  },
+  "railand": {
+   "display": "Railand",
+   "domain": "",
+   "confidence": "low"
+  },
+  "hofladen": {
+   "display": "Hofladen",
+   "domain": "",
+   "confidence": "low"
+  },
+  "wind2move": {
+   "display": "Wind2Move",
+   "domain": "",
+   "confidence": "low"
+  },
+  "cfl": {
+   "display": "CFL",
+   "domain": "",
+   "confidence": "low"
+  },
+  "a.": {
+   "display": "A.",
+   "domain": "",
+   "confidence": "low"
+  },
+  "grünstrom": {
+   "display": "Grünstrom",
+   "domain": "",
+   "confidence": "low"
+  },
+  "fischer": {
+   "display": "Fischer",
+   "domain": "",
+   "confidence": "low"
+  },
+  "crämerschmäling": {
+   "display": "Crämerschmäling",
+   "domain": "",
+   "confidence": "low"
+  },
+  "senger": {
+   "display": "Senger",
+   "domain": "",
+   "confidence": "low"
+  },
+  "dortmunder": {
+   "display": "Dortmunder",
+   "domain": "",
+   "confidence": "low"
+  },
+  "essener": {
+   "display": "Essener",
+   "domain": "",
+   "confidence": "low"
+  },
+  "energie-": {
+   "display": "Energie-",
+   "domain": "",
+   "confidence": "low"
+  },
+  "swt": {
+   "display": "SWT",
+   "domain": "",
+   "confidence": "low"
+  },
+  "westerwälder": {
+   "display": "Westerwälder",
+   "domain": "",
+   "confidence": "low"
+  },
+  "boie": {
+   "display": "Boie",
+   "domain": "",
+   "confidence": "low"
+  },
+  "gewoba": {
+   "display": "GEWOBA",
+   "domain": "gewoba.de",
+   "confidence": "high"
+  },
+  "ekgatan": {
+   "display": "Ekgatan",
+   "domain": "",
+   "confidence": "low"
+  },
+  "grusåsvägen": {
+   "display": "Grusåsvägen",
+   "domain": "",
+   "confidence": "low"
+  },
+  "helexia": {
+   "display": "Helexia",
+   "domain": "helexia.com",
+   "confidence": "high"
+  },
+  "energiedirect": {
+   "display": "Energiedirect",
+   "domain": "",
+   "confidence": "low"
+  },
+  "stromquelle": {
+   "display": "Stromquelle",
+   "domain": "",
+   "confidence": "low"
+  },
+  "kia": {
+   "display": "Kia",
+   "domain": "kia.com",
+   "confidence": "high"
+  },
+  "mick-e": {
+   "display": "Mick-e",
+   "domain": "",
+   "confidence": "low"
+  },
+  "kaufland": {
+   "display": "Kaufland",
+   "domain": "kaufland.de",
+   "confidence": "high"
+  },
+  "load": {
+   "display": "Load",
+   "domain": "",
+   "confidence": "low"
+  },
+  "local": {
+   "display": "Local",
+   "domain": "",
+   "confidence": "low"
+  },
+  "įkrautas,": {
+   "display": "Įkrautas",
+   "domain": "",
+   "confidence": "low",
+   "note": "feed key has trailing comma"
+  },
+  "esslinger": {
+   "display": "Esslinger",
+   "domain": "",
+   "confidence": "low"
+  },
+  "meyer's": {
+   "display": "Meyer's",
+   "domain": "",
+   "confidence": "low"
+  },
+  "w.hass": {
+   "display": "W.Hass",
+   "domain": "",
+   "confidence": "low"
+  },
+  "kuster": {
+   "display": "Kuster",
+   "domain": "",
+   "confidence": "low"
+  },
+  "fortisis": {
+   "display": "Fortisis",
+   "domain": "",
+   "confidence": "low"
+  },
+  "sportwagenvertriebsgesellschaft": {
+   "display": "Sportwagenvertriebsgesellschaft",
+   "domain": "",
+   "confidence": "low"
+  },
+  "lundbygatan": {
+   "display": "Lundbygatan",
+   "domain": "",
+   "confidence": "low"
+  },
+  "silesia": {
+   "display": "Silesia",
+   "domain": "",
+   "confidence": "low"
+  },
+  "b.": {
+   "display": "B.",
+   "domain": "",
+   "confidence": "low"
+  },
+  "seitz": {
+   "display": "Seitz",
+   "domain": "",
+   "confidence": "low"
+  },
+  "haslach": {
+   "display": "Haslach",
+   "domain": "",
+   "confidence": "low"
+  },
+  "heitz": {
+   "display": "Heitz",
+   "domain": "",
+   "confidence": "low"
+  },
+  "kiem": {
+   "display": "Kiem",
+   "domain": "",
+   "confidence": "low"
+  },
+  "agravis": {
+   "display": "AGRAVIS",
+   "domain": "agravis.de",
+   "confidence": "high"
+  },
+  "bernd": {
+   "display": "Bernd",
+   "domain": "",
+   "confidence": "low"
+  },
+  "immoka": {
+   "display": "Immoka",
+   "domain": "",
+   "confidence": "low"
+  },
+  "kim": {
+   "display": "Kim",
+   "domain": "",
+   "confidence": "low"
+  },
+  "fleischhauer": {
+   "display": "Fleischhauer",
+   "domain": "",
+   "confidence": "low"
+  },
+  "tölke": {
+   "display": "Tölke",
+   "domain": "",
+   "confidence": "low"
+  },
+  "knubel": {
+   "display": "Knubel",
+   "domain": "",
+   "confidence": "low"
+  },
+  "viktor": {
+   "display": "Viktor",
+   "domain": "",
+   "confidence": "low"
+  },
+  "scherer": {
+   "display": "Scherer",
+   "domain": "",
+   "confidence": "low"
+  },
+  "greeninfra": {
+   "display": "GreenInfra",
+   "domain": "",
+   "confidence": "low"
+  },
+  "powerstation": {
+   "display": "PowerStation",
+   "domain": "",
+   "confidence": "low"
+  },
+  "sintio": {
+   "display": "Sintio",
+   "domain": "",
+   "confidence": "low"
+  },
+  "velian": {
+   "display": "Velian",
+   "domain": "",
+   "confidence": "low"
+  },
+  "electricité": {
+   "display": "Electricité",
+   "domain": "",
+   "confidence": "low"
+  },
+  "e.leclerc": {
+   "display": "E.Leclerc",
+   "domain": "e.leclerc",
+   "confidence": "high"
+  },
+  "ekleo": {
+   "display": "Ekleo",
+   "domain": "",
+   "confidence": "low"
+  },
+  "easycharge": {
+   "display": "EasyCharge",
+   "domain": "",
+   "confidence": "low"
+  },
+  "eoliberty": {
+   "display": "EoLiberty",
+   "domain": "",
+   "confidence": "low"
+  },
+  "e-charge50": {
+   "display": "E-Charge50",
+   "domain": "",
+   "confidence": "low"
+  },
+  "phoenix": {
+   "display": "Phoenix",
+   "domain": "",
+   "confidence": "low"
+  },
+  "przedsiębiorstwo": {
+   "display": "Przedsiębiorstwo",
+   "domain": "",
+   "confidence": "low"
+  },
+  "podkowa": {
+   "display": "Podkowa",
+   "domain": "",
+   "confidence": "low"
+  },
+  "focuscar": {
+   "display": "FocusCar",
+   "domain": "",
+   "confidence": "low"
+  },
+  "tm": {
+   "display": "TM",
+   "domain": "",
+   "confidence": "low"
+  },
+  "stadtwerk": {
+   "display": "Stadtwerk",
+   "domain": "",
+   "confidence": "low"
+  },
+  "oel-heimburger": {
+   "display": "Oel-Heimburger",
+   "domain": "",
+   "confidence": "low"
+  },
+  "swlb": {
+   "display": "SWLB",
+   "domain": "",
+   "confidence": "low"
+  },
+  "neue": {
+   "display": "Neue",
+   "domain": "",
+   "confidence": "low"
+  },
+  "pts-prüftechnik": {
+   "display": "PTS-Prüftechnik",
+   "domain": "",
+   "confidence": "low"
+  },
+  "günter": {
+   "display": "Günter",
+   "domain": "",
+   "confidence": "low"
+  },
+  "swu": {
+   "display": "SWU",
+   "domain": "swu.de",
+   "confidence": "high",
+   "note": "Stadtwerke Ulm/Neu-Ulm"
+  },
+  "hardy": {
+   "display": "Hardy",
+   "domain": "",
+   "confidence": "low"
+  },
+  "henrici": {
+   "display": "Henrici",
+   "domain": "",
+   "confidence": "low"
+  },
+  "infra": {
+   "display": "Infra",
+   "domain": "",
+   "confidence": "low"
+  },
+  "peter": {
+   "display": "Peter",
+   "domain": "",
+   "confidence": "low"
+  },
+  "schwaba": {
+   "display": "Schwaba",
+   "domain": "",
+   "confidence": "low"
+  },
+  "rea": {
+   "display": "REA",
+   "domain": "",
+   "confidence": "low"
+  },
+  "metzgerei": {
+   "display": "Metzgerei",
+   "domain": "",
+   "confidence": "low"
+  },
+  "anton": {
+   "display": "Anton",
+   "domain": "",
+   "confidence": "low"
+  },
+  "brothaus": {
+   "display": "Brothaus",
+   "domain": "",
+   "confidence": "low"
+  },
+  "schlossfeld": {
+   "display": "Schlossfeld",
+   "domain": "",
+   "confidence": "low"
+  },
+  "schöler": {
+   "display": "Schöler",
+   "domain": "",
+   "confidence": "low"
+  },
+  "elektro": {
+   "display": "Elektro",
+   "domain": "",
+   "confidence": "low"
+  },
+  "üwr": {
+   "display": "ÜWR",
+   "domain": "",
+   "confidence": "low"
+  },
+  "m-power": {
+   "display": "M-Power",
+   "domain": "",
+   "confidence": "low"
+  },
+  "sanus": {
+   "display": "Sanus",
+   "domain": "",
+   "confidence": "low"
+  },
+  "johann": {
+   "display": "Johann",
+   "domain": "",
+   "confidence": "low"
+  },
+  "vwew": {
+   "display": "VWEW",
+   "domain": "",
+   "confidence": "low"
+  },
+  "airport": {
+   "display": "Airport",
+   "domain": "",
+   "confidence": "low"
+  },
+  "müller": {
+   "display": "Müller",
+   "domain": "",
+   "confidence": "low"
+  },
+  "wolfgang": {
+   "display": "Wolfgang",
+   "domain": "",
+   "confidence": "low"
+  },
+  "comoly": {
+   "display": "Comoly",
+   "domain": "",
+   "confidence": "low"
+  },
+  "brand-e": {
+   "display": "Brand-E",
+   "domain": "",
+   "confidence": "low"
+  },
+  "maintal-werke": {
+   "display": "Maintal-Werke",
+   "domain": "",
+   "confidence": "low"
+  },
+  "lehala": {
+   "display": "Lehala",
+   "domain": "",
+   "confidence": "low"
+  },
+  "rhg": {
+   "display": "RHG",
+   "domain": "",
+   "confidence": "low"
+  },
+  "svo": {
+   "display": "SVO",
+   "domain": "",
+   "confidence": "low"
+  },
+  "lambers": {
+   "display": "Lambers",
+   "domain": "",
+   "confidence": "low"
+  },
+  "raming": {
+   "display": "Raming",
+   "domain": "",
+   "confidence": "low"
+  },
+  "bzn": {
+   "display": "BZN",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ensev": {
+   "display": "Ensev",
+   "domain": "",
+   "confidence": "low"
+  },
+  "agrarenergie": {
+   "display": "Agrarenergie",
+   "domain": "",
+   "confidence": "low"
+  },
+  "christian": {
+   "display": "Christian",
+   "domain": "",
+   "confidence": "low"
+  },
+  "wilhelm": {
+   "display": "Wilhelm",
+   "domain": "",
+   "confidence": "low"
+  },
+  "baubedarf": {
+   "display": "Baubedarf",
+   "domain": "",
+   "confidence": "low"
+  },
+  "insoccerform": {
+   "display": "InSoccerForm",
+   "domain": "",
+   "confidence": "low"
+  },
+  "tischlerei": {
+   "display": "Tischlerei",
+   "domain": "",
+   "confidence": "low"
+  },
+  "hempelmann": {
+   "display": "Hempelmann",
+   "domain": "",
+   "confidence": "low"
+  },
+  "biogas": {
+   "display": "Biogas",
+   "domain": "",
+   "confidence": "low"
+  },
+  "geise": {
+   "display": "Geise",
+   "domain": "",
+   "confidence": "low"
+  },
+  "dorfenergiegenossenschaft": {
+   "display": "Dorfenergiegenossenschaft",
+   "domain": "",
+   "confidence": "low"
+  },
+  "netzservice": {
+   "display": "Netzservice",
+   "domain": "",
+   "confidence": "low"
+  },
+  "energieservice-ratingen": {
+   "display": "Energieservice Ratingen",
+   "domain": "",
+   "confidence": "low"
+  },
+  "scheibling": {
+   "display": "Scheibling",
+   "domain": "",
+   "confidence": "low"
+  },
+  "pirk": {
+   "display": "Pirk",
+   "domain": "",
+   "confidence": "low"
+  },
+  "epping": {
+   "display": "Epping",
+   "domain": "",
+   "confidence": "low"
+  },
+  "hertener": {
+   "display": "Hertener",
+   "domain": "",
+   "confidence": "low"
+  },
+  "gebr.": {
+   "display": "Gebr.",
+   "domain": "",
+   "confidence": "low"
+  },
+  "kingsfield": {
+   "display": "Kingsfield",
+   "domain": "",
+   "confidence": "low"
+  },
+  "rheinbacher": {
+   "display": "Rheinbacher",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ewv": {
+   "display": "EWV",
+   "domain": "",
+   "confidence": "low"
+  },
+  "obi": {
+   "display": "OBI",
+   "domain": "obi.de",
+   "confidence": "high"
+  },
+  "kippenbrock": {
+   "display": "Kippenbrock",
+   "domain": "",
+   "confidence": "low"
+  },
+  "carl": {
+   "display": "Carl",
+   "domain": "",
+   "confidence": "low"
+  },
+  "e-regio": {
+   "display": "e-regio",
+   "domain": "e-regio.de",
+   "confidence": "high"
+  },
+  "mark-e": {
+   "display": "Mark-E",
+   "domain": "mark-e.de",
+   "confidence": "high"
+  },
+  "julius": {
+   "display": "Julius",
+   "domain": "",
+   "confidence": "low"
+  },
+  "duvenbeck": {
+   "display": "Duvenbeck",
+   "domain": "duvenbeck.de",
+   "confidence": "high"
+  },
+  "ladestationen": {
+   "display": "Ladestationen",
+   "domain": "",
+   "confidence": "low"
+  },
+  "sss": {
+   "display": "SSS",
+   "domain": "",
+   "confidence": "low"
+  },
+  "moselcharge": {
+   "display": "MoselCharge",
+   "domain": "",
+   "confidence": "low"
+  },
+  "gas-": {
+   "display": "Gas-",
+   "domain": "",
+   "confidence": "low"
+  },
+  "biosphären": {
+   "display": "Biosphären",
+   "domain": "",
+   "confidence": "low"
+  },
+  "heos": {
+   "display": "HEOS",
+   "domain": "",
+   "confidence": "low"
+  },
+  "wolff": {
+   "display": "Wolff",
+   "domain": "",
+   "confidence": "low"
+  },
+  "albatrosservicegesellschaft": {
+   "display": "Albatrosservicegesellschaft",
+   "domain": "",
+   "confidence": "low"
+  },
+  "blunk": {
+   "display": "Blunk",
+   "domain": "",
+   "confidence": "low"
+  },
+  "jevenauer": {
+   "display": "Jevenauer",
+   "domain": "",
+   "confidence": "low"
+  },
+  "ara": {
+   "display": "ARA",
+   "domain": "",
+   "confidence": "low"
+  },
+  "prokon": {
+   "display": "Prokon",
+   "domain": "prokon.de",
+   "confidence": "high"
+  },
+  "swn": {
+   "display": "SWN",
+   "domain": "",
+   "confidence": "low"
+  },
+  "bft": {
+   "display": "BFT",
+   "domain": "",
+   "confidence": "low"
+  },
+  "petrolina": {
+   "display": "Petrolina",
+   "domain": "petrolina.com.cy",
+   "confidence": "high"
+  },
+  "protergia": {
+   "display": "Protergia",
+   "domain": "protergia.gr",
+   "confidence": "high"
+  },
+  "salzachsonne": {
+   "display": "Salzachsonne",
+   "domain": "",
+   "confidence": "low"
+  },
+  "windkraft": {
+   "display": "Windkraft",
+   "domain": "",
+   "confidence": "low"
+  },
+  "öamtc": {
+   "display": "ÖAMTC",
+   "domain": "oeamtc.at",
+   "confidence": "high"
+  }
+ }
+}

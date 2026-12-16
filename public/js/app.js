@@ -206,9 +206,29 @@ function buildCpoFilter() {
   // Individual checkboxes are tracked by data attribute so the all-box can
   // stay in sync (individual ticks never un-check the master; un-checking the
   // last one is fine — the master just represents "everything on").
+  // The top-20 block gets its own header row so it reads as a distinct
+  // "brand awareness" section; everything after the last top CPO is the
+  // (alphabetical) long tail.
+  let topStarted = false;
+  let restHeaderDone = false;
   for (const cpo of cpos) {
+    if (cpo === top[0] && !topStarted) {
+      const div = document.createElement("div");
+      div.className = "cpo-section-head";
+      div.textContent = "Top 20 — brand awareness";
+      box.append(div);
+      topStarted = true;
+    }
+    if (topStarted && !top.includes(cpo) && !restHeaderDone) {
+      const div2 = document.createElement("div");
+      div2.className = "cpo-section-head";
+      div2.textContent = "Other operators";
+      box.append(div2);
+      restHeaderDone = true;
+    }
     const label = document.createElement("label");
     label.dataset.cpo = cpo;
+    if (top.includes(cpo)) label.classList.add("cpo-top");
     const cb = document.createElement("input");
     cb.type = "checkbox";
     cb.checked = true;
@@ -225,6 +245,12 @@ function buildCpoFilter() {
     label.append(cb);
     label.insertAdjacentHTML("beforeend", logoHtml(cpo, 20));
     label.append(" " + cpoDisplay(cpo));
+    if (top.includes(cpo)) {
+      const badge = document.createElement("span");
+      badge.className = "cpo-top-badge";
+      badge.textContent = "top";
+      label.append(badge);
+    }
     box.append(label);
   }
 }

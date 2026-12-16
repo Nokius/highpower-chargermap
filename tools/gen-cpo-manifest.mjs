@@ -2,7 +2,7 @@
 // existing logo files where they match, download favicons for the rest, and
 // regenerate public/js/cpo-logos.js keyed by the *data* CPO key (first word),
 // each entry carrying the official display name + favicon file + domain.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 const run = promisify(execFile);
@@ -37,8 +37,8 @@ for (const [fullName, entry] of Object.entries(oldManifest)) {
 }
 
 // ---- load research ----
-const top60 = JSON.parse(readFileSync("/tmp/subagents/cpo-top60.result.json", "utf8"));
-const rest = JSON.parse(readFileSync("/tmp/subagents/cpo-rest.result.json", "utf8"));
+const top60 = JSON.parse(readFileSync(`${ROOT}/tools/research/cpo-top60.json`, "utf8"));
+const rest = JSON.parse(readFileSync(`${ROOT}/tools/research/cpo-rest.json`, "utf8"));
 const top20 = JSON.parse(readFileSync(`${ROOT}/tools/cpo-top20.json`, "utf8"));
 const research = { ...top60.cpoMap, ...rest.cpoMap };
 
@@ -53,6 +53,13 @@ for (const key of dataKeys) {
   const r = research[key] || {};
   const display = (r.display && r.display.trim()) || key.charAt(0).toUpperCase() + key.slice(1);
   const domain = (r.domain || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  // Explicit curation wins: the research dataset may pin an exact asset
+  // (e.g. a user-provided official favicon), which beats any reuse/download.
+  if (r.file && existsSync(`${ROOT}/public/${r.file}`)) {
+    plan[key] = { display, domain, file: r.file, confidence: r.confidence || "low" };
+    reuse++;
+    continue;
+  }
   // Reuse an existing logo only when it belongs to the same company (equal
   // domain among the old entries whose first word matches this data key).
   // Prefer a same-domain match. If research has no domain for this key, reuse
@@ -147,16 +154,21 @@ await Promise.all(Array.from({ length: CONC }, worker));
 console.log(`favicons: ${done} downloaded, ${failed} failed (fell back to badge), ${reuse} reused`);
 
 // ---- final validation: only reference logos that actually exist, are
-// non-empty, and are not SVG (SVG favicons scale unreliably in <img>). Any
+// non-empty, and are true PNGs (SVG favicons scale unrelyably in <img>;
+// ICO/JPEG bytes behind a .png name do not render in browsers at all). Any
 // that fail are dropped to the initial letter badge.
 let dropped = 0;
 for (const p of Object.values(plan)) {
   if (!p.file) continue;
-  if (
-    !existsSync(`${ROOT}/public/${p.file}`) ||
-    statSync(`${ROOT}/public/${p.file}`).size === 0 ||
-    p.file.endsWith(".svg")
-  ) {
+  const path = `${ROOT}/public/${p.file}`;
+  if (!existsSync(path) || p.file.endsWith(".svg")) {
+    p.file = "";
+    dropped++;
+    continue;
+  }
+  const buf = readFileSync(path);
+  const isPng = buf.length > 8 && buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (buf.length === 0 || !isPng) {
     p.file = "";
     dropped++;
   }
