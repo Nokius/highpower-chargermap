@@ -106,7 +106,7 @@ header .meta {
 /* section headers inside the CPO list (“Top 20 — brand awareness” /
    “Other operators”) — the two blocks read as distinct lists */
 .filter-list .cpo-section-head {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -326,7 +326,24 @@ header .meta {
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+}
+
+.footer-top {
+  display: flex;
+  gap: 12px;
+}
+
+.footer-secondary {
+  display: flex;
+  gap: 12px;
+}
+
+.copyright {
+  font-size: 9px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: auto;
 }
 
 .badge {
@@ -335,7 +352,7 @@ header .meta {
   color: #fff;
   border-radius: 4px;
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -348,7 +365,7 @@ header .meta {
 .src-link {
   color: var(--muted);
   text-decoration: none;
-  font-size: 11px;
+  font-size: 13px;
   align-self: flex-start;
 }
 .src-link:hover {
@@ -357,7 +374,7 @@ header .meta {
 }
 
 .attribution {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -415,7 +432,7 @@ header .meta {
 
 .popup-status {
   display: inline-block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   border-radius: 4px;
   padding: 1px 8px;
@@ -540,7 +557,7 @@ header .meta {
 }
 .cpd-stat .l {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -560,7 +577,7 @@ header .meta {
 }
 .cpd-countries .l {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   display: block;
