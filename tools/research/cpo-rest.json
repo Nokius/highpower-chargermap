@@ -671,8 +671,10 @@
   },
   "esg": {
    "display": "ESG",
-   "domain": "",
-   "confidence": "low"
+   "domain": "esg-solar.de",
+   "confidence": "high",
+   "file": "logos/esg.png",
+   "note": "ESG (esg-solar.de); official favicon (192×192 PNG) resized to 32×32"
   },
   "lanova": {
    "display": "Lanova",
