@@ -189,11 +189,11 @@ function setStatusBadge(status) {
   let label;
   switch (status.mode) {
     case "cache":
-      label = status.refreshing ? "updating…" : `updated ${fmtDate(status.fetchedAt)}`;
+      label = status.refreshing ? "updating…" : `Data sources updated ${fmtDate(status.fetchedAt)}`;
       badge.classList.remove("badge-sample");
       break;
     case "stale-cache":
-      label = status.refreshing ? "updating…" : `cached ${fmtDate(status.fetchedAt, true)}`;
+      label = status.refreshing ? "updating…" : `Data sources cached ${fmtDate(status.fetchedAt, true)}`;
       badge.classList.add("badge-sample");
       break;
     default:
