@@ -1,0 +1,322 @@
+{
+ "cpoMap": {
+  "enbw": {
+   "display": "EnBW",
+   "domain": "enbw.com",
+   "confidence": "high",
+   "note": "German utility, largest HPC operator"
+  },
+  "shell": {
+   "display": "Shell",
+   "domain": "shell.com",
+   "confidence": "high"
+  },
+  "bp": {
+   "display": "BP Pulse",
+   "domain": "bp.com",
+   "confidence": "high",
+   "note": "Aral Pulse in DE"
+  },
+  "ionity": {
+   "display": "IONITY",
+   "domain": "ionity.eu",
+   "confidence": "high"
+  },
+  "allego": {
+   "display": "Allego",
+   "domain": "allego.eu",
+   "confidence": "high"
+  },
+  "ewe": {
+   "display": "EWE",
+   "domain": "ewe.de",
+   "confidence": "high",
+   "note": "EWE Ladeladen, northern Germany"
+  },
+  "electra": {
+   "display": "Electra",
+   "domain": "electra.io",
+   "confidence": "high"
+  },
+  "pfalzwerke": {
+   "display": "Pfalzwerke",
+   "domain": "pfalzwerke.de",
+   "confidence": "high"
+  },
+  "fastned": {
+   "display": "Fastned",
+   "domain": "fastned.nl",
+   "confidence": "high"
+  },
+  "totalenergies": {
+   "display": "TotalEnergies",
+   "domain": "totalenergies.com",
+   "confidence": "high"
+  },
+  "citywatt": {
+   "display": "CityWatt",
+   "domain": "citywatt.de",
+   "confidence": "high"
+  },
+  "smatrics": {
+   "display": "SMATRICS",
+   "domain": "smatrics.com",
+   "confidence": "high"
+  },
+  "nw": {
+   "display": "NW",
+   "domain": "iberdrola.com",
+   "confidence": "high",
+   "note": "Iberdrola network (FR)"
+  },
+  "engie": {
+   "display": "ENGIE",
+   "domain": "engie.com",
+   "confidence": "high"
+  },
+  "autostrom": {
+   "display": "Autostrom",
+   "domain": "autostrom.de",
+   "confidence": "high"
+  },
+  "atlante": {
+   "display": "Atlante",
+   "domain": "atlante.fr",
+   "confidence": "high",
+   "file": "logos/atlante-france.png"
+  },
+  "mer": {
+   "display": "MER",
+   "domain": "",
+   "confidence": "low",
+   "note": "MER (Alsace/AT/DE); no confirmable domain",
+   "file": "logos/mer.png"
+  },
+  "omv": {
+   "display": "OMV",
+   "domain": "omv.com",
+   "confidence": "high"
+  },
+  "joya": {
+   "display": "joya",
+   "domain": "joya.ch",
+   "confidence": "high"
+  },
+  "e.on": {
+   "display": "E.ON",
+   "domain": "",
+   "confidence": "high",
+   "note": "bot-walled; letter badge"
+  },
+  "abc": {
+   "display": "ABC",
+   "domain": "abc.fi",
+   "confidence": "high"
+  },
+  "jet": {
+   "display": "Jet",
+   "domain": "jet.de",
+   "confidence": "high"
+  },
+  "circle": {
+   "display": "Circle K",
+   "domain": "circlek.com",
+   "confidence": "high"
+  },
+  "e-flux": {
+   "display": "E-Flux",
+   "domain": "road.be",
+   "confidence": "high"
+  },
+  "bilkraft": {
+   "display": "Eviny",
+   "domain": "eviny.de",
+   "confidence": "high",
+   "note": "Bilkraft rebranded to Eviny"
+  },
+  "plug": {
+   "display": "Plug",
+   "domain": "",
+   "confidence": "low",
+   "note": "FR operator, not confidently identified"
+  },
+  "jolt": {
+   "display": "Jolt Energy",
+   "domain": "jolt.energy",
+   "confidence": "high"
+  },
+  "numbat": {
+   "display": "Numbat",
+   "domain": "",
+   "confidence": "low"
+  },
+  "orlen": {
+   "display": "ORLEN",
+   "domain": "orlen.com",
+   "confidence": "high"
+  },
+  "plenitude": {
+   "display": "Plénitude",
+   "domain": "plenitude.com",
+   "confidence": "high"
+  },
+  "greenway": {
+   "display": "Greenway",
+   "domain": "greenwaypolska.pl",
+   "confidence": "high"
+  },
+  "vattenfall": {
+   "display": "Vattenfall",
+   "domain": "vattenfall.com",
+   "confidence": "high"
+  },
+  "stadtwerke": {
+   "display": "Stadtwerke",
+   "domain": "",
+   "confidence": "low",
+   "note": "generic German municipal utility"
+  },
+  "energie": {
+   "display": "Energie",
+   "domain": "",
+   "confidence": "low",
+   "note": "generic utility word"
+  },
+  "neste": {
+   "display": "Neste",
+   "domain": "neste.com",
+   "confidence": "high"
+  },
+  "charging": {
+   "display": "Charging",
+   "domain": "",
+   "confidence": "low",
+   "note": "generic PT label"
+  },
+  "plugit": {
+   "display": "PlugIt",
+   "domain": "plugit.fi",
+   "confidence": "high"
+  },
+  "chargepoint": {
+   "display": "ChargePoint",
+   "domain": "chargepoint.com",
+   "confidence": "high"
+  },
+  "da": {
+   "display": "DA",
+   "domain": "",
+   "confidence": "low",
+   "note": "AT abbreviation"
+  },
+  "st1": {
+   "display": "St1",
+   "domain": "st1.no",
+   "confidence": "high"
+  },
+  "dream": {
+   "display": "Dream",
+   "domain": "",
+   "confidence": "low"
+  },
+  "teag": {
+   "display": "TEAG",
+   "domain": "teag.de",
+   "confidence": "high"
+  },
+  "fred": {
+   "display": "FRED",
+   "domain": "",
+   "confidence": "low"
+  },
+  "anwim": {
+   "display": "ANWIM",
+   "domain": "anwim.pl",
+   "confidence": "high"
+  },
+  "amperio": {
+   "display": "Amperio",
+   "domain": "",
+   "confidence": "low",
+   "note": "amperio.de parked"
+  },
+  "yusco": {
+   "display": "YUSCO",
+   "domain": "yusco.nl",
+   "confidence": "high"
+  },
+  "vincharge": {
+   "display": "VInCharge",
+   "domain": "vincharge.de",
+   "confidence": "high"
+  },
+  "zunder": {
+   "display": "Zunder",
+   "domain": "zunder.fr",
+   "confidence": "high",
+   "file": "logos/zunder.png"
+  },
+  "evn": {
+   "display": "EVN",
+   "domain": "evn.at",
+   "confidence": "high"
+  },
+  "eam": {
+   "display": "EAM",
+   "domain": "",
+   "confidence": "low"
+  },
+  "porsche": {
+   "display": "Porsche",
+   "domain": "porsche.com",
+   "confidence": "high"
+  },
+  "team": {
+   "display": "Team",
+   "domain": "",
+   "confidence": "low"
+  },
+  "sowatt": {
+   "display": "Sowatt",
+   "domain": "sowatt-solutions.com",
+   "confidence": "high"
+  },
+  "tesla": {
+   "display": "Tesla",
+   "domain": "tesla.com",
+   "confidence": "high"
+  },
+  "k": {
+   "display": "K-Auto",
+   "domain": "kauto.fi",
+   "confidence": "high"
+  },
+  "gp": {
+   "display": "GP",
+   "domain": "",
+   "confidence": "low"
+  },
+  "milence": {
+   "display": "Milence",
+   "domain": "milence.fr",
+   "confidence": "high",
+   "file": "logos/milence.png"
+  },
+  "cepsa": {
+   "display": "Cepsa",
+   "domain": "cepsa.com",
+   "confidence": "high"
+  },
+  "recharge": {
+   "display": "Recharge",
+   "domain": "",
+   "confidence": "low",
+   "note": "FI label"
+  },
+  "edp": {
+   "display": "EDP",
+   "domain": "edp.pt",
+   "confidence": "high"
+  }
+ }
+}

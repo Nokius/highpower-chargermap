@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.2] — 2026-12-16
+
+### Changed (UI)
+- **Top 20 as a distinct block** — the CPO filter now reads as two sections:
+  “Top 20 — brand awareness” (each row carries a small “top” chip) above the
+  alphabetical “Other operators” list.
+- **Top-20 roster** — **Pfalzwerke** (386 stations, DE/AT) replaces **Lidl**
+  (24) as the 20th entry.
+- **Correct official favicons** — Atlante (black logo from atlante.energy),
+  Milence, Zunder, Pevna and MER now use their operators' own favicon URLs.
+- **Logo hygiene** — every logo in the repo is now a true **32×32 PNG**
+  (uniform standard, ~0.6–3 KB each). 27 files that were actually ICO bytes
+  and 1 JPEG behind a `.png` name — invisible to browsers — were re-decoded;
+  the generator's validation now rejects any non-PNG logo reference, so this
+  can't silently regress.
+- Logo count is now **97** of 440 CPOs (the rest keep the letter badge).
+
 ## [0.3.1] — 2026-12-16
 
 ### Changed (UI)
