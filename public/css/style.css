@@ -362,6 +362,18 @@ header .meta {
   font-weight: 600;
 }
 
+a.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.badge:hover {
+  background: var(--accent-hover);
+}
+
 .badge.badge-sample {
   background: #5c4a12;
   color: #ffd43b;
