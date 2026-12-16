@@ -118,7 +118,7 @@ window.CPO_LOGOS = {
   "autorecharge": { display: "AutoRecharge", file: "", domain: "" },
   "driveco": { display: "Driveco", file: "logos/driveco.png", domain: "driveco.com" },
   "fraport": { display: "Fraport", file: "", domain: "fraport.com" },
-  "q1": { display: "Q1", file: "", domain: "" },
+  "q1": { display: "Q1", file: "logos/q1.png", domain: "q1autostrom.de" },
   "chargeforce": { display: "CUT POWER AG", file: "logos/chargeforce.png", domain: "cut-power.com" },
   "ekoen": { display: "Ekoen", file: "", domain: "" },
   "home": { display: "Home", file: "", domain: "" },
