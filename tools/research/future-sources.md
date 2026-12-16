@@ -96,10 +96,130 @@ Drupal + React SPA, DATEX II 3.4 XML). Both CC0, both under EU RTTI
 
 | Country | Status | Note |
 |---|---|---|
-| Spain (ES) | keyless RIPREE register exists | bulk list lacks power/connector; detail endpoint ≈9,800 calls. Deferred. |
-| CZ, HR, RO, BG, SI, HU, EE, LV*, LU, SK | no keyless national register | *LV now has one via the NAP (see above) — re-evaluate. |
+| NO | 2 charging datasets on transportportal.no | detail/download endpoint not resolved yet; "NOBIL – ladestasjoner for elbiler" is the national one (see section above) |
+| IT | PUN/GSE register found (83,155 points) | anon API: minimal records only; full data needs a GSE PUN account (SPID SSO). SigV4+Cognito recipe ready |
+| ES | register home (mityec.gob.es / RITE) dead | ministry reorg; datos.gob.es serves 0 bytes. Re-check mitma.gob.es + datos.gob.es later |
+| CZ | registr.dopravniinfo.cz = traffic only; data.cz empty | revisit after data.cz migration / check CEDA |
+| BG | BGNAP = public transport only (95 datasets, 0 charging) | AFIR charging publication not surfaced |
+| HR, RO, SI, HU, EE, LU, SK | no keyless national register found | as before |
+| LV* | NAP feed found (241 sites) | *now has one — see above |
 
 ---
+
+## Norway (NO) — national charging datasets exist but are not machine-readable
+
+- **transportportal.no** is the official Norwegian NAP (Vegvesenet) for road/transport data.
+  Its search API works unauthenticated:
+  `POST https://transportportal.no/api/search/entities` with
+  `{"query":"lade","lang":"nb","size":15}` → JSON `{hits[],page{totalElements},aggregations}`.
+- The query returns exactly two charging datasets:
+  1. **"NOBIL – ladestasjoner for elbiler"** (national, id
+     `90c256d6-72f5-3261-ac37-250f65930df2`)
+  2. "Ladestasjoner for elbiler i Stavanger" (city level)
+- **Blocker:** the SPA's dataset-detail endpoint is unknown (tried
+  `/api/catalog/dataset/<id>`, `/api/dataset/<id>`, `/api/organization-catalog/dataset/<id>`
+  → all 404), and I could not resolve the catalog URL from the bundle. One more
+  reverse-engineering pass (or a manual browser session to read the download URL)
+  would unblock it. If the NOBIL dataset publishes per-connector power (typical
+  for Norwegian EV data — NOBIL is the national registry), NO would slot in as a
+  standard daily provider.
+- No AFIR OCPI endpoint is published on the portal ("AFIR" search → 0 hits).
+
+## Italy (IT) — national register (PUN/GSE) found; full data behind a login wall
+
+- **PUN** (Piattaforma Unica Nazionale dei punti di ricarica) at
+  `piattaformaunicanazionale.it` is GSE's **official national register** —
+  **83,155 charge points** (anon `/v1/chargepoints/public/count` →
+  `{"Idrs":83155}`).
+- Backend: AWS API Gateway (`api.pun.piattaformaunicanazionale.it`,
+  `eu-south-1`), SigV4-signed. The **anonymous** web role comes from a Cognito
+  identity pool: **`eu-south-1:e3b2ab05-2046-43dd-8ed0-c0f14c69d507`**
+  (in the SPA's localStorage / Amplify config).
+
+### Working anon recipe (reproduced, 200s)
+```
+1. POST https://cognito-identity.eu-south-1.amazonaws.com
+     x-amz-target: AWSCognitoIdentityService.GetCredentialsForIdentity
+     {"IdentityId":"eu-south-1:<any-created-identity>"}   → Credentials{AccessKeyId,SecretKey,SessionToken}  (1 h)
+   (a fresh identity id appears in localStorage as
+    com.amplify.Cognito.eu-south-1:<pool-id>.identityId = eu-south-1:<uuid>)
+2. SigV4-sign with service=execute-api, region=eu-south-1, host=
+   api.pun.piattaformaunicanazionale.it; signed headers: host;x-amz-date;x-amz-security-token
+3. POST /v1/chargepoints/public/map/search
+     body {"search_area":{"longitude":12.496,"latitude":41.9,"range":500},
+           "page":0,"size":N, "max_electric_power":{"minPower":300,"maxPower":45000}}
+```
+**Works** — verified: unfiltered → 83,155 total; with the 300 kW+ filter →
+**51,075 total** charging points. Pagination: 3/page in the UI; max page size
+unknown (test up to 100). Note: `range` is **ignored** — the API returns
+nationwide results regardless, so a full crawl = `ceil(totalElements/size)`
+sequential pages.
+
+### The wall
+- **Anon items are minimal:** `{_id, status, coordinates{lat,lon}, evse_id}`.
+  **No power value, no CPO name, no address, no connectors** in the payload.
+- `GET /v1/chargepoint/<id>` (detail) and `POST /v1/chargepoints/search`
+  → **403** for the unauth role ("no identity-based policy allows
+  execute-api:Invoke"). The logged-in GSE portal (CPO/PA accounts via
+  `auth.gse.it` OAM SSO) presumably unlocks the rich records (the same API also
+  has `/v1/chargepoints/download`, `/v1/chargepoints/reports/download`,
+  `/v1/chargepoints/bulk` — clearly the CPO/admin tools).
+- The embedded ArcGIS layers ("Mappa dei punti di ricarica old") hold only
+  **aggregate counts per comune/provincia** (tables, no points).
+
+### Verdict / to-do
+- **Option A (keyless, partial):** crawl `map/search` with `minPower:300` →
+  51k sites with coords + status, but **no power value and no CPO** → violates
+  our dataset rule (known power, real CPO) → not shippable as-is. Could serve
+  as a "300 kW-class" heatmap at most.
+- **Option B (account):** a GSE PUN account (free CPO/PA registration on the
+  site) likely unlocks detail/download with full fields → clean provider.
+  Needs a human registration (SPID-like SSO) — same pattern as LV's full file.
+- The SigV4+Cognito recipe above is ready to drop into a provider (`it-pun.js`)
+  the moment we decide A (accept thin data) or B (credentials env vars).
+
+## Spain (ES) — the register's home (mityec.gob.es) is dead
+
+- `nap.transportes.gob.es` (the URL checked) is the **bus-stop / multimodal**
+  NAP — 19 MB of embedded imagery, zero EV-charging content (its "AFIR"/"OCPI"
+  grep hits were base64 noise). Not an EV source.
+- The actual EV register **RITE** (Registro de Infraestructuras de Terminales de
+  Carga, former MITYC/RIPTEE) lived on **`mityec.gob.es`** — the ministry was
+  reorganised and the domain is **NXDOMAIN** (confirmed via DoH, both Google
+  and Cloudflare). The register has moved to the successor ministry
+  (`mitma.gob.es` / `www.transportes.gob.es`), but:
+  - no charging section is linked from the ministry site (checked /ministerio,
+    /movilidad-sostenible, site search — JS-rendered, nothing found)
+  - the Spanish NAP **`datos.gob.es` serves 0 bytes** to curl *and* the browser
+    (mid-migration, empty server) and its old CKAN API is gone.
+- **Conclusion:** no keyless ES dataset reachable from this server right now.
+  Re-check `mitma.gob.es` for the relocated RITE portal and `datos.gob.es`
+  when it comes back. (A national RITE API has historically existed at
+  `api.mityec.gob.es` — dead along with the host.)
+
+## Czechia (CZ) — traffic registry confirmed wrong domain; portal empty
+
+- **registr.dopravniinfo.cz** (checked at user request) is the **national
+  traffic-information** registry (the traffic side of AFIR): road network
+  (INSPIRE), timetables (NeTEx), OneTicket fares, DATEX II traffic events /
+  cameras / weather / rest-area status, TMC/TPEG, TomTom traffic. **Zero
+  charging datasets** (the only "charg" matches were OneTicket fare
+  *surcharges* — bikes and dogs). Wrong AFIR domain.
+- **data.cz** (general open-data portal) serves **0 bytes** from both curl and
+  a real browser — dead/mid-migration; its old CKAN API 404s. The charging
+  register would be there if it were published.
+- **Conclusion:** no keyless CZ feed reachable. Revisit after data.cz's
+  migration, or check if CEDIT/CEDA hosts a charging layer.
+
+## Bulgaria (BG) — BGNAP is public-transport only
+
+- `sipbg.gov.bg/bgnap/portal` has a clean REST catalog API:
+  `GET /api/catalog/datasets?locale=en` → 95 datasets, all public transport
+  (bus 91, trolleybus 4, tram 1, train 1, subway 1) + two parking-occupancy
+  sets. `vehicle_types` field: **no EV/charging entries at all**.
+- **Conclusion:** BG-NAP is the traffic NAP; no charging data. Bulgaria's
+  AFIR charging publication (if any) would be elsewhere (e.g. the Ministry of
+  Transport) — not surfaced on the portal.
 
 ## UK (GB) — data is legally required but the endpoint is in flux
 
