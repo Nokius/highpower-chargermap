@@ -1,5 +1,53 @@
 # Changelog
 
+## [0.3.0] — 2026-12-16
+
+### Added
+- **Austria (AT) live — unblocked** — the E-Control Ladesäulenregister via the
+  ladestellen.at “Export der Ladepunktdaten” (`/api/point-data-export/xlsx`).
+  The ~4 MB XLSX holds the full national register (42,459 EVSEs: station,
+  operator, capacity kW, connector list, coordinates, city, live status) and
+  is parsed by a minimal built-in ZIP reader (zero new npm dependencies).
+  The API is origin-gated and is called with the public web-app key that
+  ladestellen.at ships in its own JS bundle (same class as SE's public
+  resource token — no account needed; a self-registered key can replace it
+  via `AT_LADESTELLEN_API_KEY`). 12,513 DC EVSEs → **3,677 DC ≥300 kW**
+  (799 after the coordinate backstop), max 1.2 MW, live availability.
+- **Portugal (PT) live** — Mobi.e MOBI.Data / national access point
+  (`data.mobie.pt/data/stations.json`, one ~3.8 MB JSON, daily): 9,019
+  stations / 20,039 sockets with per-socket kW, connector and status;
+  nationwide incl. Azores & Madeira. 3,910 DC sites → **379 DC ≥300 kW**
+  (174 after the backstop), max 1.0 MW, live status.
+- **Greece (GR) live** — the Μ.Υ.Φ.Α.Η. national e-mobility register on
+  data.gov.gr (CKAN `dimosios-prosvasima-simeia-fortisis`, ~29 MB
+  OCPI-style JSON; the time-signed blob URL is re-resolved each refresh).
+  3,744 locations / 9,140 connectors → **36 DC ≥300 kW** (max 480 kW), live status.
+- **Malta (MT) live (0 markers for now)** — the REWS “Charge My Ride” national
+  pillar register (Google My Maps KML, 243 pillars). Wired and verified, but
+  the network's strongest DC pillar is 60 kW, so nothing reaches the 300 kW
+  dataset threshold yet. MT counts as a verified-live country (freshness and
+  counts show in `/api/status`) and starts contributing automatically the day
+  a 300 kW+ pillar is added. A contradictory “250 kW DC over Type 2 plugs”
+  register row is dropped.
+- Per-country sync workers for the new countries in the compose + Helm
+  configurations (`sync-pt`, `sync-gr`, `sync-mt`, `sync-at` / cron jobs).
+- Map total is now **10,058 chargers across 15 countries**.
+
+### Changed
+- `API_KEYS.md` reworked: only **DK** remains blocked behind real auth; AT
+  moved to “optional key (already live without one)” — the shipped key is the
+  site's own public web-app key, and the app degrades to its normal
+  stale-cache fallback if it is ever revoked.
+- Docs (README, DATA_SOURCES.md, in-app sources page) updated for the 15 live
+  countries; the research record for the still-missing countries (ES, CZ, HR,
+  RO, BG, SK, SI) is now in DATA_SOURCES.md: none has a keyless national
+  register today — only OSM-based data, which is deliberately deferred.
+
+### Notes
+- ES (Spain) has a keyless and complete register (RIPREE), but its bulk
+  export lacks power/connector data and the detail endpoint needs ~9,800
+  calls per refresh — left unwired to keep the once-a-day sync light.
+
 ## [0.2.6] — 2026-12-16
 
 ### Added

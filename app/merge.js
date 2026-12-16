@@ -41,6 +41,10 @@ import { load as loadLithuania } from "./providers/lt-vialietuva.js";
 import { load as loadGermany } from "./providers/de-bundesnetz.js";
 import { load as loadSweden } from "./providers/se-trafficdata.js";
 import { load as loadCyprus } from "./providers/cy-traffic4cyprus.js";
+import { load as loadPortugal } from "./providers/pt-mobie.js";
+import { load as loadGreece } from "./providers/gr-ypfahi.js";
+import { load as loadMalta } from "./providers/mt-rews.js";
+import { load as loadAustria } from "./providers/at-ladestellen.js";
 
 /**
  * We map DC fast chargers: the dataset keeps sites that (a) have at least
@@ -101,7 +105,11 @@ const OWNERSHIP = {
   DE: "de-bundesnetz",
   SE: "se-trafficdata",
   CY: "cy-traffic4cyprus",
-  // AT: "at-econtrol" — official E-Control register, free API key required
+  PT: "pt-mobie",
+  GR: "gr-ypfahi",
+  MT: "mt-rews",
+  AT: "at-ladestellen",
+  // DK: "dk-..." — du-portal feed is SSO-gated (401 anonymously), see API_KEYS.md
 };
 
 const PROVIDERS = {
@@ -116,6 +124,10 @@ const PROVIDERS = {
   "de-bundesnetz": { load: loadGermany, countries: ["DE"] },
   "se-trafficdata": { load: loadSweden, countries: ["SE"] },
   "cy-traffic4cyprus": { load: loadCyprus, countries: ["CY"] },
+  "pt-mobie": { load: loadPortugal, countries: ["PT"] },
+  "gr-ypfahi": { load: loadGreece, countries: ["GR"] },
+  "mt-rews": { load: loadMalta, countries: ["MT"] },
+  "at-ladestellen": { load: loadAustria, countries: ["AT"] },
 };
 
 export function providerNames() {
