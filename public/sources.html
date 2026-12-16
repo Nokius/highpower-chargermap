@@ -76,38 +76,50 @@
             <td>Lithuanian Open Data Portal → ev.vialietuva.lt (road-operator EV platform)</td>
             <td><a href="https://data.gov.lt/datasets/1854/" target="_blank" rel="noopener">data.gov.lt/datasets/1854</a></td>
           </tr>
+          <tr>
+            <td>🇩🇪 Germany</td>
+            <td>Bundesnetzagentur Ladesäulenregister — national register (public CSV, per-connector power)</td>
+            <td>Bundesnetzagentur (federal network agency)</td>
+            <td><a href="https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenkarte/start.html" target="_blank" rel="noopener">bundesnetzagentur.de</a></td>
+          </tr>
+          <tr>
+            <td>🇸🇪 Sweden</td>
+            <td>Public charging infrastructure (DATEX II, AFIR) — live resource resolved via the TrafficData.SE catalogue</td>
+            <td>Trafikverket, via TrafficData.SE (Eco-Movement)</td>
+            <td><a href="https://trafficdata.se/" target="_blank" rel="noopener">trafficdata.se</a></td>
+          </tr>
+          <tr>
+            <td>🇨🇾 Cyprus</td>
+            <td>Electric-vehicle chargers (DATEX II) — the national open-data publication</td>
+            <td>Traffic4Cyprus / fixcyprus.cy</td>
+            <td><a href="https://fixcyprus.cy/" target="_blank" rel="noopener">fixcyprus.cy</a></td>
+          </tr>
         </tbody>
       </table>
 
-      <h2>In progress</h2>
-      <p class="hint">These national sources are identified; markers appear as each country goes live.</p>
+      <h2>Not live yet</h2>
+      <p class="hint">These national sources are identified; markers appear when the feed is reachable without a login.</p>
       <table>
         <thead>
           <tr><th>Country</th><th>Source</th><th>Provider</th><th>Link</th></tr>
         </thead>
         <tbody>
           <tr>
-            <td>🇨🇾 Cyprus</td>
-            <td>Στάθμοι Φόρτισης Ηλεκτρικών Αυτοκινήτων (EV charging stations)</td>
-            <td>National Opendata Portal</td>
-            <td><a href="https://www.data.gov.cy/en/dataset/1081" target="_blank" rel="noopener">data.gov.cy</a></td>
-          </tr>
-          <tr>
             <td>🇦🇹 Austria</td>
-            <td>E-Control Ladestellenverzeichnis — national charging-point register (free API key required)</td>
-            <td>E-Control (regulator) via mobilitydata.gv.at</td>
-            <td><a href="https://www.mobilitydata.gv.at/daten" target="_blank" rel="noopener">mobilitydata.gv.at</a></td>
+            <td>Eco-Movement DATEX II (token-gated) or the keyless ladestellen.at per-state files</td>
+            <td>E-Control / ladestellen.at</td>
+            <td><a href="https://www.ladestellen.at/" target="_blank" rel="noopener">ladestellen.at</a></td>
           </tr>
           <tr>
-            <td>🇩🇪 Germany</td>
-            <td>Bundesnetzagentur Ladesäulenregister — national register; distribution via the mobility NAP marketplace</td>
-            <td>Bundesnetzagentur / NOW GmbH (mobilithek.info)</td>
-            <td><a href="https://mobilithek.info/offers" target="_blank" rel="noopener">mobilithek.info</a></td>
+            <td>🇩🇰 Denmark</td>
+            <td>Public charging infrastructure (DATEX II, AFIR) — data endpoint is behind the Transport Agency SSO</td>
+            <td>Danish Transport Agency (du-portal / Eco-Movement)</td>
+            <td><a href="https://data.transportdata.dk/" target="_blank" rel="noopener">data.transportdata.dk</a></td>
           </tr>
           <tr>
             <td>🇸🇮 Slovenia</td>
-            <td>NAP — National Traffic Management Centre (e-mobility data, endpoint under verification)</td>
-            <td>NAP (nap.si)</td>
+            <td>NAP energy-infrastructure datasets (DATEX II) — data endpoint not yet publicly reachable</td>
+            <td>NAP (nap.si) / Prometej</td>
             <td><a href="https://www.nap.si/en" target="_blank" rel="noopener">nap.si</a></td>
           </tr>
         </tbody>
@@ -119,7 +131,7 @@
         <li><strong>Update cycle:</strong> the app refetches each source once a day and caches the result; the last refresh time is shown in the map footer.</li>
         <li><strong>Availability:</strong> reported by operators (or the CPO's roaming network) and can be delayed. A charger marked “in use” or “unknown” may in fact be free.</li>
         <li><strong>Coverage:</strong> registers only contain points operators have reported; some private or very recent chargers may be missing.</li>
-        <li><strong>More countries:</strong> DE, CY, AT, SI are being wired in — see the repository's <code>DATA_SOURCES.md</code> for the full status per country.</li>
+        <li><strong>More countries:</strong> AT, DK and SI are pending — AT and DK need an auth token and SI's data endpoint is not yet public; see the repository's <code>DATA_SOURCES.md</code> for the full status per country.</li>
       </ul>
     </main>
   </div>

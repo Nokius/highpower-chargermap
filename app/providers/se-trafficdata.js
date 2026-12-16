@@ -1,91 +1,142 @@
 /**
- * Sweden provider – TrafficData.SE (Eco‑Movement) DATEX‑II XML feed.
+ * Sweden provider — TrafficData.SE, dataset "Public charging infrastructure
+ * — (DATEX II, AFIR) from Eco-Movement".
  *
- * The dataset is listed on https://trafficdata.se/dataset/public-charging-infrastructure-datex-ii-afir-from-eco-movement
- * and the actual XML resource URL (public, no auth) is obtained via the CKAN API:
- *   https://api.eco-movement.com/api/nap/datexii/locations?token=[REDACTED:SE_ECO_MOVEMENT_TOKEN]
+ * The actual XML resource URL is public but its token rotates; it is
+ * resolved at every fetch via the CKAN catalogue:
+ *   GET https://trafficdata.se/api/3/action/package_show?id=public-charging-infrastructure-datex-ii-afir-from-eco-movement
+ *   -> resources[0].url  (…/api/nap/datexii/locations?token=…)
+ * No key, no auth — one lookup + one XML GET per refresh.
  *
- * The XML follows the DATEX‑II schema (same as the Lithuanian feed). We reuse
- * the lightweight parsing logic from `lt-vialietuva.js` – extracting the
- * station ID, coordinates, operator (CPO), connector types and max power.
- * Only DC connectors with a power ≥ 300 kW are kept.
+ * XML structure (DATEX II, ~678 sites / ~3.8 MB, verified 2026-12-15):
+ *   d2:payload > egi:energyInfrastructureTable
+ *     └─ egi:energyInfrastructureSite        (name, coordinates, operator —
+ *        the coordinates live on the SITE, not the station)
+ *          └─ egi:energyInfrastructureStation   (id is always "1" — useless)
+ *               └─ egi:refillPoint (fac:externalIdentifier like SE*VAT*E10282)
+ *                    └─ egi:connector
+ *                         <egi:connectorType>iec62196T2COMBO|chademo|iec62196T2…</egi:connectorType>
+ *                         <egi:chargingMode>mode3AC3p|mode4DC…</egi:chargingMode>
+ *                         <egi:maxPowerAtSocket>120000</egi:maxPowerAtSocket>  ← WATTS
+ * Operator (CPO): fac:operator > fac:name > com:values > com:value.
+ *
+ * Country ownership: SE (see merge.js).
  */
 
 import { fetchWithRetry } from "../httputil.js";
 
-// The token is static (public) – embed it directly.
-const XML_URL = "https://api.eco-movement.com/api/nap/datexii/locations?token=[REDACTED:SE_ECO_MOVEMENT_TOKEN]";
+const CKAN_URL =
+  process.env.SE_TRAFFICDATA_CKAN_URL ||
+  "https://trafficdata.se/api/3/action/package_show?id=public-charging-infrastructure-datex-ii-afir-from-eco-movement";
+// Last known good resource, used only if the catalogue lookup fails.
+const FALLBACK_XML_URL =
+  "https://api.eco-movement.com/api/nap/datexii/locations?token=[REDACTED:SE_ECO_MOVEMENT_TOKEN]";
 const FETCH_TIMEOUT_MS = 120_000;
+// Above this (kW) a value is a data error. Real-world maximums are < 1 MW.
 const MAX_PLAUSIBLE_KW = 3000;
 
-const CONNECTOR_TO_PLUG = {
-  "CCS (Combo 2)": "ccs2",
-  CCS: "ccs2",
-  CHAdeMO: "chademo",
-  "Type 2": "type2",
-  "Type 1": "type1",
-  other: null,
+// Machine codes used in this feed -> our plug vocabulary.
+const TYPE_TO_PLUG = {
+  iec62196t2combo: "ccs2",
+  iec62196t2: "type2",
+  iec62196t1: "type1",
+  chademo: "chademo",
+  tesla: "tesla",
 };
+
+/** @returns {Promise<string>} the live XML resource URL. */
+async function resolveXmlUrl() {
+  try {
+    const r = await fetchWithRetry(CKAN_URL, {
+      headers: { accept: "application/json", "user-agent": "charge-map/0.1" },
+      timeoutMs: 60_000,
+      tries: 2,
+    });
+    if (!r.ok) return FALLBACK_XML_URL;
+    const body = await r.json();
+    const url = body?.result?.resources?.[0]?.url;
+    return url || FALLBACK_XML_URL;
+  } catch {
+    return FALLBACK_XML_URL;
+  }
+}
+
+function firstComValue(block, tag) {
+  // e.g. <fac:name><com:values><com:value lang="en">X</com:value>…
+  const m = new RegExp(`<${tag}>[\\s\\S]*?<com:value[^>]*>([^<]+)</com:value>`).exec(block);
+  return m ? m[1].trim() : "";
+}
 
 /** @returns {Promise<{chargers: Array, retained: Object}>} */
 export async function load() {
-  const r = await fetchWithRetry(XML_URL, {
+  const xmlUrl = await resolveXmlUrl();
+  const r = await fetchWithRetry(xmlUrl, {
     headers: { accept: "application/xml,*/*", "user-agent": "charge-map/0.1" },
     timeoutMs: FETCH_TIMEOUT_MS,
+    onRetry: (s, w) => console.log(`se-trafficdata: retry after ${s} in ${w} ms`),
   });
-  if (!r.ok) {
-    console.warn(`SE provider: unable to fetch XML (${r.status})`);
-    return { chargers: [], retained: {} };
-  }
+  if (!r.ok) throw new Error(`GET ${xmlUrl} -> ${r.status}`);
   const xmlText = await r.text();
+  if (!xmlText.includes("energyInfrastructureSite")) throw new Error("SE XML: no sites found");
 
   const chargers = [];
-  for (const station of xmlText.matchAll(/<egi:energyInfrastructureStation [^>]*>([\s\S]*?)<\/egi:energyInfrastructureStation>/g)) {
-    const block = station[0];
-    const idMatch = block.match(/id="([^\"]+)"/);
-    const latMatch = block.match(/<loc:latitude>([^<]+)<\/loc:latitude>/);
-    const lonMatch = block.match(/<loc:longitude>([^<]+)<\/loc:longitude>/);
+  for (const sm of xmlText.matchAll(/<egi:energyInfrastructureSite\b[^>]*>[\s\S]*?<\/egi:energyInfrastructureSite>/g)) {
+    const site = sm[0];
+
+    // Coordinates live on the site element.
+    const latMatch = /<loc:latitude>([^<]+)<\/loc:latitude>/.exec(site);
+    const lonMatch = /<loc:longitude>([^<]+)<\/loc:longitude>/.exec(site);
     if (!latMatch || !lonMatch) continue;
     const lat = Number(latMatch[1]);
     const lon = Number(lonMatch[1]);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
 
-    const provMatch = block.match(/<fac:name>\s*<com:values>\s*<com:value[^>]*>([^<]+)<\/com:value>/);
-    const cpo = (provMatch ? provMatch[1].trim() : "") || "unknown";
+    const siteName = firstComValue(site, "fac:name");
+    const cpo =
+      (site.match(/<fac:operator[\s\S]*?<\/fac:operator>/)?.[1] || "")
+        ? firstComValue(site.match(/<fac:operator[\s\S]*?<\/fac:operator>/)[1])
+        : "";
+    const cpoName = cpo || siteName.split(",")[0].trim() || "unknown";
 
-    let bestPower = 0;
-    let dc = false;
-    const connectors = [];
-    for (const conn of block.matchAll(/<egi:connectorType>([^<]+)<\/egi:connectorType>\s*<egi:maxPowerAtSocket>(\d+)<\/egi:maxPowerAtSocket>/g)) {
-      const plug = CONNECTOR_TO_PLUG[conn[1]] || null;
-      let kw = Number(conn[2]);
-      if (kw > MAX_PLAUSIBLE_KW) kw = 0;
-      connectors.push({ plug, kw });
+    // Flatten all connectors of the site (it may hold several stations).
+    const connectors = new Set();
+    const evses = [];
+    let best = 0;
+    for (const cm of site.matchAll(/<egi:connectorType>([^<]+)<\/egi:connectorType>\s*<egi:chargingMode>[^<]*<\/egi:chargingMode>\s*<egi:maxPowerAtSocket>(\d+)<\/egi:maxPowerAtSocket>/g)) {
+      const [, type, watts] = cm;
+      const plug = TYPE_TO_PLUG[type.toLowerCase()] || (type ? type.toLowerCase() : null);
+      // Watts -> kW; a corrupt (>3 MW) reading is dropped, not trusted.
+      const kw = Math.round(Number(watts) / 1000);
+      if (kw > MAX_PLAUSIBLE_KW) continue;
+      if (plug) connectors.add(plug);
       if (plug && plug !== "type2" && plug !== "type1") {
-        dc = true;
-        if (kw > bestPower) bestPower = kw;
+        if (kw > best) best = kw;
       }
     }
-    if (!dc || bestPower < 300) continue;
+    for (const em of site.matchAll(/<fac:externalIdentifier>([^<]+)<\/fac:externalIdentifier>/g)) {
+      evses.push(em[1].trim());
+    }
+    if (!best) continue; // no DC power found -> not for this map
 
     chargers.push({
-      id: `se:${idMatch ? idMatch[1] : Math.random()}`,
-      name: cpo,
-      cpo,
+      id: `se:trafficdata:${site.match(/id="([^"]+)"/)?.[1] || Math.random().toString(36).slice(2)}`,
+      name: siteName || cpoName,
+      cpo: cpoName,
       address: "",
       postal_code: "",
-      city: "",
+      city: (/<locx:city>([^<]+)<\/locx:city>/.exec(site) || [])[1] || "",
       country: "SE",
       lat,
       lon,
-      max_kw: bestPower,
-      status: "unknown",
-      connectors: [...new Set(connectors.map((c) => c.plug).filter(Boolean))],
-      evse_ids: [],
+      max_kw: best,
+      status: "unknown", // table publication carries no live availability
+      connectors: [...connectors],
+      evse_ids: evses,
       provider: "se-trafficdata",
-      source: "trafficdata.se (Eco‑Movement DATEX‑II XML)",
+      source: "TrafficData.SE (Eco-Movement DATEX-II)",
     });
   }
+  if (!chargers.length) throw new Error("SE XML parsed empty");
 
   return { chargers, retained: {} };
 }

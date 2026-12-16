@@ -1,41 +1,34 @@
-# API keys — request list
+# API keys / tokens — what unlocks the remaining countries
 
-The app is **fully functional without any of these keys** (keyless open data
-for CH, FI, NL, BE, IE). The countries below need a **free** key or account;
-once you have one, add the value to `docker-compose.yml` `environment:` (or
-`.env`) and the provider activates. No code changes.
+The app is **fully functional without any key**: 11 countries run on keyless
+open data (CH, FI, NL, BE, IE, FR, PL, LT, **DE, SE, CY**). No key is read at
+runtime anywhere.
 
-| Country | What to request | Where (copy/paste) | Env var to set | Notes |
+Two countries are **blocked** because their only public feed answers `401` to
+anonymous clients. Neither currently has a wired provider. Once a token is
+available, a provider is added and wired into the ownership map — the
+ownership rules then guarantee no duplicate points.
+
+| Country | What unlocks it | Where to get it | Env var (when wired) | Notes |
 |---|---|---|---|---|
-| 🇦🇹 Austria | ✅ none needed (ladestellen.at XLS/XLSX feeds) | N/A – public download per state | N/A | Provider `at-ladestellen` uses public Excel files; no API key required. |
-| 🇩🇰 Denmark | ✅ none needed (du-portal data) | https://du-portal-ui.dataudveksler.app.vd.dk/data/1170/overview | N/A | Provider `dk-du-portal` uses public data; no API key required. |
-| 🇩🇪 Germany | ✅ none needed (Bundesnetzagentur Ladesäulenkarte) | Public download / API via Bundesnetzagentur website | N/A | Provider `de-bundesnetz` uses public data; no API key required. |
-| 🇸🇪 Sweden | ✅ none needed (TrafficData.SE – Eco‑Movement DATEX‑II XML) | https://trafficdata.se/dataset/public-charging-infrastructure-datex-ii-afir-from-eco-movement | N/A | Provider `se-trafficdata` uses public XML feed; no API key required. |
+| 🇦🇹 Austria | Eco-Movement token **or** none | `nap-at.eco-movement.com` DATEX II needs a token; alternatively the keyless **ladestellen.at** per-state XLS files | `AT_ECOMOVEMENT_TOKEN` | Either path works; the keyless XLS route needs a small XLS parser, the token route reuses the DATEX-II logic |
+| 🇩🇰 Denmark | Transport Agency SSO/OAuth token | du-portal (`distribution.dataudveksler.app.vd.dk`), client `adeba8df-…`; the data endpoint `nap-dk.eco-movement.com/datex2/v1/locations` needs the resulting bearer | `DK_DISTRIBUTION_TOKEN` | The "public overview" the portal advertises is not actually public — metadata is, the data is not |
 
-## How to add a key
+## Deliberately not using keys for (already live, keyless)
 
-```yaml
-# docker-compose.yml
-environment:
-  AT_ECONTROL_API_KEY: "..."
-  DK_DISTRIBUTION_TOKEN: "..."
-  DE_BNA_API_KEY: "..."
-```
+- **CH, FI, NL, BE, IE** — OCPI / AFIR open data (live).
+- **FR, PL, LT** — national registers / publications, no auth (live).
+- **DE** — Bundesnetzagentur Ladesäulenregister, a public CSV link published on
+  the download page (live). No key, no subscription.
+- **SE** — TrafficData.SE CKAN catalogue resolves the live Eco-Movement DATEX II
+  resource; the URL's `token=…` is part of the *public* resource and rotates,
+  so it is re-resolved every refresh. No account. (live)
+- **CY** — Traffic4Cyprus XML, public. (live)
+- **SI (Slovenia)** — keyless source *exists* (nap.si / Prometej IDACS, DATEX
+  II) but its data URL is geo-restricted / behind a login; not wired yet.
 
-## Status
+## Not covered
 
-- [ ] Austria — E-Control key (register at admin.ladestellen.at)
-- [ ] Denmark — NAP distribution token (Transport Agency SSO)
-- [ ] Germany — BNA register feed key (mobilithek.info subscription)
-
-When you send me the values (or confirm you registered), I wire the matching
-provider into `app/providers/` and the ownership map — each key unlocks exactly
-one country, and the ownership rules guarantee no duplicates.
-
-## Deliberately not using keys for
-
-- CH, FI, NL, BE, IE — keyless open data (live).
-- FR, PL, LT, CY, SI — keyless sources exist; we just need to resolve their
-  endpoints (no account required).
-- chargecloud — dropped as a source (redundant once the national registers
+- **SK (Slovakia)** — no keyless feed found (nap.si is Slovenia, not Slovakia).
+- **chargecloud** — dropped as a source (redundant once the national registers
   are in place; see CHANGELOG).

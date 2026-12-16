@@ -1,26 +1,50 @@
 /**
- * Cyprus provider – Traffic4Cyprus EV charger XML feed.
+ * Cyprus provider — Traffic4Cyprus EV charger XML feed.
  *
- * The public XML is available at:
+ * Public endpoint (no auth, no key, one GET):
  *   https://fixcyprus.cy/gnosis/open/api/nap/datasets/electric_vehicle_chargers/
- * It follows the DATEX‑II schema (similar to the Slovak and Swedish feeds).
- * This lightweight parser extracts the essential fields and returns them in the
- * common charger format.
+ *
+ * XML structure (DATEX II, ~171 charging points / ~386 KB, verified
+ * 2026-12-15). The ei:* namespace differs from the Swedish/Swiss feeds:
+ *   d2LogicalModel > ei:energyInfrastructureTable
+ *     └─ ei:chargingPoints
+ *          └─ ei:chargingPoint
+ *               <chargingPointIdentification>name</chargingPointIdentification>
+ *               <ei:chargingPointOperator>Petrolina (Holdings) Public Ltd.</ei:chargingPointOperator>
+ *               <location><pointByCoordinates><pointCoordinates>
+ *                 <latitude>…</latitude><longitude>…</longitude>   (plain tags)
+ *               <ei:maximumPower>300</ei:maximumPower>             ← KILOwatts
+ *               <ei:powerType>dc|ac</ei:powerType>
+ *               <connectorTypes><connectorType>comboType2</connectorType>…</connectorTypes>
+ *
+ * Country ownership: CY (see merge.js).
  */
 
 import { fetchWithRetry } from "../httputil.js";
 
-const XML_URL = "https://fixcyprus.cy/gnosis/open/api/nap/datasets/electric_vehicle_chargers/";
+const XML_URL =
+  process.env.CY_TRAFFIC4CYPRUS_URL ||
+  "https://fixcyprus.cy/gnosis/open/api/nap/datasets/electric_vehicle_chargers/";
 const FETCH_TIMEOUT_MS = 120_000;
+// Above this (kW) a value is a data error. Real-world maximums are < 1 MW.
 const MAX_PLAUSIBLE_KW = 3000;
 
-const CONNECTOR_TO_PLUG = {
-  "CCS (Combo 2)": "ccs2",
-  CCS: "ccs2",
-  CHAdeMO: "chademo",
-  "Type 2": "type2",
-  "Type 1": "type1",
-  other: null,
+// Machine codes used in this feed -> our plug vocabulary.
+const TYPE_TO_PLUG = {
+  combotype2: "ccs2",
+  combo2: "ccs2",
+  type2: "type2",
+  type1: "type1",
+  chademo: "chademo",
+  t1: "type1",
+};
+
+const STATUS_MAP = {
+  operational: "available",
+  outofservice: "unavailable",
+  out_of_service: "unavailable",
+  suspended: "unavailable",
+  unknown: "unknown",
 };
 
 /** @returns {Promise<{chargers: Array, retained: Object}>} */
@@ -28,62 +52,74 @@ export async function load() {
   const r = await fetchWithRetry(XML_URL, {
     headers: { accept: "application/xml,*/*", "user-agent": "charge-map/0.1" },
     timeoutMs: FETCH_TIMEOUT_MS,
+    onRetry: (s, w) => console.log(`cy-traffic4cyprus: retry after ${s} in ${w} ms`),
   });
-  if (!r.ok) {
-    console.warn(`CY provider: unable to fetch XML (${r.status})`);
-    return { chargers: [], retained: {} };
-  }
+  if (!r.ok) throw new Error(`GET ${XML_URL} -> ${r.status}`);
   const xml = await r.text();
+  if (!xml.includes("chargingPoint")) throw new Error("CY XML: no charging points found");
 
   const chargers = [];
-  const stationRegex = /<egi:energyInfrastructureStation[^>]*>([\s\S]*?)<\/egi:energyInfrastructureStation>/g;
-  for (const m of xml.matchAll(stationRegex)) {
-    const block = m[0];
-    const idMatch = block.match(/id="([^\"]+)"/);
-    const latMatch = block.match(/<loc:latitude>([^<]+)<\/loc:latitude>/);
-    const lonMatch = block.match(/<loc:longitude>([^<]+)<\/loc:longitude>/);
+  for (const pm of xml.matchAll(/<ei:chargingPoint>([\s\S]*?)<\/ei:chargingPoint>/g)) {
+    const p = pm[1];
+
+    const latMatch = /<latitude>([^<]+)<\/latitude>/.exec(p);
+    const lonMatch = /<longitude>([^<]+)<\/longitude>/.exec(p);
     if (!latMatch || !lonMatch) continue;
     const lat = Number(latMatch[1]);
     const lon = Number(lonMatch[1]);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
 
-    const provMatch = block.match(/<fac:name>\s*<com:values>\s*<com:value[^>]*>([^<]+)<\/com:value>/);
-    const cpo = (provMatch ? provMatch[1].trim() : "") || "unknown";
+    const name = /<chargingPointIdentification>([^<]+)<\/chargingPointIdentification>/.exec(p)?.[1]?.trim() || "";
+    const cpo = /<ei:chargingPointOperator>([^<]+)<\/ei:chargingPointOperator>/.exec(p)?.[1]?.trim() || name || "unknown";
 
-    let bestPower = 0;
-    let dc = false;
-    const connectors = [];
-    const connRegex = /<egi:connectorType>([^<]+)<\/egi:connectorType>\s*<egi:maxPowerAtSocket>(\d+)<\/egi:maxPowerAtSocket>/g;
-    for (const cm of block.matchAll(connRegex)) {
-      const plug = CONNECTOR_TO_PLUG[cm[1]] || null;
-      let kw = Number(cm[2]);
-      if (kw > MAX_PLAUSIBLE_KW) kw = 0;
-      connectors.push({ plug, kw });
-      if (plug && plug !== "type2" && plug !== "type1") {
-        dc = true;
-        if (kw > bestPower) bestPower = kw;
-      }
+    const powerType = /<ei:powerType>([^<]+)<\/ei:powerType>/i.exec(p)?.[1]?.trim().toLowerCase();
+    const maxKwRaw = /<ei:maximumPower>([^<]+)<\/ei:maximumPower>/i.exec(p)?.[1] || "";
+    let maxKw = Number(maxKwRaw);
+    if (!Number.isFinite(maxKw)) maxKw = 0;
+    if (maxKw > MAX_PLAUSIBLE_KW) maxKw = 0; // corrupt value -> unknown
+
+    const connectors = new Set();
+    for (const cm of p.matchAll(/<connectorType>([^<]+)<\/connectorType>/g)) {
+      const plug = TYPE_TO_PLUG[cm[1].trim().toLowerCase()] || cm[1].trim().toLowerCase();
+      if (plug) connectors.add(plug);
     }
-    if (!dc || bestPower < 300) continue;
+
+    // DC sites only: powerType says dc, or a DC-type connector is present.
+    const hasDcConnector = connectors.has("ccs2") || connectors.has("chademo");
+    if (powerType ? powerType !== "dc" : !hasDcConnector) continue;
+    if (!maxKw) continue; // unknown power -> excluded from the dataset
+
+    const statusRaw = /<chargingPointStatus>\s*<value>([^<]+)<\/value>/i.exec(p)?.[1]?.trim().toLowerCase() || "";
+    const status = STATUS_MAP[statusRaw] || "unknown";
+    const address = /<chargingPointAddress>\s*<value>([^<]+)<\/value>/.exec(p)?.[1]?.trim() || "";
 
     chargers.push({
-      id: `cy:${idMatch ? idMatch[1] : Math.random()}`,
-      name: cpo,
+      id: `cy:traffic4:${Math.abs(hashCode(p.slice(0, 200)))}`,
+      name: name || cpo,
       cpo,
-      address: "",
+      address,
       postal_code: "",
       city: "",
       country: "CY",
       lat,
       lon,
-      max_kw: bestPower,
-      status: "unknown",
-      connectors: [...new Set(connectors.map(c => c.plug).filter(Boolean))],
+      max_kw: maxKw,
+      status,
+      connectors: [...connectors],
       evse_ids: [],
       provider: "cy-traffic4cyprus",
-      source: "traffic4cyprus (DATEX‑II XML)",
+      source: "Traffic4Cyprus (fixcyprus.cy)",
     });
   }
 
   return { chargers, retained: {} };
+}
+
+/** Tiny deterministic string hash (ids are stable across refreshes). */
+function hashCode(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = (h * 31 + s.charCodeAt(i)) | 0;
+  }
+  return h;
 }

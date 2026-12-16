@@ -3,9 +3,7 @@
 Map of **high-power DC EV chargers (dataset ≥300 kW, default view ≥400 kW)**
 in Europe on an
 open-source map (Leaflet + OSM tiles), built entirely from **national
-open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE,
-IE. More countries are wired in as their national access points are verified
-(see `DATA_SOURCES.md`).
+open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY. Two more (AT, DK) are blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
 
 ## Features
 - Map of DC fast-charging points (AC-only sites are excluded) with popup:
@@ -135,8 +133,15 @@ app/providers/        one module per national source, each: load() -> {chargers}
   ndw-ocpi.js        NL  opendata.ndw.nu (Rijkswaterstaat) OCPI snapshot
   be-roadio.js       BE  transportdata.be (Belgian NAP) OCPI snapshot
   ie-tii.js          IE  TII national OCPI service (data.gov.ie)
+  fr-irve.js         FR  Base nationale des IRVE (two streamed CSVs)
+  pl-eipa.js         PL  UDT EIPA register
+  lt-vialietuva.js   LT  data.gov.lt / ev.vialietuva.lt DATEX2 publication
+  de-bundesnetz.js   DE  Bundesnetzagentur Ladesäulenregister CSV
+  se-trafficdata.js  SE  TrafficData.SE CKAN → Eco-Movement DATEX-II XML
+  cy-traffic4cyprus.js CY fixcyprus.cy DATEX-II XML
 public/               Frontend: index.html, js/app.js (Leaflet), css/
-Dockerfile            node:22-alpine, no npm dependencies
+Dockerfile            node:22-alpine; npm-installs the redis client (sync workers)
+api/                  tiny Go API (distroless) that reads the merged set from Redis
 docker-compose.yml
 DATA_SOURCES.md       every source, verified endpoints, and what's still missing
 PLAN.md               Milestones + data-source research

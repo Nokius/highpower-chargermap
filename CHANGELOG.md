@@ -1,5 +1,56 @@
 # Changelog
 
+## [0.2.6] — 2026-12-16
+
+### Added
+- **Germany (DE) live** — Bundesnetzagentur Ladesäulenregister: a public ~56 MB
+  semicolon CSV. The current versioned download link is scraped from the
+  BNetzA download page each run; the parser handles the preamble before the
+  header, German decimal commas, and up to six connector slots per facility
+  with per-connector kW and EVSE ids. 11,170 DC ≥300 kW sites.
+- **Sweden (SE) live** — TrafficData.SE (Eco-Movement DATEX II). The resource
+  URL's token rotates, so it is re-resolved via the TrafficData.SE CKAN
+  `package_show` each refresh.
+- **Cyprus (CY) live** — Traffic4Cyprus `ei:chargingPoint` DATEX II feed.
+- Per-country sync workers (micro-service mode) now run for **all 11 live
+  countries** (compose + Helm); a shared `dedupeChargers` keeps the single-
+  container and micro-service modes producing the same map.
+
+### Fixed
+- **`se-trafficdata` was broken** — it referenced an undefined `XML_URL` and
+  parsed station blocks that carry no coordinates. Rewritten for the real
+  layout: coordinates + operator live on `egi:energyInfrastructureSite`, connector
+  types are machine codes (`iec62196T2COMBO`, `chademo`), and `maxPowerAtSocket`
+  is in **watts**. 13 DC ≥300 kW.
+- **`de-bundesnetz` fetched 0** — the old parser split a semicolon CSV on commas
+  and read the power from the wrong column. Rewritten.
+- **`cy-traffic4cyprus` fetched 0** — parsed the wrong element
+  (`egi:energyInfrastructureStation` / `loc:latitude`) instead of the feed's actual
+  `ei:chargingPoint` / `<latitude>` / `ei:maximumPower` (kW).
+- **Removed the bogus `sk-nap` provider** — nap.si is **Slovenia** (Prometej),
+  not Slovakia, and exposes no public data endpoint. SK is documented as
+  "no keyless feed".
+- **`sync-country.js` crashed on import** — it called a non-existent
+  `merge.registerProvider()` and indexed the provider registry by country. It
+  now resolves the owner via `providerForCountry()`.
+- **The `redis` npm dependency was missing** — `redis-client.js` imports it but
+  it was never declared or installed, so every sync worker died. It is now a
+  real dependency (`package.json` + lockfile) and installed in the Docker image.
+- **Go API could not build** — `go.mod` required the stale `go-redis/redis`
+  path (the module self-declares `redis/go-redis/v9`) and `go.sum` was absent.
+  Both fixed; a CI job now builds and pushes the `-api` image; `go vet` clean.
+- **Helm chart pointed Redis at a non-existent GHCR image** — now uses the
+  official Docker Hub `redis:7-alpine`.
+- **Coordinate backstop keeps the strongest charger per point** — a 300 kW
+  charger no longer hides a 400 kW one at the same address (both modes).
+
+### Docs
+- AT and DK reclassified **live → blocked**: their Eco-Movement feeds answer
+  401 to anonymous clients (DK's "public overview" needs the Transport Agency
+  SSO token; AT has a keyless ladestellen.at alternative). DE/SE/CY confirmed
+  live and keyless. `DATA_SOURCES.md`, `API_KEYS.md`, `README.md` and the in-app
+  sources page updated to match reality.
+
 ## [0.2.3] — 2026-12-15
 
 ### Fixed
