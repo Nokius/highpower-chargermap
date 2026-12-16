@@ -42,8 +42,6 @@ const FETCH_TIMEOUT_MS = 90_000;
 // Above this (kW) a value is a data error. Real-world maximums are < 1 MW.
 const MAX_PLAUSIBLE_KW = 3000;
 
-// DC connector labels as they appear in the KML -> our plug vocabulary.
-const DC_PLUGS = { CCS: "ccs2", CHADEMO: "chademo", CHAdeMO: "chademo" };
 
 function dataValue(block, name) {
   const m = new RegExp(
@@ -73,23 +71,30 @@ export async function load() {
 
   const chargers = [];
   for (const b of blocks) {
-    // Power: "CP1: 22, CP2: 50" (kW per connector).
-    const powerText = dataValue(b, "Maximum Power Output");
-    const powers = [...powerText.matchAll(/(\d+(?:\.\d+)?)/g)].map((m) =>
-      Number(m[1]),
-    ).filter((n) => Number.isFinite(n) && n <= MAX_PLAUSIBLE_KW);
-    const maxPw = powers.length ? Math.max(...powers) : 0;
-
-    // A pillar qualifies only if it lists a DC connector of a known standard
-    // (CCS / CHAdeMO). Type 2-only pillars are AC. (A couple of mislabelled
-    // rows claim a high "DC" wattage over Type 2 plugs — those can't carry it
-    // and are excluded by this check.)
+    // The KML lists plugs and their ratings side by side:
+    //   "Charging Connector Type": CP1: Type 2 │ CP2: CCS
+    //   "Maximum Power Output"   : CP1: 22, CP2: 50
+    // Pair them by CP index so only DC-standard plugs count toward max_kw.
     const connectorText = dataValue(b, "Charging Connector Type");
+    const powerText = dataValue(b, "Maximum Power Output");
+    const dcPlug = new RegExp(
+      "CP\\d+\\s*:?\\s*(?:CCS|CHAdeMO|CHADEMO)",
+    );
     const connectors = new Set();
-    for (const [label, plug] of Object.entries(DC_PLUGS)) {
-      if (new RegExp(`\\b${label}\\b`).test(connectorText)) connectors.add(plug);
+    let dcMax = 0;
+    const powerPairs = [...powerText.matchAll(/CP(\d+)\s*:?\s*([\d.]+)/g)];
+    for (const p of powerPairs) {
+      const kw = Number(p[2]);
+      if (!Number.isFinite(kw) || kw > MAX_PLAUSIBLE_KW) continue;
+      const plugLabel =
+        new RegExp(`CP${p[1]}[^│,]*?(CCS|CHAdeMO|CHADEMO)`).exec(
+          connectorText,
+        )?.[1] || "";
+      if (!plugLabel) continue;
+      connectors.add(plugLabel.toUpperCase() === "CHADEMO" ? "chademo" : "ccs2");
+      if (kw > dcMax) dcMax = kw;
     }
-    if (!connectors.size) continue;
+    if (!connectors.size) continue; // no CCS/CHAdeMO plug -> not for this map
 
     // Coordinates: prefer the <Point> element (lon,lat,alt).
     const coords =
@@ -99,7 +104,7 @@ export async function load() {
 
     const cpo = dataValue(b, "Operator") || "unknown";
     const name = (b.match(/<name>([^<]*)<\/name>/)?.[1] || cpo).trim();
-    // The pillar lists a CCS/CHAdeMO plug, so its rated output is its DC max.
+    // The pillar lists a CCS/CHAdeMO plug; its rated output is the DC max.
     chargers.push({
       id: `mt:rews:${name.slice(0, 40)}:${lat.toFixed(5)}:${lon.toFixed(5)}`,
       name,
@@ -110,7 +115,7 @@ export async function load() {
       country: "MT",
       lat,
       lon,
-      max_kw: maxPw,
+      max_kw: dcMax,
       status: "unknown", // the register carries no live availability
       connectors: [...connectors],
       evse_ids: [],
