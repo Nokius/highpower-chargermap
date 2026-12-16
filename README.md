@@ -3,7 +3,7 @@
 Map of **high-power DC EV chargers (dataset ≥300 kW, default view ≥400 kW)**
 in Europe on an
 open-source map (Leaflet + OSM tiles), built entirely from **national
-open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY. Two more (AT, DK) are blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
+open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT (15 countries; Austria via the public E-Control export on ladestellen.at). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. One more (DK) is blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
 
 ## Features
 - Map of DC fast-charging points (AC-only sites are excluded) with popup:
@@ -14,7 +14,7 @@ open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE
 - Fast: the dataset is fetched at most once a day, cached in memory + on
   disk; page loads never wait on a network fetch (sample/stale cache is
   served instantly, the fresh set swaps in as soon as the daily sync lands)
-- Live availability where the source provides it (CH, FI, NL, BE); IE shows
+- Live availability where the source provides it (CH, FI, NL, BE, AT, PT, GR); IE, LT and the rest show
   registered locations (OCPI static profile)
 - Footer badge: updated / updating… / cached / sample
 
@@ -139,6 +139,10 @@ app/providers/        one module per national source, each: load() -> {chargers}
   de-bundesnetz.js   DE  Bundesnetzagentur Ladesäulenregister CSV
   se-trafficdata.js  SE  TrafficData.SE CKAN → Eco-Movement DATEX-II XML
   cy-traffic4cyprus.js CY fixcyprus.cy DATEX-II XML
+  pt-mobie.js        PT   Mobi.e MOBI.Data (NAP) stations.json, live status
+  gr-ypfahi.js       GR   data.gov.gr CKAN → Μ.Υ.Φ.Α.Η. register, live status
+  mt-rews.js         MT   REWS "Charge My Ride" register (KML; 0 ≥300 kW today)
+  at-ladestellen.js  AT   E-Control register XLSX export (built-in ZIP reader)
 public/               Frontend: index.html, js/app.js (Leaflet), css/
 Dockerfile            node:22-alpine; npm-installs the redis client (sync workers)
 api/                  tiny Go API (distroless) that reads the merged set from Redis
