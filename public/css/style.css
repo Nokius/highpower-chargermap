@@ -372,12 +372,35 @@ header .meta {
 .src-link:hover {
   color: var(--text);
   text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Visual cue for data sources link */
+.sources-link {
+  position: relative;
+}
+.sources-link::after {
+  content: "view source data";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #333;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+.sources-link:hover::after {
+  opacity: 1;
+  transition: opacity 0.2s;
 }
 
 .attribution {
-  font-size: 13px;
-  color: var(--muted);
-}
 
 #map {
   flex: 1;
