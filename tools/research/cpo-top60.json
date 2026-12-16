@@ -195,7 +195,7 @@
    "confidence": "high"
   },
   "charging": {
-   "display": "Bp Pulse",
+   "display": "IBERDROLA | BP PULSE",
    "domain": "iberdrola-bppulse.es",
    "confidence": "high",
    "note": "Iberdrola's Bp Pulse (PT); 'Charging' was a generic label in the PT feed",
