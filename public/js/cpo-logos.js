@@ -194,7 +194,7 @@ window.CPO_LOGOS = {
   "univers": { display: "Univers", file: "", domain: "" },
   "sonnenstrom": { display: "Sonnenstrom", file: "", domain: "" },
   "ella": { display: "Ella", file: "", domain: "" },
-  "esg": { display: "ESG", file: "", domain: "" },
+  "esg": { display: "ESG", file: "logos/esg.png", domain: "esg-solar.de" },
   "lanova": { display: "Lanova", file: "", domain: "" },
   "greenflux": { display: "GreenFlux", file: "logos/greenflux.png", domain: "greenflux.com" },
   "sonnenwende": { display: "Sonnenwende", file: "", domain: "" },
