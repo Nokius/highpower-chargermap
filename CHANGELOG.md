@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.3.1] — 2026-12-16
+
+### Changed (UI)
+- **CPO branding** — the CPO filter, popups and marker titles now show the
+  operator's official brand name (`EnBW`, `IONITY`, `E.ON`, `BP Pulse`,
+  `Circle K`, …) instead of the lowercased data key; every one of the 440 CPOs
+  has a correct display name.
+- **CPO logos** — each CPO in the filter list (and in popups) carries its
+  favicon; 95 CPOs have a logo, the rest fall back to a coloured
+  initial-letter badge.
+- **Operator icon on the map** — each marker now renders the CPO's favicon on
+  a small disc (letter badge when no logo), so the operator is recognisable at
+  a glance; a broken image swaps to the badge automatically.
+- **CPO list ordering** — the 20 most recognised CPOs in the EV-driver
+  community (IONITY, Tesla, Fastned, EnBW, Shell, BP, …) are listed first, the
+  remainder alphabetically.
+- **Deselect-all** — a master “All” checkbox at the top of the CPO list
+  toggles every CPO at once.
+- **Slider ticks** — the power slider still shows only its min/max labels (300
+  / 1200) but now carries value-less ticks, one per 50 kW step, so the
+  granularity is visible.
+- **Data-sources page consistency** — the “Data status & freshness” table now
+  identifies each row by **flag + country name** (same convention as the
+  “Live countries” table) and keeps the source name in its own column.
+- A reproducible `tools/gen-cpo-manifest.mjs` build regenerates the CPO logo
+  manifest + top-20 list from the merged dataset (idempotent; favicons are
+  fetched once and committed, so no runtime network calls).
+
 ## [0.3.0] — 2026-12-16
 
 ### Added
