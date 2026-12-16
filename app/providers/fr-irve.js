@@ -29,11 +29,27 @@ const FETCH_TIMEOUT_MS = 300_000;
 // Above this a value is a data error (one operator reports 16 000 "kW").
 const MAX_PLAUSIBLE_KW = 3000;
 
-/** Open a CSV source as an async-iterable of raw byte chunks. */
+/** Open a CSV source as an async-iterable of raw byte chunks.
+ *  `guard` attaches an error listener immediately: a socket death mid-download
+ *  would otherwise surface as an UNHANDLED 'error' on the readable and crash the
+ *  process (the web body is consumed by a later `for await`, possibly long
+ *  after the other parallel stream has finished — or never, if this one fails).
+ *  With the listener, the error is stored; the stored one is rethrown at the
+ *  point of use, so the provider's usual error path (in-pass retry / stale
+ *  fallback) handles it. */
+function guard(stream, webBody) {
+  const wrapped = { error: null, stream };
+  stream.on("error", (e) => {
+    if (!wrapped.error) wrapped.error = e;
+    webBody.cancel(e).catch(() => {});
+  });
+  return wrapped;
+}
+
 async function openCsv(url) {
   if (url.startsWith("file://")) {
     const { createReadStream } = await import("node:fs");
-    return createReadStream(new URL(url));
+    return { error: null, stream: createReadStream(new URL(url)) };
   }
   const res = await fetchWithRetry(url, {
     headers: { accept: "text/csv,*/*", "user-agent": "charge-map/0.1" },
@@ -41,7 +57,7 @@ async function openCsv(url) {
     onRetry: (s, w) => console.log(`fr-irve: retry after ${s} in ${w} ms (${url.slice(0, 60)}…)`),
   });
   if (!res.ok) throw new Error(`GET ${url} -> ${res.status}`);
-  return Readable.fromWeb(res.body);
+  return guard(Readable.fromWeb(res.body), res.body);
 }
 
 /**
@@ -164,10 +180,12 @@ const flag = (v) => v === "true" || v === "True" || v === "1";
  * @returns {Promise<{chargers: Array, retained: Object}>}
  */
 export async function load() {
-  const [staticStream, dynamicStream] = await Promise.all([
+  const [staticSrc, dynamicSrc] = await Promise.all([
     openCsv(STATIC_URL),
     openCsv(DYNAMIC_URL),
   ]);
+  const staticStream = staticSrc.stream;
+  const dynamicStream = dynamicSrc.stream;
 
   // Pass 1: live state per PDC (id -> best status). The dynamic file is
   // small (≈10 MB) and is fully folded into the map.
@@ -192,6 +210,8 @@ export async function load() {
     const prev = pdcStatus.get(id);
     if (!prev || (prev === "unknown" && st !== "unknown")) pdcStatus.set(id, st);
   });
+  if (dynamicSrc.error) throw dynamicSrc.error;
+  if (staticSrc.error) throw staticSrc.error; // died while pass 1 was running
 
   // Pass 2: the big static file, folded directly into station aggregates
   // (rows are transient; only ~54k station entries are kept).
@@ -251,6 +271,7 @@ export async function load() {
       s.statuses.push(pdcStatus.get(pid) || "unknown");
     }
   });
+  if (staticSrc.error) throw staticSrc.error;
   if (!rows) throw new Error("IRVE static CSV empty");
 
   const chargers = [];
