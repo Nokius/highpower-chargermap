@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.4.0] — 2026-12-16
+
+### Added (UI)
+- **"Show only this CPO" from the detail card** — the "N chargers in this
+dataset" stat is now a real action: clicking it isolates the operator (all
+other CPOs off, filter list and master boxes synced) and zooms the map to
+that operator's chargers. Ticking "All" restores the full map.
+- **ESB (Ireland) logo** — the operator's official icon, sourced via the
+Google favicon service.
+
+### Changed (UI)
+- **CPO search field moved out of the list** — it now sits in its own slot
+below the scrollable CPO list, so it is visible and usable at any time
+instead of scrolling away with the rows.
+- **IBERDROLA | BP PULSE (PT)** — the 48 Portuguese "Charging Together"
+chargers (Iberdrola's bp pulse, verified via chargingtogether.pt →
+iberdrola-bppulse.pt) keep their own row — distinct from "BP Pulse"
+(DE/FR) — but now display the official Iberia brand name and the real
+Iberdrola bolt icon (replacing a corner-cropped one).
+
 ## [0.3.2] — 2026-12-16
 
 ### Added (UI)
