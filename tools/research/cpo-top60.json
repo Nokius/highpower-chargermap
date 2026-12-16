@@ -28,10 +28,11 @@
    "confidence": "high"
   },
   "ewe": {
-   "display": "EWE",
+   "display": "EWE Go",
    "domain": "ewe.de",
    "confidence": "high",
-   "note": "EWE Ladeladen, northern Germany"
+   "note": "EWE Go (e-mobility brand), northern Germany",
+   "file": "logos/ewe.png"
   },
   "electra": {
    "display": "Electra",
@@ -57,7 +58,9 @@
   "citywatt": {
    "display": "CityWatt",
    "domain": "citywatt.de",
-   "confidence": "high"
+   "confidence": "high",
+   "file": "logos/citywatt.png",
+   "note": "official favicon-32 from citywatt.de"
   },
   "smatrics": {
    "display": "SMATRICS",
@@ -107,11 +110,12 @@
    "display": "E.ON",
    "domain": "eon.com",
    "confidence": "high",
-   "note": "bot-walled; letter badge"
+   "note": "official eon.com favicon (served via Google favicon service; eon.com is bot-walled)",
+   "file": "logos/eon.png"
   },
   "abc": {
    "display": "ABC",
-   "domain": "abc.fi",
+   "domain": "abcasemat.fi",
    "confidence": "high"
   },
   "jet": {
@@ -248,8 +252,8 @@
    "confidence": "high"
   },
   "vincharge": {
-   "display": "VInCharge",
-   "domain": "vincharge.de",
+   "display": "Vincharge",
+   "domain": "vincharge.in",
    "confidence": "high"
   },
   "zunder": {
@@ -294,9 +298,11 @@
    "confidence": "high"
   },
   "gp": {
-   "display": "GP",
-   "domain": "",
-   "confidence": "low"
+   "display": "GP JOULE",
+   "domain": "gp-joule.com",
+   "confidence": "high",
+   "file": "logos/gp.png",
+   "note": "official favicon-32 from gp-joule.com (typo3 path)"
   },
   "milence": {
    "display": "Milence",

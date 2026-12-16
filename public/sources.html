@@ -24,14 +24,6 @@
         can lag reality. Each marker also shows its own source.
       </p>
 
-      <section id="freshness" class="freshness">
-        <h2>Data status &amp; freshness</h2>
-        <p class="hint">Live from <code>/api/status</code>: when we last fetched each source, when the
-        publisher last published it, the refresh cadence, and any fetch errors (shown in red).
-        “–” means the source does not stamp its data with a publication date.</p>
-        <div id="freshness-table"></div>
-      </section>
-
       <h2>Live countries</h2>
       <table>
         <thead>
@@ -131,24 +123,87 @@
         </tbody>
       </table>
 
+      <section id="freshness" class="freshness">
+        <h2>Data status &amp; freshness</h2>
+        <div id="freshness-table"></div>
+        <p class="hint">Live from <code>/api/status</code>: when we last fetched each source, when the
+        publisher last published it, the refresh cadence, and any fetch errors (shown in red).
+        “–” means the source does not stamp its data with a publication date.</p>
+      </section>
+
       <h2>Not live yet</h2>
-      <p class="hint">These national sources are identified; markers appear when the feed is reachable without a login.</p>
+      <p class="hint">The rest of Europe. Each country is on hold for a specific reason —
+      the table lists the most promising national source found and what would unblock it.
+      Until then these countries simply don't contribute markers (no OSM data on the map).</p>
       <table>
         <thead>
-          <tr><th>Country</th><th>Source</th><th>Provider</th><th>Link</th></tr>
+          <tr><th>Country</th><th>Most promising source</th><th>Why not live yet</th></tr>
         </thead>
         <tbody>
           <tr>
             <td>🇩🇰 Denmark</td>
-            <td>Public charging infrastructure (DATEX II, AFIR) — data endpoint is behind the Transport Agency SSO</td>
-            <td>Danish Transport Agency (du-portal / Eco-Movement)</td>
-            <td><a href="https://data.transportdata.dk/" target="_blank" rel="noopener">data.transportdata.dk</a></td>
+            <td>du-portal / Eco-Movement — DATEX II AFIR access point</td>
+            <td>Data endpoint is behind the Transport Agency SSO/OAuth (401); a token would unblock it</td>
           </tr>
           <tr>
             <td>🇸🇮 Slovenia</td>
-            <td>NAP energy-infrastructure datasets (DATEX II) — data endpoint not yet publicly reachable</td>
-            <td>NAP (nap.si) / Prometej</td>
-            <td><a href="https://www.nap.si/en" target="_blank" rel="noopener">nap.si</a></td>
+            <td>nap.si — NAP energy-infrastructure datasets (DATEX II)</td>
+            <td>No public download endpoint; the feed is geo-restricted</td>
+          </tr>
+          <tr>
+            <td>🇭🇺 Hungary</td>
+            <td>napportal.kozut.hu — national NAP (map API)</td>
+            <td>Endpoint responds but returns an empty list (likely geo-fenced); revisit later</td>
+          </tr>
+          <tr>
+            <td>🇸🇰 Slovakia</td>
+            <td>Slovak NAP (to be found)</td>
+            <td>No keyless national feed found</td>
+          </tr>
+          <tr>
+            <td>🇪🇸 Spain</td>
+            <td>RIPREE national register (MITECO) via geoportalgasolineras.es</td>
+            <td>Bulk list is keyless but lacks power/connector; the full register needs ~9,800 detail calls per refresh — deferred until a bulk export exists</td>
+          </tr>
+          <tr>
+            <td>🇮🇹 Italy</td>
+            <td>piattaformaunicanazionale.it — GSE PUN charging platform</td>
+            <td>Data API not exposed to anonymous clients</td>
+          </tr>
+          <tr>
+            <td>🇭🇷 Croatia</td>
+            <td>— (no national register found)</td>
+            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+          </tr>
+          <tr>
+            <td>🇷🇴 Romania</td>
+            <td>— (no national register found)</td>
+            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+          </tr>
+          <tr>
+            <td>🇧🇬 Bulgaria</td>
+            <td>— (no national register found)</td>
+            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+          </tr>
+          <tr>
+            <td>🇨🇿 Czechia</td>
+            <td>— (no national register found)</td>
+            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+          </tr>
+          <tr>
+            <td>🇱🇺 Luxembourg</td>
+            <td>— (no national register found)</td>
+            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+          </tr>
+          <tr>
+            <td>🇪🇪 Estonia</td>
+            <td>— (no national register found)</td>
+            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
+          </tr>
+          <tr>
+            <td>🇱🇻 Latvia</td>
+            <td>— (no national register found)</td>
+            <td>No keyless national feed; OSM tags are too sparse on power to be reliable</td>
           </tr>
         </tbody>
       </table>
@@ -159,7 +214,7 @@
         <li><strong>Update cycle:</strong> a two-tier schedule — live availability feeds (CH, FI, BE, IE, PT) are refreshed every 6 h, while the large static registers (DE, FR, NL, AT, …) are refreshed once a day. Only the sources whose cadence has elapsed are re-fetched; the rest are served from cache. Per-source times and errors are shown above.</li>
         <li><strong>Availability:</strong> reported by operators (or the CPO's roaming network) and can be delayed. A charger marked “in use” or “unknown” may in fact be free.</li>
         <li><strong>Coverage:</strong> registers only contain points operators have reported; some private or very recent chargers may be missing.</li>
-        <li><strong>More countries:</strong> DK and SI are pending — DK needs an auth token and SI's data endpoint is not yet public; see the repository's <code>DATA_SOURCES.md</code> for the full status per country.</li>
+        <li><strong>More countries:</strong> the remaining EU countries are listed under “Not live yet” — DK needs an auth token, ES awaits a bulk export with power data, and SI/SK/IT/HU/HR/RO/BG/CZ/LU/EE/LV have no usable keyless national register today. See the repository's <code>DATA_SOURCES.md</code> for the full status per country.</li>
       </ul>
     </main>
   </div>
@@ -236,19 +291,19 @@
         else if (!s.fetchedAt) { state = "not fetched yet"; cls = "warn"; }
         else if (stale) { state = "stale"; cls = "warn"; }
         else { state = "fresh"; cls = "ok"; }
+        // Source name + publisher + link already appear in the “Live countries”
+        // table below — this table only carries the freshness state.
         cells.push(`<tr class="${cls}">
           <td>${countryCell(s.country)}</td>
           <td>${esc(s.source) || "–"}</td>
-          <td>${esc(s.publisher) || "–"}</td>
           <td>${fmtAbs(s.publishedAt)}</td>
-          <td><a href="${esc(s.url) || "#"}" target="_blank" rel="noopener">${esc(s.source || s.provider) || "source"}</a></td>
           <td>${s.tier === "live" ? "6 h" : "24 h"} <span class="muted">(${esc(tier.label)})</span></td>
           <td>${fmtAbs(s.fetchedAt)} <span class="muted">${rel(s.fetchedAt)}</span></td>
           <td>${state}</td>
         </tr>`);
       }
       el.innerHTML = `<table class="freshness-tbl">
-        <thead><tr><th>Country</th><th>Source</th><th>Publisher</th><th>Published</th><th>Link</th><th>Cadence</th><th>Last fetched</th><th>Status</th></tr></thead>
+        <thead><tr><th>Country</th><th>Source</th><th>Published</th><th>Cadence</th><th>Last fetched</th><th>Status</th></tr></thead>
         <tbody>${cells.join("")}</tbody>
       </table>`;
       // Re-poll lightly so relative times / stale flags stay current while open.

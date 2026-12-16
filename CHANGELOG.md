@@ -14,6 +14,14 @@
   product thresholds that exist in the data (300/350/400/450/500/600/700/800/
   1000/1200 kW) instead of a uniform 50 kW step that left ~95% of the track
   above 450 kW empty; one tick per band.
+- **CPO search field** — a search box below the “Top 20” block filters the
+  operator list by name (data key or official display name) in both sections;
+  section headers hide when all of their rows are hidden. Purely visual — it
+  never touches the filter state.
+- **More official favicons** — **E.ON** (official eon.com mark; the site is
+  bot-walled, so it was served via the Google favicon service), **CityWatt**
+  (favicon-32 from citywatt.de) and **GP JOULE** (favicon-32 from gp-joule.com)
+  now carry their operators' own logos.
 
 ### Changed (UI)
 - **Top-20 group checkbox** — alongside the “All” box, a “Top 20” box toggles
@@ -26,6 +34,9 @@
   (24) as the 20th entry.
 - **Correct official favicons** — Atlante (black logo from atlante.energy),
   Milence, Zunder, Pevna, MER, **InCharge** (GR) and **Plénitude** now use their operators' own favicon URLs; **Greenway** points at greenwaynetwork.com.
+- **Operator names/links** — EWE's e-mobility brand shows as **EWE Go**, the
+  data key **GP** shows as **GP JOULE** (gp-joule.com), and **Vincharge** links
+  to vincharge.in (the .de domain no longer resolves).
 - **Logo hygiene** — every logo in the repo is a true **32×32 PNG** (uniform
   standard, ~0.6–3 KB). Files that were actually ICO bytes / a JPEG / an SVG /
   empty behind a `.png` name — invisible to browsers — are gone; the generator's
@@ -34,7 +45,17 @@
 - **Date badge** — the freshness badge and the data-sources timestamps always
   show the year and are rendered in UTC ("16 Dec 2026", not "16/12"), so the
   display is identical and unambiguous for every viewer regardless of locale.
-- Logo count is now **96** of 438 CPOs (the rest keep the letter badge).
+- Logo count is now **99** of 438 CPOs (the rest keep the letter badge).
+- **Detail-view fixes** — the operator's countries are now shown as flag emoji
+  and appear exactly once (the redundant bottom row is gone), and the “top-20
+  brand” stat is only shown for top-20 operators instead of displaying “no”.
+- **Data-sources page** — the “Data status & freshness” table moved below the
+  “Live countries” table (above “Not live yet”) and dropped its Publisher/Link
+  columns, which duplicated the country table; its legend now sits below the
+  table. “Not live yet” now lists all remaining EU countries (DK, SI, SK, ES,
+  IT, HR, RO, BG, CZ, LU, EE, LV, HU) with the reason each is on hold. The
+  “Data sources” link moved from the header to the panel footer, above the
+  freshness badge.
 
 ### Fixed
 - **CPO de-duplication** — the normaliser now strips trailing commas/semicolons
@@ -48,6 +69,11 @@
 - **Stale-cache detection** — a source that failed (no timestamp) now keeps the
   cache stale so the next request retries it; a transient failure no longer hides
   a country for a full TTL.
+- **Detail-view logo** — re-uses the shared logo/badge renderer, which removes
+  a broken inline `onerror` attribute that leaked a stray ` />` into the panel.
+- **EWE logo survives the rename** — the EWE Go display rename would have
+  orphaned the auto-named favicon (the orphan-prune then removed it); the file
+  is pinned under the research data so display-name changes never drop a logo.
 
 ## [0.3.1] — 2026-12-16
 
