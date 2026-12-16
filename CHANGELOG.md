@@ -9,7 +9,7 @@
 - **Top-20 roster** — **Pfalzwerke** (386 stations, DE/AT) replaces **Lidl**
   (24) as the 20th entry.
 - **Correct official favicons** — Atlante (black logo from atlante.energy),
-  Milence, Zunder, Pevna and MER now use their operators' own favicon URLs.
+  Milence, Zunder, Pevna, MER, **InCharge** (GR) and **Plénitude** now use their operators' own favicon URLs.
 - **Logo hygiene** — every logo in the repo is now a true **32×32 PNG**
   (uniform standard, ~0.6–3 KB each). 27 files that were actually ICO bytes
   and 1 JPEG behind a `.png` name — invisible to browsers — were re-decoded;

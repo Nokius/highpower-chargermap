@@ -175,8 +175,9 @@
   },
   "incharge": {
    "display": "InCharge",
-   "domain": "",
-   "confidence": "low"
+   "domain": "incharge.gr",
+   "confidence": "low",
+   "file": "logos/incharge.png"
   },
   "robert": {
    "display": "Robert",
