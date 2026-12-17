@@ -152,28 +152,6 @@ header .meta {
   gap: 4px;
   margin: 0;
 }
-.cpo-clear-btn {
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  color: #868e96;
-  background: transparent;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-  padding: 3px 10px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  align-self: center;
-}
-.cpo-clear-btn:hover {
-  color: #495057;
-  border-color: #adb5bd;
-  background: #f8f9fa;
-}
-.cpo-clear-btn:active {
-  background: #e9ecef;
-}
-/* CPO search field — a standalone slot BELOW the scrollable CPO list (outside
    of it), so it is always visible and usable while the list scrolls. */
 .cpo-search {
   padding: 6px 2px 0;
