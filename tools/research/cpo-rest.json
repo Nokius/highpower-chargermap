@@ -414,7 +414,8 @@
   "applegreen": {
    "display": "Applegreen",
    "domain": "applegreen.ie",
-   "confidence": "high"
+   "confidence": "high",
+   "file": "logos/applegreen.png"
   },
   "og": {
    "display": "OG",
@@ -1932,6 +1933,186 @@
    "display": "ÖAMTC",
    "domain": "oeamtc.at",
    "confidence": "high"
+  },
+  "zes": {
+   "display": "ZES",
+   "domain": "zes.com.tr",
+   "file": "logos/zes.png",
+   "confidence": "high"
+  },
+  "astor": {
+   "display": "Astor",
+   "domain": "astor.com.tr",
+   "file": "logos/astor.png",
+   "confidence": "high"
+  },
+  "doğuş": {
+   "display": "Doğuş",
+   "domain": "dogus.com.tr",
+   "file": "logos/dogus.png",
+   "confidence": "high"
+  },
+  "en": {
+   "display": "Mercedes-Benz (En Yakıt)",
+   "domain": "enyakit.com.tr",
+   "file": "logos/en.png",
+   "confidence": "high"
+  },
+  "trugo": {
+   "display": "Trugo",
+   "domain": "trugo.com.tr",
+   "file": "logos/trugo.png",
+   "confidence": "high"
+  },
+  "gi̇oev": {
+   "display": "GIOEV",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "eşarj": {
+   "display": "Eşarj",
+   "domain": "esarj.com.tr",
+   "file": "",
+   "confidence": "low"
+  },
+  "borenco": {
+   "display": "BoreNco",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "otojet": {
+   "display": "OTOJET",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "aksa": {
+   "display": "AKSA",
+   "domain": "aksa.com.tr",
+   "file": "logos/aksa.png",
+   "confidence": "high"
+  },
+  "wat": {
+   "display": "WAT",
+   "domain": "wat.com.tr",
+   "file": "logos/wat.png",
+   "confidence": "low"
+  },
+  "lumhouse": {
+   "display": "Lumhouse",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "di̇cle": {
+   "display": "Dicle Kök Enerji",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "bladeco": {
+   "display": "Bladeco",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "kalyon": {
+   "display": "Kalyon Enerji",
+   "domain": "kalyon.com.tr",
+   "file": "",
+   "confidence": "low"
+  },
+  "neva": {
+   "display": "Neva",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "i̇spi̇rli̇": {
+   "display": "İspirli",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "tunçmati̇k": {
+   "display": "Tunçmatik",
+   "domain": "tuncmatik.com.tr",
+   "file": "",
+   "confidence": "low"
+  },
+  "hunat": {
+   "display": "Hunat",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "white": {
+   "display": "White Rose Motor",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "minus": {
+   "display": "Minus",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "elari̇s": {
+   "display": "ELARİS",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "eka": {
+   "display": "EKA",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "geri̇li̇m": {
+   "display": "Gerilim",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "ultrametri̇k": {
+   "display": "Ultrametri̇k",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "voltrun": {
+   "display": "Voltrun",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "tedy": {
+   "display": "TEDY",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "ayhan": {
+   "display": "Ayhan",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "pgd": {
+   "display": "PGD",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
+  },
+  "global": {
+   "display": "Global",
+   "domain": "",
+   "file": "",
+   "confidence": "low"
   }
  }
 }

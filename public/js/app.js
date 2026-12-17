@@ -263,6 +263,7 @@ function buildCpoFilter() {
   // slot below the list) so it is always visible and usable, not scrolled
   // away with the rows. It filters the rows of both sections by name.
   const searchWrap = el("cpo-search");
+  searchWrap.innerHTML = ""; // idempotent: this function re-runs on a background refresh
   const searchInput = document.createElement("input");
   searchInput.type = "text";
   searchInput.className = "cpo-search-input";
