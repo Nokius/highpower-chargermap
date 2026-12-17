@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Datenquellen für HighPowerMap - Übersicht der offiziellen nationalen Ladepunkt-Register und EU AFIR-Zugangspunkte für 16 europäische Länder."/
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://highpowermap.github.io/sources">
+  <link rel="canonical" href="https://highpowermap.nokius.net/sources">
   <title>Data sources — ChargeMap</title>
   <link rel="icon" type="image/svg+xml" href="/favicons/hex.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicons/hex.png" />
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=a616c0d3" />
   <link rel="stylesheet" href="css/sources.css" />
   <style>
     html.sources-page, body.sources-page {
@@ -50,12 +50,13 @@
   </script>
   <div id="app" class="sources-page">
     <header>
-      <h1>Data sources</h1>
       <a class="src-link" href="/">← Back to map</a>
+      <img src="favicons/hex.svg" alt="" class="header-icon" width="28" height="28" />
+      <h1>Data sources</h1>
     </header>
     <main class="sources">
       <p class="lead">
-        This map shows high-power EV chargers across Europe, sourced from official
+        This map shows Ultra-fast EV chargers across Europe, sourced from official
         national registers and EU AFIR access points. Data is refreshed daily,
         with live availability feeds updated every 6 hours. Availability data
         comes directly from operators and may not reflect real-time status.
@@ -78,7 +79,7 @@
             <td>🇫🇮 Finland</td>
             <td>Digitraffic</td>
             <td>OCPI</td>
-            <td><a href="https://www.digitraffic.fi/en/road-traffic/afir/" target="_blank" rel="noopener">digitraffic.fi</a></td>
+            <td><a href="https://www.digitraffic.fi/" target="_blank" rel="noopener">digitraffic.fi</a></td>
           </tr>
           <tr>
             <td>🇳🇱 Netherlands</td>
@@ -102,7 +103,7 @@
             <td>🇫🇷 France</td>
             <td>Ministère de la Transition écologique</td>
             <td>REST/OCPI</td>
-            <td><a href="https://transport.data.gouv.fr/" target="_blank" rel="noopener">transport.data.gouv.fr</a></td>
+            <td><a href="https://data.gouv.fr/" target="_blank" rel="noopener">data.gouv.fr</a></td>
           </tr>
           <tr>
             <td>🇵🇱 Poland</td>
@@ -114,13 +115,13 @@
             <td>🇱🇹 Lithuania</td>
             <td>Vialietuva</td>
             <td>DATEX2</td>
-            <td><a href="https://data.gov.lt/datasets/1854/" target="_blank" rel="noopener">data.gov.lt</a></td>
+            <td><a href="https://data.gov.lt/" target="_blank" rel="noopener">data.gov.lt</a></td>
           </tr>
           <tr>
             <td>🇩🇪 Germany</td>
             <td>Bundesnetzagentur Ladesäulenregister — national register (public CSV, per-connector power)</td>
             <td>Bundesnetzagentur (federal network agency)</td>
-            <td><a href="https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenkarte/start.html" target="_blank" rel="noopener">bundesnetzagentur.de</a></td>
+            <td><a href="https://www.bundesnetzagentur.de/" target="_blank" rel="noopener">bundesnetzagentur.de</a></td>
           </tr>
           <tr>
             <td>🇸🇪 Sweden</td>
@@ -138,31 +139,31 @@
             <td>🇵🇹 Portugal</td>
             <td>MOBI.Data (national access point) — all public charging stations, live socket status</td>
             <td>Mobi.e (national charging operator)</td>
-            <td><a href="https://data.mobie.pt/" target="_blank" rel="noopener">data.mobie.pt</a></td>
+            <td><a href="https://mobie.pt/" target="_blank" rel="noopener">data.mobie.pt</a></td>
           </tr>
           <tr>
             <td>🇬🇷 Greece</td>
             <td>Μ.Υ.Φ.Α.Η. — the national e-mobility infrastructure register (public charging points)</td>
             <td>Ministry of Infrastructure &amp; Transport (data.gov.gr)</td>
-            <td><a href="https://data.gov.gr/dataset/dimosios-prosvasima-simeia-fortisis" target="_blank" rel="noopener">data.gov.gr</a></td>
+            <td><a href="https://data.gov.gr/" target="_blank" rel="noopener">data.gov.gr</a></td>
           </tr>
           <tr>
             <td>🇲🇹 Malta</td>
             <td>REWS “Charge My Ride” — the national charging pillar register (243 pillars; none ≥300 kW yet)</td>
             <td>REWS / Climate Action Authority</td>
-            <td><a href="https://www.rews.org.mt/services/ev-charging-pillars-map/" target="_blank" rel="noopener">rews.org.mt</a></td>
+            <td><a href="https://www.rews.org.mt/" target="_blank" rel="noopener">rews.org.mt</a></td>
           </tr>
           <tr>
             <td>🇦🇹 Austria</td>
             <td>E-Control Ladesäulenregister — the full national register export (42,000+ charge points, live status)</td>
             <td>E-Control (federal energy regulator) / ladestellen.at</td>
-            <td><a href="https://www.ladestellen.at/#/electric" target="_blank" rel="noopener">ladestellen.at</a></td>
+            <td><a href="https://www.ladestellen.at/" target="_blank" rel="noopener">ladestellen.at</a></td>
           </tr>
           <tr>
             <td>🇹🇷 Türkiye</td>
             <td>EPDK national register — 17,000+ charging stations with per-socket power and connector type (single keyless API call)</td>
             <td>EPDK (Energy Market Regulatory Authority)</td>
-            <td><a href="https://apigateway.epdk.gov.tr/sarjIstasyonlari/" target="_blank" rel="noopener">apigateway.epdk.gov.tr</a></td>
+            <td><a href="https://www.epdk.gov.tr/" target="_blank" rel="noopener">epdk.gov.tr</a></td>
           </tr>
         </tbody>
       </table>
@@ -184,7 +185,7 @@
           <tr>
             <td>🇩🇰 Denmark</td>
             <td>du-portal / Eco-Movement (DATEX II)</td>
-            <td>Data endpoint behind Transport Agency SSO/OAuth (401)</td>
+            <td>Data endpoint behind SSO (access requested)</td>
           </tr>
           <tr>
             <td>🇸🇮 Slovenia</td>
@@ -214,40 +215,49 @@
           <tr>
             <td>🇭🇷 Croatia</td>
             <td>— (no national register)</td>
-            <td>No keyless feed; OSM tags too sparse</td>
+            <td>No data shared in official national registers</td>
           </tr>
           <tr>
             <td>🇷🇴 Romania</td>
             <td>— (no national register)</td>
-            <td>No keyless feed; OSM tags too sparse</td>
+            <td>No data shared in official national registers</td>
           </tr>
           <tr>
             <td>🇧🇬 Bulgaria</td>
             <td>— (no national register)</td>
-            <td>No keyless feed; OSM tags too sparse</td>
+            <td>No data shared in official national registers</td>
           </tr>
           <tr>
             <td>🇨🇿 Czechia</td>
             <td>— (no national register)</td>
-            <td>No keyless feed; OSM tags too sparse</td>
+            <td>No data shared in official national registers</td>
           </tr>
           <tr>
             <td>🇱🇺 Luxembourg</td>
             <td>— (no national register)</td>
-            <td>No keyless feed; OSM tags too sparse</td>
+            <td>No data shared in official national registers</td>
           </tr>
           <tr>
             <td>🇪🇪 Estonia</td>
             <td>— (no national register)</td>
-            <td>No keyless feed; OSM tags too sparse</td>
+            <td>No data shared in official national registers</td>
           </tr>
           <tr>
             <td>🇱🇻 Latvia</td>
             <td>— (no national register)</td>
-            <td>No keyless feed; OSM tags too sparse</td>
+            <td>No data shared in official national registers</td>
           </tr>
         </tbody>
       </table>
+
+      <h2>Report issues</h2>
+      <p class="lead">Found incorrect data, a broken source, or missing chargers?</p>
+      <ul>
+        <li><strong>Data issues:</strong> Wrong location, power, or availability? <a href="https://github.com/Nokius/highpower-chargemap/issues/new?template=data-issue.md" target="_blank" rel="noopener">Open a data issue on GitHub</a></li>
+        <li><strong>Technical issues:</strong> Map not loading, broken links, or bugs? <a href="https://github.com/Nokius/highpower-chargemap/issues/new?template=bug-report.md" target="_blank" rel="noopener">Open a bug report on GitHub</a></li>
+        <li><strong>Feature requests:</strong> Missing country or functionality? <a href="https://github.com/Nokius/highpower-chargemap/issues/new?template=feature-request.md" target="_blank" rel="noopener">Request a feature on GitHub</a></li>
+      </ul>
+      <p class="note">All issues are tracked publicly. Please search existing issues before creating a new one.</p>
 
       <h2>How to contribute</h2>
       <p class="lead">Want to add a country or fix a source? See the repository's
@@ -269,6 +279,9 @@
             <span class="version-text" id="version-text">0.5.0-dev</span>
              
           </div>
+        </div>        <div class="footer-secondary">
+          <a class="src-link" href="/impressum.html">Impressum</a>
+          <a class="src-link" href="/datenschutz.html">Datenschutz</a>
         </div>
       </footer>
   <script type="module">
@@ -344,7 +357,7 @@
         const tier = tiers[s.tier] || { intervalMs: 24 * 3600 * 1000, label: s.tier };
         const stale = s.fetchedAt && (now - new Date(s.fetchedAt).getTime()) > (tier.intervalMs || 24 * 3600 * 1000);
         let state, cls;
-        if (s.error) { state = "error: " + esc(s.error); cls = "err"; }
+        if (s.error) { state = "outdated"; cls = "err"; }
         else if (!s.fetchedAt) { state = "not fetched yet"; cls = "warn"; }
         else if (stale) { state = "stale"; cls = "warn"; }
         else { state = "fresh"; cls = "ok"; }
@@ -353,7 +366,10 @@
         cells.push(`<tr class="${cls}">
           <td>${countryCell(s.country)}</td>
           <td>${esc(s.source) || "–"}</td>
-          <td>${fmtAbs(s.publishedAt)}</td>
+          <td>${fmtAbs(s.publishedAt)}</td>        <div class="footer-secondary">
+          <a class="src-link" href="/impressum.html">Impressum</a>
+          <a class="src-link" href="/datenschutz.html">Datenschutz</a>
+        </div>
       </footer>
   <script type="module">
   </script>
@@ -416,7 +432,7 @@
         const tier = tiers[s.tier] || { intervalMs: 24 * 3600 * 1000, label: s.tier };
         const stale = s.fetchedAt && (now - new Date(s.fetchedAt).getTime()) > (tier.intervalMs || 24 * 3600 * 1000);
         let state, cls;
-        if (s.error) { state = "error: " + esc(s.error); cls = "err"; }
+        if (s.error) { state = "outdated"; cls = "err"; }
         else if (!s.fetchedAt) { state = "not fetched yet"; cls = "warn"; }
         else if (stale) { state = "stale"; cls = "warn"; }
         else { state = "fresh"; cls = "ok"; }
