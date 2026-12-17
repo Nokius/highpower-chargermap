@@ -317,13 +317,29 @@
     })();
   </script>
   <footer>
+    <div class="footer-top">
+      <a class="badge sources-link" href="/sources.html" title="View source data">
+        <span id="mode-badge">sources</span>
+      </a>
+    </div>
     <div class="footer-secondary">
       <a class="src-link" href="/impressum.html">Impressum</a>
       <a class="src-link" href="/datenschutz.html">Datenschutz</a>
     </div>
     <div class="footer-bottom">
-      <span class="copyright">© 2026</span>
+      <div class="version-line"><span class="copyright">© 2026</span><span class="separator">·</span><span class="version-text" id="version-text">0.5.0-dev</span><span class="separator">·</span><span class="commit-hash" id="commit-hash">dabeb2f</span></div>
     </div>
   </footer>
+  <script>window.APP_VERSION = '0.5.0-dev'; window.GIT_COMMIT = 'dabeb2f';</script>
+  <script type="module">
+    // Update footer version
+    const versionEl = document.getElementById('version-text');
+    const hashEl = document.getElementById('commit-hash');
+    if (versionEl) {
+      versionEl.textContent = window.APP_VERSION;
+      if (!window.APP_VERSION.includes('-dev')) versionEl.classList.add('stable');
+    }
+    if (hashEl) hashEl.textContent = window.GIT_COMMIT;
+  </script>
 </body>
 </html>
