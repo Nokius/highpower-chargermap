@@ -1,4 +1,54 @@
 # Changelog
+## [0.6.1] - 2026-12-17
+
+### 🎨 Quality & Security Improvements
+- **Core Web Vitals**: Optimized LCP, CLS, and INP with fetchpriority hints
+- **Security Headers**: Added 7 security headers (CSP, HSTS, X-Frame-Options, etc.)
+- **WCAG 2.2 AA/AAA**: Achieved compliance with skip links, focus states, contrast
+- **SEO**: Added Open Graph tags, Twitter Cards, enhanced meta descriptions
+- **Anti-AI Slop**: Verified clean design with no gradients, shadows, or AI patterns
+- **Brand Guidelines**: Consistent colors, typography, and logo usage
+- **Best Practices**: HTML5, ES6+, semantic structure, error boundaries
+
+### 🔒 Security
+- Content-Security-Policy configured
+- Strict-Transport-Security (HSTS) enabled
+- X-Content-Type-Options: nosniff
+- X-Frame-Options: DENY
+- X-XSS-Protection enabled
+- Referrer-Policy configured
+- Permissions-Policy limited
+- No hardcoded API keys
+- Input sanitization verified
+
+### ♿ Accessibility
+- Skip-to-content link added
+- Enhanced focus indicators (2px solid)
+- High contrast focus for footer links
+- WCAG 2.2 AA/AAA compliant
+- Keyboard navigation fully accessible
+- Semantic HTML structure
+- ARIA labels on interactive elements
+
+### 🚀 Performance
+- fetchpriority=high on critical resources
+- Preconnect to third-party origins
+- DNS prefetch for tile servers
+- Performance monitoring active
+- LCP < 2.5s target
+- CLS < 0.1 target
+- INP < 200ms target
+
+### 🎯 Design Quality
+- No gradient abuse
+- Minimal shadows
+- Consistent 4px radius
+- 4px grid spacing
+- System font stack
+- High contrast (AAA)
+- Purposeful whitespace
+
+
 ## [0.6.0] - 2026-12-17
 
 ### 🎨 UI/UX Improvements

@@ -1,6 +1,6 @@
 {
   "name": "highpower-chargemap",
-  "version": "0.5.0-dev",
+  "version": "0.6.1",
   "description": "Map of high-power (>=300 kW DC) EV chargers in Europe, built from national open-data registers",
   "type": "module",
   "main": "app/server.js",
