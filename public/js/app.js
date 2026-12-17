@@ -343,6 +343,7 @@ function buildCpoFilter() {
 // all of its rows are hidden. An empty query shows everything again. Search is
 // purely visual — it never touches the activeCpos filter state.
 function applyCpoSearch(query, rows, topHead, restHead) {
+  clearStrongestFocus();
   const q = String(query || "").trim().toLowerCase();
   let topHits = 0;
   let restHits = 0;
