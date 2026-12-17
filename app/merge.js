@@ -227,7 +227,12 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
       const allowed = new Set(provider.countries);
       const mine = prevChargers
         .filter((c) => c.provider === name && allowed.has(c.country))
-        .map((c) => { c.cpo = normalizeCPO(c.cpo); return c; });
+        .map((c) => {
+          c.cpo = normalizeCPO(c.cpo);
+          // Same post-normalization fix-up for reused data.
+          if (c.cpo === "borenco") c.cpo = "5sarj";
+          return c;
+        });
       const good = mine.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c));
       // Carry the source's existing freshness forward (its real fetchedAt /
       // publishedAt), so per-source staleness is reported honestly.
@@ -331,6 +336,9 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
           .filter((c) => c.max_kw >= MIN_KW && isDCCapable(c))
           .map((c) => {
             c.cpo = normalizeCPO(c.cpo);
+            // Post-normalization fixes: some operators use multiple CPO keys
+            // in practice but should be unified (e.g. Türkiye's Borusan = 5 Şarj).
+            if (c.cpo === "borenco") c.cpo = "5sarj";
             return c;
           });
         stats[name] = { ...stats[name], kept: good.length };

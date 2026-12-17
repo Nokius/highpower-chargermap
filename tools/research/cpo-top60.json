@@ -328,6 +328,16 @@
    "display": "EDP",
    "domain": "edp.pt",
    "confidence": "high"
+  },
+  "5sarj": {
+   "display": "5 Şarj",
+   "domain": "5sarj.com",
+   "confidence": "high"
   }
+ },
+ "5sarj": {
+  "display": "5 Şarj",
+  "domain": "5sarj.com",
+  "confidence": "high"
  }
 }
