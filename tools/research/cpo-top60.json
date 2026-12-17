@@ -328,6 +328,26 @@
    "display": "EDP",
    "domain": "edp.pt",
    "confidence": "high"
+  },
+  "5sarj": {
+   "display": "5 Şarj",
+   "domain": "5sarj.com",
+   "confidence": "high"
+  },
+  "petrolina": {
+   "display": "Petrolina (pcharge)",
+   "domain": "pcharge.com.cy",
+   "confidence": "high"
   }
+ },
+ "5sarj": {
+  "display": "5 Şarj",
+  "domain": "5sarj.com",
+  "confidence": "high"
+ },
+ "fortisis": {
+  "display": "Fortisis",
+  "domain": "fortisis.gr",
+  "confidence": "high"
  }
 }
