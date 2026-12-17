@@ -1,4 +1,41 @@
 # Changelog
+## [0.6.0] - 2026-12-17
+
+### 🎨 UI/UX Improvements
+- **Unified Footer**: All static pages now share identical footer structure with mode badge, legal links, and copyright
+- **Header Standard Pattern**: Implemented ergonomic header layout (Back link → Icon → Title) following F-pattern reading flow
+- **EV Station Icon**: Added green MDI ev-station icon to meta display (`2,897 of 10,595 🔌`)
+- **Hexagon Branding**: Added 28px hexagon icon to all page headers for consistent brand identity
+- **Minimal Design**: Removed all box backgrounds from badges, src-links, and mode badge (text-only appearance)
+
+### 🐛 Bug Fixes
+- Fixed footer font sizes (unified to 11px across all pages)
+- Fixed footer text colors (unified to #8a97a5 gray)
+- Removed redundant navigation section from disclaimer page
+- Fixed disclaimer page language (English instead of German)
+- Fixed back link placement (now on left side for better ergonomics)
+- Fixed mode badge rendering (removed background box, text-only with border)
+- Fixed header alignment issues on static pages
+
+### 🔧 Technical Changes
+- Changed `textContent` to `innerHTML` for proper icon rendering in meta
+- Added MDI font CDN (v7.4.47) for icon library
+- Updated CSS hashes on all pages for cache invalidation
+- Improved flexbox layout with proper order properties
+- Standardized gap spacing (12px) across headers
+
+### 📱 Accessibility
+- Improved ergonomic flow (back link first, F-pattern)
+- Better visual hierarchy in headers
+- Consistent footer structure improves predictability
+- Icon + text combination for better comprehension
+
+### 🎯 Design Decisions
+- **Solution 1** header pattern: Industry standard (GitHub, GitLab)
+- **Option 1** icon placement: After numbers for clean look
+- Minimal footer: No backgrounds, borders, or visual clutter
+- Unified color palette: #8a97a5 for all secondary text
+
 ## [0.5.0] — 2026-12-17
 ### Added
 - **Provider backoff system** — When a provider fails persistently (rate-limit 429, 404, 5xx, timeout), the system enters a backoff period instead of retrying on every sync:

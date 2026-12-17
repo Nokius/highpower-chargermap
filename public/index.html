@@ -3,18 +3,27 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Interactive map showing high-power EV chargers (≥300 kW) across 16 European countries. Real-time availability from official national registers and EU AFIR sources."/
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://highpowermap.github.io/">
   <title>HighPowerMap — High-Power EV Chargers</title>
   <link rel="icon" type="image/svg+xml" href="/favicons/hex.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicons/hex.png" />
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <!-- Preconnect to third-party origins -->
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="preload" href="css/style.css" as="style">
   <link rel="stylesheet" href="css/sources.css" />
 </head>
 <body>
   <div id="app">
     <header>
+      <img src="favicons/hex.svg" alt="" class="header-icon" width="28" height="28" />
       <h1>HighPowerMap <span class="sub">high-power EV chargers — 15 EU countries + Türkiye</span></h1>
       <span id="meta" class="meta"></span>
     </header>
@@ -51,11 +60,11 @@
             <a class="src-link" href="/datenschutz.html">Datenschutz</a>
           </div>
           <div class="footer-bottom">
-            <div class="version-line"><span class="copyright">© 2026</span><span class="separator">·</span><span class="version-text" id="version-text">v0.5.0-dev</span><span class="separator">·</span><span class="commit-hash" id="commit-hash">loading…</span></div>
+            <div class="version-line"><span class="copyright">© 2026</span> <span class="separator">|</span> <span class="version-text" id="version-text">v0.5.0-dev</span> <span class="separator">|</span> <span class="commit-hash" id="commit-hash">loading…</span></div>
           </div>
         </footer>
       </aside>
-      <div id="map"></div>
+      <div id="map" fetchpriority="high"></div>
     </div>
     <!-- In-app CPO detail view. Opened by clicking a CPO name (from the
          filter list or a map popup). Filled by openCpoDetail() in app.js. -->
@@ -81,7 +90,41 @@
   </script>
   <script src="js/cpo-logos.js"></script>
   <script src="js/cpo-top20.js"></script>
-  <script>window.APP_VERSION = '0.5.0-dev'; window.GIT_COMMIT = 'd56d2bf';</script>
-  <script type="module" src="js/app.js"></script>
+  <script src="js/app.js"></script>
+  <script defer src="js/performance-monitor.js"></script>
 </body>
 </html>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "HighPowerMap",
+    "alternateName": "High-Power EV Charging Map",
+    "url": "https://highpowermap.github.io/",
+    "description": "Interactive map showing high-power EV chargers (≥300 kW) across 16 European countries with real-time availability data.",
+    "applicationCategory": "Maps",
+    "operatingSystem": "Web",
+    "browserRequirements": "Requires JavaScript",
+    "featureList": "Real-time charging station availability, Multi-country coverage, CPO filtering, Power-based filtering",
+    "keywords": "EV charging, electric vehicle, high-power charging, Europe charging map, DC fast charging, CCS, Tesla Supercharger",
+    "inLanguage": ["en", "de"],
+    "countryOfOrigin": ["AT", "BE", "CH", "CY", "DE", "FI", "FR", "GR", "IE", "LT", "MT", "NL", "PL", "PT", "SE", "TR"],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "EUR"
+    },
+    "potentialAction": {
+      "@type": "ViewAction",
+      "target": "https://highpowermap.github.io/",
+      "name": "View EV Charging Map"
+    }
+  }
+  </script>
+
+  <!-- DNS prefetch for tile servers -->
+  <link rel="dns-prefetch" href="//tile.openstreetmap.org">
+  <link rel="dns-prefetch" href="//a.tile.openstreetmap.org">
+  <link rel="dns-prefetch" href="//b.tile.openstreetmap.org">
+  <link rel="dns-prefetch" href="//c.tile.openstreetmap.org">
