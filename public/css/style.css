@@ -661,3 +661,36 @@ a.badge:hover {
   #main { flex-direction: column; }
   #panel { width: 100%; max-height: 45vh; border-right: none; border-bottom: 1px solid var(--border); }
 }
+
+/* Footer version line - Option 5 v2 */
+.footer-bottom .version-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.footer-bottom .copyright {
+  white-space: nowrap;
+}
+.footer-bottom .separator {
+  color: #5a5a5a;
+  font-weight: 300;
+}
+.footer-bottom .version-text {
+  font-weight: 600;
+  white-space: nowrap;
+  color: #74c0fc;
+}
+.footer-bottom .version-text.stable {
+  color: #69db7c;
+}
+.footer-bottom .commit-hash {
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  font-size: 10px;
+  color: #5a5a5a;
+  background: #1a1a1a;
+  padding: 2px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
