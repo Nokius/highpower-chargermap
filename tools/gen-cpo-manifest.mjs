@@ -84,6 +84,13 @@ for (const key of dataKeys) {
   plan[key] = { display, domain, file, confidence: r.confidence || "low" };
 }
 
+// ---- normalize keys (remove Turkish diacritics, lowercase) to match DOM ----
+const normalizedPlan = {};
+for (const [key, val] of Object.entries(plan)) {
+  const normKey = slug(key) || key;
+  normalizedPlan[normKey] = val;
+}
+
 // ---- download missing favicons (small, parallel-ish) ----
 async function grab(url, dest) {
   try {
@@ -158,7 +165,7 @@ console.log(`favicons: ${done} downloaded, ${failed} failed (fell back to badge)
 // ICO/JPEG bytes behind a .png name do not render in browsers at all). Any
 // that fail are dropped to the initial letter badge.
 let dropped = 0;
-for (const p of Object.values(plan)) {
+for (const p of Object.values(normalizedPlan)) {
   if (!p.file) continue;
   const path = `${ROOT}/public/${p.file}`;
   if (!existsSync(path) || p.file.endsWith(".svg")) {
@@ -179,7 +186,7 @@ if (dropped) console.log(`validation: dropped ${dropped} unusable logo reference
 // is dead weight (usually a leftover from a failed acquisition or a renamed
 // CPO). Remove it so the logo directory always matches the manifest and the
 // 32x32-PNG standard can be audited against exactly the referenced files.
-const referenced = new Set(Object.values(plan).map((p) => p.file).filter(Boolean));
+const referenced = new Set(Object.values(normalizedPlan).map((p) => p.file).filter(Boolean));
 let pruned = 0;
 for (const f of readdirSync(`${ROOT}/public/logos`)) {
   if (!referenced.has("logos/" + f)) {
@@ -201,9 +208,10 @@ lines.push("// brand spelling; `file` is a local favicon (\"\" = use the initial
 lines.push("// `domain` is the operator's site (for the link).");
 lines.push("window.CPO_LOGOS = {");
 for (const key of sortedKeys) {
-  const p = plan[key];
+  const normKey = slug(key) || key;
+  const p = normalizedPlan[normKey];
   const e = (v) => JSON.stringify(v);
-  lines.push(`  ${e(key)}: { display: ${e(p.display)}, file: ${e(p.file)}, domain: ${e(p.domain)} },`);
+  lines.push(`  ${e(normKey)}: { display: ${e(p.display)}, file: ${e(p.file)}, domain: ${e(p.domain)} },`);
 }
 lines.push("};");
 writeFileSync(`${ROOT}/public/js/cpo-logos.js`, lines.join("\n") + "\n");
