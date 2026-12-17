@@ -262,17 +262,6 @@ function buildCpoFilter() {
   const masters = document.createElement("div");
   masters.className = "cpo-masters";
   masters.append(all, topBox);
-  
-  // Add "Clear" button next to Top 20 to clear strongest focus
-  const clearBtn = document.createElement("button");
-  clearBtn.className = "cpo-clear-btn";
-  clearBtn.textContent = "Clear";
-  clearBtn.title = "Clear strongest charger focus";
-  clearBtn.addEventListener("click", () => {
-    clearStrongestFocus();
-    applyFilters();
-  });
-  masters.append(clearBtn);
   box.append(masters);
 
   // Search field lives OUTSIDE the scrollable list (in its own #cpo-search
