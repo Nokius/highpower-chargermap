@@ -66,6 +66,7 @@ sync:
     - GR
     - MT
     - AT
+    - TR
   resources:
     limits:
       cpu: "500m"
