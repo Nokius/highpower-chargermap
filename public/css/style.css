@@ -677,3 +677,33 @@ a.badge:hover {
   border-radius: 3px;
   white-space: nowrap;
 }
+
+/* Footer on static pages (impressum, datenschutz, disclaimer, sources) */
+main.impressum footer,
+main.datenschutz footer,
+main.disclaimer footer,
+.sources footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Override footer-secondary for static pages */
+main.impressum .footer-secondary,
+main.datenschutz .footer-secondary,
+main.disclaimer .footer-secondary,
+.sources .footer-secondary {
+  display: none;
+}
+
+/* Override footer-top for static pages */
+main.impressum .footer-top,
+main.datenschutz .footer-top,
+main.disclaimer .footer-top,
+.sources .footer-top {
+  display: none;
+}
