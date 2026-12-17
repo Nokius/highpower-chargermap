@@ -17,7 +17,7 @@ window.CPO_LOGOS = {
   "citywatt": { display: "CityWatt", file: "logos/citywatt.png", domain: "citywatt.de" },
   "smatrics": { display: "SMATRICS", file: "logos/smatrics.png", domain: "smatrics.com" },
   "nw": { display: "NW", file: "logos/nw.png", domain: "iberdrola.com" },
-  "zes": { display: "ZES", file: "logos/zes.png", domain: "zes.com.tr" },
+  "zes": { display: "ZES", file: "logos/zes.png", domain: "zes.net" },
   "engie": { display: "ENGIE", file: "logos/engie.png", domain: "engie.com" },
   "astor": { display: "Astor", file: "logos/astor.png", domain: "astor.com.tr" },
   "autostrom": { display: "Autostrom", file: "", domain: "autostrom.de" },
