@@ -1988,9 +1988,8 @@
   },
   "wat": {
    "display": "WAT",
-   "domain": "wat.com.tr",
-   "file": "logos/wat.png",
-   "confidence": "low"
+   "domain": "watmobilite.com",
+   "confidence": "high"
   },
   "lumhouse": {
    "display": "Lumhouse",
@@ -2108,6 +2107,11 @@
   "5sarj": {
    "display": "5 Şarj",
    "domain": "5sarj.com",
+   "confidence": "high"
+  },
+  "anwim": {
+   "display": "Moya Energia",
+   "domain": "moya-energia.pl",
    "confidence": "high"
   }
  },
