@@ -233,6 +233,7 @@ function buildCpoFilter() {
     topCb.checked = top.length > 0 && top.every((k) => activeCpos.has(k));
   };
   allCb.addEventListener("change", () => {
+    clearStrongestFocus();
     if (allCb.checked) cpos.forEach((cpo) => activeCpos.add(cpo));
     else cpos.forEach((cpo) => activeCpos.delete(cpo));
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
@@ -242,6 +243,7 @@ function buildCpoFilter() {
     applyFilters();
   });
   topCb.addEventListener("change", () => {
+    clearStrongestFocus();
     for (const k of top) {
       if (topCb.checked) activeCpos.add(k);
       else activeCpos.delete(k);
@@ -299,6 +301,7 @@ function buildCpoFilter() {
     cb.checked = true;
     cb.dataset.cpo = cpo; // so the master "All"/"Top 20" boxes can sync this box
     cb.addEventListener("change", () => {
+      clearStrongestFocus();
       if (cb.checked) activeCpos.add(cpo);
       else activeCpos.delete(cpo);
       syncMasters();
@@ -350,15 +353,20 @@ function applyCpoSearch(query, rows, topHead, restHead) {
 }
 
 function applyFilters() {
-  const minKw = KW_STEPS[Number(el("kw-slider").value)];
+  const inStrongest = !!strongestFocus;
+  // In "strongest" mode the threshold is the CPO's own max power (and only
+  // that CPO counts), ignoring the slider. Otherwise the slider's band rules.
+  const minKw = inStrongest
+    ? strongestFocus.kw
+    : KW_STEPS[Number(el("kw-slider").value)];
   el("kw-value").textContent = fmtPower(minKw);
 
   let visibleCount = 0;
   for (const c of allChargers) {
     const marker = markers.get(c.id);
-    // the dataset only contains DC chargers >= 300 kW with known power,
-    // so the slider is a plain threshold
-    const visible = activeCpos.has(c.cpo) && c.max_kw >= minKw;
+    const visible = inStrongest
+      ? (c.cpo === strongestFocus.cpo && c.max_kw >= minKw)
+      : (activeCpos.has(c.cpo) && c.max_kw >= minKw);
     if (visible) {
       if (!map.hasLayer(marker)) marker.addTo(map);
       visibleCount++;
@@ -366,8 +374,15 @@ function applyFilters() {
       map.removeLayer(marker);
     }
   }
-  el("meta").textContent = `${visibleCount} of ${allChargers.length} chargers shown`;
+  el("meta").textContent = inStrongest
+    ? `${visibleCount} of ${allChargers.length} chargers shown — ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}`
+    : `${visibleCount} of ${allChargers.length} chargers shown`;
 }
+
+// "Strongest" focus: after clicking the strongest-power card in a CPO detail
+// panel, the map shows ONLY that CPO's chargers at its max power and rings
+// them. cleared on any manual filter interaction (slider, CPO boxes, search).
+let strongestFocus = null;
 
 // The operator's website (from the CPO_LOGOS manifest), https-qualified.
 function cpoSite(cpo) {
@@ -419,8 +434,15 @@ function openCpoDetail(cpo) {
     ${site ? `<a class="cpd-site" href="${site}" target="_blank" rel="noopener">${escapeHtml(site.replace(/^https:\/\//, ""))} &nearr;</a>` : ""}
     <div class="cpd-stats">
       ${stats.map(([v, l]) => {
-        const cls = l === "countries" ? " cpd-stat-flags" : l === "in this dataset" ? " cpd-stat-click" : "";
-        return `<div class="cpd-stat${cls}"${l === "in this dataset" ? ' data-cpo="' + escapeHtml(cpo) + '"' : ""}><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span><span class="l">${escapeHtml(l)}</span></div>`;
+  // The "strongest" card is a second action: jump to this operator's most
+  // powerful charger(s) and ring them. The third card (top-20) is plain info.
+  const cls = l === "countries" ? " cpd-stat-flags"
+    : l === "in this dataset" ? " cpd-stat-click cpd-stat-count"
+    : l === "strongest" ? " cpd-stat-click cpd-stat-strongest" : "";
+  const attr = cls.includes("cpd-stat-click")
+    ? ` data-cpo="${escapeHtml(cpo)}" data-action="${l === "strongest" ? "strongest" : "isolate"}"`
+    : "";
+  return `<div class="cpd-stat${cls}"${attr}><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span><span class="l">${escapeHtml(l)}</span></div>`;
       }).join("")}
     </div>
   `;
@@ -433,11 +455,77 @@ function closeCpoDetail() {
   detailOpen = false;
 }
 
+function clearStrongestFocus() {
+  if (!strongestFocus) return;
+  strongestFocus = null;
+  document.querySelectorAll(".map-cpo-wrap.strongest-ring").forEach((w) =>
+    w.classList.remove("strongest-ring"));
+}
+// Clicking the "strongest" card shows this CPO's most powerful charger(s)
+// only, zooms to them, rings them in gold and opens the popup of the first.
+function showStrongest(cpo) {
+  const mine = allChargers.filter((c) => c.cpo === cpo && c.max_kw > 0);
+  if (!mine.length) return;
+  const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw), 0);
+  const top = mine.filter((c) => c.max_kw === maxKw && c.lat && c.lon);
+  strongestFocus = { cpo, kw: maxKw };
+  // Mirror the isolation UI state so the filter list matches the map: only
+  // this CPO on, masters off. The slider is left untouched (the meta line
+  // carries the real threshold).
+  const box = el("cpo-filter");
+  activeCpos.clear();
+  activeCpos.add(cpo);
+  box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
+    cb.checked = cb.dataset.cpo === cpo;
+  });
+  const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+  if (allMaster) allMaster.checked = false;
+  const topMaster = box.querySelector(".cpo-top-all input");
+  if (topMaster) topMaster.checked = false;
+  applyFilters();
+  if (top.length === 1) {
+    map.setView([top[0].lat, top[0].lon], 13);
+  } else {
+    map.fitBounds(L.latLngBounds(top.map((c) => [c.lat, c.lon])), { padding: [40, 40], maxZoom: 10 });
+  }
+  // Gold ring on the strongest marker(s) + a badge in the first popup.
+  for (const c of top) {
+    const m = markers.get(c.id);
+    const el0 = m && m.getElement();
+    if (el0) el0.classList.add("strongest-ring");
+  }
+  const first = top[0];
+  const m = markers.get(first.id);
+  if (m) {
+    if (typeof m.openPopup === "function") m.openPopup();
+    let popupEl = null;
+    try { popupEl = m.getPopup && m.getPopup() && m.getPopup().getElement(); } catch { /* stub */ }
+    if (!popupEl) popupEl = document.querySelector(".leaflet-popup");
+    if (popupEl) {
+      // The white box is the inner .popup div; the outer .leaflet-popup is a
+      // transparent shell — the badge must go inside, not above, the box.
+      const inner = popupEl.querySelector(".popup") || popupEl;
+      const badge = document.createElement("div");
+      badge.className = "popup-strongest";
+      badge.textContent = "\u2605 strongest for " + cpoDisplay(cpo);
+      inner.insertBefore(badge, inner.firstChild);
+    }
+  }
+  closeCpoDetail();
+}
+
 // Delegated click for the CPO name inside map popups (Leaflet renders them
 // outside the app's static tree). The filter list uses direct buttons.
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-cpo].cpo-name");
   if (t) openCpoDetail(t.dataset.cpo);
+  // Stat cards in the CPO detail panel: "N chargers" isolates at the 400 kW
+  // default, "strongest" jumps to the CPO's most powerful charger(s).
+  const s = e.target.closest(".cpd-stat-click[data-cpo]");
+  if (s) {
+    if (s.dataset.action === "strongest") showStrongest(s.dataset.cpo);
+    else isolateCpo(s.dataset.cpo);
+  }
 });
 // Clicking the "N charger(s) in this dataset" stat isolates that CPO: every
 // other operator is switched off so the map shows ONLY this operator's chargers
@@ -458,6 +546,8 @@ function isolateCpo(cpo) {
   if (allMaster) allMaster.checked = false;
   const topMaster = box.querySelector(".cpo-top-all input");
   if (topMaster) topMaster.checked = false;
+  // Isolation replaces any "strongest" focus; the 400 kW default band applies.
+  clearStrongestFocus();
   // Always isolate at the default power level, not the user's current filter.
   el("kw-slider").value = String(DEFAULT_KW_INDEX);
   applyFilters();
@@ -470,10 +560,6 @@ function isolateCpo(cpo) {
   }
   closeCpoDetail();
 }
-document.addEventListener("click", (e) => {
-  const t = e.target.closest(".cpd-stat-click[data-cpo]");
-  if (t) isolateCpo(t.dataset.cpo);
-});
 // Close the detail view: backdrop click or Escape.
 el("cpo-detail-backdrop").addEventListener("click", closeCpoDetail);
 document.addEventListener("keydown", (e) => {
@@ -570,7 +656,10 @@ function buildTicks() {
   box.innerHTML = Array.from({ length: n }, () => '<span class="tick"></span>').join("");
 }
 
-el("kw-slider").addEventListener("input", applyFilters);
+el("kw-slider").addEventListener("input", () => {
+  clearStrongestFocus();
+  applyFilters();
+});
 
 load().catch((err) => {
   console.error("Failed to load chargers:", err);
