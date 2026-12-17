@@ -8,7 +8,8 @@
   stations with per-socket power and connector type. 495 DC ≥300 kW chargers
   (300–720 kW) join the map, across 31 CPOs (ZES, Astor, Doğuş, Trugo, Eşarj,
   BoreNco, OTOJET, Shell & Turcas, AKSA, WAT, …). Logos added for 7 of them
-  (the rest get the letter badge). The map now covers **16 countries**.
+  (the rest get the letter badge). The map now covers **15 EU countries +
+  Türkiye** (outside the EU, tracked separately).
   - Gateway quirk: `GET /sarjIstasyonlari/` returns 400 without a JSON body;
     the provider sends `Content-Type: application/json` + `{}` (via raw
     `node:https`, since `fetch` rejects a GET body) and retries 429/5xx with
