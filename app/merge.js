@@ -217,6 +217,14 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
     return Date.now() - new Date(prevInfo.fetchedAt).getTime() > interval;
   };
 
+  // Backoff periods (milliseconds) for different error types.
+  const BACKOFF = {
+    rateLimit: 5 * 60 * 60 * 1000,  // 5 hours for 429
+    serverError: 2 * 60 * 60 * 1000, // 2 hours for 5xx
+    notFound: 24 * 60 * 60 * 1000,   // 24 hours for 404 (backend may be gone)
+    default: 2 * 60 * 60 * 1000,     // 2 hours for other errors
+  };
+
   // Helper to wrap provider.load() with a timeout so a slow/hanging provider
   // doesn't block others. The timeout is generous (90s) to accommodate large
   // feeds (FR ~54k, NL ~90k) but prevents indefinite blocking.
@@ -228,9 +236,51 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
     return Promise.race([loadFn(), timeout]);
   };
 
+  // Helper to determine backoff period based on error type.
+  const getBackoffMs = (errorMsg) => {
+    if (!errorMsg) return BACKOFF.default;
+    if (errorMsg.startsWith("RATE_LIMIT:")) return BACKOFF.rateLimit;
+    if (errorMsg.includes("404")) return BACKOFF.notFound;
+    if (errorMsg.includes("5") && errorMsg.includes(" after ")) return BACKOFF.serverError;
+    return BACKOFF.default;
+  };
+
   for (const [name, provider] of Object.entries(PROVIDERS)) {
     const prev = retained[name] || {};
     const prevInfo = sourceInfo[name];
+    
+    // Check for backoff due to persistent errors (rate-limit, 404, 5xx, etc.).
+    // If the previous fetch failed, calculate if we're still in the backoff window.
+    if (prevInfo?.error) {
+      const backoffMs = getBackoffMs(prevInfo.error);
+      const lastFetch = prevInfo.fetchedAt ? new Date(prevInfo.fetchedAt).getTime() : 0;
+      const backoffUntil = lastFetch + backoffMs;
+      
+      if (Date.now() < backoffUntil) {
+        const minsLeft = Math.round((backoffUntil - Date.now()) / 60000);
+        const hoursLeft = Math.round((backoffUntil - Date.now()) / 3600000 * 10) / 10;
+        console.log(`provider ${name}: backoff due to "${prevInfo.error}", skipping for ${minsLeft < 60 ? minsLeft + ' min' : hoursLeft + ' h'} more`);
+        // Keep the cached data and mark as backing off.
+        const allowed = new Set(provider.countries);
+        const mine = prevChargers
+          .filter((c) => c.provider === name && allowed.has(c.country))
+          .map((c) => {
+            c.cpo = normalizeCPO(c.cpo);
+            if (c.cpo === "borenco") c.cpo = "5sarj";
+            return c;
+          });
+        sourceInfo[name] = {
+          ...prevInfo,
+          error: `backing off (${minsLeft < 60 ? minsLeft + ' min' : hoursLeft + ' h'} left): ${prevInfo.error}`,
+        };
+        stats[name] = { kept: mine.length, backingOff: true, error: prevInfo.error };
+        retainedOut[name] = prev.retained ? { retained: prev.retained } : {};
+        chargers.push(...mine.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c)));
+        continue;
+      }
+      console.log(`provider ${name}: backoff expired for "${prevInfo.error}", will retry`);
+    }
+    
     // Reuse the last good data for this source if it was fetched recently and
     // we are not doing a full refresh. Keeps the heavy daily feeds quiet while
     // the live feeds turn over on their own (shorter) schedule.
