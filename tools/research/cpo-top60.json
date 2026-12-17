@@ -333,6 +333,11 @@
    "display": "5 Şarj",
    "domain": "5sarj.com",
    "confidence": "high"
+  },
+  "petrolina": {
+   "display": "Petrolina (pcharge)",
+   "domain": "pcharge.com.cy",
+   "confidence": "high"
   }
  },
  "5sarj": {
