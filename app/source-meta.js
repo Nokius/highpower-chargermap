@@ -139,6 +139,14 @@ export const SOURCES = {
     desc: "Full national register export (42,000+ charge points, live status)",
     tier: "daily",
   },
+  "tr-epdk": {
+    country: "TR",
+    publisher: "EPDK (Energy Market Regulatory Authority)",
+    source: "Şarj İstasyonları (charging-station registry API)",
+    url: "https://apigateway.epdk.gov.tr/sarjIstasyonlari/",
+    desc: "National register: 17,000+ stations, per-socket power and type",
+    tier: "daily",
+  },
 };
 
 /** Provider name -> its source info (or null if unknown). */

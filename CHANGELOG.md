@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.4.1] — 2026-12-17
+
+### Added
+- **Türkiye (TR)** — the EPDK national charging-station register is wired in
+  as `app/providers/tr-epdk.js`: one keyless API call returns all 17,000+ registered
+  stations with per-socket power and connector type. 495 DC ≥300 kW chargers
+  (300–720 kW) join the map, across 31 CPOs (ZES, Astor, Doğuş, Trugo, Eşarj,
+  BoreNco, OTOJET, Shell & Turcas, AKSA, WAT, …). Logos added for 7 of them
+  (the rest get the letter badge). The map now covers **15 EU countries +
+  Türkiye** (outside the EU, tracked separately).
+  - Gateway quirk: `GET /sarjIstasyonlari/` returns 400 without a JSON body;
+    the provider sends `Content-Type: application/json` + `{}` (via raw
+    `node:https`, since `fetch` rejects a GET body) and retries 429/5xx with
+    10 s/20 s backoff. Daily cadence is plenty — the register updates slowly.
+
+### Fixed
+- **CPO search input duplicated on background refresh** — `buildCpoFilter()`
+  re-runs when a background sync lands fresh data and was appending a second,
+  hidden search input; the slot is now cleared first, so the field is always
+  a single, working input.
+- **UI test made data-driven** — the banded-slider counts and the
+  search-field placement assertions no longer hard-code charger totals or the
+  pre-v0.4.0 field position, so the harness (45/45) survives dataset growth.
+
+### Docs
+- `sources.html` gains the Türkiye row (live table + flag-name map) and the
+  README's live-country count moves 15 → 16.
+- `tools/research/future-sources.md` notes that TR has graduated off the
+  "future" list, with the gateway quirks for provenance.
+
 ## [0.4.0] — 2026-12-16
 
 ### Added (UI)
@@ -7,8 +37,8 @@
 dataset" stat is now a real action: clicking it isolates the operator (all
 other CPOs off, filter list and master boxes synced) and zooms the map to
 that operator's chargers. Ticking "All" restores the full map.
-- **ESB (Ireland) logo** — the operator's official icon, sourced via the
-Google favicon service.
+- **ESB and Applegreen (Ireland) logos** — the operators' official marks,
+sourced via the Google favicon service.
 
 ### Changed (UI)
 - **CPO search field moved out of the list** — it now sits in its own slot

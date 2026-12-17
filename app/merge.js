@@ -14,10 +14,15 @@
  *   DE -> de-bundesnetz (Bundesnetzagentur Ladesäulenregister CSV)
  *   SE -> se-trafficdata (TrafficData.SE CKAN -> Eco-Movement DATEX-II XML)
  *   CY -> cy-traffic4cyprus (fixcyprus.cy DATEX-II XML)
+ *   PT -> pt-mobie    (MOBI.Data national access point)
+ *   GR -> gr-ypfahi   (Μ.Υ.Φ.Α.Η., data.gov.gr)
+ *   MT -> mt-rews     (REWS “Charge My Ride” register)
+ *   AT -> at-ladestellen (E-Control Ladesäulenregister export)
+ *   TR -> tr-epdk     (EPDK national register, keyless API gateway)
  *
- * Not yet covered (see API_KEYS.md / DATA_SOURCES.md): AT, DK (both need an
- * auth token / key), SI (nap.si = Slovenia, no public data endpoint found),
- * SK (no keyless feed found), plus HU/GR/IT (blocked, see DATA_SOURCES.md).
+ * Not yet covered (see API_KEYS.md / DATA_SOURCES.md): DK (SSO-gated),
+ * SI/SK/HU/LU/RO/HR/BG (no keyless feed found), NO/IT (data exists but not
+ * yet machine-readable — see tools/research/future-sources.md).
  *
  * Rules:
  *  - a provider may only contribute points in the countries it owns;
@@ -45,6 +50,7 @@ import { load as loadPortugal } from "./providers/pt-mobie.js";
 import { load as loadGreece } from "./providers/gr-ypfahi.js";
 import { load as loadMalta } from "./providers/mt-rews.js";
 import { load as loadAustria } from "./providers/at-ladestellen.js";
+import { load as loadTurkey } from "./providers/tr-epdk.js";
 import { sourceForProvider, tierForProvider } from "./source-meta.js";
 
 /**
@@ -110,6 +116,7 @@ const OWNERSHIP = {
   GR: "gr-ypfahi",
   MT: "mt-rews",
   AT: "at-ladestellen",
+  TR: "tr-epdk",
   // DK: "dk-..." — du-portal feed is SSO-gated (401 anonymously), see API_KEYS.md
 };
 
@@ -129,6 +136,7 @@ const PROVIDERS = {
   "gr-ypfahi": { load: loadGreece, countries: ["GR"] },
   "mt-rews": { load: loadMalta, countries: ["MT"] },
   "at-ladestellen": { load: loadAustria, countries: ["AT"] },
+  "tr-epdk": { load: loadTurkey, countries: ["TR"] },
 };
 
 export function providerNames() {
