@@ -466,7 +466,7 @@ window.CPO_LOGOS = {
   "swn": { display: "SWN", file: "", domain: "" },
   "bft": { display: "BFT", file: "", domain: "" },
   "petrolina": { display: "Petrolina (pcharge)", file: "", domain: "pcharge.com.cy" },
-  "protergia": { display: "Protergia", file: "", domain: "protergia.gr" },
+  "protergia": { display: "Protergia", file: "logos/protergia.png", domain: "protergiacharge.gr" },
   "salzachsonne": { display: "Salzachsonne", file: "", domain: "" },
   "windkraft": { display: "Windkraft", file: "", domain: "" },
   "oamtc": { display: "ÖAMTC", file: "logos/oamtc.png", domain: "oeamtc.at" },
