@@ -1,9 +1,9 @@
-# ChargeMap
+# HighPowerMap
 
 Map of **high-power DC EV chargers (dataset ≥300 kW, default view ≥400 kW)**
 in Europe on an
 open-source map (Leaflet + OSM tiles), built entirely from **national
-open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT, TR (16 countries; Austria via the public E-Control export on ladestellen.at, Türkiye via the EPDK national register API). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. One more (DK) is blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
+open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT (15 EU countries; Austria via the public E-Control export on ladestellen.at) plus Türkiye via the EPDK national register API (Türkiye is outside the EU, so it is tracked separately from the EU set). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. One more (DK) is blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
 
 ## Features
 - Map of DC fast-charging points (AC-only sites are excluded) with popup:
