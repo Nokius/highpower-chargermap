@@ -100,8 +100,7 @@
   "dei": {
    "display": "ΔΕΗ",
    "domain": "dei.gr",
-   "confidence": "high",
-   "note": "Greek PPC/DEI"
+   "confidence": "high"
   },
   "tank": {
    "display": "Tank",
@@ -515,8 +514,8 @@
   },
   "zap": {
    "display": "ZAP",
-   "domain": "",
-   "confidence": "low"
+   "domain": "zaptaxiclub.gr",
+   "confidence": "high"
   },
   "z-e-n": {
    "display": "Z-E-N",
@@ -1355,8 +1354,8 @@
   },
   "fortisis": {
    "display": "Fortisis",
-   "domain": "",
-   "confidence": "low"
+   "domain": "fortisis.gr",
+   "confidence": "high"
   },
   "sportwagenvertriebsgesellschaft": {
    "display": "Sportwagenvertriebsgesellschaft",
@@ -1910,13 +1909,13 @@
    "confidence": "low"
   },
   "petrolina": {
-   "display": "Petrolina",
-   "domain": "petrolina.com.cy",
+   "display": "Petrolina (pcharge)",
+   "domain": "pcharge.com.cy",
    "confidence": "high"
   },
   "protergia": {
    "display": "Protergia",
-   "domain": "protergia.gr",
+   "domain": "protergiacharge.gr",
    "confidence": "high"
   },
   "salzachsonne": {
@@ -1936,19 +1935,19 @@
   },
   "zes": {
    "display": "ZES",
-   "domain": "zes.com.tr",
+   "domain": "zes.net",
    "file": "logos/zes.png",
    "confidence": "high"
   },
   "astor": {
    "display": "Astor",
-   "domain": "astor.com.tr",
+   "domain": "astoras.com.tr",
    "file": "logos/astor.png",
    "confidence": "high"
   },
   "doğuş": {
    "display": "Doğuş",
-   "domain": "dogus.com.tr",
+   "domain": "powersarj.com",
    "file": "logos/dogus.png",
    "confidence": "high"
   },
@@ -1966,19 +1965,12 @@
   },
   "gi̇oev": {
    "display": "GIOEV",
-   "domain": "",
-   "file": "",
-   "confidence": "low"
+   "domain": "gioev.com",
+   "confidence": "high"
   },
   "eşarj": {
    "display": "Eşarj",
    "domain": "esarj.com.tr",
-   "file": "",
-   "confidence": "low"
-  },
-  "borenco": {
-   "display": "BoreNco",
-   "domain": "",
    "file": "",
    "confidence": "low"
   },
@@ -1996,9 +1988,8 @@
   },
   "wat": {
    "display": "WAT",
-   "domain": "wat.com.tr",
-   "file": "logos/wat.png",
-   "confidence": "low"
+   "domain": "watmobilite.com",
+   "confidence": "high"
   },
   "lumhouse": {
    "display": "Lumhouse",
@@ -2086,9 +2077,8 @@
   },
   "voltrun": {
    "display": "Voltrun",
-   "domain": "",
-   "file": "",
-   "confidence": "low"
+   "domain": "voltrun.com",
+   "confidence": "high"
   },
   "tedy": {
    "display": "TEDY",
@@ -2113,6 +2103,26 @@
    "domain": "",
    "file": "",
    "confidence": "low"
+  },
+  "5sarj": {
+   "display": "5 Şarj",
+   "domain": "5sarj.com",
+   "confidence": "high"
+  },
+  "anwim": {
+   "display": "Moya Energia",
+   "domain": "moya-energia.pl",
+   "confidence": "high"
   }
+ },
+ "5sarj": {
+  "display": "5 Şarj",
+  "domain": "5sarj.com",
+  "confidence": "high"
+ },
+ "fortisis": {
+  "display": "Fortisis",
+  "domain": "fortisis.gr",
+  "confidence": "high"
  }
 }

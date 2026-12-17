@@ -54,7 +54,10 @@ function cpoDisplay(cpo) {
   const raw = String(cpo ?? "").trim();
   if (!raw) return "Unknown";
   const key = raw.toLowerCase();
-  const entry = (window.CPO_LOGOS || {})[key] || (window.CPO_LOGOS || {})[key.split(/\s+/)[0]];
+  // Normalize Turkish characters for lookup (e.g. "doğuş" -> "dogus")
+  const normKey = key.normalize("NFKD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || key;
+  const entry = (window.CPO_LOGOS || {})[normKey] || (window.CPO_LOGOS || {})[normKey.split(/\s+/)[0]];
   if (entry && entry.display) return entry.display;
   return raw.charAt(0).toUpperCase() + raw.slice(1);
 }
