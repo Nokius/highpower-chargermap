@@ -8,10 +8,11 @@
     "start": "node app/server.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "license": "MIT",
   "dependencies": {
-    "redis": "^4.7.0"
+    "redis": "^4.7.0",
+    "lru-cache": "^10.0.0"
   }
 }

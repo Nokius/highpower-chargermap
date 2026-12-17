@@ -1,5 +1,7 @@
 /**
  * ChargeMap server: serves the static frontend and /api/chargers + /api/status.
+import { once } from 'node:events';
+import { AppError, ProviderError, RateLimitError } from './errors.js';
  *
  * Data: provider architecture (app/merge.js). Each country has exactly one
  * owner provider so no two providers duplicate a country. Active providers:
@@ -29,6 +31,20 @@ import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mergeAll, providerNames } from "./merge.js";
 import { TIERS, SOURCES } from "./source-meta.js";
+
+
+// Global error handlers - MUST be registered before any async code
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('❌ Unhandled Rejection at:', promise);
+  console.error('   Reason:', reason);
+  // Don't exit - this is likely an operational error
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('❌ Uncaught Exception:', err);
+  console.error('   This is a programmer error - exiting...');
+  process.exit(1);
+});
 
 const PORT = Number(process.env.PORT || 8080);
 // Whole-dataset staleness: once the merged set is older than this, a refresh
@@ -280,3 +296,49 @@ server.listen(PORT, () =>
     })`,
   ),
 );
+
+// Graceful shutdown implementation
+let shuttingDown = false;
+
+async function gracefulShutdown(signal) {
+  if (shuttingDown) {
+    console.log('⚠️  Shutdown already in progress, forcing exit...');
+    process.exit(1);
+  }
+  
+  shuttingDown = true;
+  console.log(`\n🛑 Received ${signal}, shutting down gracefully...`);
+  
+  const shutdownStart = Date.now();
+  
+  // Stop accepting new connections
+  server.close(async () => {
+    console.log('✅ HTTP server closed');
+    
+    try {
+      // Close Redis connection (if available)
+      if (typeof redisClient !== 'undefined' && redisClient) {
+        await redisClient.quit();
+        console.log('✅ Redis connection closed');
+      }
+      
+      const shutdownDuration = Date.now() - shutdownStart;
+      console.log(`✅ Graceful shutdown complete (${shutdownDuration}ms)`);
+      process.exit(0);
+      
+    } catch (err) {
+      console.error('❌ Error during shutdown:', err);
+      process.exit(1);
+    }
+  });
+  
+  // Force shutdown after 30 seconds
+  setTimeout(() => {
+    console.error('⚠️  Forced shutdown after 30s timeout');
+    process.exit(1);
+  }, 30000).unref();
+}
+
+// Register signal handlers
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));

@@ -1,3 +1,4 @@
+import { RateLimitError } from '../errors.js';
 /**
  * Turkey provider — source: the EPDK (Enerji Piyasası Düzenleme Kurumu)
  * national charging-point registry, exposed as a keyless REST API on the
@@ -104,7 +105,7 @@ async function fetchStations() {
       if (attempt + 1 >= RETRIES) {
         if (out.status === 429) {
           // Persistent rate limiting: throw with RATE_LIMIT prefix for backoff logic.
-          throw new Error("RATE_LIMIT:EPDK gateway returned 429");
+          throw new RateLimitError('tr-epdk', 60000);
         }
         throw new Error(`GET ${URL} -> ${out.status} after ${RETRIES} tries`);
       }
