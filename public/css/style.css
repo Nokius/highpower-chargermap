@@ -669,18 +669,23 @@ a.badge:hover {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  font-size: 11px;
 }
 .footer-bottom .copyright {
   white-space: nowrap;
+  font-size: 11px;
+  color: #868e96;
 }
 .footer-bottom .separator {
   color: #5a5a5a;
   font-weight: 300;
+  font-size: 11px;
 }
 .footer-bottom .version-text {
   font-weight: 600;
   white-space: nowrap;
   color: #74c0fc;
+  font-size: 11px;
 }
 .footer-bottom .version-text.stable {
   color: #69db7c;
