@@ -24,15 +24,6 @@ html, body {
   height: 100vh;
 }
 
-header {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 10px 16px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-}
-
 header h1 {
   font-size: 18px;
   margin: 0;
@@ -169,7 +160,7 @@ header .meta {
 }
 .cpo-search-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(47, 158, 68, 0.25);
+  
 }
 .cpo-search-input::placeholder {
   color: #868e96;
@@ -204,7 +195,7 @@ header .meta {
   background: #fff;
   object-fit: contain;
   flex: 0 0 auto;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+  
 }
 
 .cpo-logo-fallback {
@@ -279,7 +270,7 @@ header .meta {
 /* map marker icons: CPO favicon on a white disc, or an initial-letter badge */
 .map-cpo-wrap { background: none !important; border: none !important; }
 /* "Strongest for this CPO" highlight: gold ring around the marker icon */
-.leaflet-marker-icon.strongest-ring .map-cpo { box-shadow: 0 0 0 3px #ffd54a, 0 0 12px 4px rgba(255, 213, 74, .7); border-radius: 50%; }
+.leaflet-marker-icon.strongest-ring .map-cpo {  border-radius: 50%; }
 .popup-strongest {
   background: rgba(255, 213, 74, .18);
   color: #ffd54a;
@@ -301,7 +292,7 @@ header .meta {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1.5px #fff;
+  
   border: 1px solid rgba(0, 0, 0, 0.25);
 }
 .map-cpo img {
@@ -408,7 +399,7 @@ a.badge:hover {
   opacity: 0;
   pointer-events: none;
   z-index: 100;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  
 }
 .sources-link:hover::after {
   opacity: 1;
@@ -523,7 +514,7 @@ a.badge:hover {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  
   color: var(--text);
   padding: 18px 20px 20px;
 }
@@ -542,7 +533,7 @@ a.badge:hover {
   object-fit: contain;
   background: #fff;
   flex: 0 0 auto;
-  box-shadow: 0 0 0 1px var(--border);
+  
 }
 .cpd-logo-fallback {
   display: inline-flex;
@@ -672,8 +663,1851 @@ a.badge:hover {
   font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
   font-size: 10px;
   color: #5a5a5a;
-  background: #1a1a1a;
-  padding: 2px 6px;
-  border-radius: 3px;
   white-space: nowrap;
 }
+
+/* Footer on static pages (impressum, datenschutz, disclaimer, sources) */
+main.impressum footer,
+main.datenschutz footer,
+main.disclaimer footer,
+.sources footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Override footer-secondary for static pages */
+main.impressum .footer-secondary,
+main.datenschutz .footer-secondary,
+main.disclaimer .footer-secondary,
+.sources .footer-secondary {
+  display: none;
+}
+
+/* Override footer-top for static pages */
+main.impressum .footer-top,
+main.datenschutz .footer-top,
+main.disclaimer .footer-top,
+.sources .footer-top {
+  display: none;
+}
+
+/* Unified static page layout */
+.static-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  line-height: 1.6;
+}
+
+.static-page h1 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.static-page h2 {
+  font-size: 20px;
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+.static-page h3 {
+  font-size: 18px;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.static-page p {
+  margin-bottom: 16px;
+}
+
+.static-page ul,
+.static-page ol {
+  margin-bottom: 16px;
+  padding-left: 24px;
+}
+
+.static-page li {
+  margin-bottom: 8px;
+}
+
+
+.static-page a:hover {
+  text-decoration: underline;
+}
+
+/* Contact section styling */
+.static-page .contact {
+  margin: 20px 0;
+  padding: 16px;
+  background: var(--panel);
+  border-radius: 4px;
+}
+
+.static-page .contact .label {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.static-page .contact .value {
+  margin-top: 4px;
+  color: var(--text);
+}
+
+/* Allow scrolling on static pages */
+.static-page {
+  min-height: calc(100vh - 120px); /* Account for header and footer */
+  overflow-y: auto;
+}
+
+/* Override html/body overflow for static pages */
+#app:has(.static-page) {
+  height: auto;
+  overflow: visible;
+}
+
+/* Fix static pages scrolling - override #app height */
+#app > .static-page {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  height: auto;
+  min-height: 0;
+}
+
+/* Make body scrollable for static pages */
+body:has(.static-page) {
+  height: auto;
+  overflow-y: auto;
+}
+
+html:has(.static-page) {
+  height: auto;
+  overflow: auto;
+}
+
+/* Static page layout overrides */
+body.static-page-layout,
+body.static-page-layout html {
+  height: auto;
+  overflow: auto;
+}
+
+body.static-page-layout #app {
+  height: auto;
+  overflow: visible;
+}
+
+/* Sources page needs full width for tables */
+.sources.static-page {
+  max-width: none;
+  padding: 20px;
+}
+
+.sources.static-page table {
+  font-size: 13px;
+}
+
+.sources.static-page th,
+.sources.static-page td {
+  padding: 8px 10px;
+}
+
+/* Sources content area - full width for tables */
+.sources-content {
+  max-width: none !important;
+  width: 100%;
+  padding: 20px;
+}
+
+.sources-content table.sources-table {
+  font-size: 13px;
+  display: block;
+  overflow-x: auto;
+}
+
+/* Sources page full-page scrolling */
+body.sources-page,
+html.sources-page {
+  height: auto;
+  overflow-y: auto;
+}
+
+body.sources-page #app {
+  height: auto;
+  overflow: visible;
+}
+
+/* Fixed header - consistent "Back" link position */
+header {
+  display: flex;
+  align-items: center;  /* Changed from baseline to center */
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+  font-size: 18px;
+  margin: 0;
+}
+
+/* Footer separator - subtle pipe */
+.footer-bottom .separator {
+  color: var(--muted);
+  opacity: 0.5;
+  margin: 0 2px;
+}
+
+/* View Transitions for smooth navigation */
+@view-transition {
+  navigation: auto;
+}
+
+/* Optional: Customize transition duration */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+
+/* Ensure all static pages have consistent typography */
+.static-page p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+.static-page .lead {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+
+.static-page h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: 32px;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+.static-page h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 24px;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+.static-page ul,
+.static-page ol {
+  margin-bottom: 16px;
+  padding-left: 24px;
+}
+
+.static-page li {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+
+.static-page a:hover {
+  text-decoration: underline;
+}
+
+.static-page strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Static page links - blue to match GitHub DATA_SOURCES.md */
+
+.static-page a:hover {
+  text-decoration: underline;
+  color: #0550ae; /* Darker blue on hover */
+}
+
+/* Static page links - blue to match GitHub DATA_SOURCES.md */
+.static-page a,
+.static-page a:visited {
+  color: #0969da !important; /* GitHub blue - matches DATA_SOURCES.md links */
+  text-decoration: none;
+}
+
+.static-page a:hover,
+.static-page a:active {
+  text-decoration: underline;
+  color: #0550ae !important; /* Darker blue on hover */
+}
+
+/* ===== UNIFIED STATIC PAGE TYPOGRAPHY ===== */
+/* Applies to: impressum.html, datenschutz.html, disclaimer.html, sources.html */
+
+.static-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  line-height: 1.6;
+}
+
+/* Paragraphs */
+.static-page p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+.static-page .lead {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+
+/* Headings */
+.static-page h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: 32px;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+.static-page h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 24px;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+/* Lists */
+.static-page ul,
+.static-page ol {
+  margin-bottom: 16px;
+  padding-left: 24px;
+}
+
+.static-page li {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+/* Links - GitHub blue to match DATA_SOURCES.md */
+.static-page a,
+.static-page a:visited {
+  color: #0969da !important;
+  text-decoration: none;
+}
+
+.static-page a:hover,
+.static-page a:active {
+  text-decoration: underline;
+  color: #0550ae !important;
+}
+
+/* Strong/Bold text */
+.static-page strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Note paragraphs (used in sources.html) */
+.static-page .note {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 16px;
+}
+
+/* Contact section */
+.static-page .contact {
+  margin: 20px 0;
+  padding: 16px;
+  background: var(--panel);
+  border-radius: 4px;
+}
+
+.static-page .contact .label {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.static-page .contact .value {
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+/* FORCE BLUE LINKS ON STATIC PAGES - Override everything */
+body.static-page-layout a,
+main.static-page a,
+div#app a {
+  color: #0969da !important;
+  text-decoration: none;
+}
+
+body.static-page-layout a:hover,
+main.static-page a:hover,
+div#app a:hover {
+  color: #0550ae !important;
+  text-decoration: underline;
+}
+
+/* Direct rule for ALL list items on static pages - 15px */
+.static-page li,
+.static-page li strong,
+.static-page li a {
+  font-size: 15px !important;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.static-page li a {
+  color: #0969da !important;
+  text-decoration: none;
+}
+
+.static-page li a:hover {
+  color: #0550ae !important;
+  text-decoration: underline;
+}
+
+/* Back to map link - keep it green (site accent color) */
+.static-page header a,
+.static-page .back-link {
+  color: var(--accent) !important; /* Green #2f9e44 */
+  text-decoration: none;
+}
+
+.static-page header a:hover,
+.static-page .back-link:hover {
+  color: #27ae60 !important; /* Lighter green on hover */
+  text-decoration: none;
+}
+
+/* ===== OPTION B: HEXAGON MOTIF - FINAL ===== */
+/* Applied to: impressum.html, datenschutz.html, disclaimer.html, sources.html */
+
+/* Hexagon bullet points */
+.static-page ul li::marker {
+  content: "⬡ ";
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* Numbered lists with subtle accent */
+.static-page ol li::marker {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Subtle hexagon pattern in header background */
+header {
+  background: 
+    radial-gradient(circle at 50% 50%, rgba(232, 237, 242, 0.06) 0%, transparent 2px),
+    linear-gradient(180deg, #10151c 0%, #0d1218 100%);
+  background-size: 24px 24px, 100% 100%;
+}
+
+/* Hexagon icon before h2 headings */
+.static-page h2::before {
+  content: "⬡ ";
+  color: var(--muted);
+  font-size: 14px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* Ensure ALL fonts are 15px */
+.static-page p,
+.static-page .lead,
+.static-page .note,
+.static-page li,
+.static-page li strong,
+.static-page li a,
+.static-page a,
+.static-page strong {
+  font-size: 15px !important;
+  line-height: 1.6;
+}
+
+/* Ensure correct colors */
+.static-page p,
+.static-page .lead,
+.static-page li,
+.static-page li strong,
+.static-page strong {
+  color: var(--text) !important;
+}
+
+.static-page .note {
+  color: var(--muted) !important;
+}
+
+/* Links - GitHub blue */
+.static-page a,
+.static-page a:visited,
+.static-page li a {
+  color: #0969da !important;
+  text-decoration: none;
+}
+
+.static-page a:hover,
+.static-page a:active,
+.static-page li a:hover {
+  color: #0550ae !important;
+  text-decoration: underline;
+}
+
+/* Back to map link - keep it distinct */
+.static-page header a {
+  color: var(--text) !important;
+}
+
+.static-page header a:hover {
+  color: var(--muted) !important;
+  text-decoration: none;
+}
+
+/* Report issues section - match Technical notes style (13px, hexagons) */
+.sources h2 + .lead {
+  font-size: 13px !important;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.sources h2 + .lead + ul li,
+.sources h2 + .lead + ul li strong,
+.sources h2 + .lead + ul li a {
+  font-size: 13px !important;
+  line-height: 1.6;
+}
+
+.sources h2 + .lead + ul {
+  list-style: none;
+  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Add hexagon marker manually since we removed list-style */
+.sources h2 + .lead + ul li::before {
+  content: "⬡ ";
+  color: var(--text);
+  font-size: 12px;
+  margin-right: 8px;
+}
+
+/* Note paragraph - match 13px */
+.sources h2 + .lead + ul + p.note {
+  font-size: 13px !important;
+  margin-top: 12px;
+}
+
+/* How to contribute section - same treatment */
+.sources h2:nth-of-type(2) + .lead {
+  font-size: 13px !important;
+}
+
+.sources h2:nth-of-type(2) + .lead + ol li,
+.sources h2:nth-of-type(2) + .lead + ol li a {
+  font-size: 13px !important;
+}
+
+.sources h2:nth-of-type(2) + .lead + ol {
+  list-style: none;
+  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  counter-reset: item;
+}
+
+.sources h2:nth-of-type(2) + .lead + ol li::before {
+  content: counter(item) ". ";
+  counter-increment: item;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* ===== STATIC PAGES - UNIFIED 13px + HEXAGON STYLE ===== */
+/* Applied to: datenschutz.html, impressum.html, disclaimer.html */
+
+/* Update all paragraphs to 13px (compact, technical) */
+.static-page p {
+  font-size: 13px !important;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+/* Add hexagon prefix to h2 headings */
+.static-page h2::before {
+  content: "⬡ ";
+  color: var(--muted);
+  font-size: 16px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* Add subtle marker to h3 headings */
+.static-page h3::before {
+  content: "▸ ";
+  color: var(--muted);
+  font-size: 14px;
+  margin-right: 6px;
+}
+
+/* Update all unordered lists to hexagon style */
+.static-page ul {
+  list-style: none;
+  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.static-page ul li {
+  font-size: 13px !important;
+  line-height: 1.6;
+  position: relative;
+  padding-left: 24px;
+}
+
+/* Add hexagon bullet */
+.static-page ul li::before {
+  content: "⬡ ";
+  color: var(--text);
+  font-size: 12px;
+  position: absolute;
+  left: 0;
+  top: 1px;
+}
+
+/* Update ordered lists to numbered flex style */
+.static-page ol {
+  list-style: none;
+  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  counter-reset: item;
+}
+
+.static-page ol li {
+  font-size: 13px !important;
+  line-height: 1.6;
+  position: relative;
+  padding-left: 24px;
+}
+
+/* Add muted numbers */
+.static-page ol li::before {
+  content: counter(item) ". ";
+  counter-increment: item;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* Update strong/bold text in lists */
+.static-page li strong {
+  font-size: 13px !important;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Update links in lists */
+.static-page li a {
+  font-size: 13px !important;
+  color: #0969da !important;
+  text-decoration: none;
+}
+
+.static-page li a:hover {
+  color: #0550ae !important;
+  text-decoration: underline;
+}
+
+/* Ensure lead paragraphs are also 13px */
+.static-page .lead {
+  font-size: 13px !important;
+  margin-bottom: 16px;
+}
+
+/* Make heading text GRAY (muted) to match sources.html */
+.static-page h2,
+.static-page h3 {
+  color: var(--muted) !important;
+}
+
+/* Keep the hexagon/triangle markers also muted */
+.static-page h2::before,
+.static-page h3::before {
+  color: var(--muted) !important;
+}
+
+/* "How to contribute" lead paragraph - correct colors */
+.sources h2:nth-of-type(3) + .lead,
+.sources p.lead {
+  font-size: 13px !important;
+  color: var(--text) !important; /* LIGHT text #e8edf2 */
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+/* Ensure links in lead paragraphs are blue */
+.sources p.lead a {
+  color: #0969da !important;
+  text-decoration: none;
+}
+
+.sources p.lead a:hover {
+  color: #0550ae !important;
+  text-decoration: underline;
+}
+
+/* EXPLICIT FIX: "How to contribute" paragraph colors */
+.sources main p.lead {
+  font-size: 13px !important;
+  color: var(--text) !important; /* LIGHT: #e8edf2 */
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.sources main p.lead a {
+  color: #0969da !important; /* BLUE link */
+  text-decoration: none;
+}
+
+.sources main p.lead a:hover {
+  color: #0550ae !important;
+  text-decoration: underline;
+}
+
+.sources main p.lead code {
+  font-size: 13px !important;
+  color: #5cd670; /* Light green for code */
+  background: rgba(92, 214, 112, 0.1);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+/* Disclaimer link section in impressum */
+.impressum .disclaimer-link,
+.static-page .disclaimer-link {
+  margin-top: 32px;
+  padding: 16px;
+  background: rgba(138, 151, 165, 0.1);
+  border-radius: 4px;
+  border-left: 3px solid var(--accent);
+}
+
+.impressum .disclaimer-link p,
+.static-page .disclaimer-link p {
+  font-size: 13px !important;
+  margin-bottom: 0;
+  color: var(--text);
+}
+
+.impressum .disclaimer-link a,
+.static-page .disclaimer-link a {
+  color: #0969da !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.impressum .disclaimer-link a:hover,
+.static-page .disclaimer-link a:hover {
+  text-decoration: underline;
+}
+
+/* ===== UNSLOP REFINEMENT 1: SPACING (4px Grid) ===== */
+/* All spacing values now on strict 4px grid */
+
+/* Section spacing */
+.static-page section + section {
+  margin-top: 32px; /* Was variable */
+}
+
+/* List spacing */
+.static-page ul,
+.static-page ol {
+  margin-bottom: 16px; /* 4px grid */
+  padding-left: 24px; /* 4px grid */
+}
+
+.static-page ul li,
+.static-page ol li {
+  margin-bottom: 8px; /* 4px grid (was 10px) */
+}
+
+/* Contact block spacing */
+.static-page .contact {
+  margin: 16px 0; /* 4px grid */
+  padding: 16px; /* 4px grid */
+}
+
+/* Footer spacing */
+.static-page footer {
+  margin-top: 40px; /* 4px grid (was variable) */
+  padding-top: 20px; /* 4px grid */
+}
+
+/* Header spacing */
+.static-page header {
+  padding: 20px 20px 0; /* 4px grid */
+}
+
+/* Main content padding */
+.static-page main {
+  padding: 20px; /* 4px grid */
+}
+
+
+/* ===== UNSLOP REFINEMENT 2: BORDER RADIUS (4px) ===== */
+/* Standardized border radius throughout */
+
+/* Buttons and controls */
+button,
+.btn,
+input[type="text"],
+input[type="email"],
+input[type="search"] {
+  border-radius: 4px !important; /* Override any other values */
+}
+
+/* Cards and panels */
+.static-page .contact,
+.sources-table td,
+.sources-table th {
+  border-radius: 4px;
+}
+
+/* Footer elements */
+.footer-bottom,
+.version-line {
+  border-radius: 4px;
+}
+
+
+/* ===== UNSLOP REFINEMENT 3: FOOTER NAVIGATION ===== */
+/* Consistent navigation across all static pages */
+
+.static-page footer .footer-nav {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(138, 151, 165, 0.2);
+}
+
+.static-page footer .footer-nav a {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.static-page footer .footer-nav a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+
+/* ===== UNSLOP REFINEMENT 4: FOCUS STATES ===== */
+/* Visible focus indicators for keyboard accessibility */
+
+/* Global focus styles */
+*:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Link focus */
+.static-page a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Button focus */
+button:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Input focus */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+
+/* ===== UNSLOP REFINEMENT 5: TABULAR NUMBERS ===== */
+/* Consistent number alignment in data displays */
+
+/* Tables with numbers */
+.sources-table td,
+.sources-table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Version numbers */
+.version-text,
+.version-line {
+  font-variant-numeric: tabular-nums;
+  font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+  font-size: 13px;
+}
+
+/* Any data displays */
+.static-page .data-value,
+.static-page .stat-number {
+  font-variant-numeric: tabular-nums;
+}
+
+
+
+.mode-badge:hover,
+
+
+
+
+
+/* ===== MODE BADGE - UNSLOPPED ===== */
+/* Status indicator: green = fresh data, amber = sample/stale */
+
+
+/* Status indicator dot before text */
+
+/* Sample/stale data - amber warning */
+
+
+/* Subtle hover state - just slightly lighter */
+
+
+/* ===== MODE BADGE HOVER - UNSLOPPED ===== */
+/* Minimal, deliberate hover: just a subtle surface step */
+
+
+
+
+/* ===== FOOTER - UNSLOPPED (Option 5 v2) ===== */
+/* Clean, minimal, deliberate design based on approved mockup */
+
+/* Footer container */
+.panel-footer,
+footer {
+  background: #2b2b2b; /* Dark, professional */
+  border-top: 1px solid #3a3a3a; /* Subtle separator */
+  padding: 12px 16px;
+}
+
+/* Top section - Sources badge */
+.footer-top {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.sources-link,
+.sources-badge {
+  background: #2f9e44; /* Green badge */
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font: 600 11px/1.4 system-ui, -apple-system, sans-serif;
+  text-decoration: none;
+  display: inline-block;
+  white-space: nowrap;
+  transition: background-color 150ms ease;
+}
+
+.sources-link:hover,
+.sources-badge:hover {
+  background: #288a3a; /* Slightly darker on hover */
+  text-decoration: none;
+}
+
+/* Secondary links - Impressum, Datenschutz */
+.footer-secondary {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.footer-secondary a {
+  color: #adb5bd; /* Gray text */
+  font: 400 12px/1.4 system-ui, -apple-system, sans-serif;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.footer-secondary a:hover {
+  color: #ffffff; /* White on hover */
+  text-decoration: underline;
+}
+
+/* Bottom section - Version info */
+.footer-bottom {
+  text-align: center;
+  font: 400 11px/1.4 system-ui, -apple-system, sans-serif;
+  padding-top: 8px;
+  border-top: 1px solid #3a3a3a; /* Separator */
+  color: #868e96; /* Muted gray */
+}
+
+/* Version line layout */
+.version-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Copyright */
+.copyright {
+  white-space: nowrap;
+  color: #868e96;
+}
+
+/* Separator dots */
+.separator {
+  color: #5a5a5a; /* Darker gray for dots */
+  font-weight: 300;
+  letter-spacing: 0;
+}
+
+/* Version text */
+.version-text {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Color variants for version */
+.version-text.dev {
+  color: #74c0fc; /* Blue for development */
+}
+
+.version-text.stable {
+  color: #69db7c; /* Green for stable release */
+}
+
+/* Git commit hash */
+.commit-hash {
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  font-size: 10px;
+  color: #5a5a5a;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 480px) {
+  .footer {
+    padding: 10px 12px;
+  }
+  
+  .version-line {
+    gap: 8px;
+  }
+  
+  .footer-secondary {
+    gap: 10px;
+  }
+}
+
+
+/* ===== FOOTER - MINIMAL (No Box) ===== */
+/* Removes background box, keeps content */
+
+#app footer,
+.panel-footer,
+.static-page footer {
+  background: transparent !important;
+  border-top: none !important;
+  box-shadow: none !important;
+  padding: 20px 0 0 0 !important;
+  margin-top: 40px !important;
+}
+
+#app footer .footer-top,
+#app footer .footer-secondary,
+#app footer .footer-bottom {
+  background: transparent;
+}
+
+  padding-top: 12px !important;
+}
+
+/* Keep link colors readable on light background */
+#app footer .sources-link {
+  background: #2f9e44;
+  color: #ffffff;
+}
+
+#app footer .footer-secondary a {
+  color: #8a97a5;
+}
+
+#app footer .footer-secondary a:hover {
+  color: #e8edf2;
+}
+
+#app footer .footer-bottom {
+  color: #8a97a5;
+}
+
+
+/* ===== FIX: LOCK ASIDE PANEL (No Scrolling) ===== */
+/* Panel should stay fixed, only content scrolls */
+
+#panel,
+aside,
+.cpo-panel {
+  overflow: hidden !important; /* Prevent scrolling */
+  position: relative;
+  height: 100%; /* Fill available space */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Ensure main content area scrolls instead */
+#map-container,
+main,
+.content-area {
+  overflow-y: auto !important; /* Allow content to scroll */
+  flex: 1;
+}
+
+/* Lock panel footer to bottom */
+#panel footer,
+.panel-footer {
+  margin-top: auto; /* Push to bottom */
+  flex-shrink: 0; /* Don't shrink */
+}
+
+
+/* ===== FIX: ENSURE FOOTER CONTENT IS VISIBLE ===== */
+
+.footer-bottom,
+.version-line,
+.copyright,
+.version-text,
+.commit-hash,
+.separator {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.version-line {
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.copyright,
+.version-text,
+.commit-hash {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.separator {
+  display: inline-block;
+  color: rgba(138, 151, 165, 0.5);
+}
+
+.commit-hash {
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  font-size: 10px;
+  color: #adb5bd;
+}
+
+.version-text {
+  font-weight: 600;
+  color: #74c0fc; /* Blue for dev */
+}
+
+.copyright {
+  color: #8a97a5;
+}
+
+
+/* ===== FIX: FOOTER VISIBLE WHEN CPO LIST LOADED ===== */
+
+/* Panel must have fixed height */
+#panel {
+  height: calc(100vh - 60px) !important; /* Viewport height minus header */
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important; /* Prevent panel itself from scrolling */
+}
+
+/* CPO cards container - scrollable */
+#panel .cpo-card:first-child {
+  flex: 1;
+  overflow-y: auto !important; /* Allow CPO list to scroll */
+  overflow-x: hidden !important;
+  min-height: 0; /* Important for flex child scrolling */
+}
+
+/* Power slider card - fixed at bottom, above footer */
+#panel .cpo-card:last-child,
+#panel .power-card {
+  flex-shrink: 0; /* Don't shrink */
+}
+
+/* Footer - anchored to bottom */
+#panel footer {
+  margin-top: 0 !important;
+  flex-shrink: 0; /* Don't shrink */
+  padding-top: 12px;
+}
+
+/* Ensure CPO list doesn't overflow */
+#cpo-filter {
+  max-height: none !important; /* Let parent control scrolling */
+}
+
+
+/* ===== MODE BADGE - Fixed to match remote ===== */
+
+#mode-badge {
+  color: #ffffff; /* White text */
+  font: 600 11px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 4px 10px;
+  border-radius: 4px;
+  display: inline-block;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+
+/* Sample/stale data */
+#mode-badge.badge-sample {
+  background: #5c4a12; /* Dark amber */
+  color: #ffd43b; /* Bright yellow text */
+}
+
+#mode-badge.badge-sample:hover {
+  background: #4a3f25;
+}
+
+
+/* ===== REMOVE LINE ABOVE FOOTER ===== */
+#panel footer {
+  border-top: none !important;
+  padding-top: 12px !important;
+}
+
+#panel footer .footer-top {
+  margin-top: 0 !important;
+}
+
+
+/* ===== COMMIT HASH - NO BOX ===== */
+.commit-hash {
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  font-size: 11px;
+  color: #8a97a5; /* Same as copyright */
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+}
+
+
+/* ===== UNIFIED FOOTER COLOR (Match Copyright) ===== */
+/* All footer text uses same color: #8a97a5 */
+
+#panel footer,
+#panel footer a,
+#panel footer .copyright,
+#panel footer .version-text,
+#panel footer .commit-hash,
+#panel footer .separator {
+  color: #8a97a5 !important;
+}
+
+#panel footer a:hover {
+  color: #e8edf2 !important; /* Light on hover */
+}
+
+/* Version text - keep color coding but same base color */
+#panel footer .version-text.dev,
+#panel footer .version-text.stable {
+  color: #8a97a5 !important; /* Same as copyright */
+}
+
+/* Mode badge keeps its own colors (green/amber) */
+#mode-badge {
+  color: #ffffff !important; /* White text on colored bg */
+}
+
+
+/* ===== MODE BADGE HOVER - NO BOX ===== */
+#mode-badge:hover {
+  filter: brightness(1.15); /* Just slightly brighter, no box */
+  cursor: default;
+  background: transparent !important; /* Ensure no background */
+  box-shadow: none !important; /* Ensure no shadow */
+  border: none !important; /* Ensure no border */
+}
+
+#mode-badge.badge-sample:hover {
+  filter: brightness(1.15); /* Same effect for sample */
+}
+
+
+/* ===== UNIFIED FOOTER FONT SIZE ===== */
+/* All footer elements use the same font size */
+
+#panel footer,
+#panel footer .copyright,
+#panel footer .version-text,
+#panel footer .commit-hash,
+#panel footer .separator,
+#panel footer .footer-secondary a,
+#panel footer .footer-top,
+#panel footer .footer-bottom,
+#panel footer .version-line {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
+
+/* Mode badge keeps its own size (slightly larger for readability) */
+#mode-badge {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+
+/* Ensure monospace hash is same visual size */
+#panel footer .commit-hash {
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  font-size: 11px !important; /* Same as other text */
+  letter-spacing: 0 !important;
+}
+
+
+/* ===== MODE BADGE - NO BOX (Text Only) ===== */
+#mode-badge {
+  background: transparent !important; /* No green box */
+  color: #2f9e44 !important; /* Green text instead */
+  border: 1px solid #2f9e44 !important; /* Thin border */
+  font-weight: 600 !important;
+  padding: 2px 6px !important;
+  border-radius: 3px !important;
+}
+
+/* Sample/stale data */
+#mode-badge.badge-sample {
+  background: transparent !important; /* No amber box */
+  color: #f0b429 !important; /* Amber text */
+  border: 1px solid #f0b429 !important; /* Thin border */
+}
+
+/* Hover - just brightness, no box */
+#mode-badge:hover {
+  filter: brightness(1.15);
+  background: transparent !important;
+}
+
+#mode-badge.badge-sample:hover {
+  filter: brightness(1.15);
+}
+
+
+/* ===== VERSION COLOR LOGIC ===== */
+/* Dev = Blue, Stable = Gray (matching footer) */
+
+.version-text.dev {
+  color: #74c0fc !important; /* Blue for development versions */
+}
+
+.version-text.stable {
+  color: #8a97a5 !important; /* Gray for stable releases (matches footer) */
+}
+
+
+/* ===== UNIVERSAL FOOTER SIZE - ALL PAGES ===== */
+/* Ensure all footer elements have identical size across all pages */
+
+/* Map page footer */
+#app footer,
+#app footer .copyright,
+#app footer .version-text,
+#app footer .commit-hash,
+#app footer .separator,
+#app footer .footer-secondary a,
+#app footer .footer-top,
+#app footer .footer-bottom,
+#app footer .version-line,
+#app footer #mode-badge {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
+
+/* Static pages footer (impressum, datenschutz, disclaimer, sources) */
+main.impressum footer,
+main.datenschutz footer,
+main.disclaimer footer,
+.sources footer,
+main.impressum footer .copyright,
+main.datenschutz footer .copyright,
+main.disclaimer footer .copyright,
+.sources footer .copyright,
+main.impressum footer .version-text,
+main.datenschutz footer .version-text,
+main.disclaimer footer .version-text,
+.sources footer .version-text,
+main.impressum footer a,
+main.datenschutz footer a,
+main.disclaimer footer a,
+.sources footer a {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
+
+/* Mode badge on all pages - same size */
+#mode-badge {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+
+/* Ensure monospace hash matches visual size */
+.commit-hash {
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  font-size: 11px !important;
+  letter-spacing: 0 !important;
+}
+
+
+/* ===== STATIC PAGES FOOTER - FORCED UNIFIED SIZE ===== */
+/* Override ALL static page footer sizes with !important */
+
+/* Impressum footer */
+main.impressum footer,
+main.impressum footer *,
+main.impressum footer .copyright,
+main.impressum footer .version-text,
+main.impressum footer a {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
+
+/* Datenschutz footer */
+main.datenschutz footer,
+main.datenschutz footer *,
+main.datenschutz footer .copyright,
+main.datenschutz footer .version-text,
+main.datenschutz footer a {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
+
+/* Disclaimer footer */
+main.disclaimer footer,
+main.disclaimer footer *,
+main.disclaimer footer .copyright,
+main.disclaimer footer .version-text,
+main.disclaimer footer a {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
+
+/* Sources footer */
+.sources footer,
+.sources footer *,
+.sources footer .copyright,
+.sources footer .version-text,
+.sources footer a {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
+
+/* Override any inherited styles */
+.static-page footer {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
+
+.static-page footer * {
+  font-size: 11px !important;
+}
+
+
+/* ===== UNIFIED BACK LINK COLOR - ALL PAGES ===== */
+/* Ensure "Back to map" link has same gray color on all pages */
+
+/* Index page (map) back link color reference */
+#app header a {
+  color: #8a97a5 !important; /* Same gray as footer */
+}
+
+/* Static pages back links - match index.html */
+main.impressum header a,
+main.datenschutz header a,
+main.disclaimer header a,
+.sources header a,
+.static-page header a {
+  color: #8a97a5 !important; /* Same gray as index.html */
+}
+
+/* Hover state - consistent across all pages */
+#app header a:hover,
+main.impressum header a:hover,
+main.datenschutz header a:hover,
+main.disclaimer header a:hover,
+.sources header a:hover,
+.static-page header a:hover {
+  color: #e8edf2 !important; /* Light on hover */
+}
+
+/* Ensure no blue or other colors */
+header a,
+header a:visited,
+header a:active {
+  color: #8a97a5 !important;
+}
+
+
+/* ===== REMOVE ALL BOXES FROM BADGE AND SRC-LINK ===== */
+/* No backgrounds, no borders, no boxes - just text */
+
+/* Badge - remove box */
+.badge,
+.badge.sources-link {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: #8a97a5 !important; /* Same as footer */
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  text-decoration: none;
+  display: inline;
+}
+
+.badge:hover,
+.badge.sources-link:hover {
+  background: transparent !important;
+  color: #e8edf2 !important; /* Light on hover */
+  text-decoration: none;
+}
+
+/* Src-link - remove any box */
+.src-link,
+footer .src-link {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: #8a97a5 !important; /* Same gray as footer */
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  text-decoration: none;
+  display: inline;
+}
+
+.src-link:hover {
+  background: transparent !important;
+  color: #e8edf2 !important; /* Light on hover */
+  text-decoration: none;
+}
+
+/* Ensure no pseudo-elements create boxes */
+.badge::before,
+.badge::after,
+.src-link::before,
+.src-link::after {
+  display: none !important;
+}
+
+
+/* ===== MODE BADGE - NO BOX AT ALL ===== */
+/* Complete removal of any box-like styling */
+
+#mode-badge,
+#mode-badge.badge-sample {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: #2f9e44 !important; /* Green text for fresh */
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  display: inline;
+}
+
+/* Sample/stale data - amber text */
+#mode-badge.badge-sample {
+  color: #f0b429 !important; /* Amber text */
+}
+
+/* Hover - just brightness, no box */
+#mode-badge:hover,
+#mode-badge.badge-sample:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: brightness(1.15);
+}
+
+/* Remove any pseudo-elements */
+#mode-badge::before,
+#mode-badge::after {
+  display: none !important;
+}
+
+
+/* ===== HEADER ICON - 28px HEXAGON ===== */
+/* Added to all pages for consistent branding */
+
+.header-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Ensure header layout accommodates icon */
+#app header,
+main.impressum header,
+main.datenschutz header,
+main.disclaimer header,
+.sources header {
+  display: flex;
+  align-items: center;
+  gap: 14px; /* Space between icon and title */
+}
+
+/* Adjust title spacing */
+#app header h1,
+main.impressum header h1,
+main.datenschutz header h1,
+main.disclaimer header h1,
+.sources header h1 {
+  margin: 0;
+  flex: 1;
+}
+
+
+/* ===== HEADER ICON - FORCED DISPLAY ===== */
+#app header img.header-icon,
+main header img.header-icon {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  display: inline-block !important;
+  vertical-align: middle !important;
+  margin-right: 12px !important;
+}
+
+
+/* ===== BACK LINK - LEFT SIDE (ERGONOMIC) ===== */
+/* Back link should be on LEFT for better UX */
+
+main.impressum header,
+main.datenschutz header,
+main.disclaimer header,
+.sources header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+/* Back link first (leftmost) */
+main.impressum header .src-link,
+main.datenschutz header .src-link,
+main.disclaimer header .src-link,
+.sources header .src-link {
+  order: 1;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+/* Icon second */
+main.impressum header .header-icon,
+main.datenschutz header .header-icon,
+main.disclaimer header .header-icon,
+.sources header .header-icon {
+  order: 2;
+}
+
+/* Title third */
+main.impressum header h1,
+main.datenschutz header h1,
+main.disclaimer header h1,
+.sources header h1 {
+  order: 3;
+  flex: 1;
+}
+
+
+/* ===== HEADER LAYOUT - PROPER ORDER ===== */
+/* Back link (left) - Icon (center) - Title (right) */
+
+main.impressum header,
+main.datenschutz header,
+main.disclaimer header,
+.sources header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+/* Back link - first position */
+main header .src-link {
+  order: 1;
+  white-space: nowrap;
+  font-size: 14px;
+  color: #8a97a5 !important;
+  text-decoration: none;
+}
+
+main header .src-link:hover {
+  color: #e8edf2 !important;
+}
+
+/* Icon - second position */
+main header .header-icon {
+  order: 2;
+  width: 28px !important;
+  height: 28px !important;
+}
+
+/* Title - third position */
+main header h1 {
+  order: 3;
+  flex: 1;
+  margin: 0 !important;
+  font-size: 18px;
+  font-weight: 600;
+  color: #e8edf2;
+}
+
+
+/* ===== META ICON (EV Station) ===== */
+.meta-icon {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  color: #2f9e44;
+}
+
+.meta .meta-icon {
+  color: #2f9e44; /* Green for chargers */
+}
+
+
+/* ===== SOLUTION 1: STANDARD PATTERN ===== */
+/* Back link (left) - Icon (center) - Title (right) */
+
+/* Static page headers */
+main.impressum header,
+main.datenschutz header,
+main.disclaimer header,
+.sources header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-wrap: nowrap !important;
+  padding: 16px 20px !important;
+}
+
+/* Back link - first position (leftmost) */
+main header .src-link {
+  order: 1 !important;
+  white-space: nowrap !important;
+  font-size: 14px !important;
+  color: #8a97a5 !important;
+  text-decoration: none !important;
+  margin: 0 !important;
+}
+
+main header .src-link:hover {
+  color: #e8edf2 !important;
+  text-decoration: none !important;
+}
+
+/* Icon - second position */
+main header .header-icon {
+  order: 2 !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  flex-shrink: 0 !important;
+}
+
+/* Title - third position */
+main header h1 {
+  order: 3 !important;
+  margin: 0 !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #e8edf2 !important;
+  flex: 1 !important;
+}
+

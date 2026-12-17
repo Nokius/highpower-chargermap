@@ -1,5 +1,7 @@
 /**
  * ChargeMap server: serves the static frontend and /api/chargers + /api/status.
+import { once } from 'node:events';
+import { AppError, ProviderError, RateLimitError } from './errors.js';
  *
  * Data: provider architecture (app/merge.js). Each country has exactly one
  * owner provider so no two providers duplicate a country. Active providers:
@@ -19,6 +21,8 @@
  *   COUNTRIES       informational; per-provider ownership in merge.js is
  *                   authoritative
  *   NL_NDW_BASE_URL / BE_ROADIO_URLS / IE_TII_URL / FI_AFIR_BASE_URL /
+nimport { execSync } from 'node:child_process';
+const GIT_HASH = process.env.GIT_COMMIT || execSync('git rev-parse --short HEAD').toString().trim();
  *   FR_IRVE_STATIC_URL / FR_IRVE_DYNAMIC_URL / PL_EIPA_BASE_URL /
  *   LT_VIALIETUVA_BASE_URL — override a provider's source URL (tests / mirrors)
  */
@@ -29,6 +33,20 @@ import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mergeAll, providerNames } from "./merge.js";
 import { TIERS, SOURCES } from "./source-meta.js";
+
+
+// Global error handlers - MUST be registered before any async code
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('❌ Unhandled Rejection at:', promise);
+  console.error('   Reason:', reason);
+  // Don't exit - this is likely an operational error
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('❌ Uncaught Exception:', err);
+  console.error('   This is a programmer error - exiting...');
+  process.exit(1);
+});
 
 const PORT = Number(process.env.PORT || 8080);
 // Whole-dataset staleness: once the merged set is older than this, a refresh
@@ -221,12 +239,23 @@ async function serveStatic(req, res) {
       res.writeHead(304, { "etag": etag });
       return res.end();
     }
-    res.writeHead(200, {
+    const headers = {
       "content-type": MIME[extname(file)] || "application/octet-stream",
       "etag": etag,
       "x-content-type-options": "nosniff",
       ...cacheHeaders(file),
-    });
+    };
+    res.writeHead(200, headers);
+    
+    // Inject git hash into HTML files
+    if (extname(file) === ".html") {
+      const htmlWithHash = data.toString().replace(
+        "</body>",
+        `<script>window.SERVER_GIT_HASH = '${GIT_HASH}';</script></body>`
+      );
+      return res.end(htmlWithHash);
+    }
+    
     res.end(data);
   } catch {
     res.writeHead(404);
@@ -280,3 +309,57 @@ server.listen(PORT, () =>
     })`,
   ),
 );
+
+// Graceful shutdown implementation
+let shuttingDown = false;
+
+async function gracefulShutdown(signal) {
+  if (shuttingDown) {
+    console.log('⚠️  Shutdown already in progress, forcing exit...');
+    process.exit(1);
+  }
+  
+  shuttingDown = true;
+  console.log(`\n🛑 Received ${signal}, shutting down gracefully...`);
+  
+  const shutdownStart = Date.now();
+  
+  // Stop accepting new connections
+  server.close(async () => {
+    console.log('✅ HTTP server closed');
+    
+    try {
+      // Close Redis connection (if available)
+      if (typeof redisClient !== 'undefined' && redisClient) {
+        await redisClient.quit();
+        console.log('✅ Redis connection closed');
+      }
+      
+      const shutdownDuration = Date.now() - shutdownStart;
+      console.log(`✅ Graceful shutdown complete (${shutdownDuration}ms)`);
+      process.exit(0);
+      
+    } catch (err) {
+      console.error('❌ Error during shutdown:', err);
+      process.exit(1);
+    }
+  });
+  
+  // Force shutdown after 30 seconds
+  setTimeout(() => {
+    console.error('⚠️  Forced shutdown after 30s timeout');
+    process.exit(1);
+  }, 30000).unref();
+}
+
+// Register signal handlers
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+// Inject current git hash into HTML responses
+
+// Inject current git hash into HTML responses (ES module compatible)
+import { execSync } from 'node:child_process';
+
+const GIT_HASH = process.env.GIT_COMMIT || execSync('git rev-parse --short HEAD').toString().trim();
+console.log(`📦 Git commit: ${GIT_HASH}`);

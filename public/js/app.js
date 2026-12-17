@@ -378,9 +378,9 @@ function applyFilters() {
       map.removeLayer(marker);
     }
   }
-  el("meta").textContent = inStrongest
-    ? `${visibleCount} of ${allChargers.length} chargers shown — ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}`
-    : `${visibleCount} of ${allChargers.length} chargers shown`;
+  el("meta").innerHTML = inStrongest
+    ? `${visibleCount} of ${allChargers.length} <i class="mdi mdi-ev-station" style="color:#2f9e44;font-size:16px;margin:0 6px;"></i> — ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}`
+    : `${visibleCount} of ${allChargers.length} <i class="mdi mdi-ev-station" style="color:#2f9e44;font-size:16px;margin:0 6px;"></i>`;
 }
 
 // "Strongest" focus: after clicking the strongest-power card in a CPO detail
@@ -686,7 +686,7 @@ el("kw-slider").addEventListener("input", () => {
 
 load().catch((err) => {
   console.error("Failed to load chargers:", err);
-  el("meta").textContent = "error: " + err.message;
+  el("meta").innerHTML = "error: " + err.message;
 });
 
 // Update footer version and commit hash
@@ -716,4 +716,28 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', updateFooterVersion);
 } else {
   updateFooterVersion();
+}
+
+// Inject server-provided git hash (if available)
+if (typeof window !== 'undefined') {
+  // This will be set by the server
+  window.SERVER_GIT_HASH = window.SERVER_GIT_HASH || null;
+}
+
+
+// Display git hash in footer (map page only)
+function displayGitHash() {
+  const hashEl = document.getElementById('commit-hash');
+  if (hashEl && window.SERVER_GIT_HASH) {
+    hashEl.textContent = window.SERVER_GIT_HASH;
+  }
+}
+
+// Run after DOM is ready
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', displayGitHash);
+  } else {
+    setTimeout(displayGitHash, 0);
+  }
 }
