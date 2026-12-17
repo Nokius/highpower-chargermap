@@ -464,6 +464,20 @@ function clearStrongestFocus() {
   strongestFocus = null;
   document.querySelectorAll(".map-cpo-wrap.strongest-ring").forEach((w) =>
     w.classList.remove("strongest-ring"));
+  // Reset CPO filter to show all chargers (not just the previously isolated one).
+  activeCpos.clear();
+  const allCpos = [...new Set(allChargers.map((c) => c.cpo))];
+  allCpos.forEach((cpo) => activeCpos.add(cpo));
+  const box = el("cpo-filter");
+  if (box) {
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
+      cb.checked = true;
+    });
+    const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    if (allMaster) allMaster.checked = true;
+    const topMaster = box.querySelector(".cpo-top-all input");
+    if (topMaster) topMaster.checked = true;
+  }
 }
 // Clicking the "strongest" card shows this CPO's most powerful charger(s)
 // only, zooms to them, rings them in gold and opens the popup of the first.
