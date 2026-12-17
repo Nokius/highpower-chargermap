@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Disclaimer — ChargeMap</title>
   <link rel="icon" type="image/svg+xml" href="/favicons/hex.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicons/hex.png" />
@@ -16,52 +16,43 @@
       <h1>Disclaimer</h1>
       <a class="src-link" href="/">← Back to map</a>
     </header>
-    <main class="sources">
-      <h2>Haftungsausschluss</h2>
-      <p class="lead">
-        Diese Software wird „wie besehen“ bereitgestellt, ohne jede Art von Gewährleistung,
-        sei es ausdrücklich oder stillschweigend, einschließlich, aber nicht beschränkt auf
-        die Gewährleistung der Marktfähigkeit, Eignung für einen bestimmten Zweck oder
-        Nichtverletzung von Rechten Dritter.
-      </p>
-
-      <p>
-        Die Ladepunkt-Daten (Standorte, Leistung, Verfügbarkeit) stammen von Drittanbietern
-        (siehe <a href="https://github.com/Nokius/highpower-chargemap/blob/main/DATA_SOURCES.md">DATA_SOURCES.md</a>).
-        Diese werden ohne Gewähr für Richtigkeit, Vollständigkeit oder Aktualität bereitgestellt.
-        Die Verfügbarkeit von Ladepunkten ändert sich in Echtzeit; ein als verfügbar angezeigter
-        Ladepunkt kann tatsächlich besetzt, nicht funktionsfähig oder nicht zugänglich sein.
-      </p>
-
-      <p>
-        Die Nutzung dieser Software erfolgt auf eigenes Risiko. Die Autoren haften nicht für
-        Schäden jeglicher Art, die aus der Nutzung der Software oder aus den über sie
-        bereitgestellten Daten resultieren.
-      </p>
-
-      <p>
-        Insbesondere übernehmen wir keine Verantwortung für:
-      </p>
-      <ul class="tech">
-        <li>Fehlerhafte oder unvollständige Standortdaten</li>
-        <li>Falsche Angaben zur Ladeleistung</li>
-        <li>Veraltete Verfügbarkeitsinformationen</li>
-        <li>Zugriffsbeschränkungen oder technische Probleme vor Ort</li>
-      </ul>
-
-      <p>
-        Wir übernehmen keine Gewähr für die Funktionstauglichkeit der bereitgestellten
-        Informationen und übernehmen keine Haftung für Folgeschäden, die aus der Nutzung
-        dieser Informationen resultieren.
-      </p>
     
-
-  <footer>
-    <div class="footer-bottom">
-      <div class="version-line"><span class="copyright">© 2026</span><span class="separator">·</span><span class="version-text" id="version-text">0.5.0-dev</span><span class="separator">·</span><span class="commit-hash" id="commit-hash">811feb1</span></div>
-    </div>
-  </footer>
-  <script>window.APP_VERSION = '0.5.0-dev'; window.GIT_COMMIT = '811feb1';</script>
+    <main class="static-page">
+      <section>
+        <h2>Haftungsausschluss</h2>
+        <p>Die Ladepunkt-Daten (Standorte, Leistung, Verfügbarkeit) stammen von Drittanbietern (siehe <a href="https://github.com/Nokius/highpower-chargemap/blob/main/DATA_SOURCES.md">DATA_SOURCES.md</a>). Diese werden ohne Gewähr für Richtigkeit, Vollständigkeit oder Aktualität bereitgestellt. Die Verfügbarkeit von Ladepunkten ändert sich in Echtzeit; ein als verfügbar angezeigter Ladepunkt kann bei Ankunft belegt oder defekt sein.</p>
+      </section>
+      
+      <section>
+        <h2>Keine Betriebsanleitung</h2>
+        <p>Diese Anwendung dient ausschließlich der Information über Hochleistungs-Ladepunkte (≥ 300 kW DC) in Europa. Sie ist keine Navigations- oder Bedienungsanleitung. Bitte beachten Sie vor Ort stets die Hinweise und Anweisungen des jeweiligen CPO.</p>
+      </section>
+      
+      <section>
+        <h2>Markenrechte</h2>
+        <p>Alle genannten Marken, Logos und Produktbezeichnungen sind Eigentum ihrer jeweiligen Inhaber. Die Verwendung erfolgt ausschließlich zur Identifikation der Datenquellen.</p>
+      </section>
+      
+      <section>
+        <h2>Technische Einschränkungen</h2>
+        <p>Die angezeigten Daten können verzögert sein. Die tatsächliche Verfügbarkeit und Leistung eines Ladepunkts hängt von vielen Faktoren ab (Netzlast, Wetter, Zustand des Geräts, Fahrzeugkompatibilität). Verlassen Sie sich nicht ausschließlich auf diese App für Ihre Ladeplanung.</p>
+      </section>
+      
+      <footer>
+        <div class="footer-bottom">
+          <div class="version-line">
+            <span class="copyright">© 2026</span>
+            <span class="separator">·</span>
+            <span class="version-text" id="version-text">0.5.0-dev</span>
+            <span class="separator">·</span>
+            <span class="commit-hash" id="commit-hash">060bfde</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+  
+  <script>window.APP_VERSION = '0.5.0-dev'; window.GIT_COMMIT = '060bfde';</script>
   <script type="module">
     const versionEl = document.getElementById('version-text');
     const hashEl = document.getElementById('commit-hash');
@@ -71,7 +62,5 @@
     }
     if (hashEl) hashEl.textContent = window.GIT_COMMIT;
   </script>
-  </main>
-  </div>
 </body>
 </html>

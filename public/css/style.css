@@ -707,3 +707,72 @@ main.disclaimer .footer-top,
 .sources .footer-top {
   display: none;
 }
+
+/* Unified static page layout */
+.static-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  line-height: 1.6;
+}
+
+.static-page h1 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.static-page h2 {
+  font-size: 20px;
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+.static-page h3 {
+  font-size: 18px;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.static-page p {
+  margin-bottom: 16px;
+}
+
+.static-page ul,
+.static-page ol {
+  margin-bottom: 16px;
+  padding-left: 24px;
+}
+
+.static-page li {
+  margin-bottom: 8px;
+}
+
+.static-page a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.static-page a:hover {
+  text-decoration: underline;
+}
+
+/* Contact section styling */
+.static-page .contact {
+  margin: 20px 0;
+  padding: 16px;
+  background: var(--panel);
+  border-radius: 4px;
+}
+
+.static-page .contact .label {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.static-page .contact .value {
+  margin-top: 4px;
+  color: var(--text);
+}

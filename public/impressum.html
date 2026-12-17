@@ -9,19 +9,6 @@
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/sources.css" />
-  <style>
-    .impressum { max-width: 700px; margin: 0 auto; padding: 20px 20px 40px; }
-    .impressum h1 { font-size: 1.8em; margin-bottom: 30px; }
-    .impressum h2 { font-size: 1.3em; margin-top: 25px; margin-bottom: 10px; border-bottom: 1px solid #444; padding-bottom: 5px; }
-    .impressum p, .impressum ul { line-height: 1.6; }
-    .impressum ul { padding-left: 20px; }
-    .impressum li { margin-bottom: 8px; }
-    .impressum .label { font-weight: 600; color: #333; display: block; margin-top: 8px; }
-    .impressum .value { margin-left: 0; }
-    .back-link { margin-top: 30px; font-size: 0.9em; }
-    .back-link a { text-decoration: none; }
-    .back-link a:hover { text-decoration: underline; }
-  </style>
 </head>
 <body>
   <div id="app">
@@ -29,54 +16,49 @@
       <h1>Impressum</h1>
       <a class="src-link" href="/">← Back to map</a>
     </header>
-    <main class="impressum">
+    
+    <main class="static-page">
       <section>
-        <h2>Angaben gemäß §5 TMG</h2>
+        <h2>Angaben gemäß § 5 TMG</h2>
         <div class="contact">
-          <span class="label">Name / Unternehmen:</span>
-          <span class="value">Nokius</span>
-          
-          <span class="label">Anschrift:</span>
-          <span class="value">[Ihre Straße und Hausnummer]
-  [Ihre PLZ und Stadt]</span>
-          
-          <span class="label">E-Mail:</span>
-          <a href="mailto:foss@nokius.net" class="value">foss@nokius.net</a>
-          
-          <span class="label">Vertretungsberechtigt:</span>
-          <span class="value">Nokius</span>
+          <div class="label">Verantwortlich für den Inhalt</div>
+          <div class="value">
+            Nokius<br>
+            E-Mail: foss@nokius.net
+          </div>
         </div>
       </section>
-
+      
       <section>
-        <h2>Verantwortlich für Inhalte</h2>
-        <p>
-          <strong>Nokius</strong><br>
-          <a href="mailto:foss@nokius.net">foss@nokius.net</a>
-        </p>
+        <h2>Haftung für Inhalte</h2>
+        <p>Als Diensteanbieter sind wir gemäß § 7 Abs.1 TMG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen.</p>
       </section>
-
+      
       <section>
-        <h2>Haftungsausschluss</h2>
-        <p>
-          Bitte beachten Sie auch unseren <a href="/disclaimer.html">Haftungsausschluss</a>.
-        </p>
+        <h2>Haftung für Links</h2>
+        <p>Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Deshalb können wir für diese fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten verantwortlich.</p>
       </section>
-
+      
       <section>
-        <h2>Datenschutzerklärung</h2>
-        <p>
-          Bitte beachten Sie auch unsere <a href="/datenschutz.html">Datenschutzerklärung</a>.
-        </p>
+        <h2>Urheberrecht</h2>
+        <p>Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.</p>
       </section>
-    
-
-  <footer>
-    <div class="footer-bottom">
-      <div class="version-line"><span class="copyright">© 2026</span><span class="separator">·</span><span class="version-text" id="version-text">0.5.0-dev</span><span class="separator">·</span><span class="commit-hash" id="commit-hash">811feb1</span></div>
-    </div>
-  </footer>
-  <script>window.APP_VERSION = '0.5.0-dev'; window.GIT_COMMIT = '811feb1';</script>
+      
+      <footer>
+        <div class="footer-bottom">
+          <div class="version-line">
+            <span class="copyright">© 2026</span>
+            <span class="separator">·</span>
+            <span class="version-text" id="version-text">0.5.0-dev</span>
+            <span class="separator">·</span>
+            <span class="commit-hash" id="commit-hash">060bfde</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+  
+  <script>window.APP_VERSION = '0.5.0-dev'; window.GIT_COMMIT = '060bfde';</script>
   <script type="module">
     const versionEl = document.getElementById('version-text');
     const hashEl = document.getElementById('commit-hash');
@@ -86,6 +68,5 @@
     }
     if (hashEl) hashEl.textContent = window.GIT_COMMIT;
   </script>
-  </main>
 </body>
 </html>
