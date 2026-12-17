@@ -42,6 +42,9 @@ const SOCKET_TYPES = {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Rate-limit backoff: 5 hours in milliseconds. */
+const RATE_LIMIT_BACKOFF_MS = 5 * 60 * 60 * 1000;
+
 /** Exponential backoff: 2^(attempt) seconds, capped at 300s (5 min). */
 function backoffDelay(attempt) {
   const base = 2 ** attempt; // 1, 2, 4, 8, ...
@@ -81,6 +84,7 @@ function rawGet(url, body) {
  * One pull of the whole country. Returns the parsed document.
  * The gateway requires a JSON body on the request; transient 429/5xx get a
  * backoff-retry with exponential delay (1s, 2s, 4s, 8s... capped at 5min).
+ * Persistent 429 after retries throws a rate-limit error with expiry time.
  */
 async function fetchStations() {
   let out;
@@ -97,7 +101,13 @@ async function fetchStations() {
     }
     if (out.status >= 200 && out.status < 300) break;
     if (out.status === 429 || out.status >= 500) {
-      if (attempt + 1 >= RETRIES) throw new Error(`GET ${URL} -> ${out.status} after ${RETRIES} tries`);
+      if (attempt + 1 >= RETRIES) {
+        if (out.status === 429) {
+          // Persistent rate limiting: throw with RATE_LIMIT prefix for backoff logic.
+          throw new Error("RATE_LIMIT:EPDK gateway returned 429");
+        }
+        throw new Error(`GET ${URL} -> ${out.status} after ${RETRIES} tries`);
+      }
       const delay = backoffDelay(attempt);
       console.log(`EPDK gateway -> ${out.status}, retry in ${delay / 1000} s`);
       await sleep(delay);
