@@ -262,6 +262,17 @@ function buildCpoFilter() {
   const masters = document.createElement("div");
   masters.className = "cpo-masters";
   masters.append(all, topBox);
+  
+  // Add "Clear" button next to Top 20 to clear strongest focus
+  const clearBtn = document.createElement("button");
+  clearBtn.className = "cpo-clear-btn";
+  clearBtn.textContent = "Clear";
+  clearBtn.title = "Clear strongest charger focus";
+  clearBtn.addEventListener("click", () => {
+    clearStrongestFocus();
+    applyFilters();
+  });
+  masters.append(clearBtn);
   box.append(masters);
 
   // Search field lives OUTSIDE the scrollable list (in its own #cpo-search
@@ -480,7 +491,8 @@ function clearStrongestFocus() {
   }
 }
 // Clicking the "strongest" card shows this CPO's most powerful charger(s)
-// only, zooms to them, rings them in gold and opens the popup of the first.
+// only, zooms to them, rings them in gold and opens the popup of the first
+// ONLY if there's exactly one strongest charger.
 function showStrongest(cpo) {
   const mine = allChargers.filter((c) => c.cpo === cpo && c.max_kw > 0);
   if (!mine.length) return;
@@ -506,27 +518,31 @@ function showStrongest(cpo) {
   } else {
     map.fitBounds(L.latLngBounds(top.map((c) => [c.lat, c.lon])), { padding: [40, 40], maxZoom: 10 });
   }
-  // Gold ring on the strongest marker(s) + a badge in the first popup.
+  // Gold ring on the strongest marker(s) + a badge in the first popup
+  // (only if there's exactly one strongest charger).
   for (const c of top) {
     const m = markers.get(c.id);
     const el0 = m && m.getElement();
     if (el0) el0.classList.add("strongest-ring");
   }
-  const first = top[0];
-  const m = markers.get(first.id);
-  if (m) {
-    if (typeof m.openPopup === "function") m.openPopup();
-    let popupEl = null;
-    try { popupEl = m.getPopup && m.getPopup() && m.getPopup().getElement(); } catch { /* stub */ }
-    if (!popupEl) popupEl = document.querySelector(".leaflet-popup");
-    if (popupEl) {
-      // The white box is the inner .popup div; the outer .leaflet-popup is a
-      // transparent shell — the badge must go inside, not above, the box.
-      const inner = popupEl.querySelector(".popup") || popupEl;
-      const badge = document.createElement("div");
-      badge.className = "popup-strongest";
-      badge.textContent = "\u2605 strongest for " + cpoDisplay(cpo);
-      inner.insertBefore(badge, inner.firstChild);
+  // Only open popup if there's exactly one strongest charger.
+  if (top.length === 1) {
+    const first = top[0];
+    const m = markers.get(first.id);
+    if (m) {
+      m.openPopup();
+      let popupEl = null;
+      try { popupEl = m.getPopup && m.getPopup() && m.getPopup().getElement(); } catch { /* stub */ }
+      if (!popupEl) popupEl = document.querySelector(".leaflet-popup");
+      if (popupEl) {
+        // The white box is the inner .popup div; the outer .leaflet-popup is a
+        // transparent shell — the badge must go inside, not above, the box.
+        const inner = popupEl.querySelector(".popup") || popupEl;
+        const badge = document.createElement("div");
+        badge.className = "popup-strongest";
+        badge.textContent = "\u2605 strongest for " + cpoDisplay(cpo);
+        inner.insertBefore(badge, inner.firstChild);
+      }
     }
   }
   closeCpoDetail();
