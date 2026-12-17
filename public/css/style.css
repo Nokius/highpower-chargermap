@@ -278,6 +278,20 @@ header .meta {
 
 /* map marker icons: CPO favicon on a white disc, or an initial-letter badge */
 .map-cpo-wrap { background: none !important; border: none !important; }
+/* "Strongest for this CPO" highlight: gold ring around the marker icon */
+.leaflet-marker-icon.strongest-ring .map-cpo { box-shadow: 0 0 0 3px #ffd54a, 0 0 12px 4px rgba(255, 213, 74, .7); border-radius: 50%; }
+.popup-strongest {
+  background: rgba(255, 213, 74, .18);
+  color: #ffd54a;
+  border: 1px solid #ffd54a;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  padding: 3px 8px;
+  margin-bottom: 8px;
+  width: max-content;
+}
 .map-cpo {
   width: 26px;
   height: 26px;
