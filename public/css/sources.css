@@ -1,12 +1,12 @@
 .sources {
   display: block;
   flex: 1;
-  overflow-y: auto;
   min-height: 0;
   padding: 24px 32px;
   max-width: 1000px;
   margin: 0 auto;
   width: 100%;
+  overflow-y: auto;
 }
 
 .sources .lead {
