@@ -340,10 +340,10 @@ function buildCpoFilter() {
 
 // Hide the CPO rows that don't match the query (checked against both the
 // data key and the official display name); a section header disappears when
-// all of its rows are hidden. An empty query shows everything again. Search is
-// purely visual — it never touches the activeCpos filter state.
+// all of its rows are hidden. An empty query shows everything again.
 function applyCpoSearch(query, rows, topHead, restHead) {
   clearStrongestFocus();
+  applyFilters();
   const q = String(query || "").trim().toLowerCase();
   let topHits = 0;
   let restHits = 0;
