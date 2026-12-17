@@ -741,3 +741,61 @@ if (typeof document !== 'undefined') {
     setTimeout(displayGitHash, 0);
   }
 }
+
+/* ===== RESPONSIVE ENHANCEMENTS ===== */
+
+// Detect mobile and adjust UI
+function isMobile() {
+  return window.innerWidth < 768;
+}
+
+// Adjust panel on mobile
+function adjustPanelForMobile() {
+  const panel = document.getElementById('panel');
+  const map = document.getElementById('map');
+  
+  if (!panel || !map) return;
+  
+  if (isMobile()) {
+    // Mobile: panel on top, map below
+    panel.style.order = '-1';
+    panel.style.borderRight = 'none';
+    panel.style.borderBottom = '1px solid var(--border)';
+  } else {
+    // Desktop: panel on left, map on right
+    panel.style.order = '0';
+    panel.style.borderRight = '1px solid var(--border)';
+    panel.style.borderBottom = 'none';
+  }
+}
+
+// Initialize on load
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', adjustPanelForMobile);
+} else {
+  adjustPanelForMobile();
+}
+
+// Adjust on resize (debounced)
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(adjustPanelForMobile, 250);
+});
+
+// Touch-friendly CPO cards
+document.addEventListener('DOMContentLoaded', () => {
+  const cpoCards = document.querySelectorAll('.cpo-card');
+  
+  cpoCards.forEach(card => {
+    // Add touch feedback
+    card.addEventListener('touchstart', () => {
+      card.style.transform = 'scale(0.98)';
+    });
+    
+    card.addEventListener('touchend', () => {
+      card.style.transform = '';
+    });
+  });
+});
+
