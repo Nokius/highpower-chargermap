@@ -21,6 +21,8 @@ import { AppError, ProviderError, RateLimitError } from './errors.js';
  *   COUNTRIES       informational; per-provider ownership in merge.js is
  *                   authoritative
  *   NL_NDW_BASE_URL / BE_ROADIO_URLS / IE_TII_URL / FI_AFIR_BASE_URL /
+nimport { execSync } from 'node:child_process';
+const GIT_HASH = process.env.GIT_COMMIT || execSync('git rev-parse --short HEAD').toString().trim();
  *   FR_IRVE_STATIC_URL / FR_IRVE_DYNAMIC_URL / PL_EIPA_BASE_URL /
  *   LT_VIALIETUVA_BASE_URL — override a provider's source URL (tests / mirrors)
  */
@@ -237,12 +239,23 @@ async function serveStatic(req, res) {
       res.writeHead(304, { "etag": etag });
       return res.end();
     }
-    res.writeHead(200, {
+    const headers = {
       "content-type": MIME[extname(file)] || "application/octet-stream",
       "etag": etag,
       "x-content-type-options": "nosniff",
       ...cacheHeaders(file),
-    });
+    };
+    res.writeHead(200, headers);
+    
+    // Inject git hash into HTML files
+    if (extname(file) === ".html") {
+      const htmlWithHash = data.toString().replace(
+        "</body>",
+        `<script>window.SERVER_GIT_HASH = '${GIT_HASH}';</script></body>`
+      );
+      return res.end(htmlWithHash);
+    }
+    
     res.end(data);
   } catch {
     res.writeHead(404);
@@ -342,3 +355,11 @@ async function gracefulShutdown(signal) {
 // Register signal handlers
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+// Inject current git hash into HTML responses
+
+// Inject current git hash into HTML responses (ES module compatible)
+import { execSync } from 'node:child_process';
+
+const GIT_HASH = process.env.GIT_COMMIT || execSync('git rev-parse --short HEAD').toString().trim();
+console.log(`📦 Git commit: ${GIT_HASH}`);

@@ -24,15 +24,6 @@ html, body {
   height: 100vh;
 }
 
-header {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 10px 16px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-}
-
 header h1 {
   font-size: 18px;
   margin: 0;
@@ -685,7 +676,7 @@ main.disclaimer footer,
 .sources footer {
   margin-top: 40px;
   padding-top: 20px;
-  border-top: 1px solid #e0e0e0;
+  border-top: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -775,4 +766,120 @@ main.disclaimer .footer-top,
 .static-page .contact .value {
   margin-top: 4px;
   color: var(--text);
+}
+
+/* Allow scrolling on static pages */
+.static-page {
+  min-height: calc(100vh - 120px); /* Account for header and footer */
+  overflow-y: auto;
+}
+
+/* Override html/body overflow for static pages */
+#app:has(.static-page) {
+  height: auto;
+  overflow: visible;
+}
+
+/* Fix static pages scrolling - override #app height */
+#app > .static-page {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  height: auto;
+  min-height: 0;
+}
+
+/* Make body scrollable for static pages */
+body:has(.static-page) {
+  height: auto;
+  overflow-y: auto;
+}
+
+html:has(.static-page) {
+  height: auto;
+  overflow: auto;
+}
+
+/* Static page layout overrides */
+body.static-page-layout,
+body.static-page-layout html {
+  height: auto;
+  overflow: auto;
+}
+
+body.static-page-layout #app {
+  height: auto;
+  overflow: visible;
+}
+
+/* Sources page needs full width for tables */
+.sources.static-page {
+  max-width: none;
+  padding: 20px;
+}
+
+.sources.static-page table {
+  font-size: 13px;
+}
+
+.sources.static-page th,
+.sources.static-page td {
+  padding: 8px 10px;
+}
+
+/* Sources content area - full width for tables */
+.sources-content {
+  max-width: none !important;
+  width: 100%;
+  padding: 20px;
+}
+
+.sources-content table.sources-table {
+  font-size: 13px;
+  display: block;
+  overflow-x: auto;
+}
+
+/* Sources page full-page scrolling */
+body.sources-page,
+html.sources-page {
+  height: auto;
+  overflow-y: auto;
+}
+
+body.sources-page #app {
+  height: auto;
+  overflow: visible;
+}
+
+/* Fixed header - consistent "Back" link position */
+header {
+  display: flex;
+  align-items: center;  /* Changed from baseline to center */
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+  font-size: 18px;
+  margin: 0;
+}
+
+/* Footer separator - subtle pipe */
+.footer-bottom .separator {
+  color: var(--muted);
+  opacity: 0.5;
+  margin: 0 2px;
+}
+
+/* View Transitions for smooth navigation */
+@view-transition {
+  navigation: auto;
+}
+
+/* Optional: Customize transition duration */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
 }

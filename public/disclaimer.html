@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Haftungsausschluss für HighPowerMap - Nutzungsbedingungen, Gewährleistungsausschluss und Urheberrechtshinweise."/
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://highpowermap.github.io/disclaimer">
   <title>Disclaimer — ChargeMap</title>
   <link rel="icon" type="image/svg+xml" href="/favicons/hex.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicons/hex.png" />
@@ -10,7 +13,7 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/sources.css" />
 </head>
-<body>
+<body class="static-page-layout">
   <div id="app">
     <header>
       <h1>Disclaimer</h1>
@@ -42,25 +45,16 @@
         <div class="footer-bottom">
           <div class="version-line">
             <span class="copyright">© 2026</span>
-            <span class="separator">·</span>
+             
             <span class="version-text" id="version-text">0.5.0-dev</span>
-            <span class="separator">·</span>
-            <span class="commit-hash" id="commit-hash">060bfde</span>
+             
           </div>
         </div>
       </footer>
-    </main>
+  </main>
   </div>
   
-  <script>window.APP_VERSION = '0.5.0-dev'; window.GIT_COMMIT = '060bfde';</script>
   <script type="module">
-    const versionEl = document.getElementById('version-text');
-    const hashEl = document.getElementById('commit-hash');
-    if (versionEl) {
-      versionEl.textContent = window.APP_VERSION;
-      if (!window.APP_VERSION.includes('-dev')) versionEl.classList.add('stable');
-    }
-    if (hashEl) hashEl.textContent = window.GIT_COMMIT;
   </script>
 </body>
 </html>

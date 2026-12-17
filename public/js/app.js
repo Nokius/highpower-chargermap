@@ -717,3 +717,27 @@ if (document.readyState === 'loading') {
 } else {
   updateFooterVersion();
 }
+
+// Inject server-provided git hash (if available)
+if (typeof window !== 'undefined') {
+  // This will be set by the server
+  window.SERVER_GIT_HASH = window.SERVER_GIT_HASH || null;
+}
+
+
+// Display git hash in footer (map page only)
+function displayGitHash() {
+  const hashEl = document.getElementById('commit-hash');
+  if (hashEl && window.SERVER_GIT_HASH) {
+    hashEl.textContent = window.SERVER_GIT_HASH;
+  }
+}
+
+// Run after DOM is ready
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', displayGitHash);
+  } else {
+    setTimeout(displayGitHash, 0);
+  }
+}

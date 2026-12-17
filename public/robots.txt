@@ -1,0 +1,24 @@
+# robots.txt for HighPowerMap
+# https://highpowermap.github.io/
+
+User-agent: *
+Allow: /
+
+# Allow all static pages
+Allow: /index.html
+Allow: /impressum.html
+Allow: /datenschutz.html
+Allow: /disclaimer.html
+Allow: /sources.html
+
+# Allow CSS and JS
+Allow: /css/
+Allow: /js/
+Allow: /logos/
+Allow: /favicons/
+
+# Block API endpoints (not for indexing)
+Disallow: /api/
+
+# Sitemap location
+Sitemap: https://highpowermap.github.io/sitemap.xml
