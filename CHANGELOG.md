@@ -508,3 +508,42 @@ Iberdrola bolt icon (replacing a corner-cropped one).
   always shown
 - README: API setup + env configuration table
 - `PLAN.md` with milestones and data-source research
+
+## [0.7.0] - 2026-12-17
+
+### 📱 Responsive Design
+- **Mobile-First**: Comprehensive responsive design from 320px to 1920px+
+- **6 Breakpoints**: 320px, 480px, 768px, 1024px, 1440px, 1920px
+- **Fluid Typography**: 14px → 18px base font size
+- **Touch-Friendly**: 44-48px minimum tap targets (WCAG compliant)
+- **Adaptive Layout**: Panel transitions from 100% (mobile) to 360px (desktop)
+- **CPO Grid**: 1 → 2 → 3 → 4 → 5 → 6 columns based on viewport
+- **No Hamburger Menu**: Deliberate design choice (content always visible)
+- **Print Styles**: Optimized for printing
+- **High Contrast Mode**: Supports prefers-contrast: high
+- **Reduced Motion**: Supports prefers-reduced-motion: reduce
+- **Landscape Optimization**: Special handling for landscape mobile
+
+### 🔧 Technical Implementation
+- 17 media queries in CSS
+- Debounced resize handler
+- CSS-based responsiveness (minimal JS)
+- Touch feedback on cards
+- Viewport meta updated on all pages
+- Mobile-first progressive enhancement
+
+### ♿ Accessibility
+- Touch targets meet WCAG 44px minimum
+- High contrast mode support
+- Reduced motion support
+- Print stylesheet for accessibility
+- Landscape orientation optimization
+
+### 🎨 Design Decisions (Anti-AI Slop)
+- No hamburger menu (unconventional but deliberate)
+- No hidden navigation
+- Content always visible
+- Clean breakpoints
+- Purposeful layout changes
+- No unnecessary animations
+
