@@ -699,3 +699,32 @@ load().catch((err) => {
   console.error("Failed to load chargers:", err);
   el("meta").textContent = "error: " + err.message;
 });
+
+// Update footer version and commit hash
+function updateFooterVersion() {
+  const versionEl = document.getElementById('version-text');
+  const hashEl = document.getElementById('commit-hash');
+  
+  // Get version from package.json (embedded in HTML via script tag or fetch)
+  const version = window.APP_VERSION || 'v0.5.0-dev';
+  const commitHash = window.GIT_COMMIT || 'unknown';
+  
+  if (versionEl) {
+    versionEl.textContent = version;
+    // Add 'stable' class if not a dev version
+    if (!version.includes('-dev')) {
+      versionEl.classList.add('stable');
+    }
+  }
+  
+  if (hashEl) {
+    hashEl.textContent = commitHash;
+  }
+}
+
+// Call on load
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', updateFooterVersion);
+} else {
+  updateFooterVersion();
+}
