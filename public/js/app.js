@@ -441,9 +441,12 @@ document.addEventListener("click", (e) => {
 });
 // Clicking the "N charger(s) in this dataset" stat isolates that CPO: every
 // other operator is switched off so the map shows ONLY this operator's chargers
-// (and zooms to them). Toggling the "All" box afterwards restores the full set.
+// (and zooms to them). The kW threshold is always the default band (400 kW)
+// regardless of where the slider currently sits, so the same stat click gives
+// the same view; the slider is reset to that default so the UI matches.
 function isolateCpo(cpo) {
   const box = el("cpo-filter");
+  const DEFAULT_KW_INDEX = 2; // 400 kW band (the slider's default value)
   activeCpos.clear();
   activeCpos.add(cpo);
   box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
@@ -455,9 +458,11 @@ function isolateCpo(cpo) {
   if (allMaster) allMaster.checked = false;
   const topMaster = box.querySelector(".cpo-top-all input");
   if (topMaster) topMaster.checked = false;
+  // Always isolate at the default power level, not the user's current filter.
+  el("kw-slider").value = String(DEFAULT_KW_INDEX);
   applyFilters();
-  // Zoom the map to just this operator's chargers (respecting the kW filter).
-  const minKw = KW_STEPS[Number(el("kw-slider").value)];
+  // Zoom the map to just this operator's chargers at that default level.
+  const minKw = KW_STEPS[DEFAULT_KW_INDEX];
   const mine = allChargers.filter((c) => c.cpo === cpo && c.max_kw >= minKw && c.lat && c.lon);
   if (mine.length) {
     const b = L.latLngBounds(mine.map((c) => [c.lat, c.lon]));
