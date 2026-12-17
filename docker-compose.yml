@@ -185,6 +185,17 @@ services:
       - redis
     restart: unless-stopped
 
+  sync-tr:
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: sync-tr
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "TR"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
   # Add more countries (DK, …) the same way once a provider is wired.
 
   # -------------------------------------------------
