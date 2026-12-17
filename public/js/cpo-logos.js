@@ -465,7 +465,7 @@ window.CPO_LOGOS = {
   "prokon": { display: "Prokon", file: "logos/prokon.png", domain: "prokon.de" },
   "swn": { display: "SWN", file: "", domain: "" },
   "bft": { display: "BFT", file: "", domain: "" },
-  "petrolina": { display: "Petrolina", file: "", domain: "petrolina.com.cy" },
+  "petrolina": { display: "Petrolina (pcharge)", file: "", domain: "pcharge.com.cy" },
   "protergia": { display: "Protergia", file: "", domain: "protergia.gr" },
   "salzachsonne": { display: "Salzachsonne", file: "", domain: "" },
   "windkraft": { display: "Windkraft", file: "", domain: "" },
