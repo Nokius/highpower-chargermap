@@ -1,4 +1,39 @@
 # Changelog
+## [0.5.0] — 2026-12-17
+### Added
+- **Provider backoff system** — When a provider fails persistently (rate-limit 429, 404, 5xx, timeout), the system enters a backoff period instead of retrying on every sync:
+  - RATE_LIMIT (429): 5 hours
+  - Server error (5xx): 2 hours
+  - Not found (404): 24 hours (backend may be gone)
+  - Other errors: 2 hours
+  - During backoff: cached data is served, error shown in Data Freshness table with time remaining
+- **Provider timeout (90s)** — Each provider fetch is wrapped with a 90-second timeout to prevent slow/hanging providers from blocking others in single-container mode
+- **Strongest charger UX** — Improved "strongest" stat behavior:
+  - Multiple strongest chargers: show ALL with gold rings, no auto-popup
+  - Single strongest charger: show gold ring AND auto-open popup
+  - Added "Clear" button next to Top 20 filter to clear strongest focus
+  - Power slider resets to match max power value
+- **Greek CPO corrections**:
+  - ZAP → "ZAP Taxi Charge" (zaptaxiclub.gr)
+  - Protergia → "Protergia Charge" (protergiacharge.gr)
+  - Fortisis: domain fortisis.eu, logo added
+  - ΔΕΗ → "DEI Blue" (deiblue.com), logo added
+- **Turkish Unicode normalization** — Turkish dotted İ (U+0130) and other accented characters are now properly normalized (NFD decomposition + combining mark removal):
+  - Gi̇oev → gioev
+  - Doğuş → dogus
+  - Eşarj → esarj
+  - SÜC → suc
+  - Präg → prag
+  - Ensures CPO keys match the logo manifest
+
+### Fixed
+- **Doğuş logo** — Updated from powersarj.com (32x32 PNG)
+
+### Technical
+- Unicode normalization in `normalizeCPO()` handles Turkish and other European characters
+- Backoff logic in `merge.js` checks error type and applies appropriate delay
+- TR-EPDK provider throws `RATE_LIMIT` errors on persistent 429
+
 
 ## [0.4.1] — 2026-12-17
 
