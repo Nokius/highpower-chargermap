@@ -1942,7 +1942,7 @@
   },
   "astor": {
    "display": "Astor",
-   "domain": "astor.com.tr",
+   "domain": "astoras.com.tr",
    "file": "logos/astor.png",
    "confidence": "high"
   },
@@ -1973,12 +1973,6 @@
   "eşarj": {
    "display": "Eşarj",
    "domain": "esarj.com.tr",
-   "file": "",
-   "confidence": "low"
-  },
-  "borenco": {
-   "display": "BoreNco",
-   "domain": "",
    "file": "",
    "confidence": "low"
   },
@@ -2086,9 +2080,8 @@
   },
   "voltrun": {
    "display": "Voltrun",
-   "domain": "",
-   "file": "",
-   "confidence": "low"
+   "domain": "voltrun.com",
+   "confidence": "high"
   },
   "tedy": {
    "display": "TEDY",
@@ -2113,6 +2106,16 @@
    "domain": "",
    "file": "",
    "confidence": "low"
+  },
+  "5sarj": {
+   "display": "5 Şarj",
+   "domain": "5sarj.com",
+   "confidence": "high"
   }
+ },
+ "5sarj": {
+  "display": "5 Şarj",
+  "domain": "5sarj.com",
+  "confidence": "high"
  }
 }
