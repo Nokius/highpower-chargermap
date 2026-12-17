@@ -200,6 +200,10 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
     // "Eleport, UAB" leaves a trailing comma glued to the first word — strip
     // it so "eleport" and "eleport," collapse to one CPO.
     first = first.replace(/[;,]+$/, "");
+    // Normalize Unicode: decompose (NFD) and remove combining diacritical marks.
+    // This handles Turkish dotted İ (U+0130) which lowercases to i+combining dot,
+    // and other accented characters (ö, ü, ş, ç, etc.) -> o, u, s, c.
+    first = first.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     // Return the first word (brand) – this collapses "Allego FR" and "Allego".
     return first;
   };
