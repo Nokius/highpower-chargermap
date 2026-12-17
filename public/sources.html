@@ -222,7 +222,24 @@
         <li><strong>Availability:</strong> reported by operators (or the CPO's roaming network) and can be delayed. A charger marked "in use" or "unknown" may in fact be free.</li>
         <li><strong>Coverage:</strong> registers only contain points operators have reported; some private or very recent chargers may be missing.</li>
       </ul>
-    </main>
+    
+
+  <footer>
+    <div class="footer-bottom">
+      <div class="version-line"><span class="copyright">© 2026</span><span class="separator">·</span><span class="version-text" id="version-text">0.5.0-dev</span><span class="separator">·</span><span class="commit-hash" id="commit-hash">811feb1</span></div>
+    </div>
+  </footer>
+  <script>window.APP_VERSION = '0.5.0-dev'; window.GIT_COMMIT = '811feb1';</script>
+  <script type="module">
+    const versionEl = document.getElementById('version-text');
+    const hashEl = document.getElementById('commit-hash');
+    if (versionEl) {
+      versionEl.textContent = window.APP_VERSION;
+      if (!window.APP_VERSION.includes('-dev')) versionEl.classList.add('stable');
+    }
+    if (hashEl) hashEl.textContent = window.GIT_COMMIT;
+  </script>
+  </main>
   </div>
   <script>
     // Populate the "Data freshness" table from /api/status. Works
@@ -315,21 +332,6 @@
       // Re-poll lightly so relative times / stale flags stay current while open.
       setTimeout(renderFreshness, 60000);
     })();
-  </script>
-  <footer>
-    <div class="footer-bottom">
-      <div class="version-line"><span class="copyright">© 2026</span><span class="separator">·</span><span class="version-text" id="version-text">0.5.0-dev</span><span class="separator">·</span><span class="commit-hash" id="commit-hash">811feb1</span></div>
-    </div>
-  </footer>
-  <script>window.APP_VERSION = '0.5.0-dev'; window.GIT_COMMIT = '811feb1';</script>
-  <script type="module">
-    const versionEl = document.getElementById('version-text');
-    const hashEl = document.getElementById('commit-hash');
-    if (versionEl) {
-      versionEl.textContent = window.APP_VERSION;
-      if (!window.APP_VERSION.includes('-dev')) versionEl.classList.add('stable');
-    }
-    if (hashEl) hashEl.textContent = window.GIT_COMMIT;
   </script>
 </body>
 </html>

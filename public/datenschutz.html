@@ -129,13 +129,8 @@
           unter diesem Link verfügbar.
         </p>
       </section>
-    </main>
-  </div>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      console.log('Datenschutzerklärung page loaded');
-    });
-  </script>
+    
+
   <footer>
     <div class="footer-bottom">
       <div class="version-line"><span class="copyright">© 2026</span><span class="separator">·</span><span class="version-text" id="version-text">0.5.0-dev</span><span class="separator">·</span><span class="commit-hash" id="commit-hash">811feb1</span></div>
@@ -150,6 +145,13 @@
       if (!window.APP_VERSION.includes('-dev')) versionEl.classList.add('stable');
     }
     if (hashEl) hashEl.textContent = window.GIT_COMMIT;
+  </script>
+  </main>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Datenschutzerklärung page loaded');
+    });
   </script>
 </body>
 </html>
