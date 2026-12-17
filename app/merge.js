@@ -217,6 +217,17 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
     return Date.now() - new Date(prevInfo.fetchedAt).getTime() > interval;
   };
 
+  // Helper to wrap provider.load() with a timeout so a slow/hanging provider
+  // doesn't block others. The timeout is generous (90s) to accommodate large
+  // feeds (FR ~54k, NL ~90k) but prevents indefinite blocking.
+  const withTimeout = async (name, loadFn) => {
+    const timeoutMs = 90_000;
+    const timeout = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`timeout after ${timeoutMs / 1000}s`)), timeoutMs)
+    );
+    return Promise.race([loadFn(), timeout]);
+  };
+
   for (const [name, provider] of Object.entries(PROVIDERS)) {
     const prev = retained[name] || {};
     const prevInfo = sourceInfo[name];
@@ -256,7 +267,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
     }
 
     try {
-      const result = await provider.load({ retained: prev.retained || {} });
+      const result = await withTimeout(name, () => provider.load({ retained: prev.retained || {} }));
       const allowed = new Set(provider.countries);
       const mine = result.chargers.filter((c) => allowed.has(c.country));
       stats[name] = { fetched: result.chargers.length, kept: mine.length };
@@ -306,7 +317,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
         try {
           console.log(`provider ${name}: retrying after failure`);
           await new Promise((r) => setTimeout(r, 2000));
-          const r2 = await provider.load({ retained: prev.retained || {} });
+          const r2 = await withTimeout(name, () => provider.load({ retained: prev.retained || {} }));
           const allowedR = new Set(provider.countries);
           if (r2.chargers.some((c) => allowedR.has(c.country))) result = r2;
         } catch (err2) {
