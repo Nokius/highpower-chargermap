@@ -17,8 +17,8 @@
  *    through the raw `https` module (curl sends GET+body fine).
  *  - The row array is under `data` (the `result` field is null).
  *  - Power is in **kilowatts** already (soketGucu "60" = 60 kW).
- *  - The gateway rate-limits: a burst of calls -> 429. We call once a day, so
- *    that is a non-issue, but a single backoff-retry guards a bad pull.
+ *  - The gateway rate-limits: a burst of calls -> 429. Exponential backoff
+ *    (1s, 2s, 4s, 8s... capped at 5min) and up to 4 retries avoid repeated hits.
  *
  * Country ownership: TR (see merge.js).
  */
@@ -30,9 +30,8 @@ const URL =
   "https://apigateway.epdk.gov.tr/sarjIstasyonlari/";
 const FETCH_TIMEOUT_MS = 60_000;
 // The gateway rate-limits per IP (429). One call a day normally never hits
-// that, but a retry budget with real backoff survives a busy window without
-// blowing the server's 2-minute sync deadline (3 x 60 s worst case).
-const RETRIES = 3;
+// that, but a retry budget with exponential backoff survives a busy window.
+const RETRIES = 4;
 
 // EPDK socket type -> our normalised connector names (see merge.js).
 const SOCKET_TYPES = {
@@ -42,6 +41,13 @@ const SOCKET_TYPES = {
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Exponential backoff: 2^(attempt) seconds, capped at 300s (5 min). */
+function backoffDelay(attempt) {
+  const base = 2 ** attempt; // 1, 2, 4, 8, ...
+  const capped = Math.min(base, 300); // cap at 5 minutes
+  return capped * 1000;
+}
 
 /** One GET-with-body; resolves { status, body } (raw). */
 function rawGet(url, body) {
@@ -74,7 +80,7 @@ function rawGet(url, body) {
 /**
  * One pull of the whole country. Returns the parsed document.
  * The gateway requires a JSON body on the request; transient 429/5xx get a
- * backoff-retry (10 s, 30 s).
+ * backoff-retry with exponential delay (1s, 2s, 4s, 8s... capped at 5min).
  */
 async function fetchStations() {
   let out;
@@ -84,15 +90,17 @@ async function fetchStations() {
     } catch (e) {
       // Network error (timeout/DNS). Same retry budget as HTTP failures.
       if (attempt + 1 >= RETRIES) throw e;
-      console.log(`EPDK request failed (${e.message}), retry in ${10 * (attempt + 1)} s`);
-      await sleep(10_000 * (attempt + 1));
+      const delay = backoffDelay(attempt);
+      console.log(`EPDK request failed (${e.message}), retry in ${delay / 1000} s`);
+      await sleep(delay);
       continue;
     }
     if (out.status >= 200 && out.status < 300) break;
     if (out.status === 429 || out.status >= 500) {
       if (attempt + 1 >= RETRIES) throw new Error(`GET ${URL} -> ${out.status} after ${RETRIES} tries`);
-      console.log(`EPDK gateway -> ${out.status}, retry in ${10 * (attempt + 1)} s`);
-      await sleep(10_000 * (attempt + 1));
+      const delay = backoffDelay(attempt);
+      console.log(`EPDK gateway -> ${out.status}, retry in ${delay / 1000} s`);
+      await sleep(delay);
       continue;
     }
     throw new Error(`GET ${URL} -> ${out.status} ${out.body.slice(0, 120)}`);
