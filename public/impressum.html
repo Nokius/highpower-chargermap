@@ -109,5 +109,31 @@ For legitimate data access requests, contact: highpowermap [ät] nokius.net
   
   <script type="module">
   </script>
-</body>
+
+  <script type="module">
+    // Load version and git hash
+    async function loadVersion() {
+      try {
+        const res = await fetch('/api/version');
+        if (!res.ok) throw new Error('Version fetch failed');
+        const data = await res.json();
+        
+        const versionEl = document.getElementById('version-text');
+        if (versionEl && data.version) {
+          versionEl.textContent = data.version;
+          versionEl.classList.toggle('dev', data.version.includes('dev'));
+          versionEl.classList.toggle('stable', !data.version.includes('dev'));
+        }
+      } catch (err) {
+        console.warn('Could not load version:', err.message);
+      }
+    }
+    
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadVersion);
+    } else {
+      loadVersion();
+    }
+  </script>
+  </body>
 </html>
