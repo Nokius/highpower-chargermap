@@ -1,6 +1,19 @@
 # Changelog
 ## [Unreleased]
 
+### 🗂️ Compact CPO filter card (V4)
+- Rebuilt the CPO filter list: 12px logos (was 20px), 11px row type (was 14px),
+  2px row gaps (was 6px), compact 8px/10px card padding — roughly 50% more rows
+  visible per viewport without scrolling.
+- Header now reads “Charge Point Operator (CPO)” at 11px uppercase.
+- “top” badge tightened (7px, 4px radius); section heads 9px uppercase.
+- Search input gained `min-width: 0` + `box-sizing` guards so it can never push
+  the card past the 300px panel edge.
+- Added hover states and 2px focus rings on rows and the All/Top-20 master
+  checkboxes (keyboard users now have a visible focus target).
+- All rules scoped under `#panel .cpo-card` — the 44px detail-popup logo and
+  26px map-marker logos are untouched. Added a `--hover` design token.
+
 ### 🎨 Map app header redesign (Option i1)
 - Rebuilt the map app header: brand lock-up (hex logo + wordmark) on the left,
   a hairline-set tagline ("15 EU countries + Türkiye"), and a right-aligned live
