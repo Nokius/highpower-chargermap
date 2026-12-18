@@ -1884,10 +1884,15 @@ main header h1 {
   border-radius: 0 0 4px 0;
 }
 
-.skip-to-content:focus {
-  left: 0;
-  outline: 3px solid #ffd43b;
+.skip-to-content:focus-visible {
+  outline: 2px solid #8a97a5;  /* Gray to match footer */
   outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.skip-to-content:focus:not(:focus-visible) {
+  outline: none;
+  background: transparent;
 }
 
 /* ===== ACCESSIBILITY: FOCUS STATES ===== */
@@ -1904,12 +1909,19 @@ textarea:focus,
   border-radius: 2px;
 }
 
-/* High contrast focus for dark theme */
-#panel footer a:focus,
-header .src-link:focus {
-  outline: 2px solid #ffd43b;
+/* Subtle focus for footer links - no yellow box */
+#panel footer a:focus-visible,
+header .src-link:focus-visible {
+  outline: 2px solid #8a97a5;  /* Gray to match footer */
   outline-offset: 2px;
-  background: rgba(255, 212, 59, 0.1);
+  border-radius: 2px;
+}
+
+/* Remove focus outline on click (only show on keyboard nav) */
+#panel footer a:focus:not(:focus-visible),
+header .src-link:focus:not(:focus-visible) {
+  outline: none;
+  background: transparent;
 }
 
 /* Simple wrapper for horizontal scroll - doesn't affect table layout */
