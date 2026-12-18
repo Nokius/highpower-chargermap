@@ -695,7 +695,7 @@ function updateFooterVersion() {
   const hashEl = document.getElementById('commit-hash');
   
   // Get version from package.json (embedded in HTML via script tag or fetch)
-  const version = window.APP_VERSION || 'v0.5.0-dev';
+  const version = window.APP_VERSION || '0.5.0-dev';
   const commitHash = window.GIT_COMMIT || 'unknown';
   
   if (versionEl) {
