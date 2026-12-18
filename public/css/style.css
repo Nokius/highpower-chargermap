@@ -1824,26 +1824,36 @@ footer .src-link {
    Specificity 0,2,2 beats the base #app header (0,1,1). */
 
 /* Header: full-width bar (background + border span the page).
-   The .hdr-inner wrapper is constrained to the 900px content column so the
-   pill/title/icon align with the body text below instead of floating across
-   a wide bar. Grid: 1fr (pill) | auto (title, centered) | 1fr (icon). */
+   Layout: back pill pinned to the LEFT PAGE EDGE (absolute), title centered in
+   the 900px content column (aligned with the body text below). No icon.
+   Absolute pill keeps the title's centering independent of the pill's width —
+   robust at every viewport width. */
 body.static-page-layout #app header,
 body.sources-page #app header {
+  position: relative;
   height: 48px;
   padding: 0;
-  display: flex;
-  justify-content: center;
 }
+/* Back pill: pinned to the left page edge */
+body.static-page-layout #app header .src-link,
+body.sources-page #app header .src-link {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* Title: centered within the 900px content column */
+body.static-page-layout #app header h1,
+body.sources-page #app header h1 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+/* .hdr-inner wrapper is no longer used for layout; keep it neutral */
 body.static-page-layout #app header .hdr-inner,
 body.sources-page #app header .hdr-inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  width: 100%;
-  max-width: 900px;
-  height: 100%;
-  padding: 0 20px;
-  box-sizing: border-box;
+  display: contents;
 }
 
 /* Back link: pill, left column, start-aligned */
@@ -1878,14 +1888,6 @@ body.sources-page #app header .src-link:focus-visible {
   outline-offset: 1px;
 }
 
-/* Icon: right column, end-aligned */
-body.static-page-layout #app header .header-icon,
-body.sources-page #app header .header-icon {
-  justify-self: end;
-  grid-column: 3;
-  width: 28px;
-  height: 28px;
-}
 
 /* Title: center column, truly centered */
 body.static-page-layout #app header h1,
