@@ -82,6 +82,31 @@ html, body {
   color: var(--text);
 }
 
+/* ===== SKELETON LOADING STATE (P1) ===== */
+#app header .meta .skel {
+  display: inline-block;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #2a3441 25%, #35414f 37%, #2a3441 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.3s ease infinite;
+}
+
+#app header .meta .skel.w2 { width: 78px; margin-left: 2px; }
+
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+/* Respect reduced motion — disable shimmer for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  #app header .meta .skel {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
 #app header .meta .of {
   color: var(--muted);
 }
