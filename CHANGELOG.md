@@ -1,5 +1,5 @@
 # Changelog
-## [Unreleased]
+## [0.7.2] - 2026-12-18
 
 ### 📄 Static page header (back pill left, title aligned to content, no icon)
 - Rebuilt the header on all four static pages (data sources, impressum,
