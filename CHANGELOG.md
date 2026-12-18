@@ -508,3 +508,43 @@ Iberdrola bolt icon (replacing a corner-cropped one).
   always shown
 - README: API setup + env configuration table
 - `PLAN.md` with milestones and data-source research
+
+## Release Process
+
+To release a new version:
+
+1. **Update version in package.json:**
+   ```bash
+   # Edit package.json, change version to "X.Y.Z"
+   ```
+
+2. **Update version in Chart.yaml (if using Helm):**
+   ```bash
+   # Edit charge-map-chart/Chart.yaml, change version and appVersion
+   ```
+
+3. **Commit the version bump:**
+   ```bash
+   git add package.json charge-map-chart/Chart.yaml
+   git commit -m "chore: bump version to X.Y.Z"
+   git push origin dev
+   ```
+
+4. **Create and push tag:**
+   ```bash
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+5. **CI/CD will automatically:**
+   - ✅ Verify version match
+   - ✅ Update HTML files to use "Loading..." placeholder
+   - ✅ Build Docker images
+   - ✅ Push to GHCR with tags
+   - ✅ Create GitHub release
+   - ✅ Deploy to Kubernetes (if configured)
+
+6. **Monitor the deployment:**
+   - Watch the Actions tab: https://github.com/Nokius/highpower-chargemap/actions
+   - Check Docker images: https://github.com/Nokius/highpower-chargemap/pkgs/container/highpower-chargemap
+

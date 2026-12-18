@@ -663,16 +663,11 @@ footer .footer-top {
   display: flex !important;
 }
 
-/* Removed: Incorrect selector - footer not inside .sources element */
-
 /* ===== FIX: Constrain sources.html footer width (CORRECTED) ===== */
 /* Issue: Footer is NOT inside <main class="sources">, so .sources footer doesn't match */
 /* Solution: Target via body.sources-page or #app.sources-page instead */
 
-/* Removed: No longer needed - footer now inside <main> */
-
 /* Ensure footer-bottom also constrained */
-/* Removed: No longer needed */
 
 /* ===== FIXED: Footer inside <main> - simple selector works now ===== */
 /* ===== PROPER FIX: Constrain footer via parent, not just footer itself ===== */
@@ -680,12 +675,7 @@ footer .footer-top {
 /* but this makes footer full-width too. Solution: Constrain footer */
 /* explicitly with !important to override inheritance */
 
-/* Removed: 800px constraint - replaced with unified 900px */
-
-/* Removed: Was removing necessary padding */
-
 /* Ensure footer has no extra margin */
-/* Removed: Was removing necessary spacing */
 
 /* ===== CORRECT FIX: Match .static-page footer spacing ===== */
 /* .static-page has padding: 20px, footer sits inside it */
@@ -705,25 +695,7 @@ footer .footer-top {
   /* NO margin-bottom or padding-bottom overrides */
 }
 
-
-
-
-
 /* Also constrain footer-bottom explicitly */
-/* Removed: Old 800px rule - replaced with unified 900px */
-
-
-/* Removed: Old 800px rule - replaced with unified 900px */
-
-
-
-
-
-
-
-
-
-
 
 .footer-bottom .copyright {
   white-space: nowrap;
@@ -738,18 +710,11 @@ footer .footer-top {
 .footer-bottom .version-text {
   font-weight: 600;
   white-space: nowrap;
-  color: #74c0fc;
+  color: #8a97a5; /* Unified gray for all pages */  /* Same as footer copyright */
   font-size: 11px;
 }
-.footer-bottom .version-text.stable {
-  color: #69db7c;
-}
-.footer-bottom .commit-hash {
-  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-  font-size: 10px;
-  color: #5a5a5a;
-  white-space: nowrap;
-}
+/* Removed: .version-text.stable - using single style */
+.footer-bottom /* Removed: .commit-hash rule */
 
 /* Footer on static pages (impressum, datenschutz, disclaimer, sources) */
 main.impressum footer,
@@ -777,7 +742,6 @@ main.disclaimer .footer-secondary,
 main.impressum .footer-top,
 main.datenschutz .footer-top,
 main.disclaimer .footer-top,
-/* Removed: Now showing footer-top on sources.html for consistency */
 
 /* Unified static page layout */
 
@@ -826,7 +790,6 @@ main.disclaimer .footer-top,
 .static-page li {
   margin-bottom: 8px;
 }
-
 
 .static-page a:hover {
   text-decoration: underline;
@@ -927,8 +890,7 @@ body.static-page-layout #app {
   padding: 20px;
 }
 
-.sources-content table/* Removed: Status border */
-}
+.sources-content table}
 
 .impressum .disclaimer-link p,
 .static-page .disclaimer-link p {
@@ -991,7 +953,6 @@ body.static-page-layout #app {
   padding: 20px; /* 4px grid */
 }
 
-
 /* ===== UNSLOP REFINEMENT 2: BORDER RADIUS (4px) ===== */
 /* Standardized border radius throughout */
 
@@ -1017,7 +978,6 @@ input[type="search"] {
   border-radius: 4px;
 }
 
-
 /* ===== UNSLOP REFINEMENT 3: FOOTER NAVIGATION ===== */
 /* Consistent navigation across all static pages */
 
@@ -1041,7 +1001,6 @@ input[type="search"] {
   color: var(--text);
   text-decoration: underline;
 }
-
 
 /* ===== UNSLOP REFINEMENT 4: FOCUS STATES ===== */
 /* Visible focus indicators for keyboard accessibility */
@@ -1084,7 +1043,6 @@ select:focus-visible {
   border-color: var(--accent);
 }
 
-
 /* ===== UNSLOP REFINEMENT 5: TABULAR NUMBERS ===== */
 /* Consistent number alignment in data displays */
 
@@ -1108,31 +1066,19 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-
-
 .mode-badge:hover,
-
-
-
-
 
 /* ===== MODE BADGE - UNSLOPPED ===== */
 /* Status indicator: green = fresh data, amber = sample/stale */
-
 
 /* Status indicator dot before text */
 
 /* Sample/stale data - amber warning */
 
-
 /* Subtle hover state - just slightly lighter */
-
 
 /* ===== MODE BADGE HOVER - UNSLOPPED ===== */
 /* Minimal, deliberate hover: just a subtle surface step */
-
-
-
 
 /* ===== FOOTER - UNSLOPPED (Option 5 v2) ===== */
 /* Clean, minimal, deliberate design based on approved mockup */
@@ -1230,22 +1176,10 @@ footer {
 }
 
 /* Color variants for version */
-.version-text.dev {
-  color: #74c0fc; /* Blue for development */
-}
-
-.version-text.stable {
-  color: #69db7c; /* Green for stable release */
-}
+/* Removed: .version-text.dev - using single style */
 
 /* Git commit hash */
-.commit-hash {
-  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-  font-size: 10px;
-  color: #5a5a5a;
-  white-space: nowrap;
-  letter-spacing: 0;
-}
+/* Removed: .commit-hash rule */
 
 /* Mobile responsiveness */
 @media (max-width: 480px) {
@@ -1261,7 +1195,6 @@ footer {
     gap: 10px;
   }
 }
-
 
 /* ===== FOOTER - MINIMAL (No Box) ===== */
 /* Removes background box, keeps content */
@@ -1292,7 +1225,7 @@ footer {
 }
 
 #app footer .footer-secondary a {
-  color: #8a97a5;
+  color: #8a97a5 !important; /* Unified gray */
 }
 
 #app footer .footer-secondary a:hover {
@@ -1302,7 +1235,6 @@ footer {
 #app footer .footer-bottom {
   color: #8a97a5;
 }
-
 
 /* ===== FIX: LOCK ASIDE PANEL (No Scrolling) ===== */
 /* Panel should stay fixed, only content scrolls */
@@ -1332,14 +1264,12 @@ main,
   flex-shrink: 0; /* Don't shrink */
 }
 
-
 /* ===== FIX: ENSURE FOOTER CONTENT IS VISIBLE ===== */
 
 .footer-bottom,
 .version-line,
 .copyright,
 .version-text,
-.commit-hash,
 .separator {
   display: block !important;
   visibility: visible !important;
@@ -1356,31 +1286,23 @@ main,
 
 .copyright,
 .version-text,
-.commit-hash {
-  display: inline-block;
-  white-space: nowrap;
-}
+/* Removed: .commit-hash rule */
 
 .separator {
   display: inline-block;
   color: rgba(138, 151, 165, 0.5);
 }
 
-.commit-hash {
-  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-  font-size: 10px;
-  color: #adb5bd;
-}
+/* Removed: .commit-hash rule */
 
 .version-text {
   font-weight: 600;
-  color: #74c0fc; /* Blue for dev */
+  color: #8a97a5; /* Gray to match footer */
 }
 
 .copyright {
   color: #8a97a5;
 }
-
 
 /* ===== FIX: FOOTER VISIBLE WHEN CPO LIST LOADED ===== */
 
@@ -1418,7 +1340,6 @@ main,
   max-height: none !important; /* Let parent control scrolling */
 }
 
-
 /* ===== MODE BADGE - Fixed to match remote ===== */
 
 #mode-badge {
@@ -1431,7 +1352,6 @@ main,
   text-decoration: none;
 }
 
-
 /* Sample/stale data */
 #mode-badge.badge-sample {
   background: #5c4a12; /* Dark amber */
@@ -1441,7 +1361,6 @@ main,
 #mode-badge.badge-sample:hover {
   background: #4a3f25;
 }
-
 
 /* ===== REMOVE LINE ABOVE FOOTER ===== */
 #panel footer {
@@ -1453,18 +1372,8 @@ main,
   margin-top: 0 !important;
 }
 
-
 /* ===== COMMIT HASH - NO BOX ===== */
-.commit-hash {
-  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-  font-size: 11px;
-  color: #8a97a5; /* Same as copyright */
-  background: transparent !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  border: none !important;
-}
-
+/* Removed: .commit-hash rule */
 
 /* ===== UNIFIED FOOTER COLOR (Match Copyright) ===== */
 /* All footer text uses same color: #8a97a5 */
@@ -1473,10 +1382,7 @@ main,
 #panel footer a,
 #panel footer .copyright,
 #panel footer .version-text,
-#panel footer .commit-hash,
-#panel footer .separator {
-  color: #8a97a5 !important;
-}
+/* Removed: #panel footer .commit-hash rule */
 
 #panel footer a:hover {
   color: #e8edf2 !important; /* Light on hover */
@@ -1484,15 +1390,12 @@ main,
 
 /* Version text - keep color coding but same base color */
 #panel footer .version-text.dev,
-#panel footer .version-text.stable {
-  color: #8a97a5 !important; /* Same as copyright */
-}
+/* Removed: .version-text.stable - using single style */
 
 /* Mode badge keeps its own colors (green/amber) */
 #mode-badge {
   color: #ffffff !important; /* White text on colored bg */
 }
-
 
 /* ===== MODE BADGE HOVER - NO BOX ===== */
 #mode-badge:hover {
@@ -1507,23 +1410,13 @@ main,
   filter: brightness(1.15); /* Same effect for sample */
 }
 
-
 /* ===== UNIFIED FOOTER FONT SIZE ===== */
 /* All footer elements use the same font size */
 
 #panel footer,
 #panel footer .copyright,
 #panel footer .version-text,
-#panel footer .commit-hash,
-#panel footer .separator,
-#panel footer .footer-secondary a,
-#panel footer .footer-top,
-#panel footer .footer-bottom,
-#panel footer .version-line {
-  font-size: 11px !important;
-  font-weight: 400 !important;
-  line-height: 1.4 !important;
-}
+/* Removed: #panel footer .commit-hash rule */
 
 /* Mode badge keeps its own size (slightly larger for readability) */
 #mode-badge {
@@ -1532,12 +1425,7 @@ main,
 }
 
 /* Ensure monospace hash is same visual size */
-#panel footer .commit-hash {
-  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-  font-size: 11px !important; /* Same as other text */
-  letter-spacing: 0 !important;
-}
-
+#panel footer /* Removed: .commit-hash rule */
 
 /* ===== MODE BADGE - NO BOX (Text Only) ===== */
 #mode-badge {
@@ -1566,18 +1454,10 @@ main,
   filter: brightness(1.15);
 }
 
-
 /* ===== VERSION COLOR LOGIC ===== */
 /* Dev = Blue, Stable = Gray (matching footer) */
 
-.version-text.dev {
-  color: #74c0fc !important; /* Blue for development versions */
-}
-
-.version-text.stable {
-  color: #8a97a5 !important; /* Gray for stable releases (matches footer) */
-}
-
+/* Removed: .version-text.dev - using single style */
 
 /* ===== UNIVERSAL FOOTER SIZE - ALL PAGES ===== */
 /* Ensure all footer elements have identical size across all pages */
@@ -1586,17 +1466,7 @@ main,
 #app footer,
 #app footer .copyright,
 #app footer .version-text,
-#app footer .commit-hash,
-#app footer .separator,
-#app footer .footer-secondary a,
-#app footer .footer-top,
-#app footer .footer-bottom,
-#app footer .version-line,
-#app footer #mode-badge {
-  font-size: 11px !important;
-  font-weight: 400 !important;
-  line-height: 1.4 !important;
-}
+/* Removed: #app footer .commit-hash rule */
 
 /* Static pages footer (impressum, datenschutz, disclaimer, sources) */
 main.impressum footer,
@@ -1627,12 +1497,7 @@ main.disclaimer footer a,
 }
 
 /* Ensure monospace hash matches visual size */
-.commit-hash {
-  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-  font-size: 11px !important;
-  letter-spacing: 0 !important;
-}
-
+/* Removed: .commit-hash rule */
 
 /* ===== STATIC PAGES FOOTER - FORCED UNIFIED SIZE ===== */
 /* Override ALL static page footer sizes with !important */
@@ -1692,7 +1557,6 @@ main.disclaimer footer a {
   font-size: 11px !important;
 }
 
-
 /* ===== UNIFIED BACK LINK COLOR - ALL PAGES ===== */
 /* Ensure "Back to map" link has same gray color on all pages */
 
@@ -1726,7 +1590,6 @@ header a:visited,
 header a:active {
   color: #8a97a5 !important;
 }
-
 
 /* ===== REMOVE ALL BOXES FROM BADGE AND SRC-LINK ===== */
 /* No backgrounds, no borders, no boxes - just text */
@@ -1782,7 +1645,6 @@ footer .src-link {
   display: none !important;
 }
 
-
 /* ===== MODE BADGE - NO BOX AT ALL ===== */
 /* Complete removal of any box-like styling */
 
@@ -1819,7 +1681,6 @@ footer .src-link {
   display: none !important;
 }
 
-
 /* ===== HEADER ICON - 28px HEXAGON ===== */
 /* Added to all pages for consistent branding */
 
@@ -1851,7 +1712,6 @@ main.disclaimer header h1,
   flex: 1;
 }
 
-
 /* ===== HEADER ICON - FORCED DISPLAY ===== */
 #app header img.header-icon,
 main header img.header-icon {
@@ -1862,7 +1722,6 @@ main header img.header-icon {
   vertical-align: middle !important;
   margin-right: 12px !important;
 }
-
 
 /* ===== BACK LINK - LEFT SIDE (ERGONOMIC) ===== */
 /* Back link should be on LEFT for better UX */
@@ -1903,7 +1762,6 @@ main.disclaimer header h1,
   order: 3;
   flex: 1;
 }
-
 
 /* ===== HEADER LAYOUT - PROPER ORDER ===== */
 /* Back link (left) - Icon (center) - Title (right) */
@@ -1948,7 +1806,6 @@ main header h1 {
   color: #e8edf2;
 }
 
-
 /* ===== META ICON (EV Station) ===== */
 .meta-icon {
   display: inline-block;
@@ -1963,7 +1820,6 @@ main header h1 {
 .meta .meta-icon {
   color: #2f9e44; /* Green for chargers */
 }
-
 
 /* ===== SOLUTION 1: STANDARD PATTERN ===== */
 /* Back link (left) - Icon (center) - Title (right) */
@@ -2014,7 +1870,6 @@ main header h1 {
   flex: 1 !important;
 }
 
-
 /* ===== ACCESSIBILITY: SKIP LINK ===== */
 .skip-to-content {
   position: absolute;
@@ -2057,16 +1912,12 @@ header .src-link:focus {
   background: rgba(255, 212, 59, 0.1);
 }
 
-
-
-
 /* Simple wrapper for horizontal scroll - doesn't affect table layout */
 .sources .table-wrapper {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   margin: 20px 0;
 }
-
 
 /* Table header stays readable */
 .sources table.sources-table thead {
@@ -2112,11 +1963,6 @@ header .src-link:focus {
 }
 
 /* Status indicators */
-/* Removed: Green status border */
-
-/* Removed: Amber status border */
-
-/* Removed: Red status border */
 
 /* Mobile optimization */
 @media (max-width: 768px) {
@@ -2150,16 +1996,12 @@ header .src-link:focus {
   outline-offset: 2px;
 }
 
-
-
 /* Force main.sources to be 900px (unified with static pages) */
 main.sources {
   max-width: 900px !important;
   margin: 0 auto !important;
   display: block;
 }
-
-
 
 /* ===== FORCE SHARP CORNERS ON TABLE - COMPLETE FIX ===== */
 .sources table.sources-table,
@@ -2177,8 +2019,6 @@ main.sources {
 .sources .table-wrapper {
   border-radius: 0 !important;
 }
-
-
 
 /* ===== STATUS BADGES - COLOR-CODED ===== */
 /* Fresh=Green, Stale=Orange, Outdated=Red */
@@ -2215,8 +2055,6 @@ main.sources {
   border: 1px solid rgba(220, 38, 38, 0.3);
 }
 
-
-
 /* ===== FORCE SHARP CORNERS ON ALL TABLES - FINAL FIX ===== */
 .sources table.sources-table,
 .sources table.sources-table thead,
@@ -2236,8 +2074,6 @@ main.sources {
   -moz-border-radius: 0 !important;
 }
 
-
-
 /* ===== UNIFIED FOOTER-BOTTOM WIDTH - ALL PAGES ===== */
 /* Ensures footer-bottom has same width on all static pages */
 footer .footer-bottom,
@@ -2255,8 +2091,6 @@ footer .version-line,
   margin: 0 auto !important;
 }
 
-
-
 /* ===== FIX: Force footer-bottom to 900px on ALL pages ===== */
 /* Override any parent container constraints */
 /* Removed display: block - breaking flex */
@@ -2270,8 +2104,6 @@ body .version-line {
   margin: 0 auto !important;
   display: block !important;
 }
-
-
 
 /* ===== FIX: Footer-bottom width with flex layout ===== */
 body footer .footer-bottom,
@@ -2289,3 +2121,37 @@ body .version-line {
   /* Keep original display (flex) */
 }
 
+
+
+/* ===== FORCE GRAY TEXT ON ALL FOOTERS ===== */
+#app footer .version-text,
+#app footer .copyright,
+#app footer .separator,
+footer .version-text,
+footer .copyright,
+footer .separator {
+  color: #8a97a5 !important; /* Unified gray */
+}
+
+
+/* ===== UNIFY ALL FOOTER LINK COLORS TO GRAY ===== */
+/* Ensures Impressum/Datenschutz links are same gray on all pages */
+#app footer .footer-secondary a,
+#app footer .footer-top a,
+footer .footer-top a,
+footer .footer-secondary a,
+.sources footer a,
+main.impressum footer a,
+main.datenschutz footer a,
+main.disclaimer footer a {
+  color: #8a97a5 !important; /* Unified gray */
+  text-decoration: none;
+}
+
+#app footer .footer-secondary a:hover,
+#app footer .footer-top a:hover,
+footer .footer-top a:hover,
+footer .footer-secondary a:hover {
+  color: #5a6775 !important; /* Slightly darker on hover */
+  text-decoration: underline;
+}

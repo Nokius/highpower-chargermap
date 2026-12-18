@@ -23,8 +23,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicons/hex.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicons/hex.png" />
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" fetchpriority="high">
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" fetchpriority="high" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <!-- Preconnect to third-party origins -->
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://tile.openstreetmap.org">
@@ -74,8 +73,12 @@
             <a class="src-link" href="/datenschutz.html">Datenschutz</a>
           </div>
           <div class="footer-bottom">
-            <div class="version-line"><span class="copyright">© 2026</span> <span class="separator">|</span> <span class="version-text" id="version-text">0.5.0-dev</span> <span class="separator">|</span> <span class="commit-hash" id="commit-hash">loading…</span></div>
+          <div class="version-line">
+            <span class="copyright">© 2026</span>
+            <span class="separator">|</span>
+            <span class="version-text" id="version-text" title="Loading version...">loading…</span>
           </div>
+        </div>
         </footer>
       </aside>
       <div id="map" fetchpriority="high"></div>
