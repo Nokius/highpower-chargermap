@@ -265,7 +265,25 @@ async function serveStatic(req, res) {
 
 const server = http.createServer(async (req, res) => {
   try {
+    // Security headers - applied to ALL responses
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.github.com;");
+
     const url = new URL(req.url, "http://localhost");
+    // Version endpoint
+    if (url.pathname === "/api/version") {
+      const version = '0.7.0';
+      const gitHash = process.env.GIT_COMMIT || 'unknown';
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(JSON.stringify({ version, gitHash, fullVersion: `${version}-${gitHash}` }));
+      return;
+    }
+    
     if (url.pathname === "/api/chargers") {
       // `?refresh=1` always re-syncs (every source); otherwise only when the
       // cache is stale (a source is past its tier window or failed last time).
