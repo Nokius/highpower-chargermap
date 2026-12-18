@@ -321,7 +321,7 @@ function buildCpoFilter() {
       applyFilters();
     });
     label.append(cb);
-    label.insertAdjacentHTML("beforeend", logoHtml(cpo, 20));
+    label.insertAdjacentHTML("beforeend", logoHtml(cpo, 12));
     // The CPO name is a button that opens the operator's in-app detail view
     // (brand, site, footprint). Clicking the checkbox toggles the filter;
     // clicking the name never does.

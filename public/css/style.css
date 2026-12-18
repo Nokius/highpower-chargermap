@@ -5,6 +5,7 @@
   --text: #e8edf2;
   --muted: #8a97a5;
   --accent: #2f9e44;
+  --hover: #dee2e6;
 }
 
 * { box-sizing: border-box; }
@@ -163,141 +164,198 @@ html, body {
 
 /* The CPO block is a light card on the dark panel, so the operator list
    clearly reads as a list at a glance. These rules must out-specify the
-   `#panel` / `#panel section` rules above (hence the `#panel` prefix). */
+   `#panel` / `#panel section` rules above (hence the `#panel` prefix).
+   V4 "Compact": 11–12px type, 12px logos, 2px row gaps — ~50% more rows
+   per viewport than the old design. */
 #panel .cpo-card {
   background: #e9ecef;
   border-color: #adb5bd;
+  padding: 8px 10px;
 }
 
 #panel .cpo-card h2 {
-  color: #343a40;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 8px;
 }
 
 #panel .cpo-card .filter-list label {
-  color: #212529;
+  color: var(--text);
 }
 
 #panel .cpo-card .hint {
-  color: #495057;
+  color: var(--muted);
 }
 
-.filter-list {
+#panel .cpo-card .filter-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 40vh;
+  gap: 2px;
+  max-height: 36vh;
   overflow-y: auto;
-  padding: 2px;
+  padding: 0 2px;
 }
 
 /* section headers inside the CPO list (“Top 20 — brand awareness” /
    “Other operators”) — the two blocks read as distinct lists */
-.filter-list .cpo-section-head {
-  font-size: 13px;
+#panel .cpo-card .filter-list .cpo-section-head {
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
-  padding: 8px 2px 2px;
+  padding: 8px 0 4px;
+  margin: -2px 0 0;
   border-bottom: 1px solid var(--border);
-}
-#panel .cpo-card .filter-list .cpo-section-head {
   background: #e9ecef;
-  color: #495057;
 }
+
 /* little “top” chip on the 20 brand-awareness rows */
-.cpo-top-badge {
-  margin-left: 6px;
-  font-size: 10px;
+#panel .cpo-card .cpo-top-badge {
+  margin-left: 4px;
+  font-size: 7px;
   font-weight: 700;
   color: var(--accent);
   border: 1px solid var(--accent);
-  border-radius: 8px;
-  padding: 0 5px;
+  border-radius: 4px;
+  padding: 0 3px;
   line-height: 1.5;
+  flex: 0 0 auto;
 }
+
 /* master “All” + “Top 20” checkboxes – one sticky row at the top of the list */
-.filter-list .cpo-masters {
+#panel .cpo-card .filter-list .cpo-masters {
   display: flex;
-  gap: 14px;
+  gap: 8px;
   position: sticky;
   top: -2px;
   z-index: 2;
-  background: var(--panel);
-  padding: 4px 2px;
+  background: #e9ecef;
+  padding: 2px 0 4px;
   margin: 0 -2px 2px;
   border-bottom: 1px solid var(--border);
 }
-#panel .cpo-card .filter-list .cpo-masters {
-  background: #e9ecef;
-}
-.cpo-masters label {
+#panel .cpo-card .cpo-masters label {
   font-weight: 600;
+  font-size: 10px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin: 0;
+  padding: 2px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 1.4;
 }
-   of it), so it is always visible and usable while the list scrolls. */
-.cpo-search {
-  padding: 6px 2px 0;
+#panel .cpo-card .cpo-masters label:hover { background: var(--hover, #dee2e6); }
+#panel .cpo-card .cpo-masters label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
-.cpo-search-input {
+
+/* Search sits outside the scrollable list so it is always usable while the
+   list scrolls. min-width: 0 + border-box guards keep it inside the panel. */
+#panel .cpo-card .cpo-search {
+  padding: 6px 2px 4px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#panel .cpo-card .cpo-search-input {
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  display: block;
   font: inherit;
-  font-size: 13px;
-  color: #212529;
+  font-size: 11px;
+  color: var(--text);
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 5px 9px;
+  border-radius: 4px;
+  padding: 5px 8px;
   outline: none;
 }
-.cpo-search-input:focus {
+#panel .cpo-card .cpo-search-input:focus {
   border-color: var(--accent);
-  
+  box-shadow: 0 0 0 2px rgba(47, 158, 68, 0.2);
 }
-.cpo-search-input::placeholder {
+#panel .cpo-card .cpo-search-input::placeholder {
   color: #868e96;
-}
-.filter-list label.cpo-all {
-  position: relative;
-  font-weight: 600;
-  padding: 4px 2px;
-  margin: 0 -2px 2px;
-  border-bottom: 1px solid var(--border);
 }
 
 #panel .cpo-card .filter-list label.cpo-all {
-  background: #e9ecef;
-  color: #212529;
+  position: relative;
+  font-weight: 600;
+  padding: 2px 5px;
+  margin: 0 5px 0 0;
+  border-bottom: none;
 }
 
-.filter-list label {
-  font-size: 14px;
+#panel .cpo-card .filter-list label {
+  font-size: 11px;
+  line-height: 1.3;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
+  padding: 4px 5px;
+  margin: -2px 0 0;
+  border-radius: 4px;
   cursor: pointer;
-  flex-wrap: wrap;
+}
+#panel .cpo-card .filter-list label:hover { background: var(--hover, #dee2e6); }
+#panel .cpo-card .filter-list label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  background: var(--hover, #dee2e6);
+}
+#panel .cpo-card .filter-list input[type="checkbox"] {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
-/* small CPO logo / initials badge in the filter list and popups */
-.cpo-logo {
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
+/* CPO rows: the name button flexes and truncates so long operator names
+   never force the row (or the search below it) wider than the card. */
+#panel .cpo-card .filter-list .cpo-name-btn {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#panel .cpo-card .filter-list .cpo-name-btn:hover { color: var(--accent); }
+
+/* filter-list logos (12px in the compact card); popups keep their own size
+   via `.cpd-head .cpo-logo` / `.map-cpo` rules further down. */
+#panel .cpo-card .cpo-logo {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
   background: #fff;
   object-fit: contain;
   flex: 0 0 auto;
-  
 }
 
 .cpo-logo-fallback {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: 2px;
   font-weight: 700;
   line-height: 1;
 }
