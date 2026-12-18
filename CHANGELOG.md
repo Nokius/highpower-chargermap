@@ -1,6 +1,15 @@
 # Changelog
 ## [Unreleased]
 
+### 📏 CPO operator names enlarged (Option B + hairline)
+- Operator names 11px → **13px** (weight 500), the readability floor for body text;
+  logos and checkboxes 12px → 14px, "top" badge 7px → 8px.
+- Rows now carry a **1px `#dee2e6` hairline divider** (gap removed) for table-like
+  scannability across 473 entries; the All/Top-20 master row stays out of the
+  hairline rhythm.
+- Focus ring uses `outline-offset: -2px` so it stays inside the square (unrounded)
+  rows. Popups (44px logo) and map markers unaffected.
+
 ### 🗂️ Compact CPO filter card (V4)
 - Rebuilt the CPO filter list: 12px logos (was 20px), 11px row type (was 14px),
   2px row gaps (was 6px), compact 8px/10px card padding — roughly 50% more rows
