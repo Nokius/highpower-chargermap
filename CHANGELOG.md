@@ -1,6 +1,24 @@
 # Changelog
 ## [Unreleased]
 
+### 📄 Static page header (back pill left, title aligned to content, no icon)
+- Rebuilt the header on all four static pages (data sources, impressum,
+  datenschutz, disclaimer): the **"Back to map" pill sits at the left page edge**,
+  the **page title is left-aligned to the content column's left edge** (so it lines
+  up with the first word of the body text), and the **hex icon was removed**.
+- The header bar stays full-width (background + baseline span the page); only the
+  inner content is anchored to the 900px content column.
+- Back pill: solid `#1f2833` background, 1px border, 6px radius, 12px label with
+  an inline SVG arrow (`aria-hidden`). `:hover` brightens text + border;
+  `:focus-visible` shows a 2px accent outline for keyboard users.
+- Title is 16px/700; positioned with `calc((100% - 900px)/2 + 20px)` so it tracks
+  the content column at every viewport (falls back to `left: 20px` ≤ 940px).
+- Removed ~110 lines of dead CSS referencing non-existent `main.impressum` /
+  `main.datenschutz` / `main.disclaimer` selectors (the real class is
+  `main.static-page`); footer link rules scoped to `footer` only.
+- QA: 44/44 static checks + title aligns with body text at 1440/1200/900/800/700px
+  on all four pages; map app header unaffected.
+
 ### 📏 CPO operator names enlarged (Option B + hairline)
 - Operator names 11px → **13px** (weight 500), the readability floor for body text;
   logos and checkboxes 12px → 14px, "top" badge 7px → 8px.
