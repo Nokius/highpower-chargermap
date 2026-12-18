@@ -50,6 +50,8 @@ header .meta {
 #panel {
   width: 300px;
   flex-shrink: 0;
+  height: 100%; /* Fill #main (viewport minus header) */
+  box-sizing: border-box;
   padding: 14px;
   background: var(--panel);
   border-right: 1px solid var(--border);
@@ -308,13 +310,6 @@ header .meta {
   line-height: 1;
 }
 .map-cpo-letter { color: #fff; }
-
-#panel footer {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
 
 .footer-top {
   display: flex;
@@ -628,7 +623,8 @@ a.badge:hover {
 
 @media (max-width: 700px) {
   #main { flex-direction: column; }
-  #panel { width: 100%; max-height: 45vh; border-right: none; border-bottom: 1px solid var(--border); }
+  #panel { width: 100%; height: auto; max-height: 45vh; overflow-y: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  #map { flex: 1; min-height: 0; }
 }
 
 /* Footer version line - Option 5 v2 */
@@ -713,8 +709,6 @@ footer .footer-top {
   color: #8a97a5; /* Unified gray for all pages */  /* Same as footer copyright */
   font-size: 11px;
 }
-/* Removed: .version-text.stable - using single style */
-.footer-bottom /* Removed: .commit-hash rule */
 
 /* Footer on static pages (impressum, datenschutz, disclaimer, sources) */
 main.impressum footer,
@@ -1176,10 +1170,8 @@ footer {
 }
 
 /* Color variants for version */
-/* Removed: .version-text.dev - using single style */
 
 /* Git commit hash */
-/* Removed: .commit-hash rule */
 
 /* Mobile responsiveness */
 @media (max-width: 480px) {
@@ -1285,15 +1277,13 @@ main,
 }
 
 .copyright,
-.version-text,
-/* Removed: .commit-hash rule */
+.version-text
 
 .separator {
   display: inline-block;
   color: rgba(138, 151, 165, 0.5);
 }
 
-/* Removed: .commit-hash rule */
 
 .version-text {
   font-weight: 600;
@@ -1305,14 +1295,6 @@ main,
 }
 
 /* ===== FIX: FOOTER VISIBLE WHEN CPO LIST LOADED ===== */
-
-/* Panel must have fixed height */
-#panel {
-  height: calc(100vh - 60px) !important; /* Viewport height minus header */
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important; /* Prevent panel itself from scrolling */
-}
 
 /* CPO cards container - scrollable */
 #panel .cpo-card:first-child {
@@ -1373,24 +1355,19 @@ main,
 }
 
 /* ===== COMMIT HASH - NO BOX ===== */
-/* Removed: .commit-hash rule */
 
 /* ===== UNIFIED FOOTER COLOR (Match Copyright) ===== */
 /* All footer text uses same color: #8a97a5 */
 
 #panel footer,
 #panel footer a,
-#panel footer .copyright,
-#panel footer .version-text,
-/* Removed: #panel footer .commit-hash rule */
+#panel footer .copyright {
+  color: #8a97a5 !important;
+}
 
 #panel footer a:hover {
   color: #e8edf2 !important; /* Light on hover */
 }
-
-/* Version text - keep color coding but same base color */
-#panel footer .version-text.dev,
-/* Removed: .version-text.stable - using single style */
 
 /* Mode badge keeps its own colors (green/amber) */
 #mode-badge {
@@ -1414,9 +1391,9 @@ main,
 /* All footer elements use the same font size */
 
 #panel footer,
-#panel footer .copyright,
-#panel footer .version-text,
-/* Removed: #panel footer .commit-hash rule */
+#panel footer .copyright {
+  font-size: 11px !important;
+}
 
 /* Mode badge keeps its own size (slightly larger for readability) */
 #mode-badge {
@@ -1425,7 +1402,6 @@ main,
 }
 
 /* Ensure monospace hash is same visual size */
-#panel footer /* Removed: .commit-hash rule */
 
 /* ===== MODE BADGE - NO BOX (Text Only) ===== */
 #mode-badge {
@@ -1460,16 +1436,17 @@ main,
 /* ===== VERSION COLOR LOGIC ===== */
 /* Dev = Blue, Stable = Gray (matching footer) */
 
-/* Removed: .version-text.dev - using single style */
 
 /* ===== UNIVERSAL FOOTER SIZE - ALL PAGES ===== */
 /* Ensure all footer elements have identical size across all pages */
 
 /* Map page footer */
 #app footer,
-#app footer .copyright,
-#app footer .version-text,
-/* Removed: #app footer .commit-hash rule */
+#app footer .copyright {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
 
 /* Static pages footer (impressum, datenschutz, disclaimer, sources) */
 main.impressum footer,
@@ -1500,7 +1477,6 @@ main.disclaimer footer a,
 }
 
 /* Ensure monospace hash matches visual size */
-/* Removed: .commit-hash rule */
 
 /* ===== STATIC PAGES FOOTER - FORCED UNIFIED SIZE ===== */
 /* Override ALL static page footer sizes with !important */
