@@ -1,4 +1,18 @@
 # Changelog
+## [Unreleased]
+
+### 🎨 Map app header redesign (Option i1)
+- Rebuilt the map app header: brand lock-up (hex logo + wordmark) on the left,
+  a hairline-set tagline ("15 EU countries + Türkiye"), and a right-aligned live
+  pill showing the ev-station icon + visible/total station count.
+- The `mdi-ev-station` icon is decorative (`aria-hidden`); data freshness is shown
+  elsewhere on the page, so the header carries no health-signal semantics.
+- Count uses tabular numerals; the pill sits on a solid `--panel` background with a
+  1px baseline separating chrome from map.
+- Responsive: tagline hides ≤ 700px; the hex logo drops ≤ 400px so the wordmark
+  keeps its space (verified down to 320px with no clipping).
+- All changes scoped to `#app header` — static page headers are untouched.
+
 ## [0.6.1] - 2026-12-17
 
 ### 🎨 Quality & Security Improvements

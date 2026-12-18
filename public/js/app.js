@@ -378,9 +378,10 @@ function applyFilters() {
       map.removeLayer(marker);
     }
   }
-  el("meta").innerHTML = inStrongest
-    ? `${visibleCount} of ${allChargers.length} <i class="mdi mdi-ev-station" style="color:#2f9e44;font-size:16px;margin:0 6px;"></i> — ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}`
-    : `${visibleCount} of ${allChargers.length} <i class="mdi mdi-ev-station" style="color:#2f9e44;font-size:16px;margin:0 6px;"></i>`;
+  const detail = inStrongest
+    ? ` <span class="of">· ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}</span>`
+    : '';
+  el("meta").innerHTML = `<i class="mdi mdi-ev-station" aria-hidden="true"></i><span class="count">${visibleCount}</span><span class="of">of ${allChargers.length} stations</span>${detail}`;
 }
 
 // "Strongest" focus: after clicking the strongest-power card in a CPO detail
