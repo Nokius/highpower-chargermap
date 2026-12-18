@@ -284,179 +284,8 @@
           <a class="src-link" href="/datenschutz.html">Datenschutz</a>
         </div>
       </footer>
-  <script type="module">
-  </script>
-  </main>
-  </div>
+  
   <script>
-    // Populate the "Data freshness" table from /api/status. Works
-    // against both backends: the Node server keys sources by provider name, the
-    // Go API by country code — so we read each entry’s own `country`/`provider`
-    // fields rather than relying on the key.
-    (async function renderFreshness() {
-      const el = document.getElementById("freshness-table");
-      if (!el) return;
-      let status;
-      try {
-        const r = await fetch("/api/status", { cache: "no-store" });
-        status = await r.json();
-      } catch (e) {
-        el.innerHTML = `<p class="hint">Could not load status: ${e.message}</p>`;
-        return;
-      }
-      const sources = status.sources || {};
-      const tiers = status.tiers || {};
-      if (!Object.keys(sources).length) {
-        el.innerHTML = `<p class="hint">No source data yet — the first sync has not completed.</p>`;
-        return;
-      }
-      const entries = Object.values(sources);
-      // Most recent fetch first (nulls last), so the newest activity is on top.
-      entries.sort((a, b) => (new Date(b.fetchedAt || 0) - new Date(a.fetchedAt || 0)));
-      const now = Date.now();
-      // Absolute timestamp for the freshness table. UTC + explicit year so
-      // every viewer reads the same date ("16 Dec 2026"), not a locale-format
-      // day/month that silently assumes "this year".
-      const fmtAbs = (iso) => {
-        if (!iso) return "–";
-        const d = new Date(iso);
-        if (isNaN(d)) return "–";
-        // Always day‑month‑year with an explicit year, rendered in UTC so the
-        // ordering is never locale‑ambiguous ("16 Dec 2026", not "12/16/2026").
-        const date = d.toLocaleDateString(undefined, {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-          timeZone: "UTC",
-        });
-        const p = (x) => String(x).padStart(2, "0");
-        return `${date} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
-      };
-      const rel = (iso) => {
-        if (!iso) return "–";
-        const s = Math.round((now - new Date(iso).getTime()) / 1000);
-        if (isNaN(s)) return "–";
-        if (s < 60) return s + "s ago";
-        if (s < 3600) return Math.round(s / 60) + " min ago";
-        if (s < 86400) return Math.round(s / 3600) + " h ago";
-        return Math.round(s / 86400) + " d ago";
-      };
-      // ISO-2 -> flag emoji + country name (same convention as the “Live countries” table).
-      const COUNTRY_NAMES = { AT: "Austria", BE: "Belgium", CH: "Switzerland", CY: "Cyprus", DE: "Germany", DK: "Denmark", ES: "Spain", FI: "Finland", FR: "France", GR: "Greece", HR: "Croatia", IE: "Ireland", IT: "Italy", LT: "Lithuania", LU: "Luxembourg", MT: "Malta", NL: "Netherlands", NO: "Norway", PL: "Poland", PT: "Portugal", RO: "Romania", SE: "Sweden", SI: "Slovenia", SK: "Slovakia", TR: "Türkiye" };
-      const flag = (cc) => {
-        if (!cc || cc.length !== 2) return "";
-        return [...cc.toUpperCase()].map((c) => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65)).join("");
-      };
-      const countryCell = (cc) => {
-        if (!cc) return "–";
-        return `${flag(cc)} ${COUNTRY_NAMES[cc.toUpperCase()] || cc.toUpperCase()}`;
-      };
-      const cells = [];
-      const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-      for (const s of entries) {
-        const tier = tiers[s.tier] || { intervalMs: 24 * 3600 * 1000, label: s.tier };
-        const stale = s.fetchedAt && (now - new Date(s.fetchedAt).getTime()) > (tier.intervalMs || 24 * 3600 * 1000);
-        let state, cls;
-        if (s.error) { state = "outdated"; cls = "err"; }
-        else if (!s.fetchedAt) { state = "not fetched yet"; cls = "warn"; }
-        else if (stale) { state = "stale"; cls = "warn"; }
-        else { state = "fresh"; cls = "ok"; }
-        // Source name + publisher + link already appear in the “Live countries”
-        // table below — this table only carries the freshness state.
-        cells.push(`<tr class="${cls}">
-          <td>${countryCell(s.country)}</td>
-          <td>${esc(s.source) || "–"}</td>
-          <td>${fmtAbs(s.publishedAt)}</td>        <div class="footer-secondary">
-          <a class="src-link" href="/impressum.html">Impressum</a>
-          <a class="src-link" href="/datenschutz.html">Datenschutz</a>
-        </div>
-      </footer>
-  <script type="module">
-  </script>
-  <script>
-    // Populate the "Data freshness" table from /api/status
-    (async function renderFreshness() {
-      const el = document.getElementById("freshness-table");
-      if (!el) return;
-      let status;
-      try {
-        const r = await fetch("/api/status", { cache: "no-store" });
-        status = await r.json();
-      } catch (e) {
-        el.innerHTML = `<p class="hint">Could not load status: ${e.message}</p>`;
-        return;
-      }
-      const sources = status.sources || {};
-      const tiers = status.tiers || {};
-      if (!Object.keys(sources).length) {
-        el.innerHTML = `<p class="hint">No source data yet — the first sync has not completed.</p>`;
-        return;
-      }
-      const entries = Object.values(sources);
-      entries.sort((a, b) => (new Date(b.fetchedAt || 0) - new Date(a.fetchedAt || 0)));
-      const now = Date.now();
-      const fmtAbs = (iso) => {
-        if (!iso) return "–";
-        const d = new Date(iso);
-        if (isNaN(d)) return "–";
-        const date = d.toLocaleDateString(undefined, {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-          timeZone: "UTC",
-        });
-        const p = (x) => String(x).padStart(2, "0");
-        return `${date} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
-      };
-      const rel = (iso) => {
-        if (!iso) return "–";
-        const s = Math.round((now - new Date(iso).getTime()) / 1000);
-        if (isNaN(s)) return "–";
-        if (s < 60) return s + "s ago";
-        if (s < 3600) return Math.round(s / 60) + " min ago";
-        if (s < 86400) return Math.round(s / 3600) + " h ago";
-        return Math.round(s / 86400) + " d ago";
-      };
-      const COUNTRY_NAMES = { AT: "Austria", BE: "Belgium", CH: "Switzerland", CY: "Cyprus", DE: "Germany", DK: "Denmark", ES: "Spain", FI: "Finland", FR: "France", GR: "Greece", HR: "Croatia", IE: "Ireland", IT: "Italy", LT: "Lithuania", LU: "Luxembourg", MT: "Malta", NL: "Netherlands", NO: "Norway", PL: "Poland", PT: "Portugal", RO: "Romania", SE: "Sweden", SI: "Slovenia", SK: "Slovakia", TR: "Türkiye" };
-      const flag = (cc) => {
-        if (!cc || cc.length !== 2) return "";
-        return [...cc.toUpperCase()].map((c) => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65)).join("");
-      };
-      const countryCell = (cc) => {
-        if (!cc) return "–";
-        return `${flag(cc)} ${COUNTRY_NAMES[cc.toUpperCase()] || cc.toUpperCase()}`;
-      };
-      const cells = [];
-      const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-      for (const s of entries) {
-        const tier = tiers[s.tier] || { intervalMs: 24 * 3600 * 1000, label: s.tier };
-        const stale = s.fetchedAt && (now - new Date(s.fetchedAt).getTime()) > (tier.intervalMs || 24 * 3600 * 1000);
-        let state, cls;
-        if (s.error) { state = "outdated"; cls = "err"; }
-        else if (!s.fetchedAt) { state = "not fetched yet"; cls = "warn"; }
-        else if (stale) { state = "stale"; cls = "warn"; }
-        else { state = "fresh"; cls = "ok"; }
-        cells.push(`<tr class="${cls}">
-          <td>${countryCell(s.country)}</td>
-          <td>${esc(s.source) || "–"}</td>
-          <td>${fmtAbs(s.publishedAt)}</td>
-          <td>${s.tier === "live" ? "6 h" : "24 h"} <span class="muted">(${esc(tier.label)})</span></td>
-          <td>${fmtAbs(s.fetchedAt)} <span class="muted">${rel(s.fetchedAt)}</span></td>
-          <td>${state}</td>
-        </tr>`);
-      }
-      el.innerHTML = `<table class="freshness-tbl">
-        <thead><tr><th>Country</th><th>Source</th><th>Published</th><th>Cadence</th><th>Last fetched</th><th>Status</th></tr></thead>
-        <tbody>${cells.join("")}</tbody>
-      </table>`;
-      setTimeout(renderFreshness, 60000);
-    })();
-  </script>
-  </main>
-  </div>
-
-  <script type="module">
-    // Load version and git hash
     async function loadVersion() {
       try {
         const res = await fetch('/api/version');
@@ -466,8 +295,11 @@
         const versionEl = document.getElementById('version-text');
         if (versionEl && data.version) {
           versionEl.textContent = data.version;
-          versionEl.classList.toggle('dev', data.version.includes('dev'));
-          versionEl.classList.toggle('stable', !data.version.includes('dev'));
+          if (data.version.includes('dev')) {
+            versionEl.className = 'version-text dev';
+          } else {
+            versionEl.className = 'version-text stable';
+          }
         }
       } catch (err) {
         console.warn('Could not load version:', err.message);

@@ -12,7 +12,13 @@
   },
   "license": "MIT",
   "dependencies": {
-    "redis": "^4.7.0",
-    "lru-cache": "^10.0.0"
+    "lru-cache": "^10.0.0",
+    "redis": "^4.7.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "chromium": "^3.0.3",
+    "playwright": "^1.66.1",
+    "puppeteer": "^26.3.0"
   }
 }
