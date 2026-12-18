@@ -72,6 +72,15 @@ function fmtPower(kw) {
   return `${k} kW`;
 }
 
+
+function fmtPowerNumber(kw) {
+  const k = Number(kw);
+  if (k >= 1000) {
+    const mw = parseFloat((k / 1000).toFixed(2));
+    return `${mw}`;
+  }
+  return `${k}`;
+}
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (ch) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -129,7 +138,8 @@ async function load() {
   }
   
   buildCpoFilter();
-  buildTicks();
+  // M2-2: no more ticks
+  updateActiveBars();
   applyFilters();
   const status = await statusRes.json().catch(() => null);
   setStatusBadge(status);
@@ -363,7 +373,7 @@ function applyFilters() {
   const minKw = inStrongest
     ? strongestFocus.kw
     : KW_STEPS[Number(el("kw-slider").value)];
-  el("kw-value").textContent = fmtPower(minKw);
+  el("kw-value").textContent = fmtPowerNumber(minKw);
 
   let visibleCount = 0;
   for (const c of allChargers) {
@@ -664,6 +674,13 @@ function thumbWidth(input) {
 
 // Render one tick per slider stop (the 10 banded thresholds) so the scale is
 // readable. Only the min (300) and max (1200) are labelled; the ticks are
+function updateActiveBars() {
+  const slider = el("kw-slider");
+  const bars = document.querySelectorAll(".power-card .bar");
+  if (!bars.length) return;
+  const value = Number(slider.value);
+  bars.forEach((bar, i) => bar.classList.toggle("active", i <= value));
+}
 // value-less indicators.
 function buildTicks() {
   const slider = el("kw-slider");
@@ -683,6 +700,7 @@ function buildTicks() {
 el("kw-slider").addEventListener("input", () => {
   clearStrongestFocus();
   applyFilters();
+  updateActiveBars();
 });
 
 load().catch((err) => {

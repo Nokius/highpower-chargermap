@@ -59,14 +59,19 @@
           <div id="cpo-search" class="cpo-search"></div>
         </section>
         <section class="power-card">
-          <h2>Power: <span id="kw-value">400 kW</span></h2>
-          <!-- The slider follows the real product bands (300/350/400/450/500/
-               600/700/800/1000/1200) instead of a uniform 50 kW step, which
-               would leave ~95% of the track above 450 kW nearly empty. -->
-          <input type="range" id="kw-slider" min="0" max="9" value="2" step="1" />
-          <div class="slider-ticks" id="kw-ticks" aria-hidden="true"></div>
-          <div class="slider-scale" aria-hidden="true">
-            <span>300</span><span>1200</span>
+          <div class="panel-section m2-2">
+            <h2 class="h2">Power: <span id="kw-value" class="kw">400</span> kW</h2>
+            <div class="track" id="track">
+              <div class="bar-layer" id="bar-layer">
+                <div class="bar active"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+              </div>
+              <input type="range" id="kw-slider" class="slider" min="0" max="9" value="2" step="1" />
+              <div class="bar-labels">
+                <span class="bar-label left">300</span>
+                <span class="bar-label right">1200</span>
+              </div>
+            </div>
           </div>
         </section>
         <footer>
