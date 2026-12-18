@@ -1802,14 +1802,14 @@ header a:active {
 }
 
 /* Src-link - remove any box */
-.src-link,
+/* Footer links: plain text, no box (header links use the pill style) */
 footer .src-link {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   padding: 0 !important;
   border-radius: 0 !important;
-  color: #8a97a5 !important; /* Same gray as footer */
+  color: #8a97a5 !important;
   font-size: 11px !important;
   font-weight: 400 !important;
   text-decoration: none;
@@ -1912,154 +1912,73 @@ main header img.header-icon {
 /* Map app: icon sits in .brand which uses gap; no extra margin */
 #app header img.header-icon { margin-right: 0 !important; }
 
-/* ===== BACK LINK - LEFT SIDE (ERGONOMIC) ===== */
-/* Back link should be on LEFT for better UX */
+/* ===== STATIC PAGE HEADER — Option A: back pill left, title centered, icon right ===== */
+/* Header is a direct child of #app (not inside main).
+   Scoped via body class: static-page-layout (impressum/datenschutz/disclaimer),
+   sources-page (data sources).
+   Specificity 0,2,2 beats the base #app header (0,1,1). */
 
-main.impressum header,
-main.datenschutz header,
-main.disclaimer header,
-.sources header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: nowrap;
+body.static-page-layout #app header,
+body.sources-page #app header {
+  height: 48px;
+  padding: 0 16px;
+  gap: 8px;
 }
 
-/* Back link first (leftmost) */
-main.impressum header .src-link,
-main.datenschutz header .src-link,
-main.disclaimer header .src-link,
-.sources header .src-link {
+/* Back link: pill button, anchored left */
+body.static-page-layout #app header .src-link,
+body.sources-page #app header .src-link {
   order: 1;
-  margin-right: 4px;
-  white-space: nowrap;
-}
-
-/* Icon second */
-main.impressum header .header-icon,
-main.datenschutz header .header-icon,
-main.disclaimer header .header-icon,
-.sources header .header-icon {
-  order: 2;
-}
-
-/* Title third */
-main.impressum header h1,
-main.datenschutz header h1,
-main.disclaimer header h1,
-.sources header h1 {
-  order: 3;
-  flex: 1;
-}
-
-/* ===== HEADER LAYOUT - PROPER ORDER ===== */
-/* Back link (left) - Icon (center) - Title (right) */
-
-main.impressum header,
-main.datenschutz header,
-main.disclaimer header,
-.sources header {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: nowrap;
-}
-
-/* Back link - first position */
-main header .src-link {
-  order: 1;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #1f2833;
+  color: var(--muted);
   white-space: nowrap;
-  font-size: 14px;
-  color: #8a97a5 !important;
+  flex: 0 0 auto;
+  text-decoration: none;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+body.static-page-layout #app header .src-link:hover,
+body.sources-page #app header .src-link:hover {
+  color: var(--text);
+  border-color: var(--muted);
   text-decoration: none;
 }
-
-main header .src-link:hover {
-  color: #e8edf2 !important;
+body.static-page-layout #app header .src-link:focus-visible,
+body.sources-page #app header .src-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
-/* Icon - second position */
-main header .header-icon {
-  order: 2;
-  width: 28px !important;
-  height: 28px !important;
-}
-
-/* Title - third position */
-main header h1 {
+/* Icon: anchored right */
+body.static-page-layout #app header .header-icon,
+body.sources-page #app header .header-icon {
   order: 3;
-  flex: 1;
-  margin: 0 !important;
-  font-size: 18px;
-  font-weight: 600;
-  color: #e8edf2;
+  margin-left: auto;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
 }
 
-/* ===== META ICON (EV Station) ===== */
-.meta-icon {
-  display: inline-block;
-  vertical-align: middle;
-  margin-right: 6px;
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-  color: #2f9e44;
+/* Title: centered via flex margin auto */
+body.static-page-layout #app header h1,
+body.sources-page #app header h1 {
+  order: 2;
+  margin: 0 auto;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: var(--text);
+  white-space: nowrap;
 }
 
-.meta .meta-icon {
-  color: #2f9e44; /* Green for chargers */
-}
-
-/* ===== SOLUTION 1: STANDARD PATTERN ===== */
-/* Back link (left) - Icon (center) - Title (right) */
-
-/* Static page headers */
-main.impressum header,
-main.datenschutz header,
-main.disclaimer header,
-.sources header {
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  flex-wrap: nowrap !important;
-  padding: 16px 20px !important;
-}
-
-/* Back link - first position (leftmost) */
-main header .src-link {
-  order: 1 !important;
-  white-space: nowrap !important;
-  font-size: 14px !important;
-  color: #8a97a5 !important;
-  text-decoration: none !important;
-  margin: 0 !important;
-}
-
-main header .src-link:hover {
-  color: #e8edf2 !important;
-  text-decoration: none !important;
-}
-
-/* Icon - second position */
-main header .header-icon {
-  order: 2 !important;
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  flex-shrink: 0 !important;
-}
-
-/* Title - third position */
-main header h1 {
-  order: 3 !important;
-  margin: 0 !important;
-  font-size: 18px !important;
-  font-weight: 600 !important;
-  color: #e8edf2 !important;
-  flex: 1 !important;
-}
-
-/* ===== ACCESSIBILITY: SKIP LINK ===== */
 .skip-to-content {
   position: absolute;
   left: -9999px;
