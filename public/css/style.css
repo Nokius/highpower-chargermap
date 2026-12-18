@@ -640,6 +640,104 @@ a.badge:hover {
   flex-wrap: wrap;
   font-size: 11px;
 }
+
+/* ===== OPTION 3: UNIFIED FOOTER CSS ===== */
+/* Ensures consistent font size across ALL static pages */
+/* Fixes: sources.html font size was smaller (10px instead of 11px) */
+
+footer .version-line,
+footer .version-text,
+footer .copyright,
+footer .separator {
+  font-size: 11px !important;
+}
+
+/* Ensure footer-top is centered on ALL pages (including sources.html) */
+footer .footer-top {
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+/* Override: Show footer-top on sources.html (fix for shorter footer line) */
+.sources footer .footer-top {
+  display: flex !important;
+}
+
+/* Removed: Incorrect selector - footer not inside .sources element */
+
+/* ===== FIX: Constrain sources.html footer width (CORRECTED) ===== */
+/* Issue: Footer is NOT inside <main class="sources">, so .sources footer doesn't match */
+/* Solution: Target via body.sources-page or #app.sources-page instead */
+
+/* Removed: No longer needed - footer now inside <main> */
+
+/* Ensure footer-bottom also constrained */
+/* Removed: No longer needed */
+
+/* ===== FIXED: Footer inside <main> - simple selector works now ===== */
+/* ===== PROPER FIX: Constrain footer via parent, not just footer itself ===== */
+/* Issue: .sources.static-page has max-width: none for tables, */
+/* but this makes footer full-width too. Solution: Constrain footer */
+/* explicitly with !important to override inheritance */
+
+#app.sources-page > footer,
+.sources > footer {
+  max-width: 800px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  display: block !important;
+  width: auto !important;
+}
+
+/* Removed: Was removing necessary padding */
+
+/* Ensure footer has no extra margin */
+/* Removed: Was removing necessary spacing */
+
+/* ===== CORRECT FIX: Match .static-page footer spacing ===== */
+/* .static-page has padding: 20px, footer sits inside it */
+/* .sources should have identical structure */
+
+/* Ensure .sources has same padding as .static-page (20px all around) */
+.sources {
+  padding: 20px !important;  /* Match .static-page exactly */
+}
+
+/* Footer inside .sources should have same spacing as .static-page footer */
+.sources footer {
+  margin-top: 40px;  /* Same as .static-page footer */
+  padding-top: 20px; /* Same as .static-page footer */
+  /* NO margin-bottom or padding-bottom overrides */
+}
+
+
+
+
+
+/* Also constrain footer-bottom explicitly */
+#app.sources-page > footer .footer-bottom,
+.sources > footer .footer-bottom {
+  max-width: 800px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+
+.sources footer {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+
+
+
+
+
+
+
+
+
+
 .footer-bottom .copyright {
   white-space: nowrap;
   font-size: 11px;
@@ -692,9 +790,7 @@ main.disclaimer .footer-secondary,
 main.impressum .footer-top,
 main.datenschutz .footer-top,
 main.disclaimer .footer-top,
-.sources .footer-top {
-  display: none;
-}
+/* Removed: Now showing footer-top on sources.html for consistency */
 
 /* Unified static page layout */
 .static-page {
