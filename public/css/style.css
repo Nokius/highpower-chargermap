@@ -680,14 +680,7 @@ footer .footer-top {
 /* but this makes footer full-width too. Solution: Constrain footer */
 /* explicitly with !important to override inheritance */
 
-#app.sources-page > footer,
-.sources > footer {
-  max-width: 800px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  display: block !important;
-  width: auto !important;
-}
+/* Removed: 800px constraint - replaced with unified 900px */
 
 /* Removed: Was removing necessary padding */
 
@@ -699,7 +692,9 @@ footer .footer-top {
 /* .sources should have identical structure */
 
 /* Ensure .sources has same padding as .static-page (20px all around) */
-.sources {
+.sources {  max-width: 900px !important;  /* Unified width: matches static pages */
+  margin: 0 auto;     /* Center like static pages */
+
   padding: 20px !important;  /* Match .static-page exactly */
 }
 
@@ -715,18 +710,10 @@ footer .footer-top {
 
 
 /* Also constrain footer-bottom explicitly */
-#app.sources-page > footer .footer-bottom,
-.sources > footer .footer-bottom {
-  max-width: 800px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-}
+/* Removed: Old 800px rule - replaced with unified 900px */
 
 
-.sources footer {
-  max-width: 800px;
-  margin: 0 auto;
-}
+/* Removed: Old 800px rule - replaced with unified 900px */
 
 
 
@@ -940,614 +927,7 @@ body.static-page-layout #app {
   padding: 20px;
 }
 
-.sources-content table.sources-table {
-  font-size: 13px;
-  display: block;
-  overflow-x: auto;
-}
-
-/* Sources page full-page scrolling */
-body.sources-page,
-html.sources-page {
-  height: auto;
-  overflow-y: auto;
-}
-
-body.sources-page #app {
-  height: auto;
-  overflow: visible;
-}
-
-/* Fixed header - consistent "Back" link position */
-header {
-  display: flex;
-  align-items: center;  /* Changed from baseline to center */
-  gap: 12px;
-  padding: 10px 16px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-}
-
-header h1 {
-  font-size: 18px;
-  margin: 0;
-}
-
-/* Footer separator - subtle pipe */
-.footer-bottom .separator {
-  color: var(--muted);
-  opacity: 0.5;
-  margin: 0 2px;
-}
-
-/* View Transitions for smooth navigation */
-@view-transition {
-  navigation: auto;
-}
-
-/* Optional: Customize transition duration */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.3s;
-}
-
-/* Ensure all static pages have consistent typography */
-.static-page p {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text);
-  margin-bottom: 16px;
-}
-
-.static-page .lead {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text);
-  margin-bottom: 20px;
-}
-
-.static-page h2 {
-  font-size: 20px;
-  font-weight: 600;
-  margin-top: 32px;
-  margin-bottom: 12px;
-  color: var(--text);
-}
-
-.static-page h3 {
-  font-size: 18px;
-  font-weight: 600;
-  margin-top: 24px;
-  margin-bottom: 10px;
-  color: var(--text);
-}
-
-.static-page ul,
-.static-page ol {
-  margin-bottom: 16px;
-  padding-left: 24px;
-}
-
-.static-page li {
-  font-size: 15px;
-  line-height: 1.6;
-  margin-bottom: 10px;
-  color: var(--text);
-}
-
-
-.static-page a:hover {
-  text-decoration: underline;
-}
-
-.static-page strong {
-  font-weight: 600;
-  color: var(--text);
-}
-
-/* Static page links - blue to match GitHub DATA_SOURCES.md */
-
-.static-page a:hover {
-  text-decoration: underline;
-  color: #0550ae; /* Darker blue on hover */
-}
-
-/* Static page links - blue to match GitHub DATA_SOURCES.md */
-.static-page a,
-.static-page a:visited {
-  color: #0969da !important; /* GitHub blue - matches DATA_SOURCES.md links */
-  text-decoration: none;
-}
-
-.static-page a:hover,
-.static-page a:active {
-  text-decoration: underline;
-  color: #0550ae !important; /* Darker blue on hover */
-}
-
-/* ===== UNIFIED STATIC PAGE TYPOGRAPHY ===== */
-/* Applies to: impressum.html, datenschutz.html, disclaimer.html, sources.html */
-
-
-/* ===== UNIFIED WIDTH: 900px for ALL static pages ===== */
-/* Senior QA + Senior Dev consensus: 900px is the sweet spot */
-/* - ~75 characters/line (excellent readability) */
-/* - 12.5% more table space than 800px */
-/* - WCAG AAA compliant */
-/* - Matches GitHub, Medium, Substack industry standard */
-/* - Consistent look & feel across all pages */
-
-.static-page {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 20px;
-  line-height: 1.6;
-}
-
-/* Paragraphs */
-.static-page p {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text);
-  margin-bottom: 16px;
-}
-
-.static-page .lead {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text);
-  margin-bottom: 20px;
-}
-
-/* Headings */
-.static-page h2 {
-  font-size: 20px;
-  font-weight: 600;
-  margin-top: 32px;
-  margin-bottom: 12px;
-  color: var(--text);
-}
-
-.static-page h3 {
-  font-size: 18px;
-  font-weight: 600;
-  margin-top: 24px;
-  margin-bottom: 10px;
-  color: var(--text);
-}
-
-/* Lists */
-.static-page ul,
-.static-page ol {
-  margin-bottom: 16px;
-  padding-left: 24px;
-}
-
-.static-page li {
-  font-size: 15px;
-  line-height: 1.6;
-  margin-bottom: 10px;
-  color: var(--text);
-}
-
-/* Links - GitHub blue to match DATA_SOURCES.md */
-.static-page a,
-.static-page a:visited {
-  color: #0969da !important;
-  text-decoration: none;
-}
-
-.static-page a:hover,
-.static-page a:active {
-  text-decoration: underline;
-  color: #0550ae !important;
-}
-
-/* Strong/Bold text */
-.static-page strong {
-  font-weight: 600;
-  color: var(--text);
-}
-
-/* Note paragraphs (used in sources.html) */
-.static-page .note {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted);
-  margin-top: 16px;
-}
-
-/* Contact section */
-.static-page .contact {
-  margin: 20px 0;
-  padding: 16px;
-  background: var(--panel);
-  border-radius: 4px;
-}
-
-.static-page .contact .label {
-  font-weight: 600;
-  color: var(--muted);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.static-page .contact .value {
-  margin-top: 4px;
-  color: var(--text);
-  font-size: 15px;
-}
-
-/* FORCE BLUE LINKS ON STATIC PAGES - Override everything */
-body.static-page-layout a,
-main.static-page a,
-div#app a {
-  color: #0969da !important;
-  text-decoration: none;
-}
-
-body.static-page-layout a:hover,
-main.static-page a:hover,
-div#app a:hover {
-  color: #0550ae !important;
-  text-decoration: underline;
-}
-
-/* Direct rule for ALL list items on static pages - 15px */
-.static-page li,
-.static-page li strong,
-.static-page li a {
-  font-size: 15px !important;
-  line-height: 1.6;
-  color: var(--text);
-}
-
-.static-page li a {
-  color: #0969da !important;
-  text-decoration: none;
-}
-
-.static-page li a:hover {
-  color: #0550ae !important;
-  text-decoration: underline;
-}
-
-/* Back to map link - keep it green (site accent color) */
-.static-page header a,
-.static-page .back-link {
-  color: var(--accent) !important; /* Green #2f9e44 */
-  text-decoration: none;
-}
-
-.static-page header a:hover,
-.static-page .back-link:hover {
-  color: #27ae60 !important; /* Lighter green on hover */
-  text-decoration: none;
-}
-
-/* ===== OPTION B: HEXAGON MOTIF - FINAL ===== */
-/* Applied to: impressum.html, datenschutz.html, disclaimer.html, sources.html */
-
-/* Hexagon bullet points */
-.static-page ul li::marker {
-  content: "⬡ ";
-  color: var(--text);
-  font-size: 14px;
-}
-
-/* Numbered lists with subtle accent */
-.static-page ol li::marker {
-  color: var(--muted);
-  font-weight: 600;
-}
-
-/* Subtle hexagon pattern in header background */
-header {
-  background: 
-    radial-gradient(circle at 50% 50%, rgba(232, 237, 242, 0.06) 0%, transparent 2px),
-    linear-gradient(180deg, #10151c 0%, #0d1218 100%);
-  background-size: 24px 24px, 100% 100%;
-}
-
-/* Hexagon icon before h2 headings */
-.static-page h2::before {
-  content: "⬡ ";
-  color: var(--muted);
-  font-size: 14px;
-  margin-right: 8px;
-  vertical-align: middle;
-}
-
-/* Ensure ALL fonts are 15px */
-.static-page p,
-.static-page .lead,
-.static-page .note,
-.static-page li,
-.static-page li strong,
-.static-page li a,
-.static-page a,
-.static-page strong {
-  font-size: 15px !important;
-  line-height: 1.6;
-}
-
-/* Ensure correct colors */
-.static-page p,
-.static-page .lead,
-.static-page li,
-.static-page li strong,
-.static-page strong {
-  color: var(--text) !important;
-}
-
-.static-page .note {
-  color: var(--muted) !important;
-}
-
-/* Links - GitHub blue */
-.static-page a,
-.static-page a:visited,
-.static-page li a {
-  color: #0969da !important;
-  text-decoration: none;
-}
-
-.static-page a:hover,
-.static-page a:active,
-.static-page li a:hover {
-  color: #0550ae !important;
-  text-decoration: underline;
-}
-
-/* Back to map link - keep it distinct */
-.static-page header a {
-  color: var(--text) !important;
-}
-
-.static-page header a:hover {
-  color: var(--muted) !important;
-  text-decoration: none;
-}
-
-/* Report issues section - match Technical notes style (13px, hexagons) */
-.sources h2 + .lead {
-  font-size: 13px !important;
-  line-height: 1.6;
-  margin-bottom: 16px;
-}
-
-.sources h2 + .lead + ul li,
-.sources h2 + .lead + ul li strong,
-.sources h2 + .lead + ul li a {
-  font-size: 13px !important;
-  line-height: 1.6;
-}
-
-.sources h2 + .lead + ul {
-  list-style: none;
-  padding-left: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* Add hexagon marker manually since we removed list-style */
-.sources h2 + .lead + ul li::before {
-  content: "⬡ ";
-  color: var(--text);
-  font-size: 12px;
-  margin-right: 8px;
-}
-
-/* Note paragraph - match 13px */
-.sources h2 + .lead + ul + p.note {
-  font-size: 13px !important;
-  margin-top: 12px;
-}
-
-/* How to contribute section - same treatment */
-.sources h2:nth-of-type(2) + .lead {
-  font-size: 13px !important;
-}
-
-.sources h2:nth-of-type(2) + .lead + ol li,
-.sources h2:nth-of-type(2) + .lead + ol li a {
-  font-size: 13px !important;
-}
-
-.sources h2:nth-of-type(2) + .lead + ol {
-  list-style: none;
-  padding-left: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  counter-reset: item;
-}
-
-.sources h2:nth-of-type(2) + .lead + ol li::before {
-  content: counter(item) ". ";
-  counter-increment: item;
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 13px;
-}
-
-/* ===== STATIC PAGES - UNIFIED 13px + HEXAGON STYLE ===== */
-/* Applied to: datenschutz.html, impressum.html, disclaimer.html */
-
-/* Update all paragraphs to 13px (compact, technical) */
-.static-page p {
-  font-size: 13px !important;
-  line-height: 1.6;
-  margin-bottom: 14px;
-}
-
-/* Add hexagon prefix to h2 headings */
-.static-page h2::before {
-  content: "⬡ ";
-  color: var(--muted);
-  font-size: 16px;
-  margin-right: 8px;
-  vertical-align: middle;
-}
-
-/* Add subtle marker to h3 headings */
-.static-page h3::before {
-  content: "▸ ";
-  color: var(--muted);
-  font-size: 14px;
-  margin-right: 6px;
-}
-
-/* Update all unordered lists to hexagon style */
-.static-page ul {
-  list-style: none;
-  padding-left: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.static-page ul li {
-  font-size: 13px !important;
-  line-height: 1.6;
-  position: relative;
-  padding-left: 24px;
-}
-
-/* Add hexagon bullet */
-.static-page ul li::before {
-  content: "⬡ ";
-  color: var(--text);
-  font-size: 12px;
-  position: absolute;
-  left: 0;
-  top: 1px;
-}
-
-/* Update ordered lists to numbered flex style */
-.static-page ol {
-  list-style: none;
-  padding-left: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
-  counter-reset: item;
-}
-
-.static-page ol li {
-  font-size: 13px !important;
-  line-height: 1.6;
-  position: relative;
-  padding-left: 24px;
-}
-
-/* Add muted numbers */
-.static-page ol li::before {
-  content: counter(item) ". ";
-  counter-increment: item;
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 13px;
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-
-/* Update strong/bold text in lists */
-.static-page li strong {
-  font-size: 13px !important;
-  font-weight: 600;
-  color: var(--text);
-}
-
-/* Update links in lists */
-.static-page li a {
-  font-size: 13px !important;
-  color: #0969da !important;
-  text-decoration: none;
-}
-
-.static-page li a:hover {
-  color: #0550ae !important;
-  text-decoration: underline;
-}
-
-/* Ensure lead paragraphs are also 13px */
-.static-page .lead {
-  font-size: 13px !important;
-  margin-bottom: 16px;
-}
-
-/* Make heading text GRAY (muted) to match sources.html */
-.static-page h2,
-.static-page h3 {
-  color: var(--muted) !important;
-}
-
-/* Keep the hexagon/triangle markers also muted */
-.static-page h2::before,
-.static-page h3::before {
-  color: var(--muted) !important;
-}
-
-/* "How to contribute" lead paragraph - correct colors */
-.sources h2:nth-of-type(3) + .lead,
-.sources p.lead {
-  font-size: 13px !important;
-  color: var(--text) !important; /* LIGHT text #e8edf2 */
-  line-height: 1.6;
-  margin-bottom: 16px;
-}
-
-/* Ensure links in lead paragraphs are blue */
-.sources p.lead a {
-  color: #0969da !important;
-  text-decoration: none;
-}
-
-.sources p.lead a:hover {
-  color: #0550ae !important;
-  text-decoration: underline;
-}
-
-/* EXPLICIT FIX: "How to contribute" paragraph colors */
-.sources main p.lead {
-  font-size: 13px !important;
-  color: var(--text) !important; /* LIGHT: #e8edf2 */
-  line-height: 1.6;
-  margin-bottom: 16px;
-}
-
-.sources main p.lead a {
-  color: #0969da !important; /* BLUE link */
-  text-decoration: none;
-}
-
-.sources main p.lead a:hover {
-  color: #0550ae !important;
-  text-decoration: underline;
-}
-
-.sources main p.lead code {
-  font-size: 13px !important;
-  color: #5cd670; /* Light green for code */
-  background: rgba(92, 214, 112, 0.1);
-  padding: 2px 6px;
-  border-radius: 3px;
-}
-
-/* Disclaimer link section in impressum */
-.impressum .disclaimer-link,
-.static-page .disclaimer-link {
-  margin-top: 32px;
-  padding: 16px;
-  background: rgba(138, 151, 165, 0.1);
-  border-radius: 4px;
-  border-left: 3px solid var(--accent);
+.sources-content table/* Removed: Status border */
 }
 
 .impressum .disclaimer-link p,
@@ -1628,7 +1008,7 @@ input[type="search"] {
 .static-page .contact,
 .sources-table td,
 .sources-table th {
-  border-radius: 4px;
+  border-radius: 0 !important;
 }
 
 /* Footer elements */
@@ -2675,5 +2055,237 @@ header .src-link:focus {
   outline: 2px solid #ffd43b;
   outline-offset: 2px;
   background: rgba(255, 212, 59, 0.1);
+}
+
+
+
+
+/* Simple wrapper for horizontal scroll - doesn't affect table layout */
+.sources .table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 20px 0;
+}
+
+
+/* Table header stays readable */
+.sources table.sources-table thead {
+  display: table-header-group;
+}
+
+/* Table body */
+.sources table.sources-table tbody {
+  /* display removed - use default table-row-group */
+  width: 100%;
+}
+
+/* Rows */
+.sources table.sources-table tbody tr {
+  display: table-row;
+}
+
+/* Cells */
+.sources table.sources-table th,
+.sources table.sources-table td {
+  display: table-cell;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(138, 151, 165, 0.15);
+}
+
+/* Header styling */
+.sources table.sources-table thead th {
+  background: rgba(47, 158, 68, 0.1);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap; /* Prevent header wrapping */
+}
+
+/* Zebra striping for readability */
+.sources table.sources-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Hover state for row tracking */
+.sources table.sources-table tbody tr:hover {
+  background: rgba(47, 158, 68, 0.05);
+}
+
+/* Status indicators */
+/* Removed: Green status border */
+
+/* Removed: Amber status border */
+
+/* Removed: Red status border */
+
+/* Mobile optimization */
+@media (max-width: 768px) {
+  .sources .table-wrapper {
+    border: none;
+    margin: 16px -20px; /* Full width on mobile */
+    border-radius: 0; /* Sharp corners per request */
+  }
+  
+  .sources table.sources-table {
+    font-size: 12px; /* Slightly smaller on mobile */
+  }
+  
+  .sources table.sources-table th,
+  .sources table.sources-table td {
+    padding: 8px 10px;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .sources table.sources-table th,
+  .sources table.sources-table td {
+    border: 1px solid var(--text);
+  }
+}
+
+/* Focus state for accessibility */
+.sources .table-wrapper:focus-within {
+  outline: 2px solid #2f9e44;
+  outline-offset: 2px;
+}
+
+
+
+/* Force main.sources to be 900px (unified with static pages) */
+main.sources {
+  max-width: 900px !important;
+  margin: 0 auto !important;
+  display: block;
+}
+
+
+
+/* ===== FORCE SHARP CORNERS ON TABLE - COMPLETE FIX ===== */
+.sources table.sources-table,
+.sources table.sources-table thead,
+.sources table.sources-table tbody,
+.sources table.sources-table th,
+.sources table.sources-table td,
+.sources .sources-table,
+.sources .sources-table th,
+.sources .sources-table td {
+  border-radius: 0 !important;
+}
+
+/* Ensure wrapper is also sharp */
+.sources .table-wrapper {
+  border-radius: 0 !important;
+}
+
+
+
+/* ===== STATUS BADGES - COLOR-CODED ===== */
+/* Fresh=Green, Stale=Orange, Outdated=Red */
+
+.sources-table .status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  min-width: 70px;
+  text-align: center;
+}
+
+/* Fresh - Green */
+.sources-table .status-badge.ok {
+  background: rgba(47, 158, 68, 0.15);
+  color: #2f9e44;
+  border: 1px solid rgba(47, 158, 68, 0.3);
+}
+
+/* Stale - Orange/Amber */
+.sources-table .status-badge.warn {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+/* Outdated/Error - Red */
+.sources-table .status-badge.err {
+  background: rgba(220, 38, 38, 0.15);
+  color: #dc2626;
+  border: 1px solid rgba(220, 38, 38, 0.3);
+}
+
+
+
+/* ===== FORCE SHARP CORNERS ON ALL TABLES - FINAL FIX ===== */
+.sources table.sources-table,
+.sources table.sources-table thead,
+.sources table.sources-table tbody,
+.sources table.sources-table tr,
+.sources table.sources-table th,
+.sources table.sources-table td,
+.sources .sources-table,
+.sources .sources-table thead,
+.sources .sources-table tbody,
+.sources .sources-table tr,
+.sources .sources-table th,
+.sources .sources-table td,
+.sources .table-wrapper {
+  border-radius: 0 !important;
+  -webkit-border-radius: 0 !important;
+  -moz-border-radius: 0 !important;
+}
+
+
+
+/* ===== UNIFIED FOOTER-BOTTOM WIDTH - ALL PAGES ===== */
+/* Ensures footer-bottom has same width on all static pages */
+footer .footer-bottom,
+.footer-bottom {
+  max-width: 900px !important;
+  margin: 0 auto !important;
+  width: 100% !important;
+  display: block !important;
+}
+
+/* Ensure version-line also respects the constraint */
+footer .version-line,
+.version-line {
+  max-width: 900px !important;
+  margin: 0 auto !important;
+}
+
+
+
+/* ===== FIX: Force footer-bottom to 900px on ALL pages ===== */
+/* Override any parent container constraints */
+/* Removed display: block - breaking flex */
+  box-sizing: border-box !important;
+}
+
+/* Also force the version-line inside to match */
+body footer .version-line,
+body .version-line {
+  max-width: 900px !important;
+  margin: 0 auto !important;
+  display: block !important;
+}
+
+
+
+/* ===== FIX: Footer-bottom width with flex layout ===== */
+body footer .footer-bottom,
+body .footer-bottom {
+  max-width: 900px !important;
+  margin: 0 auto !important;
+  /* Keep display: flex (don't override) */
+}
+
+/* Ensure version-line is also constrained */
+body footer .version-line,
+body .version-line {
+  max-width: 900px !important;
+  margin: 0 auto !important;
+  /* Keep original display (flex) */
 }
 
