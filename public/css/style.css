@@ -917,10 +917,8 @@ footer .footer-top {
 }
 
 /* Footer on static pages (impressum, datenschutz, disclaimer, sources) */
-main.impressum footer,
-main.datenschutz footer,
-main.disclaimer footer,
-.sources footer {
+main.static-page footer,
+main.sources footer {
   margin-top: 40px;
   padding-top: 20px;
   border-top: none;
@@ -931,17 +929,13 @@ main.disclaimer footer,
 }
 
 /* Override footer-secondary for static pages */
-main.impressum .footer-secondary,
-main.datenschutz .footer-secondary,
-main.disclaimer .footer-secondary,
-.sources .footer-secondary {
+main.static-page .footer-secondary,
+main.sources .footer-secondary {
   display: none;
 }
 
 /* Override footer-top for static pages */
-main.impressum .footer-top,
-main.datenschutz .footer-top,
-main.disclaimer .footer-top,
+main.static-page .footer-top,
 
 /* Unified static page layout */
 
@@ -1144,9 +1138,6 @@ body.static-page-layout #app {
 }
 
 /* Header spacing */
-.static-page header {
-  padding: 20px 20px 0; /* 4px grid */
-}
 
 /* Main content padding */
 .static-page main {
@@ -1654,23 +1645,15 @@ main,
   line-height: 1.4 !important;
 }
 
-/* Static pages footer (impressum, datenschutz, disclaimer, sources) */
-main.impressum footer,
-main.datenschutz footer,
-main.disclaimer footer,
-.sources footer,
-main.impressum footer .copyright,
-main.datenschutz footer .copyright,
-main.disclaimer footer .copyright,
-.sources footer .copyright,
-main.impressum footer .version-text,
-main.datenschutz footer .version-text,
-main.disclaimer footer .version-text,
-.sources footer .version-text,
-main.impressum footer a,
-main.datenschutz footer a,
-main.disclaimer footer a,
-.sources footer a {
+/* Static pages footer */
+main.static-page footer,
+main.sources footer,
+main.static-page footer .copyright,
+main.sources footer .copyright,
+main.static-page footer .version-text,
+main.sources footer .version-text,
+main.static-page footer a,
+main.sources footer a {
   font-size: 11px !important;
   font-weight: 400 !important;
   line-height: 1.4 !important;
@@ -1687,38 +1670,8 @@ main.disclaimer footer a,
 /* ===== STATIC PAGES FOOTER - FORCED UNIFIED SIZE ===== */
 /* Override ALL static page footer sizes with !important */
 
-/* Impressum footer */
-main.impressum footer,
-main.impressum footer *,
-main.impressum footer .copyright,
-main.impressum footer .version-text,
-main.impressum footer a {
-  font-size: 11px !important;
-  font-weight: 400 !important;
-  line-height: 1.4 !important;
-}
 
-/* Datenschutz footer */
-main.datenschutz footer,
-main.datenschutz footer *,
-main.datenschutz footer .copyright,
-main.datenschutz footer .version-text,
-main.datenschutz footer a {
-  font-size: 11px !important;
-  font-weight: 400 !important;
-  line-height: 1.4 !important;
-}
 
-/* Disclaimer footer */
-main.disclaimer footer,
-main.disclaimer footer *,
-main.disclaimer footer .copyright,
-main.disclaimer footer .version-text,
-main.disclaimer footer a {
-  font-size: 11px !important;
-  font-weight: 400 !important;
-  line-height: 1.4 !important;
-}
 
 /* Sources footer */
 .sources footer,
@@ -1750,24 +1703,6 @@ main.disclaimer footer a {
   color: #8a97a5 !important; /* Same gray as footer */
 }
 
-/* Static pages back links - match index.html */
-main.impressum header a,
-main.datenschutz header a,
-main.disclaimer header a,
-.sources header a,
-.static-page header a {
-  color: #8a97a5 !important; /* Same gray as index.html */
-}
-
-/* Hover state - consistent across all pages */
-#app header a:hover,
-main.impressum header a:hover,
-main.datenschutz header a:hover,
-main.disclaimer header a:hover,
-.sources header a:hover,
-.static-page header a:hover {
-  color: #e8edf2 !important; /* Light on hover */
-}
 
 /* Ensure no blue or other colors */
 header a,
@@ -1876,38 +1811,8 @@ footer .src-link {
   display: block;
 }
 
-/* Ensure header layout accommodates icon */
-#app header,
-main.impressum header,
-main.datenschutz header,
-main.disclaimer header,
-.sources header {
-  display: flex;
-  align-items: center;
-  gap: 14px; /* Space between icon and title */
-}
-
-/* Adjust title spacing */
-main.impressum header h1,
-main.datenschutz header h1,
-main.disclaimer header h1,
-.sources header h1 {
-  margin: 0;
-  flex: 1;
-}
-
 /* Map app: h1 lives inside .brand and must not stretch */
 #app header h1 { flex: none; }
-
-/* ===== HEADER ICON - FORCED DISPLAY ===== */
-main header img.header-icon {
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  display: inline-block !important;
-  vertical-align: middle !important;
-  margin-right: 12px !important;
-}
 
 /* Map app: icon sits in .brand which uses gap; no extra margin */
 #app header img.header-icon { margin-right: 0 !important; }
@@ -2260,10 +2165,8 @@ footer .separator {
 #app footer .footer-top a,
 footer .footer-top a,
 footer .footer-secondary a,
-.sources footer a,
-main.impressum footer a,
-main.datenschutz footer a,
-main.disclaimer footer a {
+main.sources footer a,
+main.static-page footer a {
   color: #8a97a5 !important; /* Unified gray */
   text-decoration: none;
 }
