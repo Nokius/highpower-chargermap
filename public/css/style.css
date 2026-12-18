@@ -1839,12 +1839,12 @@ body.sources-page #app header .src-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1;
-  padding: 5px 10px;
+  padding: 6px 12px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 6px;
   background: #1f2833;
   color: var(--muted);
   white-space: nowrap;
@@ -1870,16 +1870,16 @@ body.static-page-layout #app header .header-icon,
 body.sources-page #app header .header-icon {
   justify-self: end;
   grid-column: 3;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
 }
 
 /* Title: center column, truly centered */
 body.static-page-layout #app header h1,
 body.sources-page #app header h1 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   letter-spacing: .01em;
   color: var(--text);
   white-space: nowrap;
