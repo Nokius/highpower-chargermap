@@ -1429,19 +1429,22 @@ main,
 
 /* ===== MODE BADGE - NO BOX (Text Only) ===== */
 #mode-badge {
-  background: transparent !important; /* No green box */
-  color: #2f9e44 !important; /* Green text instead */
-  border: 1px solid #2f9e44 !important; /* Thin border */
+  background: transparent !important;
+  border: none !important; /* Remove green border */
+  box-shadow: none !important;
+  color: #2f9e44 !important; /* Green text */
   font-weight: 600 !important;
-  padding: 2px 6px !important;
-  border-radius: 3px !important;
+  font-size: 11px !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
 }
 
 /* Sample/stale data */
 #mode-badge.badge-sample {
-  background: transparent !important; /* No amber box */
+  background: transparent !important;
+  border: none !important; /* Remove amber border */
+  box-shadow: none !important;
   color: #f0b429 !important; /* Amber text */
-  border: 1px solid #f0b429 !important; /* Thin border */
 }
 
 /* Hover - just brightness, no box */
