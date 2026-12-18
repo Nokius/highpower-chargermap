@@ -1842,13 +1842,22 @@ body.sources-page #app header .src-link {
   top: 50%;
   transform: translateY(-50%);
 }
-/* Title: centered within the 900px content column */
+/* Title: left-aligned to the content column's left edge (same x as the body
+   text below). Content column is 900px centered with 20px padding, so its
+   left edge is at (viewport-900)/2 + 20. */
 body.static-page-layout #app header h1,
 body.sources-page #app header h1 {
   position: absolute;
-  left: 50%;
+  left: calc((100% - 900px) / 2 + 20px);
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
+}
+/* On narrow viewports (<940px) the column is full-width; fall back to 20px */
+@media (max-width: 940px) {
+  body.static-page-layout #app header h1,
+  body.sources-page #app header h1 {
+    left: 20px;
+  }
 }
 /* .hdr-inner wrapper is no longer used for layout; keep it neutral */
 body.static-page-layout #app header .hdr-inner,
