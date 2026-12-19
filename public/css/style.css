@@ -2147,7 +2147,9 @@ body footer .version-line,
 body .version-line {
   max-width: 900px !important;
   margin: 0 auto !important;
-  display: block !important;
+  /* display stays flex (one line) — do NOT force block here:
+     an unscoped display:block would stack the map-panel footer
+     into three lines (regression, fixed in 0.7.3) */
 }
 
 /* ===== FIX: Footer-bottom width with flex layout ===== */
