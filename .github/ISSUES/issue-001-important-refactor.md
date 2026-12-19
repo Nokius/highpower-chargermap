@@ -1,8 +1,20 @@
 ---
 title: "CSS: Reduce !important usage from 187 to <100"
-labels: ["enhancement", "css", "high-priority", "v0.7.3"]
+labels: ["enhancement", "css", "high-priority", "v0.7.3", "needs-design-decision"]
 assignee: "Nokius"
+status: "BLOCKED — !important rules are load-bearing; see status below"
 ---
+
+> **Status (v0.7.3, Dec 2026):** Not reduced to <100. A verified A/B harness
+> (intercepts the served CSS, compares computed styles of every footer element on
+> the panel + static pages) proved each `!important` in the later "FORCE" blocks
+> is load-bearing: removing even an obviously-duplicate rule shifts rendering
+> (footer-bottom width 860→99px, version-line wrapping, colors). The count went
+> 187 → 133 from removing *dead/malformed* rules (`5402cf1`/`ed5279e`: orphaned
+> `box-sizing` block, 2 unbalanced `}`, dangling `.mode-badge:hover,`) — that part
+> is safe and done. Cutting toward <100 requires a from-scratch footer redesign
+> whose target look is approved with before/after screenshots first; tracked as a
+> separate design task, not a mechanical cleanup.
 
 ## Problem
 Currently using 187 `!important` declarations in `public/css/style.css`, making the CSS hard to maintain and override.
