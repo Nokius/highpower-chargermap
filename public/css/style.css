@@ -1090,15 +1090,6 @@ body.static-page-layout #app {
   padding: 8px 10px;
 }
 
-/* Sources content area - full width for tables */
-.sources-content {
-  max-width: none !important;
-  width: 100%;
-  padding: 20px;
-}
-
-.sources-content table}
-
 .impressum .disclaimer-link p,
 .static-page .disclaimer-link p {
   font-size: 13px !important;
@@ -1270,8 +1261,6 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.mode-badge:hover,
-
 /* ===== MODE BADGE - UNSLOPPED ===== */
 /* Status indicator: green = fresh data, amber = sample/stale */
 
@@ -1415,9 +1404,6 @@ footer {
 #app footer .footer-secondary,
 #app footer .footer-bottom {
   background: transparent;
-}
-
-  padding-top: 12px !important;
 }
 
 /* Keep link colors readable on light background */
