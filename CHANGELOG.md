@@ -1,6 +1,18 @@
 # Changelog
 ## [0.7.2] - 2026-12-18
 
+### 🎚️ Power slider fixed for Chromium (Chrome/Edge)
+- Added `-webkit-appearance: none` to the range input itself (the thumb-only
+  reset was not enough) — Chromium was keeping its default track: a grey groove
+  with an accent-coloured progress fill that doubled up over our custom bar
+  segments, plus a stock accent thumb instead of ours.
+- Explicit `::-webkit-slider-runnable-track` (transparent, full height) so only
+  the bar layer underneath shows; thumb re-centred with `margin-top: 1px`
+  ((24px track − 22px thumb)/2) instead of the old `−11px` offset.
+- Firefox path unchanged (`::-moz-range-thumb` only). Verified in Chromium:
+  click-to-set, drag, and arrow keys all work; custom segments + white
+  accent-ringed thumb render as designed.
+
 ### 📄 Static page header (back pill left, title aligned to content, no icon)
 - Rebuilt the header on all four static pages (data sources, impressum,
   datenschutz, disclaimer): the **"Back to map" pill sits at the left page edge**,

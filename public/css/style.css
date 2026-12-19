@@ -371,14 +371,27 @@ html, body {
 
 #kw-slider {
   width: 100%;
-  accent-color: var(--accent);
-  /* M2-2 styles */
-  position: relative;
-  z-index: 3;
   height: 24px;
   margin: 0;
   background: transparent;
   cursor: pointer;
+  /* M2-2 styles */
+  position: relative;
+  z-index: 3;
+  /* Fully custom rendering — without this, Chromium keeps its default track
+     (grey groove + accent-coloured progress fill) which doubles up over our
+     custom bar layer and paints a stock accent thumb instead of ours. */
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Chromium: suppress the default track entirely (transparent, full height) so
+   only our .bar-layer underneath shows. Track = input height, so the thumb
+   centres with a 1px offset. */
+#kw-slider::-webkit-slider-runnable-track {
+  -webkit-appearance: none;
+  height: 100%;
+  background: transparent;
 }
 
 #kw-slider::-webkit-slider-thumb {
@@ -389,7 +402,7 @@ html, body {
   background: #fff;
   border: 2px solid var(--accent);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
-  margin-top: -11px;
+  margin-top: 1px; /* (24px track − 22px thumb) / 2 */
 }
 
 #kw-slider::-moz-range-thumb {
