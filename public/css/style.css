@@ -1851,13 +1851,6 @@ body.sources-page #app header h1 {
   top: 50%;
   transform: translateY(-50%);
 }
-/* On narrow viewports (<940px) the column is full-width; fall back to 20px */
-@media (max-width: 940px) {
-  body.static-page-layout #app header h1,
-  body.sources-page #app header h1 {
-    left: 20px;
-  }
-}
 /* .hdr-inner wrapper is no longer used for layout; keep it neutral */
 body.static-page-layout #app header .hdr-inner,
 body.sources-page #app header .hdr-inner {
@@ -1908,6 +1901,42 @@ body.sources-page #app header h1 {
   white-space: nowrap;
   justify-self: center;
   grid-column: 2;
+}
+
+/* On narrow viewports the title's column-left edge meets the pill's right edge
+   (at ~1136px, (W-900)/2+20 = 138), so below that the two would sit in the same
+   row and collide (the old left:20px fallback put the title directly UNDER the
+   pill). At <=1136px we therefore stop overlaying them: turn the header into a
+   flex column and stack the pill over the title, both left-aligned to the body
+   column. The pill and title are children of the display:contents .hdr-inner
+   wrapper, so they become the header's flex items directly. In a flex column
+   the base rules' grid-only `justify-self`/`grid-column` are inert, so this
+   cleanly re-arranges without fighting the absolute-positioned wide layout. */
+@media (max-width: 1136px) {
+  body.static-page-layout #app header,
+  body.sources-page #app header {
+    height: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    row-gap: 6px;
+    padding: 8px 20px;
+  }
+  body.static-page-layout #app header .src-link,
+  body.sources-page #app header .src-link {
+    position: static;
+    transform: none;
+  }
+  body.static-page-layout #app header h1,
+  body.sources-page #app header h1 {
+    position: static;
+    left: auto;
+    margin: 0;
+    transform: none;
+    grid-column: auto;
+    justify-self: flex-start;
+  }
 }
 
 .skip-to-content {

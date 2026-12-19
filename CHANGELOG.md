@@ -1,6 +1,17 @@
 # Changelog
 ## [Unreleased]
 
+### 📱 Static-page header: no more pill/title overlap below ~1136px
+- On impressum/datenschutz/disclaimer/sources the back pill (absolute, left
+  page edge) and the title (absolute at the content column's left edge) shared
+  the same 48px row. The title's column-left position reaches the pill's right
+  edge at ~1136px, and the old ≤940px fallback pinned it to the page's left
+  edge — directly under the pill, so the title text rendered through the pill.
+  At ≤1136px the header now switches to a stacked flex column: pill on row 1,
+  title on row 2, both left-aligned to the body column (72px header, same as
+  the map header's mobile height). Wide viewports (>1136px) keep the original
+  single-row layout, unchanged.
+
 ### 🧮 Map footer: version line back to one line
 - Fixed a regression from the 0.7.2 CSS cleanup: `body .version-line {
   display: block !important }` (added to stack the version line on static
