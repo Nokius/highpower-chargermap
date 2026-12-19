@@ -2156,12 +2156,6 @@ footer .version-line,
   margin: 0 auto !important;
 }
 
-/* ===== FIX: Force footer-bottom to 900px on ALL pages ===== */
-/* Override any parent container constraints */
-/* Removed display: block - breaking flex */
-  box-sizing: border-box !important;
-}
-
 /* Also force the version-line inside to match */
 body footer .version-line,
 body .version-line {
