@@ -778,3 +778,34 @@ if (document.readyState === 'loading') {
 }
 
 
+
+// ===== Mobile panel toggle =====
+// <=700px the layout is map-first (map top 55vh, filter panel below). The
+// "Filters" button in the header collapses the panel so the map can take the
+// full height; the chevron flips to show the panel is hidden. State lives on
+// <body class="panel-collapsed"> so the CSS alone does the reflow.
+(function () {
+  const btn = document.getElementById("panel-toggle");
+  if (!btn) return;
+  const sync = () => {
+    btn.setAttribute("aria-expanded", String(!document.body.classList.contains("panel-collapsed")));
+    btn.querySelector(".toggle-label").textContent =
+      document.body.classList.contains("panel-collapsed") ? "Show filters" : "Filters";
+    // The map's container changed size -> Leaflet must re-tile at the new
+    // dimensions (a resize listener covers rotation/resize; this covers the
+    // toggle itself).
+    setTimeout(() => map.invalidateSize(), 60);
+  };
+  btn.addEventListener("click", () => {
+    document.body.classList.toggle("panel-collapsed");
+    sync();
+  });
+  // The panel starts expanded (the map already sits on top, so the filters
+  // don't steal the map's main view); the button is there for a full-height
+  // map. A resize listener keeps Leaflet's tiles in sync when the container
+  // changes size (rotation, desktop resize across the 700px breakpoint).
+  sync();
+  window.addEventListener("resize", () => {
+    setTimeout(() => map.invalidateSize(), 120);
+  });
+})();

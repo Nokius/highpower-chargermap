@@ -128,13 +128,6 @@ html, body {
   #app header .meta .mdi { font-size: 15px; }
 }
 
-/* Map app header — very narrow: drop the logo, keep the wordmark (it matters more) */
-@media (max-width: 400px) {
-  #app header img.header-icon { display: none; }
-  #app header .brand { gap: 0; min-width: 0; }
-  #app header h1 { white-space: normal; overflow: hidden; text-overflow: ellipsis; }
-}
-
 #main {
   flex: 1;
   display: flex;
@@ -840,10 +833,59 @@ a.badge:hover {
   margin-bottom: 2px;
 }
 
+/* Map app header — very narrow: drop the logo, keep the wordmark (it matters more) */
+@media (max-width: 400px) {
+  #app header { padding: 0 10px; gap: 8px; }
+  #app header img.header-icon { display: none; }
+  #app header .brand { gap: 0; min-width: 0; }
+  #app header h1 { font-size: 13px; overflow-wrap: anywhere; }
+  #app header .meta { flex: 1; min-width: 0; justify-content: flex-end; height: 28px; }
+  #app header .meta .of { display: none; } /* keep "2910 of 10646 stations" on one line */
+  #app header .meta .skel.w2 { display: none; }
+}
+/* Panel toggle (mobile): shows/hides the filter panel so the map can go full
+   height. Desktop ignores the button (display:none); the toggle class is
+   only ever set inside the <=700px layout. */
+#panel-toggle {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  background: #1f2833;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#panel-toggle:hover { color: var(--text); border-color: var(--muted); }
+#panel-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#panel-toggle .chev { font-size: 12px; transition: transform 120ms ease; }
+body.panel-collapsed #panel-toggle .chev { transform: rotate(180deg); }
+
 @media (max-width: 700px) {
+  /* Map-first: the map is the product — it takes the top; the filter panel
+     sits beneath it (order:1), scrolls, and is fully collapsible so the map
+     can go full-height. (Previously the panel claimed the top 45vh and the
+     map got the sliver below.) */
   #main { flex-direction: column; }
-  #panel { width: 100%; height: auto; max-height: 45vh; overflow-y: auto; border-right: none; border-bottom: 1px solid var(--border); }
-  #map { flex: 1; min-height: 0; }
+  #map { order: 1; height: 55vh; min-height: 240px; flex: none; }
+  #panel {
+    order: 2;
+    width: 100%;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    border-right: none;
+    border-top: 1px solid var(--border);
+  }
+  #panel-toggle { display: inline-flex; }
+  body.panel-collapsed #main #panel { display: none; }
+  body.panel-collapsed #main #map { height: 100%; }
+  #panel footer { position: sticky; bottom: 0; }
 }
 
 /* Footer version line - Option 5 v2 */

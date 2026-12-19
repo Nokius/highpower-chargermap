@@ -47,3 +47,14 @@ Test on real mobile devices and document findings.
 - Part of v0.7.3 Mobile UX improvements
 - Validates Issue #004 (mobile footer styling)
 
+
+## Status (v0.7.3)
+
+Emulation coverage expanded: the map app layout is now **map-first at
+≤700 px** (map on top, filter panel below, collapsible via a header
+`Filters` toggle, `aria-expanded` + chevron, Leaflet `invalidateSize()` on
+toggle and resize). Header keeps the wordmark at 320 px (logo hidden,
+title 13 px, count tail trimmed). Verified across 1440/1024/800/700/600/480/
+375/320 px: no overflow anywhere, toggle works, tiles re-load on live resize
+375 ↔ 1440. See `docs/mobile-test-report.md` for the full sweep. The
+real-device matrix above remains open (requires hardware).
