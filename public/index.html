@@ -7,25 +7,45 @@
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://highpowermap.github.io/">
   <title>HighPowerMap — High-Power EV Chargers</title>
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://highpowermap.nokius.net/">
+  <meta property="og:title" content="HighPowerMap — Ultra-fast EV Chargers in Europe">
+  <meta property="og:description" content="Interactive map showing ultra-fast EV chargers (≥300 kW) across 16 European countries. Real-time availability from official sources.">
+  <meta property="og:image" content="https://highpowermap.nokius.net/favicons/hex.png">
+  <meta property="og:site_name" content="HighPowerMap">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="HighPowerMap — Ultra-fast EV Chargers">
+  <meta name="twitter:description" content="Interactive map of ultra-fast EV chargers (≥300 kW) across Europe.">
+  <meta name="twitter:image" content="https://highpowermap.nokius.net/favicons/hex.png">
+
   <link rel="icon" type="image/svg+xml" href="/favicons/hex.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicons/hex.png" />
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" fetchpriority="high" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <!-- Preconnect to third-party origins -->
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://tile.openstreetmap.org">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="preload" href="css/style.css" as="style">
+  <link rel="stylesheet" href="css/style.css?v=1797617452" />
+  <link rel="preload" href="css/style.css?v=1797617452" as="style" fetchpriority="high">
   <link rel="stylesheet" href="css/sources.css" />
 </head>
 <body>
+  <a href="#main" class="skip-to-content">Skip to content</a>
   <div id="app">
     <header>
-      <img src="favicons/hex.svg" alt="" class="header-icon" width="28" height="28" />
-      <h1>HighPowerMap <span class="sub">high-power EV chargers — 15 EU countries + Türkiye</span></h1>
-      <span id="meta" class="meta"></span>
+      <div class="brand">
+        <img src="favicons/hex.svg" alt="" class="header-icon" width="28" height="28" />
+        <h1>HighPowerMap</h1>
+      </div>
+      <span class="tagline">15 EU countries + Türkiye</span>
+      <span class="spacer"></span>
+      <span id="meta" class="meta" aria-live="polite">
+        <i class="mdi mdi-ev-station" aria-hidden="true"></i>
+        <span class="skel"></span><span class="skel w2"></span>
+      </span>
     </header>
     <div id="main">
       <aside id="panel">
@@ -39,14 +59,19 @@
           <div id="cpo-search" class="cpo-search"></div>
         </section>
         <section class="power-card">
-          <h2>Power: <span id="kw-value">400 kW</span></h2>
-          <!-- The slider follows the real product bands (300/350/400/450/500/
-               600/700/800/1000/1200) instead of a uniform 50 kW step, which
-               would leave ~95% of the track above 450 kW nearly empty. -->
-          <input type="range" id="kw-slider" min="0" max="9" value="2" step="1" />
-          <div class="slider-ticks" id="kw-ticks" aria-hidden="true"></div>
-          <div class="slider-scale" aria-hidden="true">
-            <span>300</span><span>1200</span>
+          <div class="panel-section m2-2">
+            <h2 class="h2">Power: <span id="kw-value" class="kw">400</span> kW</h2>
+            <div class="track" id="track">
+              <div class="bar-layer" id="bar-layer">
+                <div class="bar active"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+              </div>
+              <input type="range" id="kw-slider" class="slider" min="0" max="9" value="2" step="1" />
+              <div class="bar-labels">
+                <span class="bar-label left">300</span>
+                <span class="bar-label right">1200</span>
+              </div>
+            </div>
           </div>
         </section>
         <footer>
@@ -60,8 +85,12 @@
             <a class="src-link" href="/datenschutz.html">Datenschutz</a>
           </div>
           <div class="footer-bottom">
-            <div class="version-line"><span class="copyright">© 2026</span> <span class="separator">|</span> <span class="version-text" id="version-text">v0.5.0-dev</span> <span class="separator">|</span> <span class="commit-hash" id="commit-hash">loading…</span></div>
+          <div class="version-line">
+            <span class="copyright">© 2026</span>
+            <span class="separator">|</span>
+            <span class="version-text" id="version-text" title="Loading version...">loading…</span>
           </div>
+        </div>
         </footer>
       </aside>
       <div id="map" fetchpriority="high"></div>

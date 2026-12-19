@@ -72,6 +72,15 @@ function fmtPower(kw) {
   return `${k} kW`;
 }
 
+
+function fmtPowerNumber(kw) {
+  const k = Number(kw);
+  if (k >= 1000) {
+    const mw = parseFloat((k / 1000).toFixed(2));
+    return `${mw}`;
+  }
+  return `${k}`;
+}
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (ch) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -129,7 +138,8 @@ async function load() {
   }
   
   buildCpoFilter();
-  buildTicks();
+  // M2-2: no more ticks
+  updateActiveBars();
   applyFilters();
   const status = await statusRes.json().catch(() => null);
   setStatusBadge(status);
@@ -311,7 +321,7 @@ function buildCpoFilter() {
       applyFilters();
     });
     label.append(cb);
-    label.insertAdjacentHTML("beforeend", logoHtml(cpo, 20));
+    label.insertAdjacentHTML("beforeend", logoHtml(cpo, 14));
     // The CPO name is a button that opens the operator's in-app detail view
     // (brand, site, footprint). Clicking the checkbox toggles the filter;
     // clicking the name never does.
@@ -363,7 +373,7 @@ function applyFilters() {
   const minKw = inStrongest
     ? strongestFocus.kw
     : KW_STEPS[Number(el("kw-slider").value)];
-  el("kw-value").textContent = fmtPower(minKw);
+  el("kw-value").textContent = fmtPowerNumber(minKw);
 
   let visibleCount = 0;
   for (const c of allChargers) {
@@ -378,9 +388,10 @@ function applyFilters() {
       map.removeLayer(marker);
     }
   }
-  el("meta").innerHTML = inStrongest
-    ? `${visibleCount} of ${allChargers.length} <i class="mdi mdi-ev-station" style="color:#2f9e44;font-size:16px;margin:0 6px;"></i> — ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}`
-    : `${visibleCount} of ${allChargers.length} <i class="mdi mdi-ev-station" style="color:#2f9e44;font-size:16px;margin:0 6px;"></i>`;
+  const detail = inStrongest
+    ? ` <span class="of">· ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}</span>`
+    : '';
+  el("meta").innerHTML = `<i class="mdi mdi-ev-station" aria-hidden="true"></i><span class="count">${visibleCount}</span><span class="of">of ${allChargers.length} stations</span>${detail}`;
 }
 
 // "Strongest" focus: after clicking the strongest-power card in a CPO detail
@@ -663,6 +674,13 @@ function thumbWidth(input) {
 
 // Render one tick per slider stop (the 10 banded thresholds) so the scale is
 // readable. Only the min (300) and max (1200) are labelled; the ticks are
+function updateActiveBars() {
+  const slider = el("kw-slider");
+  const bars = document.querySelectorAll(".power-card .bar");
+  if (!bars.length) return;
+  const value = Number(slider.value);
+  bars.forEach((bar, i) => bar.classList.toggle("active", i <= value));
+}
 // value-less indicators.
 function buildTicks() {
   const slider = el("kw-slider");
@@ -682,6 +700,7 @@ function buildTicks() {
 el("kw-slider").addEventListener("input", () => {
   clearStrongestFocus();
   applyFilters();
+  updateActiveBars();
 });
 
 load().catch((err) => {
@@ -689,55 +708,58 @@ load().catch((err) => {
   el("meta").innerHTML = "error: " + err.message;
 });
 
-// Update footer version and commit hash
-function updateFooterVersion() {
+// Update footer version from server
+async function updateVersion() {
   const versionEl = document.getElementById('version-text');
-  const hashEl = document.getElementById('commit-hash');
+  if (!versionEl) return;
   
-  // Get version from package.json (embedded in HTML via script tag or fetch)
-  const version = window.APP_VERSION || 'v0.5.0-dev';
-  const commitHash = window.GIT_COMMIT || 'unknown';
-  
-  if (versionEl) {
-    versionEl.textContent = version;
-    // Add 'stable' class if not a dev version
-    if (!version.includes('-dev')) {
-      versionEl.classList.add('stable');
+  // Keep "loading…" visible until we have data
+  try {
+    const res = await fetch('/api/status');
+    if (!res.ok) throw new Error('API unavailable');
+    const data = await res.json();
+    
+    // Get values
+    let version = data.version || 'dev';
+    if (version.startsWith('v')) version = version.substring(1);
+    
+    const commit = data.commit || '';
+    const buildDate = data.buildDate ? new Date(data.buildDate).toLocaleString('de-DE', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).replace(',', '') : '';
+    
+    // Display: "0.6.1 (47de9f1)" - replaces "loading…"
+    if (commit) {
+      versionEl.textContent = `${version} (${commit})`;
+    } else {
+      versionEl.textContent = version;
     }
-  }
-  
-  if (hashEl) {
-    hashEl.textContent = commitHash;
+    
+    // Tooltip: Multi-line with all details
+    const tooltipLines = [`Version: ${version}`];
+    if (commit) tooltipLines.push(`Commit: ${commit}`);
+    if (buildDate) tooltipLines.push(`Built: ${buildDate}`);
+    versionEl.title = tooltipLines.join('\n');
+    
+  } catch (err) {
+    // On error, change from "loading…" to "dev" or keep existing
+    if (versionEl.textContent === 'loading…') {
+      versionEl.textContent = 'dev';
+      versionEl.title = 'Version: dev (API unavailable)';
+    }
+    console.debug('Version fetch failed, keeping loading state:', err.message);
   }
 }
 
 // Call on load
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', updateFooterVersion);
+  document.addEventListener('DOMContentLoaded', updateVersion);
 } else {
-  updateFooterVersion();
-}
-
-// Inject server-provided git hash (if available)
-if (typeof window !== 'undefined') {
-  // This will be set by the server
-  window.SERVER_GIT_HASH = window.SERVER_GIT_HASH || null;
+  updateVersion();
 }
 
 
-// Display git hash in footer (map page only)
-function displayGitHash() {
-  const hashEl = document.getElementById('commit-hash');
-  if (hashEl && window.SERVER_GIT_HASH) {
-    hashEl.textContent = window.SERVER_GIT_HASH;
-  }
-}
-
-// Run after DOM is ready
-if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', displayGitHash);
-  } else {
-    setTimeout(displayGitHash, 0);
-  }
-}

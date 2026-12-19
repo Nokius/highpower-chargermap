@@ -1,0 +1,44 @@
+---
+title: "Accessibility: Add comprehensive ARIA labels"
+labels: ["accessibility", "enhancement", "medium-priority", "v0.7.3"]
+assignee: "Nokius"
+---
+
+## Problem
+Limited ARIA labels reduce screen reader accessibility.
+
+## Goal
+Improve WCAG 2.2 compliance with comprehensive ARIA labeling.
+
+## Scope
+- [ ] Add `aria-label` to interactive elements (buttons, links)
+- [ ] Add `role` attributes where semantic HTML isn't enough
+- [ ] Add `aria-live` regions for dynamic content (Data Freshness table)
+- [ ] Add `aria-describedby` for complex widgets (kW slider)
+- [ ] Test with screen readers (NVDA, VoiceOver)
+
+## Files to Modify
+- `public/sources.html`
+- `public/impressum.html`
+- `public/datenschutz.html`
+- `public/disclaimer.html`
+- `public/js/app.js` (dynamic content)
+
+## Success Criteria
+- [ ] Lighthouse Accessibility score >90 (currently ~85)
+- [ ] Screen reader test passes (NVDA/VoiceOver)
+- [ ] All interactive elements are properly labeled
+- [ ] Dynamic content announces changes
+
+## Testing
+- Lighthouse audit
+- Manual screen reader testing
+- Automated a11y tests (axe-core)
+
+## Estimated Effort
+2-3 days
+
+## Related
+- Part of v0.7.3 Accessibility improvements
+- WCAG 2.2 Level A/AA compliance
+

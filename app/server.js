@@ -1,3 +1,4 @@
+
 /**
  * ChargeMap server: serves the static frontend and /api/chargers + /api/status.
 import { once } from 'node:events';
@@ -47,6 +48,32 @@ process.on('uncaughtException', (err) => {
   console.error('   This is a programmer error - exiting...');
   process.exit(1);
 });
+
+// ===== VERSION INFO (ES Modules) =====
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const pkg = require('../package.json');
+
+let versionInfo = {
+  version: pkg.version || 'unknown',
+  commit: 'unknown',
+  tag: 'unknown',
+  buildDate: new Date().toISOString(),
+  dirty: false
+};
+
+try {
+  versionInfo.commit = execSync('git rev-parse --short HEAD').toString().trim();
+  versionInfo.tag = execSync('git describe --tags --always').toString().trim();
+  const dirtyOutput = execSync('git status --porcelain').toString().trim();
+  versionInfo.dirty = dirtyOutput !== '';
+} catch (e) {
+  // Not a git repo (production Docker image)
+  versionInfo.commit = 'docker-build';
+  versionInfo.tag = pkg.version;
+}
+// =====================================
+
 
 const PORT = Number(process.env.PORT || 8080);
 // Whole-dataset staleness: once the merged set is older than this, a refresh
@@ -249,11 +276,11 @@ async function serveStatic(req, res) {
     
     // Inject git hash into HTML files
     if (extname(file) === ".html") {
-      const htmlWithHash = data.toString().replace(
+      const htmlWithVersion = data.toString().replace(
         "</body>",
-        `<script>window.SERVER_GIT_HASH = '${GIT_HASH}';</script></body>`
+        `<script>window.APP_VERSION = '${versionInfo.version}'; window.GIT_COMMIT = '${versionInfo.commit}';</script></body>`
       );
-      return res.end(htmlWithHash);
+      return res.end(htmlWithVersion);
     }
     
     res.end(data);
@@ -286,6 +313,10 @@ const server = http.createServer(async (req, res) => {
         ),
         error: state.error,
         providers: providerNames(),
+        version: versionInfo.version,
+        commit: versionInfo.commit,
+        tag: versionInfo.tag,
+        buildDate: versionInfo.buildDate,
       });
     }
     if (url.pathname.startsWith("/api/")) {
@@ -361,5 +392,3 @@ process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 // Inject current git hash into HTML responses (ES module compatible)
 import { execSync } from 'node:child_process';
 
-const GIT_HASH = process.env.GIT_COMMIT || execSync('git rev-parse --short HEAD').toString().trim();
-console.log(`📦 Git commit: ${GIT_HASH}`);

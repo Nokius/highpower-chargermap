@@ -1,4 +1,120 @@
 # Changelog
+## [0.7.2] - 2026-12-18
+
+### 🎚️ Power slider fixed for Chromium (Chrome/Edge)
+- Added `-webkit-appearance: none` to the range input itself (the thumb-only
+  reset was not enough) — Chromium was keeping its default track: a grey groove
+  with an accent-coloured progress fill that doubled up over our custom bar
+  segments, plus a stock accent thumb instead of ours.
+- Explicit `::-webkit-slider-runnable-track` (transparent, full height) so only
+  the bar layer underneath shows; thumb re-centred with `margin-top: 1px`
+  ((24px track − 22px thumb)/2) instead of the old `−11px` offset.
+- Firefox path unchanged (`::-moz-range-thumb` only). Verified in Chromium:
+  click-to-set, drag, and arrow keys all work; custom segments + white
+  accent-ringed thumb render as designed.
+
+### 📄 Static page header (back pill left, title aligned to content, no icon)
+- Rebuilt the header on all four static pages (data sources, impressum,
+  datenschutz, disclaimer): the **"Back to map" pill sits at the left page edge**,
+  the **page title is left-aligned to the content column's left edge** (so it lines
+  up with the first word of the body text), and the **hex icon was removed**.
+- The header bar stays full-width (background + baseline span the page); only the
+  inner content is anchored to the 900px content column.
+- Back pill: solid `#1f2833` background, 1px border, 6px radius, 12px label with
+  an inline SVG arrow (`aria-hidden`). `:hover` brightens text + border;
+  `:focus-visible` shows a 2px accent outline for keyboard users.
+- Title is 16px/700; positioned with `calc((100% - 900px)/2 + 20px)` so it tracks
+  the content column at every viewport (falls back to `left: 20px` ≤ 940px).
+- Removed ~110 lines of dead CSS referencing non-existent `main.impressum` /
+  `main.datenschutz` / `main.disclaimer` selectors (the real class is
+  `main.static-page`); footer link rules scoped to `footer` only.
+- QA: 44/44 static checks + title aligns with body text at 1440/1200/900/800/700px
+  on all four pages; map app header unaffected.
+
+### 📏 CPO operator names enlarged (Option B + hairline)
+- Operator names 11px → **13px** (weight 500), the readability floor for body text;
+  logos and checkboxes 12px → 14px, "top" badge 7px → 8px.
+- Rows now carry a **1px `#dee2e6` hairline divider** (gap removed) for table-like
+  scannability across 473 entries; the All/Top-20 master row stays out of the
+  hairline rhythm.
+- Focus ring uses `outline-offset: -2px` so it stays inside the square (unrounded)
+  rows. Popups (44px logo) and map markers unaffected.
+
+### 🗂️ Compact CPO filter card (V4)
+- Rebuilt the CPO filter list: 12px logos (was 20px), 11px row type (was 14px),
+  2px row gaps (was 6px), compact 8px/10px card padding — roughly 50% more rows
+  visible per viewport without scrolling.
+- Header now reads “Charge Point Operator (CPO)” at 11px uppercase.
+- “top” badge tightened (7px, 4px radius); section heads 9px uppercase.
+- Search input gained `min-width: 0` + `box-sizing` guards so it can never push
+  the card past the 300px panel edge.
+- Added hover states and 2px focus rings on rows and the All/Top-20 master
+  checkboxes (keyboard users now have a visible focus target).
+- All rules scoped under `#panel .cpo-card` — the 44px detail-popup logo and
+  26px map-marker logos are untouched. Added a `--hover` design token.
+
+### 🎨 Map app header redesign (Option i1)
+- Rebuilt the map app header: brand lock-up (hex logo + wordmark) on the left,
+  a hairline-set tagline ("15 EU countries + Türkiye"), and a right-aligned live
+  pill showing the ev-station icon + visible/total station count.
+- The `mdi-ev-station` icon is decorative (`aria-hidden`); data freshness is shown
+  elsewhere on the page, so the header carries no health-signal semantics.
+- Count uses tabular numerals; the pill sits on a solid `--panel` background with a
+  1px baseline separating chrome from map.
+- Responsive: tagline hides ≤ 700px; the hex logo drops ≤ 400px so the wordmark
+  keeps its space (verified down to 320px with no clipping).
+- All changes scoped to `#app header` — static page headers are untouched.
+
+## [0.6.1] - 2026-12-17
+
+### 🎨 Quality & Security Improvements
+- **Core Web Vitals**: Optimized LCP, CLS, and INP with fetchpriority hints
+- **Security Headers**: Added 7 security headers (CSP, HSTS, X-Frame-Options, etc.)
+- **WCAG 2.2 AA/AAA**: Achieved compliance with skip links, focus states, contrast
+- **SEO**: Added Open Graph tags, Twitter Cards, enhanced meta descriptions
+- **Anti-AI Slop**: Verified clean design with no gradients, shadows, or AI patterns
+- **Brand Guidelines**: Consistent colors, typography, and logo usage
+- **Best Practices**: HTML5, ES6+, semantic structure, error boundaries
+
+### 🔒 Security
+- Content-Security-Policy configured
+- Strict-Transport-Security (HSTS) enabled
+- X-Content-Type-Options: nosniff
+- X-Frame-Options: DENY
+- X-XSS-Protection enabled
+- Referrer-Policy configured
+- Permissions-Policy limited
+- No hardcoded API keys
+- Input sanitization verified
+
+### ♿ Accessibility
+- Skip-to-content link added
+- Enhanced focus indicators (2px solid)
+- High contrast focus for footer links
+- WCAG 2.2 AA/AAA compliant
+- Keyboard navigation fully accessible
+- Semantic HTML structure
+- ARIA labels on interactive elements
+
+### 🚀 Performance
+- fetchpriority=high on critical resources
+- Preconnect to third-party origins
+- DNS prefetch for tile servers
+- Performance monitoring active
+- LCP < 2.5s target
+- CLS < 0.1 target
+- INP < 200ms target
+
+### 🎯 Design Quality
+- No gradient abuse
+- Minimal shadows
+- Consistent 4px radius
+- 4px grid spacing
+- System font stack
+- High contrast (AAA)
+- Purposeful whitespace
+
+
 ## [0.6.0] - 2026-12-17
 
 ### 🎨 UI/UX Improvements
@@ -458,3 +574,43 @@ Iberdrola bolt icon (replacing a corner-cropped one).
   always shown
 - README: API setup + env configuration table
 - `PLAN.md` with milestones and data-source research
+
+## Release Process
+
+To release a new version:
+
+1. **Update version in package.json:**
+   ```bash
+   # Edit package.json, change version to "X.Y.Z"
+   ```
+
+2. **Update version in Chart.yaml (if using Helm):**
+   ```bash
+   # Edit charge-map-chart/Chart.yaml, change version and appVersion
+   ```
+
+3. **Commit the version bump:**
+   ```bash
+   git add package.json charge-map-chart/Chart.yaml
+   git commit -m "chore: bump version to X.Y.Z"
+   git push origin dev
+   ```
+
+4. **Create and push tag:**
+   ```bash
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+5. **CI/CD will automatically:**
+   - ✅ Verify version match
+   - ✅ Update HTML files to use "Loading..." placeholder
+   - ✅ Build Docker images
+   - ✅ Push to GHCR with tags
+   - ✅ Create GitHub release
+   - ✅ Deploy to Kubernetes (if configured)
+
+6. **Monitor the deployment:**
+   - Watch the Actions tab: https://github.com/Nokius/highpower-chargemap/actions
+   - Check Docker images: https://github.com/Nokius/highpower-chargemap/pkgs/container/highpower-chargemap
+
