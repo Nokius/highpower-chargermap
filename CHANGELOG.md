@@ -1,4 +1,38 @@
 # Changelog
+## [Unreleased]
+
+### 🧮 Map footer: version line back to one line
+- Fixed a regression from the 0.7.2 CSS cleanup: `body .version-line {
+  display: block !important }` (added to stack the version line on static
+  pages) also matched the **map-panel** footer, stacking `© 2026 | 0.6.1
+  (hash)` into three lines there. Dropped the `display` override (kept the
+  width constraint) so the existing `.version-line { display: flex }` wins.
+  Both footers now render the version line on one line, as in 0.6.1.
+
+### ♿ Accessibility (ARIA)
+- The power slider (`#kw-slider`) now has an `aria-label` and a live
+  `aria-valuetext` reading the real power (`400 kW` … `1.2 MW`) — its raw
+  value is a 0–9 index, which was meaningless to screen readers.
+- The CPO detail dialog (`role=dialog aria-modal`) now moves focus into the
+  dialog on open and returns it to the trigger on close (the `aria-modal`
+  focus-management contract). No visual change.
+
+### 🧹 CSS: removed dead / malformed rules
+- Dropped the unused `.sources-content` rules and two dangling `}` closers
+  (the file previously had one more `}` than `{` — a real parse bug). CSS
+  is now brace-balanced; `!important` count 135 → 133.
+- Note: a full consolidation of the footer `!important` rules is **not** done
+  here — each override is load-bearing (suppresses an earlier conflicting
+  rule) and a clean rewrite changes rendering; that is tracked as a separate,
+  explicitly-approved footer redesign task.
+
+### 📱 Mobile testing documented
+- Added `docs/mobile-test-report.md`: viewport sweep (320/375/414/480 px)
+  confirms no horizontal scroll and a one-line footer at every width, plus an
+  honest list of what headless-Chromium emulation cannot confirm (WebKit,
+  touch drag, pinch-zoom, on-device performance) and the still-open
+  real-device matrix.
+
 ## [0.7.2] - 2026-12-18
 
 ### 🎚️ Power slider fixed for Chromium (Chrome/Edge)

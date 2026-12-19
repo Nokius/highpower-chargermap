@@ -181,6 +181,9 @@ DATA_SOURCES.md       every source, verified endpoints, and what's still missing
 PLAN.md               Milestones + data-source research
 ```
 
+## Testing
+Mobile/responsive layout is checked by a Playwright viewport sweep (320/375/414/480 px) asserting no document horizontal scroll and that the panel footer stays on one line. Real-device coverage and the remaining gaps (WebKit, touch, pinch-zoom, on-device performance) are documented in [`docs/mobile-test-report.md`](docs/mobile-test-report.md).
+
 ## Data source
 National open-data registers, one owner provider per country (no duplicates).
 Each provider fetches its source once a day; see [`DATA_SOURCES.md`](DATA_SOURCES.md)
