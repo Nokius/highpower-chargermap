@@ -374,6 +374,8 @@ function applyFilters() {
     ? strongestFocus.kw
     : KW_STEPS[Number(el("kw-slider").value)];
   el("kw-value").textContent = fmtPowerNumber(minKw);
+  // Keep the slider's accessible value in kW (its raw value is a 0-9 index).
+  el("kw-slider").setAttribute("aria-valuetext", fmtPower(minKw));
 
   let visibleCount = 0;
   for (const c of allChargers) {
@@ -410,6 +412,9 @@ function cpoSite(cpo) {
 // In-app CPO detail view: clicking a CPO name (filter list or map popup)
 // shows the operator's brand info and its footprint in the dataset.
 let detailOpen = false;
+// Element that was focused before the CPO detail dialog opened, so focus can
+// be returned to it on close (aria-modal focus-management requirement).
+let lastFocusedBeforeDetail = null;
 // A two-letter ISO-2 code as a flag emoji ("FI" -> 🇫🇮); anything else passes
 // through escaped.
 function flagOf(cc) {
@@ -462,12 +467,22 @@ function openCpoDetail(cpo) {
     </div>
   `;
   body.querySelector(".cpd-close").addEventListener("click", closeCpoDetail);
+  // Remember the trigger so we can return focus on close (aria-modal contract).
+  lastFocusedBeforeDetail = document.activeElement;
   el("cpo-detail").hidden = false;
   detailOpen = true;
+  // Move focus into the dialog so keyboard/screen-reader users land on it.
+  const closeBtn = body.querySelector(".cpd-close");
+  if (closeBtn) closeBtn.focus();
 }
 function closeCpoDetail() {
   el("cpo-detail").hidden = true;
   detailOpen = false;
+  // Return focus to whatever opened the dialog, if it is still in the DOM.
+  if (lastFocusedBeforeDetail && document.contains(lastFocusedBeforeDetail)) {
+    lastFocusedBeforeDetail.focus();
+  }
+  lastFocusedBeforeDetail = null;
 }
 
 function clearStrongestFocus() {
