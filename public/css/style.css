@@ -885,7 +885,27 @@ body.panel-collapsed #panel-toggle .chev { transform: rotate(180deg); }
   #panel-toggle { display: inline-flex; }
   body.panel-collapsed #main #panel { display: none; }
   body.panel-collapsed #main #map { height: 100%; }
-  #panel footer { position: sticky; bottom: 0; }
+  /* Footer is NOT sticky here: a sticky bar sits at the same viewport
+     position as the card's search field on short phones and covers it.
+     The panel is short; the footer is one scroll away. */
+
+  /* Card order on phones: the power slider sits right under the map (the
+     one-glance control); the CPO card follows. Desktop keeps the DOM order
+     (CPO first) — only the visual order changes here. */
+  #panel .power-card { order: 1; }
+  #panel .cpo-card   { order: 2; }
+  #panel footer       { order: 3; }
+
+  /* CPO card on phones: same skin as desktop, sized to its content (the
+     panel scrolls it into view). The search field moves above the list it
+     filters — the standard search-then-results pattern — so header, search
+     and the first ~10-12 rows are all visible without any scroll. On
+     desktop the search stays below the list (unchanged). */
+  #panel .cpo-card { flex: 0 0 auto; display: flex; flex-direction: column; }
+  #panel .cpo-card h2 { order: -2; }
+  #panel .cpo-card .cpo-search { order: -1; margin-bottom: 2px; }
+  /* list cap: ~10-12 rows at 667px-tall phones, more on taller ones */
+  #panel .cpo-card .filter-list { max-height: 60vh; }
 }
 
 /* Footer version line - Option 5 v2 */
@@ -1534,12 +1554,17 @@ main,
 
 /* ===== FIX: FOOTER VISIBLE WHEN CPO LIST LOADED ===== */
 
-/* CPO cards container - scrollable */
-#panel .cpo-card:first-child {
-  flex: 1;
-  overflow-y: auto !important; /* Allow CPO list to scroll */
-  overflow-x: hidden !important;
-  min-height: 0; /* Important for flex child scrolling */
+/* CPO cards container - scrollable. Desktop-only: at <=700px the whole
+   #panel scrolls (the card keeps its natural height, capped by its list's
+   max-height) and the card must NOT be a flex-grow box — flex:1 there
+   starves it to its 20px header and its list overflows invisibly. */
+@media (min-width: 701px) {
+  #panel .cpo-card:first-child {
+    flex: 1;
+    overflow-y: auto !important; /* Allow CPO list to scroll */
+    overflow-x: hidden !important;
+    min-height: 0; /* Important for flex child scrolling */
+  }
 }
 
 /* Power slider card - fixed at bottom, above footer */
@@ -1553,11 +1578,6 @@ main,
   margin-top: 0 !important;
   flex-shrink: 0; /* Don't shrink */
   padding-top: 12px;
-}
-
-/* Ensure CPO list doesn't overflow */
-#cpo-filter {
-  max-height: none !important; /* Let parent control scrolling */
 }
 
 /* ===== MODE BADGE - Fixed to match remote ===== */
