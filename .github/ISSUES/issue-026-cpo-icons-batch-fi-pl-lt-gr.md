@@ -1,7 +1,7 @@
-# Issue 026 — CPO icons & websites for 7 operators (FI/PL/LT/GR batch)
+# Issue 026 — CPO icons & websites for operators (FI/PL/LT/GR batch)
 
 **Status:** DONE
-**Fix:** 7 new logos in `public/logos/`; `public/js/cpo-logos.js`, `tools/research/cpo-rest.json`, `tools/reference-manifest.js`
+**Fix:** 11 new logos in `public/logos/`; `public/js/cpo-logos.js`, `tools/research/cpo-rest.json`, `tools/reference-manifest.js`
 
 ## What
 
@@ -41,8 +41,30 @@ gains the matching entry — a full generator re-run is still blocked by issue-0
 
 ## Verified
 
-- Playwright: all seven rows show the correct logo (1 logo img, 0 badges) and
+- Playwright: every row in both tables shows the correct logo (1 logo img, 0
+  badges) or the correct letter badge (Duda-Cars, intentionally no icon) and
   the corrected display names; searching each CPO name surfaces exactly its row.
 - Regressions: E.ON Drive, In Balance grid, EDP, B. Widmann (issue-025) all
   still render.
-- All changed files pass JS/JSON syntax checks; all 7 logos served 200.
+- All changed files pass JS/JSON syntax checks; all new logos served 200.
+
+## Batch 2 (PL dealers & operators)
+
+Four more PL operators, same kind of fix:
+
+| CPO key | was | now | icon source |
+| ------- | --- | --- | ----------- |
+| `budimex`   | "Budimex", domain **budimex.pl** (the construction company) | **Budimex Mobility**, **budimexmobility.pl** | budimexmobility.pl favicon (yellow "bx") |
+| `hazel`     | no domain | **Hazel**, **hazel-ev.com** | hazel-ev.com favicon (green hazel leaf) |
+| `nexet`     | no domain | **Nexet**, **nexet.pl** | nexet.pl favicon — SVG, rasterised to 32×32 PNG, padded square (the mark is wide) |
+| `duda-cars` | no domain | **Duda-Cars**, **duda-cars.pl** | **no icon** — kept as the letter badge on request (the site *does* publish a "DC"-star favicon; not used) |
+
+- **`budimex`** — the plain `budimex.pl` domain is the construction group; the
+  charger operator is its mobility division at budimexmobility.pl. The previous
+  domain would have linked users to the wrong company. Display name follows the
+  division's own branding ("Budimex Mobility").
+- **`duda-cars`** — the site does publish a favicon (the "DC"-star mark), but
+  per request it keeps the initial-letter badge rather than adopting it. If
+  the icon is wanted later, it is
+  `duda-cars.pl/wp-content/uploads/2026/04/cropped-DC_logo_2026_gwiazda-04-32x32.png`.
+

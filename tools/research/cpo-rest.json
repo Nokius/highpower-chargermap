@@ -555,9 +555,11 @@
    "confidence": "high"
   },
   "budimex": {
-   "display": "Budimex",
-   "domain": "budimex.pl",
-   "confidence": "high"
+   "display": "Budimex Mobility",
+   "domain": "budimexmobility.pl",
+   "confidence": "high",
+   "file": "logos/budimex.png",
+   "note": "the charging division of the Budimex group — the plain budimex.pl domain is the construction company; the charger operator runs budimexmobility.pl"
   },
   "minera": {
    "display": "Minera",
@@ -840,8 +842,10 @@
   },
   "nexet": {
    "display": "Nexet",
-   "domain": "",
-   "confidence": "low"
+   "domain": "nexet.pl",
+   "confidence": "high",
+   "file": "logos/nexet.png",
+   "note": "Polish telco (Rzeszów); the favicon is an SVG, rasterised to a 32x32 PNG"
   },
   "ladepark": {
    "display": "Ladepark",
@@ -882,8 +886,9 @@
   },
   "duda-cars": {
    "display": "Duda-Cars",
-   "domain": "",
-   "confidence": "low"
+   "domain": "duda-cars.pl",
+   "confidence": "high",
+   "note": "Mercedes-Benz dealership (Wrocław region); the site has a 'DC'-star favicon but the CPO keeps the letter badge in the filter (on request)"
   },
   "hoba": {
    "display": "Hoba",
@@ -1071,8 +1076,9 @@
   },
   "hazel": {
    "display": "Hazel",
-   "domain": "",
-   "confidence": "low"
+   "domain": "hazel-ev.com",
+   "confidence": "high",
+   "file": "logos/hazel.png"
   },
   "eleport": {
    "display": "Eleport",

@@ -1,7 +1,7 @@
 # Changelog
 ## [Unreleased]
 
-### 🖼️ CPO icons & websites for 7 operators (FI/PL/LT/GR) (issue-026)
+### 🖼️ CPO icons & websites for 11 operators (FI/PL/LT/GR) (issue-026)
 - **KSS** (FI) is now **KSS Energia** — the previous domain `kss.fi` is a
 different company; corrected to **kssenergia.fi** and given the orange KSS icon.
 - **Faast** (FI, 16 stations): display fixed from "FaaSt" to **Faast** (the
@@ -10,8 +10,12 @@ different company; corrected to **kssenergia.fi** and given the orange KSS icon.
   keyed on the raw feed string ("įkrautas,") which never matched — moved to
   the real data key.
 - **Ekoen** (PL): **ekoen.pl** + icon. **Electrip** (PL+GR): **electripglobal.com**
-  + icon. **Eleport** (PL+LT): icon added — the site serves an SVG favicon, so
-  it was rasterised to the 32×32 PNG standard. **Arinea** (PL): **arinea.pl** + icon.
+  + icon. **Eleport** (PL+LT): icon rasterised from the site's SVG favicon.
+- **Arinea** (PL): **arinea.pl** + icon. **Budimex** (PL): now **Budimex Mobility**
+  @ **budimexmobility.pl** (the plain budimex.pl domain is the construction group)
+  + icon. **Hazel** (PL): **hazel-ev.com** + icon. **Nexet** (PL): **nexet.pl** +
+  icon (SVG rasterised, padded square). **Duda-Cars** (PL): **duda-cars.pl**; keeps
+  the letter badge (its "DC"-star favicon is available but unused, on request).
 
 ### 🧹 CPO filter: fragment names now show the real brand (issue-025)
 - A handful of low-count CPO keys rendered a chopped first word — a

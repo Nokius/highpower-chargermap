@@ -296,5 +296,21 @@ window.CPO_LOGOS = {
   "arinea": {
     "file": "logos/arinea.png",
     "domain": "arinea.pl"
+  },
+  "budimex mobility": {
+    "file": "logos/budimex.png",
+    "domain": "budimexmobility.pl"
+  },
+  "hazel": {
+    "file": "logos/hazel.png",
+    "domain": "hazel-ev.com"
+  },
+  "nexet": {
+    "file": "logos/nexet.png",
+    "domain": "nexet.pl"
+  },
+  "duda-cars": {
+    "file": "",
+    "domain": "duda-cars.pl"
   }
 };
