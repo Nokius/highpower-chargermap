@@ -1,7 +1,7 @@
 # Issue 025 — CPO keys that show a fragment, not a brand (chop follow-up)
 
-**Status:** OPEN
-**Found while assessing:** whether the "first-word CPO normaliser" needs work (it doesn't — see below)
+**Status:** DONE (fragment keys fixed; chopper redesign ruled out)
+**Fix:** `public/js/cpo-logos.js`, `tools/research/cpo-{rest,top60}.json`, `tools/reference-manifest.js`
 
 ## Background: the chopper is fine, don't redesign it
 
@@ -24,23 +24,42 @@ adjective, title, or single initial — that does not read as a company. These
 should get a curated `display` (and, where it exists, the logo), exactly as done
 in issues 021/023/024.
 
-### High-confidence — the displayed word is a genuine fragment
+### The fragment keys (before the fix)
 
-| key   | stations | shows now | correct display      | why it's wrong |
-| ----- | -------- | --------- | -------------------- | -------------- |
-| `van`   | 2 | Van       | **Van Mossel**         | "van" is a Dutch preposition |
-| `hohe`  | 2 | Hohe      | **Hohe Mark**          | "Hohe" is a German adjective ("high") |
-| `graf`  | 2 | Graf      | **Graf Hardenberg**    | "Graf" is a title (count) |
-| `team`  | 29 | Team      | **team energie**       | "Team" is a generic word, not the brand |
-| `auto`  | 3 | Auto      | **Auto Singer** (or the specific dealer) | "Auto" is a common noun |
-| `gebr.` | 1 | Gebr.     | **Gebr. Conrad**       | abbreviation of "Gebrüder" (brothers) |
-| `b.`    | 1 | B.        | **B. Widmann**         | single initial |
-| `f.`    | 1 | F.        | (see name)            | single initial |
-| `a.`    | 1 | A.        | (see name)            | single initial |
-| `hs-c.` | 1 | HS-C.     | **HS-C. Hempelmann**   | truncated id + name |
+| key   | stations | showed  | problem |
+| ----- | -------- | ------- | ------- |
+| `van`   | 2 | Van       | Dutch preposition |
+| `hohe`  | 2 | Hohe      | German adjective ("high") |
+| `graf`  | 2 | Graf      | title (count) |
+| `team`  | 29 | Team      | generic word, not the brand |
+| `auto`  | 3 | Auto      | common noun — actually a **collision** of 3 dealers (skipped) |
+| `gebr.` | 1 | badge     | abbreviation of "Gebrüder" |
+| `b.`    | 1 | badge     | single initial |
+| `f.`    | 1 | badge     | single initial — brand not in data (skipped) |
+| `a.`    | 1 | badge     | single initial — brand not in data (skipped) |
+| `hs-c.` | 1 | badge     | truncated id + name |
 
-These are all **low-count** (1–29 stations, mostly DE/BE micro-operators), so
-the effort/value is modest — worth a single batched pass, not urgent.
+### Fixed — display now shows the real brand (raw key **and** slug key set, so both UI lookups resolve)
+
+| key      | stations | was     | now                 |
+| -------- | -------- | ------- | ------------------- |
+| `van`    | 2 | Van     | **Van Mossel** (logo already correct) |
+| `hohe`   | 2 | Hohe    | **Hohe Mark** |
+| `graf`   | 2 | Graf    | **Graf Hardenberg** |
+| `team`   | 29 | Team    | **team energie** |
+| `gebr.`  | 1 | (badge) | **Gebr. Conrad** |
+| `b.`     | 1 | (badge) | **B. Widmann** |
+| `hs-c.`  | 1 | (badge) | **HS-C. Hempelmann** |
+
+### Deliberately NOT changed
+
+- **`auto`** (3 stations) — a genuine **collision**, not a chop: three different
+  dealers (Auto Hirsch / Auto Singer / Auto Weber) collapsed under one first
+  word. Renaming the display to one of them would be wrong; splitting needs a
+  data-key change, out of scope here.
+- **`f.`** and **`a.`** (1 station each) — the operator name ("Moka Links",
+  "Westerbarkei") doesn't even contain the key, so the correct brand can't be
+  determined from the data; left as the letter badge.
 
 ## Explicitly NOT to touch (first word *is* the brand)
 
@@ -57,13 +76,18 @@ first word is the recognisable brand.
   start with the key at all are a **different** problem (the key came from a
   different field than the name) — worth a look, but not a "chop" fix.
 
-## Suggested approach
+## Approach (kept, per user)
 
-One batched edit pass over `public/js/cpo-logos.js` (mirrored in
-`tools/research/cpo-rest.json` + `tools/reference-manifest.js`, per the
-issue-022 constraint): set the correct `display` for the high-confidence
-fragments above. No data/key changes. Verify with a Playwright sweep of the
-CPO filter and a screenshot.
+Display-curation only — the same pattern as issues 021/023/024: set the correct
+`display` in `cpo-logos.js` (mirrored in the research JSONs + reference
+manifest), **no data/key/normaliser changes**. Dotted keys (`gebr.`, `b.`,
+`hs-c.`) were given both the **raw** key (used by the logo lookup) and the
+**slug** key (used by `cpoDisplay`), since a dot collapses in the slug — the
+two-key convention from issue-021, applied the other way.
+
+Verified with a Playwright sweep: no bare-fragment CPO name remains in the
+filter; all seven corrected displays render; E.ON Drive / In Balance grid from
+the earlier issues are unaffected.
 
 ## Candidate list (from dataset scan, for reference)
 

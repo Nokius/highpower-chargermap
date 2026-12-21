@@ -778,9 +778,9 @@
    "confidence": "low"
   },
   "van": {
-   "display": "Van",
+   "display": "Van Mossel",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "lemon": {
    "display": "Lemon",
@@ -813,9 +813,9 @@
    "confidence": "low"
   },
   "graf": {
-   "display": "Graf",
+   "display": "Graf Hardenberg",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "continente": {
    "display": "Continente",
@@ -843,9 +843,9 @@
    "confidence": "low"
   },
   "hohe": {
-   "display": "Hohe",
+   "display": "Hohe Mark",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "löhr": {
    "display": "Löhr",
@@ -1184,9 +1184,9 @@
    "confidence": "low"
   },
   "hs-c.": {
-   "display": "HS-C.",
+   "display": "HS-C. Hempelmann",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "wessels": {
    "display": "Wessels",
@@ -1370,9 +1370,9 @@
    "confidence": "low"
   },
   "b.": {
-   "display": "B.",
+   "display": "B. Widmann",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "seitz": {
    "display": "Seitz",
@@ -1781,9 +1781,9 @@
    "confidence": "low"
   },
   "gebr.": {
-   "display": "Gebr.",
+   "display": "Gebr. Conrad",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "kingsfield": {
    "display": "Kingsfield",

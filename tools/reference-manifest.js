@@ -240,5 +240,29 @@ window.CPO_LOGOS = {
   "avia volt picoty": {
     "file": "logos/avia-volt-picoty.png",
     "domain": "avia.lt"
+  },
+  "hohe mark energie": {
+    "file": "",
+    "domain": ""
+  },
+  "graf hardenberg sportwagen": {
+    "file": "",
+    "domain": ""
+  },
+  "team energie": {
+    "file": "",
+    "domain": ""
+  },
+  "gebr. conrad": {
+    "file": "",
+    "domain": ""
+  },
+  "b. widmann": {
+    "file": "",
+    "domain": ""
+  },
+  "hs-c. hempelmann": {
+    "file": "",
+    "domain": ""
   }
 };

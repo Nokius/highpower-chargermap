@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### 🧹 CPO filter: fragment names now show the real brand (issue-025)
+- A handful of low-count CPO keys rendered a chopped first word — a
+  preposition/title/adjective/initial ("Van", "Hohe", "Graf", "Team", "Gebr.",
+  "B.", "HS-C.") — instead of a company. Their display names are now corrected
+  (Van Mossel, Hohe Mark, Graf Hardenberg, team energie, Gebr. Conrad, B.
+  Widmann, HS-C. Hempelmann). `auto` (three different dealers) and `f.`/`a.`
+  (brand not in the data) were left alone. The first-word CPO normaliser itself
+  was assessed and **left as-is** — it's the dedup that keeps one company in one
+  row, and the key is internal.
+
 ### 🇱🇹 The LT CPO “In” is really In Balance grid — fixed + logo (issue-024)
 - Lithuania's stations list the operator as “In Balance grid, UAB”, but the
   first-word CPO normaliser chopped it to **"In"** — the filter showed a CPO
