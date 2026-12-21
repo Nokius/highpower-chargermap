@@ -112,10 +112,12 @@ html, body {
   color: var(--muted);
 }
 
-#app header .meta .mdi {
-  font-size: 17px;
+/* Ev-station glyph: bundled inline SVG (issue-009), no icon font/CDN. */
+#app header .meta .ev-station-icon {
+  width: 17px;
+  height: 17px;
   color: var(--accent);
-  line-height: 1;
+  flex: 0 0 auto;
 }
 
 /* Map app header — mobile: drop the tagline, keep brand + pill */
@@ -125,7 +127,7 @@ html, body {
   #app header h1 { font-size: 14px; }
   #app header img.header-icon { width: 24px !important; height: 24px !important; min-width: 24px !important; }
   #app header .meta { height: 30px; padding: 0 12px 0 8px; }
-  #app header .meta .mdi { font-size: 15px; }
+  #app header .meta .ev-station-icon { width: 15px; height: 15px; }
 }
 
 #main {
