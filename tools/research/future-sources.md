@@ -292,3 +292,26 @@ but it is **not published openly** as of this check.
 AFIR register in a keyless format (check the Samgöngustofa / UOS open-data
 corners), or (b) a CPO there (e.g. Orka's charging arm) exposes a station list
 we could scrape.
+
+## Åland (AX) — checked 2026-12: ÅSUB has statistics, not station data
+
+`asub.ax` (Ålands statistik- och utredningsbyrå, the regional
+statistics & survey office) was pointed at as a possible source. It is a
+**statistics bureau**, not an open-data portal:
+
+- Its "Databaser" section (`/sv/databaser`) exposes 14 categories
+  (Arbetsmarknad, Befolkning, Boende och byggande, …, **Miljö och energi**,
+  Turism/transporter) — all **PXWeb statistical cubes**
+  (`pxweb.asub.ax/PXWeb/pxweb/sv/Statistik/…`).
+- Rendered the full "Miljö och energi" table list: electricity
+  production/sales 1980–2025, waste, water supply, nature reserves, weather —
+  i.e. **aggregate time series, no coordinates, no station-level rows**.
+  "Transport och kommunikationer" is the same shape.
+- No charging-station table, no GIS layer, no CKAN, no API for infrastructure
+  exists on the site.
+
+**Verdict / to-do:** nothing to build. If charger data ever appears it will
+more likely come from a CPO on Åland (which is a Finnish region — the Finnish
+AFIR feed may already cover the island's stations; worth a one-line check of
+`fi:afir` country codes during the next sync) or from an AFIR-style register —
+neither of which exists as a keyless feed today.
