@@ -19,10 +19,15 @@
   external files, deleting the server-side version injection (raw string
   concatenation — also the S3 fix) and its dead `GIT_HASH`/duplicate-import
   cruft, replacing the two inline `onerror` logo fallbacks with one
-  delegated `error` listener, and dropping the per-CPO hue tint that used
-  to live in the disc/badge inline styles — discs and letter badges are
-  plain white with dark lettering (operators are distinguished by logo or
-  first letter). The /sources scroll hack is now plain CSS.
+  delegated `error` listener. /sources scroll hack is now plain CSS.
+- **CPO letter badges: per-operator hue, restored without touching the CSP
+  (issue-037).** The hue that used to live in inline `style="background:hsl(…)"`
+  (which the CSP blocks) is now quantized in JS to one of **36 × 10°
+  buckets** (`hb-0`…`hb-35`) applied as a class — static CSS carries the
+  colour, no inline styles, CSP unchanged. 10° steps are imperceptible on
+  a 26 px disc, so the v0.7.2 look is back: muted dark hue per operator,
+  white bold letter — on map discs, 404 fallbacks, the filter list, popups
+  and the operator detail card. Operators with a logo keep white discs.
 - Verified: zero CSP violations and zero page errors on all five pages
   (iPhone 13 / Pixel 5 / desktop); map, filters, /sources table and both
   logo-404 fallbacks still work under the CSP.

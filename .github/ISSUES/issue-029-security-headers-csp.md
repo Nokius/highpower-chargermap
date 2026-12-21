@@ -66,6 +66,11 @@ the codebase used. Making the CSP actually hold required:
    their logo, or the letter for the logo-less ones). Per-context sizes
    come from CSS (14 px filter list / 22 px popup / 44 px detail head /
    26 px marker disc).
+   > **Superseded (issue-037):** the white-badge outcome was a side
+   > effect of the CSP, not a deliberate choice. Issue-037 restored the
+   > per-operator hue look **without** touching the CSP, by quantizing the
+   > name-derived hue into 36 × 10° classes (`hb-0`…`hb-35`) that carry
+   > the colour in static CSS. No `style=""` is reintroduced anywhere.
 5. **nginx.conf** sets the same set (`add_header … always`) so the
    Helm/compose deployment (static files + proxied `/api`) is covered end to
    end, and **api/main.go** applies them to its own responses, so every
