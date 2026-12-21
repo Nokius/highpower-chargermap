@@ -13,18 +13,17 @@ phone.
 
 Worked out as live mockups on the real app (`/tmp/mockup/`, served on
 :8081; per user request the mockup shows the full map app so it can be
-tested in place). Six behaviours were compared (badges→clusters ladders,
-click-to-focus, core-only mid bands); the user picked **C5** with the
-constraint that **no badges appear from zoom 5 up**.
+tested in place, with a live zoom-level chip on the map). Six behaviours
+were compared (badges→clusters ladders, click-to-focus, core-only mid
+bands); the user picked **C5**, with the badge-free boundary set to
+**zoom 7** in a later refinement (badges 3–6, clusters from 7 up).
 
 ### Final spec
-- **Zoom ≤ 3 (load):** one labelled badge per country — `CC` + station
-  count (e.g. "DE 1.4k") at the country's centroid. Real discs are not
-  rendered at this level.
-- **Zoom 4:** core countries (DE, FR, PL, NL, BE, AT, CH, DK, SE, FI, ES,
-  IT) become coarse count-clusters; remaining countries stay badges.
-- **Zoom ≥ 5:** all countries as (finer) clusters — **zero badges**.
-  Individual discs appear only inside a country entered via a badge click.
+- **Zoom ≤ 6 (load → region):** one labelled badge per country — `CC` +
+  station count (e.g. "DE 1.4k") at the country's centroid. Real discs are
+  not rendered at these levels.
+- **Zoom 7+:** no badges — the visible area is covered by count-clusters
+  (a station standing alone at that zoom renders as a single disc).
 - **Badge click:** fly to that country (fitBounds, maxZoom 8) and show its
   real CPO discs; a back-chip ("← DE · All countries") returns to the
   overview. The view decision uses the *destination* zoom, so the fly
