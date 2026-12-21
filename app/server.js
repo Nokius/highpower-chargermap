@@ -164,24 +164,30 @@ let refreshing = false; // one sync at a time; requests never wait on it
  *   - fresh cache  -> serve it ("cache")
  *   - stale cache  -> serve it while the background sync runs ("stale-cache")
  *   - nothing yet  -> serve sample markers; the background sync replaces it
- * The (at most) daily fetch is scheduled in the background whenever the
- * cache is not fresh; `?refresh=1` just forces that to happen now. A
- * single in-flight sync is guaranteed by the `refreshing` flag.
+ * The fetch is scheduled in the background whenever the cache is not fresh;
+ * per-source tier cadence (live 6 h / daily 24 h) drives when. A single
+ * in-flight sync is guaranteed by the `refreshing` flag.
+ *
+ * There is deliberately NO public "force refresh" query parameter: any
+ * visitor could otherwise trigger a full re-fetch of all 16 upstream
+ * registers on demand (issue-028 S1). To force a full sync, restart the
+ * container — boot always kicks a sync and an empty in-memory state makes
+ * every source due.
  */
-function scheduleRefresh(force) {
+function scheduleRefresh() {
   refreshing = true;
-  console.log(`background sync started (${force ? "forced" : "scheduled"})`);
+  console.log(`background sync started (tier-driven)`);
   (async () => {
     try {
       const result = await mergeAll({
         retained: state.retained,
         prevChargers: state.chargers || [],
         prevSourceInfo: state.sourceInfo,
-        // A forced refresh re-fetches every source; a scheduled one only
-        // re-fetches the sources whose tier says it is due (live 6 h / daily
-        // 24 h) and reuses the rest — so the heavy daily feeds are quiet while
-        // the live feeds turn over on their own shorter schedule.
-        maxAgeMs: force ? 0 : null,
+        // Re-fetch only the sources whose tier says it is due (live feeds 6 h,
+        // static registers 24 h) and reuse the rest — so the heavy daily feeds
+        // are quiet while the live feeds turn over on their own shorter
+        // schedule.
+        maxAgeMs: null,
       });
       if (result.chargers.length) {
         state.chargers = result.chargers;
@@ -294,10 +300,10 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
     if (url.pathname === "/api/chargers") {
-      // `?refresh=1` always re-syncs (every source); otherwise only when the
-      // cache is stale (a source is past its tier window or failed last time).
-      const force = url.searchParams.get("refresh") === "1";
-      if ((!isFresh() || force) && !refreshing) scheduleRefresh(force);
+      // Refresh only when the cache is stale (a source is past its tier
+      // window or failed last time). No public force override (issue-028
+      // S1): a full re-fetch of every upstream on demand is a DoS vector.
+      if (!isFresh() && !refreshing) scheduleRefresh();
       return json(res, 200, state.chargers || SAMPLE_CHARGERS);
     }
     if (url.pathname === "/api/status") {
@@ -347,9 +353,10 @@ const server = http.createServer(async (req, res) => {
 });
 
 await loadCacheFile();
-// Kick off the daily sync in the background at boot (and after a TTL lapse
-// on first request). Requests are served from cache/sample immediately.
-scheduleRefresh(false);
+// Kick off the tier-driven sync in the background at boot (and again on a
+// later request once the cache goes stale). Requests are served from
+// cache/sample immediately.
+scheduleRefresh();
 server.listen(PORT, () =>
   console.log(
     `ChargeMap listening on :${PORT} (providers: ${providerNames().join(", ")}; ${
