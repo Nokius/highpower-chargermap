@@ -115,10 +115,17 @@ function logoHtml(cpo, size = 20) {
 function initialBadge(name, size) {
   const s = String(name).trim();
   const letter = (s[0] || "?").toUpperCase();
-  // No inline style (the Content-Security-Policy blocks it); the badge is a
-  // plain letter on the white logo square — the per-context logo rules carry
-  // the sizes. Operators without a logo are distinguished by the letter.
-  return `<span class="cpo-logo cpo-logo-fallback">${escapeHtml(letter)}</span>`;
+  // Hue badge (pluto v0.7.2 look) without inline styles: the per-operator
+  // hue hsl(Σcharcode,45%,30%) is quantized to one of 36 10° buckets and
+  // carried as a class (hb-0…hb-35, style.css), so the strict CSP stays.
+  return `<span class="cpo-logo cpo-logo-fallback ${hueClass(s)}">${escapeHtml(letter)}</span>`;
+}
+
+// Operator hue, quantized to 10° buckets → class name for the CSS rules.
+function hueClass(name) {
+  const s = String(name).trim();
+  const hue = (s.length ? [...s].reduce((a, c) => a + c.charCodeAt(0), 0) : 0) % 360;
+  return "hb-" + (Math.round(hue / 10) % 36);
 }
 
 async function load() {
@@ -651,15 +658,14 @@ function cpoIcon(cpo) {
   const entry = manifest[key] || manifest[firstWord];
   const letter = (name[0] || "?").toUpperCase();
   const title = escapeHtml(name);
-  // White disc: the per-CPO hue that used to tint these lived in an inline
-  // style (data-bg / style=), which the CSP forbids — and the user prefers
-  // the clean white look over the rainbow anyway. Operators are distinguished
-  // by their logo, or the letter for the logo-less ones.
+  // Hue disc for logo-less CPOs (pluto v0.7.2 look), CSP-safe: the hue is
+  // quantized to a 10° bucket class (hueClass) — no inline styles. Logo
+  // discs stay white; the hue distinguishes logo-less operators.
   const html = entry && entry.file
     ? `<div class="map-cpo map-cpo-img" title="${title}">
         <img width="26" height="26" loading="lazy" src="/${entry.file}" />
       </div>`
-    : `<div class="map-cpo map-cpo-letter" title="${title}">${escapeHtml(letter)}</div>`;
+    : `<div class="map-cpo map-cpo-letter ${hueClass(name)}" title="${title}">${escapeHtml(letter)}</div>`;
   return L.divIcon({
     className: "map-cpo-wrap",
     html,
@@ -679,6 +685,7 @@ function cpoIconError(disc) {
   disc.classList.remove("map-cpo-img");
   disc.classList.add("map-cpo-letter");
   const cpo = disc.getAttribute("title") || "?";
+  disc.classList.add(hueClass(cpo));
   disc.textContent = (cpo[0] || "?").toUpperCase();
 }
 document.addEventListener("error", (e) => {

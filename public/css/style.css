@@ -350,10 +350,12 @@ html, body {
   width: 14px;
   height: 14px;
   border-radius: 2px;
-  background: #fff;
   object-fit: contain;
   flex: 0 0 auto;
 }
+/* the hue buckets below apply to letter badges (span.cpo-logo-fallback);
+   this id rule must not override their background, so it scopes to <img> */
+#panel .cpo-card .cpo-logo:is(img) { background: #fff; }
 
 .cpo-logo-fallback {
   display: inline-flex;
@@ -366,6 +368,83 @@ html, body {
   line-height: 1;
   font-size: 10px;
 }
+
+/* Letter-badge hue buckets (pluto v0.7.2 look, CSP-safe — issue-037): the
+   per-operator hue hsl(Σcharcode,45%,30%) is quantized to 36 10° buckets
+   in JS (hueClass, app.js) and applied as a class, so the strict CSP needs
+   no style-src-attr 'unsafe-inline'. Unknown names fall back to the white
+   rule above. White bold letter on the disc. */.cpo-logo-fallback.hb-0, .map-cpo-letter.hb-0 { background: hsl(0, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-1, .map-cpo-letter.hb-1 { background: hsl(10, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-2, .map-cpo-letter.hb-2 { background: hsl(20, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-3, .map-cpo-letter.hb-3 { background: hsl(30, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-4, .map-cpo-letter.hb-4 { background: hsl(40, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-5, .map-cpo-letter.hb-5 { background: hsl(50, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-6, .map-cpo-letter.hb-6 { background: hsl(60, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-7, .map-cpo-letter.hb-7 { background: hsl(70, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-8, .map-cpo-letter.hb-8 { background: hsl(80, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-9, .map-cpo-letter.hb-9 { background: hsl(90, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-10, .map-cpo-letter.hb-10 { background: hsl(100, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-11, .map-cpo-letter.hb-11 { background: hsl(110, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-12, .map-cpo-letter.hb-12 { background: hsl(120, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-13, .map-cpo-letter.hb-13 { background: hsl(130, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-14, .map-cpo-letter.hb-14 { background: hsl(140, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-15, .map-cpo-letter.hb-15 { background: hsl(150, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-16, .map-cpo-letter.hb-16 { background: hsl(160, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-17, .map-cpo-letter.hb-17 { background: hsl(170, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-18, .map-cpo-letter.hb-18 { background: hsl(180, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-19, .map-cpo-letter.hb-19 { background: hsl(190, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-20, .map-cpo-letter.hb-20 { background: hsl(200, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-21, .map-cpo-letter.hb-21 { background: hsl(210, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-22, .map-cpo-letter.hb-22 { background: hsl(220, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-23, .map-cpo-letter.hb-23 { background: hsl(230, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-24, .map-cpo-letter.hb-24 { background: hsl(240, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-25, .map-cpo-letter.hb-25 { background: hsl(250, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-26, .map-cpo-letter.hb-26 { background: hsl(260, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-27, .map-cpo-letter.hb-27 { background: hsl(270, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-28, .map-cpo-letter.hb-28 { background: hsl(280, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-29, .map-cpo-letter.hb-29 { background: hsl(290, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-30, .map-cpo-letter.hb-30 { background: hsl(300, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-31, .map-cpo-letter.hb-31 { background: hsl(310, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-32, .map-cpo-letter.hb-32 { background: hsl(320, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-33, .map-cpo-letter.hb-33 { background: hsl(330, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-34, .map-cpo-letter.hb-34 { background: hsl(340, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-35, .map-cpo-letter.hb-35 { background: hsl(350, 45%, 30%); color: #fff; }
+
 
 .power-card h2 {
   color: var(--text);
@@ -658,10 +737,10 @@ a.badge:hover {
   width: 22px;
   height: 22px;
   border-radius: 2px;
-  background: #fff;
   object-fit: contain;
   font-size: 11px;
 }
+.popup-cpo .cpo-logo:is(img) { background: #fff; }
 
 /* Clickable CPO name: in the map popup it's a span (delegated click), in the
    filter list it's a real <button>. Both open the in-app operator detail view
@@ -765,11 +844,12 @@ a.badge:hover {
   height: 44px;
   border-radius: 8px;
   object-fit: contain;
-  background: #fff;
   flex: 0 0 auto;
   font-size: 20px;
   
 }
+.cpd-logo:is(img),
+.cpd-head .cpo-logo:is(img) { background: #fff; }
 .cpd-logo-fallback {
   display: inline-flex;
   align-items: center;
