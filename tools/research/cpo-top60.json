@@ -80,8 +80,10 @@
   },
   "autostrom": {
    "display": "Autostrom",
-   "domain": "autostrom.de",
-   "confidence": "high"
+   "domain": "autostrom.plus",
+   "confidence": "high",
+   "file": "logos/autostrom.png",
+   "note": "stations are branded 'autostrom.plus'; the previous domain autostrom.de does not resolve"
   },
   "atlante": {
    "display": "Atlante",
@@ -137,7 +139,8 @@
    "display": "Eviny",
    "domain": "eviny.de",
    "confidence": "high",
-   "note": "Bilkraft rebranded to Eviny"
+   "file": "logos/bilkraft.png",
+   "note": "Bilkraft rebranded to Eviny; the data key stays 'bilkraft', so the icon is stored as logos/bilkraft.png"
   },
   "plug": {
    "display": "Plug",

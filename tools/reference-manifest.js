@@ -312,5 +312,25 @@ window.CPO_LOGOS = {
   "duda-cars": {
     "file": "",
     "domain": "duda-cars.pl"
+  },
+  "eliso": {
+    "file": "logos/eliso.png",
+    "domain": "eliso.io"
+  },
+  "stark energy": {
+    "file": "logos/stark.png",
+    "domain": "stark-energy.de"
+  },
+  "avia charge": {
+    "file": "logos/avia.png",
+    "domain": "aviavolt.ch"
+  },
+  "autostrom": {
+    "file": "logos/autostrom.png",
+    "domain": "autostrom.plus"
+  },
+  "eviny": {
+    "file": "logos/bilkraft.png",
+    "domain": "eviny.de"
   }
 };

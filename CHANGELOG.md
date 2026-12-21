@@ -1,6 +1,17 @@
 # Changelog
 ## [Unreleased]
 
+### 🖼️ CPO icons & websites for 16 operators, DE/CH batch (issue-026)
+- **Eliso** (DE): **eliso.io** + icon. **Stark** (DE): now **Stark Energy** @
+  **stark-energy.de** + icon. **Eviny** (DE, key `bilkraft` — the old name): icon
+  added (stored as `logos/bilkraft.png`). **Autostrom** (DE): domain corrected
+  from the dead `autostrom.de` to **autostrom.plus** (what all 138 stations are
+  named after) + icon. **AVIA** (CH/DE/FR): now **AVIA Charge** @ **aviavolt.ch**
+  (the group's avia.com is the wrong link) + icon.
+- Checked, no change: **Ampeco** — 0 stations in all feeds, not a CPO in the
+  data. **K** (FI) — the AFIR register names 27 S-Group store sites (K-Citymarket
+  etc.) simply "K"; the key/display/logo are left as-is.
+
 ### 🖼️ CPO icons & websites for 11 operators (FI/PL/LT/GR) (issue-026)
 - **KSS** (FI) is now **KSS Energia** — the previous domain `kss.fi` is a
 different company; corrected to **kssenergia.fi** and given the orange KSS icon.

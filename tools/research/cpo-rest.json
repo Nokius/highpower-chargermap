@@ -1,9 +1,11 @@
 {
  "cpoMap": {
   "avia": {
-   "display": "AVIA",
-   "domain": "avia.com",
-   "confidence": "high"
+   "display": "AVIA Charge",
+   "domain": "aviavolt.ch",
+   "confidence": "high",
+   "file": "logos/avia.png",
+   "note": "the CH/DE/FR AVIA fast-charging brand — the group's general domain avia.com is the wrong link; the charging business runs aviavolt.ch"
   },
   "lidl": {
    "display": "Lidl",
@@ -11,9 +13,10 @@
    "confidence": "high"
   },
   "stark": {
-   "display": "Stark",
-   "domain": "",
-   "confidence": "low"
+   "display": "Stark Energy",
+   "domain": "stark-energy.de",
+   "confidence": "high",
+   "file": "logos/stark.png"
   },
   "salzburg": {
    "display": "Salzburg AG",
@@ -27,8 +30,9 @@
   },
   "eliso": {
    "display": "Eliso",
-   "domain": "",
-   "confidence": "low"
+   "domain": "eliso.io",
+   "confidence": "high",
+   "file": "logos/eliso.png"
   },
   "greenman": {
    "display": "Greenman",
