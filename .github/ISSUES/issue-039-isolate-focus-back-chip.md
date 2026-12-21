@@ -1,6 +1,6 @@
 # Issue 039 — Detail-card "isolate" stat: focus the CPO like a country, with a back chip
 
-**Status:** MOCKUP
+**Status:** MOCKUP DONE — http://localhost:8081/isolate.html (variant `g`, awaiting approval to port)
 **Severity:** UX (consistency)
 **Found:** user request after issue-038
 
@@ -49,3 +49,30 @@ chip** restores the captured overview.
 - The back chip is the single shared mechanism — no second button added.
 - Mockup first (`/tmp/mockup`, variant `g`, over the real app), verify
   desktop + mobile, then port into `public/js/app.js`.
+
+## Mockup results (variant `g`, `variants/isolate.js`)
+
+Verified desktop 1280 + iPhone 13 390, full session, no console/page errors
+(the one 404 is the mockup root's missing `favicon.ico` — a mockup-server
+artifact, also present on the real app):
+- **Focus:** "N chargers" stat → only that CPO's discs, meta `23 of 10678 ·
+  Tesla`, back chip `← Tesla · all operators`. **CPO filter list + slider
+  untouched** (All still checked), so back chip fully restores the overview.
+- **Back:** returns to the captured overview (zoom 5 badges, 2921 stations).
+- **Filter ends focus:** a CPO checkbox click clears the focus; the ladder
+  takes over with the user's own filters. Same for a slider change.
+- **Mutual exclusion:** CPO focus over an active country focus swaps to the
+  CPO (one back chip, one scope).
+- **Zoom out ≤4** while focused drops back to the badges overview.
+
+## Design note — a real bug the mockup surfaced
+
+The old `destZoom` (set to steer the ladder decision mid-flight) was **never
+reset**, so once set it pinned `targetView()` to the destination zoom forever.
+Two consequences: (a) the existing "zoom out to ≤4 drops the focus" rule was
+unreachable, and (b) a wide CPO's `fitBounds` can land at zoom 4, which
+`targetView()` then read as "badges" — so a Tesla focus died the instant the
+flight started. Fix: make the destination **flight-scoped** (`flight` flag,
+cleared on `zoomend`/`moveend`/a 1.2 s fallback) and clamp wide CPOs to the
+discs floor (zoom 6) exactly as country focus clamps up. This fix belongs in
+the production `viewEngine` too (country focus has the same latent bug).
