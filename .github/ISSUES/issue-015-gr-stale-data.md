@@ -1,6 +1,6 @@
 # Issue 015 — GR data is frozen at 2026-03-10 despite being labelled "daily"
 
-**Status:** OPEN
+**Status:** FIXED (v0.7.3, `dev`) — see resolution below
 **Type:** bug (data quality)
 **Severity:** high (a live country silently serves ~9-month-old data)
 **Component:** `app/providers/gr-ypfahi.js`, `public/sources.html` (freshness table)

@@ -1,6 +1,6 @@
 # Issue 013 — Link column mixes raw/endpoint URLs with human pages
 
-**Status:** OPEN
+**Status:** FIXED (v0.7.3, `dev`) — all 16 link URLs verified live and audited
 **Type:** inconsistency / provenance
 **Severity:** low
 **Component:** `app/source-meta.js` (regenerated into `public/sources.html`)
