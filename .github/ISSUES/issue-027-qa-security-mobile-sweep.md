@@ -15,6 +15,7 @@ Per-task issues (work proceeds one at a time, each with its own tracker):
 | M1 default view = marker blob | **issue-033** | OPEN |
 | M2 17 px CPO-name tap targets | **issue-034** | OPEN |
 | M3 11 px/25 px search input | **issue-035** | OPEN |
+| M4 document deployment shapes | **issue-036** | OPEN |
 
 Method: manual code audit (server, Go API, client JS, HTML) + header/probe checks
 (`curl -I`, path-traversal probes, SRI hash verification against unpkg) +
