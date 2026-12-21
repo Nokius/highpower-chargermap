@@ -267,3 +267,28 @@ found, check the fields: it must carry per-connector **max power** and **DC
 connector type** to satisfy our ≥300 kW filter (the NCPR historically carries
 max output per connector, so it should qualify). `planning.data.gov.uk` is a
 red herring (113 planning datasets, zero charger data).
+
+## Iceland (IS) — checked 2026-12: no machine-readable source exists
+
+Investigated both leads that were pointed at the national open-data
+infrastructure; both are the wrong kind of thing:
+
+| URL | What it actually is |
+|---|---|
+| `island.is/en/o/digital-iceland/webservices` ("Web Service Catalog") | **X-Road government e-services** catalogue (driver's license, applications, registry lookups). Enumerated the full embedded catalogue — **zero** charging/EV/energy datasets. Not a data portal. |
+| `uos.is/orka/orkuskipti/loftslags-og-orkusjodur/rafbilastyrkir` | The **EV purchase-subsidy** page (Rafbílastyrkir) of the Environment & Energy Administration — grant rules for *buying* EVs (500k→400k kr, 8M kr price cap), no infrastructure data at all. |
+
+Also checked: there is no CKAN portal (`data.island.is` = 404/NXDOMAIN;
+`opendata.is` has no DNS record), and island.is full-text search for
+"hleðslustöðvar"/"charging stations" returns no dataset. Orka ehf (orka.is,
+the main power company) has no EV section or API — the site is a
+car-accessories retail store.
+
+**Why it matters:** Iceland is an EEA member, so an **AFIR charging-point
+register** exists in principle (Finland/SE/DE publish clean ones we already use),
+but it is **not published openly** as of this check.
+
+**Verdict / to-do:** no provider to build. Revisit if (a) Iceland publishes an
+AFIR register in a keyless format (check the Samgöngustofa / UOS open-data
+corners), or (b) a CPO there (e.g. Orka's charging arm) exposes a station list
+we could scrape.
