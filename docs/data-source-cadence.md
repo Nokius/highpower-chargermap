@@ -49,8 +49,9 @@ but **how often the publisher actually refreshes the data**.
    source is left silently stale.
 
 3. **CH and FR are dual-cadence**: a near-live *status* feed plus a slower
-   *structure/register* feed. We already model this (CH status folded onto
-   retained locations; FR dynamic joined onto static).
+   *structure/register* feed. We model this for CH (live tier). For FR the
+   whole `load()` sits on the 24 h daily tier, so its fast status feed is
+   throttled — see **issue-016**.
 
 ## What this means for the product
 
