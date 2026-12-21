@@ -133,8 +133,8 @@ export const SOURCES = {
     source: "Μ.Υ.Φ.Α.Η. — national e-mobility register",
     url: "https://data.gov.gr/dataset/dimosios-prosvasima-simeia-fortisis",
     format: "OCPI",
-    desc: "Public charging points (OCPI-style JSON)",
-    tier: "daily",
+    desc: "Static register (structure) + live status overlay republished every ~10 min; the static file's own statuses are frozen, so status comes from the overlay (issue-015)",
+    tier: "live",
   },
   "mt-rews": {
     country: "MT",
