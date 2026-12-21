@@ -27,18 +27,29 @@ clusters at 7+).
 - **Zoom ≥ 7:** no badges, **no clusters** — the normal individual-disc
   view (the existing `addMarker`/`applyFilters` behaviour), so the user
   is back in the app they know.
+- **Individual CPO selection ⇒ discs, never clusters:** when exactly ONE
+  CPO is selected, the zoom-6 cluster stage switches to the plain discs
+  stage — a hand-picked operator's stations must be individually visible
+  (verified: only Tesla at zoom 6 → 0 clusters, 23 discs, meta 23). With
+  **two or more** CPOs selected the grid clusters return, and their counts
+  cover exactly the selection (verified above).
 - **Badge click:** fly to that country (fitBounds, maxZoom 8) and show its
-  real CPO discs; a back-chip ("← DE · All countries") returns to the
-  overview. The view decision uses the *destination* zoom, so the fly
-  animation can't race the zoom ladder (verified: click DE from the
-  overview → 1,439 DE discs, meta "1439 of 10678 · DE").
+  real CPO discs; a back-chip ("← DE · All countries") flies back to the
+  app's **captured initial view** (same center/zoom as on load — verified:
+  returns to the 14-badge overview). The view decision uses the
+  *destination* zoom, so the fly animation can't race the zoom ladder
+  (verified: click DE from the overview → 1,445 DE discs, meta
+  "1445 of 10678 · DE").
 - CPO/kW filters update badge counts, cluster contents and the meta line
   in every stage (verified: unchecking IONITY 2921 → 2837).
-- **Individual CPO selection ⇒ discs, never clusters:** the moment the
-  user unchecks any CPO (so the selection is no longer "all"), the zoom-6
-  cluster stage switches to the plain discs stage — hand-picked CPOs must
-  always be individually visible (verified: uncheck IONITY+TESLA at zoom 6
-  → 0 clusters, 2,837 discs; re-check All → clusters return).
-- Clustering uses `L.markerClusterGroup` (unpkg 1.5.3, SRI like Leaflet);
-  the mockup's badge/cluster/zoom-ladder engine lives in
+- **Clustering is self-written pixel-grid clustering** (no CDN plugin):
+  stations inside the padded viewport are bucketed by 60 px screen cells at
+  the current zoom; cells with >1 station render one count-disc at the
+  cell centroid, singletons render as discs. Consequence: **cluster labels
+  are provably correct** — they sum to exactly the stations in view
+  (verified: 1752=1752 all-CPOs; 23=23 with IONITY+Tesla selected; also
+  after panning). The earlier markercluster approach failed this — it
+  buffered one ring beyond the viewport and chain-merged across hundreds
+  of km (107 shown vs 16 in view). Re-clusters on `moveend`.
+- The mockup's badge/cluster/zoom-ladder engine lives in
   `/tmp/mockup/variants/combo.js` and ports directly.
