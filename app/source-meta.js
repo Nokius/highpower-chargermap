@@ -158,7 +158,7 @@ export const SOURCES = {
     country: "TR",
     publisher: "EPDK (Energy Market Regulatory Authority)",
     source: "Şarj İstasyonları (charging-station registry API)",
-    url: "https://apigateway.epdk.gov.tr/sarjIstasyonlari/",
+    url: "https://www.epdk.gov.tr/Detay/Icerik/1-3428/enerji-donusumuserbest-erisim-platformu--sarj@tr",
     format: "REST",
     desc: "National register: 17,000+ stations, per-socket power and type",
     tier: "daily",
