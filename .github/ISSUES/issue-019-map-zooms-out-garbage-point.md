@@ -92,3 +92,5 @@ then end-to-end — regenerating the served set through the real `mergeAll`
 drops exactly 1 of 10,670 points (the "Parkplatz Kapserkreisel" at
 12.4°N 47.4°E), and a fresh browser load now settles at **zoom 4** with the
 Europe-correct framing (was zoom 3 with the view stretched to East Africa).
+
+**Upstream:** the corrupt coordinate is a genuine register error — all 19 Stadtwerke Kitzbühel chargers have their lat/long swapped. Reporting it to the register owner (E-Control) is tracked in **issue-020**.
