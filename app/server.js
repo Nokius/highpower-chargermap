@@ -22,11 +22,10 @@ import { AppError, ProviderError, RateLimitError } from './errors.js';
  *   COUNTRIES       informational; per-provider ownership in merge.js is
  *                   authoritative
  *   NL_NDW_BASE_URL / BE_ROADIO_URLS / IE_TII_URL / FI_AFIR_BASE_URL /
-nimport { execSync } from 'node:child_process';
-const GIT_HASH = process.env.GIT_COMMIT || execSync('git rev-parse --short HEAD').toString().trim();
  *   FR_IRVE_STATIC_URL / FR_IRVE_DYNAMIC_URL / PL_EIPA_BASE_URL /
  *   LT_VIALIETUVA_BASE_URL — override a provider's source URL (tests / mirrors)
  */
+import { execSync } from "node:child_process";
 import http from "node:http";
 import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -233,7 +232,7 @@ function isFresh() {
 }
 
 function json(res, code, body) {
-  res.writeHead(code, { "content-type": MIME[".json"], "cache-control": "no-store" });
+  res.writeHead(code, { "content-type": MIME[".json"], "cache-control": "no-store", ...SECURITY_HEADERS });
   res.end(JSON.stringify(body));
 }
 
@@ -248,6 +247,20 @@ function json(res, code, body) {
  *    practice (small, few); one hour is enough for the no-humans-in-the-loop
  *    deploy flow, and ETag lets the revalidation be a cheap 304.
  */
+// Security headers for every response (issue-029 / QA S2). The CSP is strict
+// (no inline script/style; the page's only third-party origins are the
+// Leaflet CDN and the OSM tile servers) and was made possible by moving all
+// former inline <script> blocks into public/js/*.js. frame-ancestors 'none'
+// blocks clickjacking; the rest are cheap hardening defaults. HSTS is NOT set
+// here: it is ignored on plain-HTTP responses and belongs on the TLS edge
+// (reverse proxy), so it is added in nginx.conf.
+const SECURITY_HEADERS = {
+  "content-security-policy": "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  "x-frame-options": "DENY",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "geolocation=(), camera=(), microphone=()",
+};
+
 function cacheHeaders(file) {
   if (extname(file) === ".html") {
     return { "cache-control": "no-cache" };
@@ -276,23 +289,14 @@ async function serveStatic(req, res) {
       "content-type": MIME[extname(file)] || "application/octet-stream",
       "etag": etag,
       "x-content-type-options": "nosniff",
+      ...SECURITY_HEADERS,
       ...cacheHeaders(file),
     };
     res.writeHead(200, headers);
-    
-    // Inject git hash into HTML files
-    if (extname(file) === ".html") {
-      const htmlWithVersion = data.toString().replace(
-        "</body>",
-        `<script>window.APP_VERSION = '${versionInfo.version}'; window.GIT_COMMIT = '${versionInfo.commit}';</script></body>`
-      );
-      return res.end(htmlWithVersion);
-    }
-    
-    res.end(data);
+    return res.end(data);
   } catch {
-    res.writeHead(404);
-    res.end("Not found");
+    res.writeHead(404, SECURITY_HEADERS);
+    return res.end("Not found");
   }
 }
 
@@ -410,9 +414,4 @@ async function gracefulShutdown(signal) {
 // Register signal handlers
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
-
-// Inject current git hash into HTML responses
-
-// Inject current git hash into HTML responses (ES module compatible)
-import { execSync } from 'node:child_process';
 

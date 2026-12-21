@@ -360,8 +360,11 @@ html, body {
   align-items: center;
   justify-content: center;
   border-radius: 2px;
+  background: #fff;
+  color: #212529;
   font-weight: 700;
   line-height: 1;
+  font-size: 10px;
 }
 
 .power-card h2 {
@@ -511,8 +514,7 @@ html, body {
   border-radius: 50%;
   background: #fff;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: center;justify-content: center;
   overflow: hidden;
   
   border: 1px solid rgba(0, 0, 0, 0.25);
@@ -523,13 +525,20 @@ html, body {
   object-fit: contain;
   border-radius: 50%;
 }
+/* letter badge variants: uniform dark disc (no inline style — the CSP
+   blocks it); the initial letter distinguishes the operators. */
+.map-cpo-letter,
+.map-cpo-img {
+  /* white disc; the old per-CPO hue tint was an inline style, now forbidden
+     by the CSP — kept plain white by design (user preference) */
+}
 .map-cpo span {
   font-weight: 700;
   font-size: 13px;
   color: #fff;
   line-height: 1;
 }
-.map-cpo-letter { color: #fff; }
+.map-cpo-letter { color: #212529; }
 
 .footer-top {
   display: flex;
@@ -643,6 +652,16 @@ a.badge:hover {
   align-items: center;
   gap: 6px;
 }
+/* popup logos (22 px): the <img> carries the size via its width/height
+   attributes; the letter-badge fallback needs the dimensions from CSS. */
+.popup-cpo .cpo-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 2px;
+  background: #fff;
+  object-fit: contain;
+  font-size: 11px;
+}
 
 /* Clickable CPO name: in the map popup it's a span (delegated click), in the
    filter list it's a real <button>. Both open the in-app operator detail view
@@ -748,6 +767,7 @@ a.badge:hover {
   object-fit: contain;
   background: #fff;
   flex: 0 0 auto;
+  font-size: 20px;
   
 }
 .cpd-logo-fallback {
@@ -1126,12 +1146,15 @@ html:has(.static-page) {
 
 /* Static page layout overrides */
 body.static-page-layout,
-body.static-page-layout html {
+body.static-page-layout html,
+body.sources-page,
+body.sources-page html {
   height: auto;
   overflow: auto;
 }
 
-body.static-page-layout #app {
+body.static-page-layout #app,
+body.sources-page #app {
   height: auto;
   overflow: visible;
 }

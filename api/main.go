@@ -16,6 +16,23 @@ var rdb *redis.Client
 var cache []byte
 var cacheTS time.Time
 
+// securityHeaders are applied to every API response (issue-029 / QA S2) so
+// the Go API is hardened even when served without the nginx edge. HSTS is
+// intentionally absent: it belongs on the TLS-terminating edge.
+var securityHeaders = map[string]string{
+	"Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+	"X-Frame-Options":         "DENY",
+	"Referrer-Policy":         "strict-origin-when-cross-origin",
+	"X-Content-Type-Options":  "nosniff",
+	"Permissions-Policy":      "geolocation=(), camera=(), microphone=()",
+}
+
+func applySecurityHeaders(w http.ResponseWriter) {
+	for k, v := range securityHeaders {
+		w.Header().Set(k, v)
+	}
+}
+
 func main() {
 	redisURL := os.Getenv("REDIS_URL")
 	if redisURL == "" {
@@ -42,6 +59,7 @@ func main() {
 }
 
 func chargersHandler(w http.ResponseWriter, _ *http.Request) {
+	applySecurityHeaders(w)
 	if cache == nil {
 		buildCache()
 	}
@@ -50,6 +68,7 @@ func chargersHandler(w http.ResponseWriter, _ *http.Request) {
 }
 
 func statusHandler(w http.ResponseWriter, _ *http.Request) {
+	applySecurityHeaders(w)
 	ctx := context.Background()
 	meta, _ := rdb.HGetAll(ctx, "metadata:refresh").Result()
 	type countryInfo struct {

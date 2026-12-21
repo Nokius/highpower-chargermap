@@ -1,6 +1,32 @@
 # Changelog
 ## [Unreleased]
 
+### 🔒 Security hardening: headers + strict CSP (issues-028/029/030)
+- **`?refresh=1` removed from the public API** — any visitor could trigger a
+  full re-fetch of all 16 upstream registers on demand (DoS / upstream-abuse
+  vector). Syncs are now purely tier-driven; forcing a full sync means
+  restarting the container.
+- **Security headers on every response** in all three deployment shapes
+  (node server, nginx edge, Go API): strict Content-Security-Policy
+  (no inline script/style; only 'self' + the Leaflet CDN + OSM tiles),
+  `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`.
+  HSTS left to the TLS-terminating edge. The referrer policy is
+  `strict-origin-when-cross-origin`, not `no-referrer` — OSM tiles need a
+  Referer to attribute traffic to the site (no-referrer made our tile
+  pulls anonymous and got them blocked); the browser default sends
+  origin-only cross-origin, which is exactly what OSM needs.
+- Making the CSP real required moving all six inline `<script>` blocks into
+  external files, deleting the server-side version injection (raw string
+  concatenation — also the S3 fix) and its dead `GIT_HASH`/duplicate-import
+  cruft, replacing the two inline `onerror` logo fallbacks with one
+  delegated `error` listener, and dropping the per-CPO hue tint that used
+  to live in the disc/badge inline styles — discs and letter badges are
+  plain white with dark lettering (operators are distinguished by logo or
+  first letter). The /sources scroll hack is now plain CSS.
+- Verified: zero CSP violations and zero page errors on all five pages
+  (iPhone 13 / Pixel 5 / desktop); map, filters, /sources table and both
+  logo-404 fallbacks still work under the CSP.
+
 ### 🖼️ CPO icons & websites for 16 operators, DE/CH batch (issue-026)
 - **Eliso** (DE): **eliso.io** + icon. **Stark** (DE): now **Stark Energy** @
   **stark-energy.de** + icon. **Eviny** (DE, key `bilkraft` — the old name): icon

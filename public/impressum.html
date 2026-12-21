@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicons/hex.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicons/hex.png" />
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
-  <link rel="stylesheet" href="css/style.css?v=a616c0d3" />
+  <link rel="stylesheet" href="css/style.css?v=a7563953" />
   <link rel="stylesheet" href="css/sources.css" />
 </head>
 <body class="static-page-layout">
@@ -112,39 +112,6 @@ For legitimate data access requests, contact: highpowermap [ät] nokius.net
   </main>
   </div>
   
-    <script type="module">
-    // Update version from server
-    async function updateVersion() {
-      try {
-        const r = await fetch('/api/status', { cache: 'no-store' });
-        const data = await r.json();
-        
-        const versionEl = document.getElementById('version-text');
-        if (versionEl && data.version) {
-          const commitShort = data.commit && data.commit !== 'unknown' 
-            ? data.commit.substring(0, 7) 
-            : '';
-          
-          versionEl.textContent = commitShort 
-            ? `${data.version} (${commitShort})`
-            : data.version;
-          
-          const parts = [`Version: ${data.version}`];
-          if (data.commit && data.commit !== 'unknown') {
-            parts.push(`Commit: ${data.commit}`);
-          }
-          if (data.buildDate) {
-            parts.push(`Built: ${new Date(data.buildDate).toLocaleString()}`);
-          }
-          versionEl.title = parts.join('\\n');
-        }
-      } catch (e) {
-        console.warn('Could not load version info:', e.message);
-      }
-    }
-    
-    // Call on page load
-    updateVersion();
-  </script>
+  <script src="js/version-footer.js" defer></script>
 </body>
 </html>

@@ -103,10 +103,11 @@ function logoHtml(cpo, size = 20) {
   const firstWord = key.split(/\s+/)[0];
   const entry = manifest[key] || manifest[firstWord];
   if (entry && entry.file) {
+    // data-cpo lets the delegated <img error> listener (CSP-safe: the
+    // Content-Security-Policy blocks inline onerror handlers) rebuild the
+    // letter badge when the logo 404s.
     return `<img class="cpo-logo" width="${size}" height="${size}" loading="lazy"
-      alt="" src="/${entry.file}" onerror="this.outerHTML='" +
-      escapeHtml(initialBadge(name, size)) +
-      "'" />`;
+      alt="" src="/${entry.file}" data-cpo="${escapeHtml(cpo)}" />`;
   }
   return initialBadge(name, size);
 }
@@ -114,9 +115,10 @@ function logoHtml(cpo, size = 20) {
 function initialBadge(name, size) {
   const s = String(name).trim();
   const letter = (s[0] || "?").toUpperCase();
-  const hue = (s.length ? [...s].reduce((a, c) => a + c.charCodeAt(0), 0) : 0) % 360;
-  return `<span class="cpo-logo cpo-logo-fallback" style="width:${size}px;height:${size}px;
-    background:hsl(${hue},45%,30%);color:#fff;font-size:${Math.max(9, Math.round(size / 2))}px">${escapeHtml(letter)}</span>`;
+  // No inline style (the Content-Security-Policy blocks it); the badge is a
+  // plain letter on the white logo square — the per-context logo rules carry
+  // the sizes. Operators without a logo are distinguished by the letter.
+  return `<span class="cpo-logo cpo-logo-fallback">${escapeHtml(letter)}</span>`;
 }
 
 async function load() {
@@ -639,21 +641,25 @@ function addMarker(charger) {
 
 // Map marker icon: the CPO favicon on a small white disc, so the operator is
 // recognisable directly on the map. If the favicon fails to load the disc
-// turns into a coloured initial-letter badge (cpoIconError below).
+// turns into a coloured initial-letter badge (delegated <img error> handler
+// below — the CSP blocks inline onerror attributes).
 function cpoIcon(cpo) {
   const name = cpoDisplay(cpo);
   const manifest = window.CPO_LOGOS || {};
   const key = String(cpo || "").toLowerCase();
   const firstWord = key.split(/\s+/)[0];
   const entry = manifest[key] || manifest[firstWord];
-  const hue = (name.length ? [...name].reduce((a, c) => a + c.charCodeAt(0), 0) : 0) % 360;
   const letter = (name[0] || "?").toUpperCase();
   const title = escapeHtml(name);
+  // White disc: the per-CPO hue that used to tint these lived in an inline
+  // style (data-bg / style=), which the CSP forbids — and the user prefers
+  // the clean white look over the rainbow anyway. Operators are distinguished
+  // by their logo, or the letter for the logo-less ones.
   const html = entry && entry.file
-    ? `<div class="map-cpo map-cpo-img" data-bg="hsl(${hue},45%,30%)" data-letter="${escapeHtml(letter)}" title="${title}">
-        <img width="26" height="26" loading="lazy" src="/${entry.file}" onerror="cpoIconError(this)" />
+    ? `<div class="map-cpo map-cpo-img" title="${title}">
+        <img width="26" height="26" loading="lazy" src="/${entry.file}" />
       </div>`
-    : `<div class="map-cpo map-cpo-letter" style="background:hsl(${hue},45%,30%)" title="${title}">${escapeHtml(letter)}</div>`;
+    : `<div class="map-cpo map-cpo-letter" title="${title}">${escapeHtml(letter)}</div>`;
   return L.divIcon({
     className: "map-cpo-wrap",
     html,
@@ -663,12 +669,30 @@ function cpoIcon(cpo) {
   });
 }
 
-// Broken-favicon guard for map markers: swap the image for the letter badge.
-window.cpoIconError = (img) => {
-  const d = img.parentNode;
-  d.style.background = d.dataset.bg || "#888";
-  d.innerHTML = `<span>${d.dataset.letter || "?"}</span>`;
-};
+// Broken-favicon guard (delegated — CSP-safe): the Content-Security-Policy
+// blocks inline onerror handlers and inline styles, so we listen for error
+// events in the CAPTURE phase (error doesn't bubble) and rebuild with class
+// CSS only:
+//  - .map-cpo-img (map marker disc) -> dark disc with the CPO's initial
+//  - .cpo-logo (filter list / popup / detail panel) -> initial-badge span
+function cpoIconError(disc) {
+  disc.classList.remove("map-cpo-img");
+  disc.classList.add("map-cpo-letter");
+  const cpo = disc.getAttribute("title") || "?";
+  disc.textContent = (cpo[0] || "?").toUpperCase();
+}
+document.addEventListener("error", (e) => {
+  const t = e.target;
+  if (!t || t.tagName !== "IMG") return;
+  const disc = t.closest(".map-cpo-img");
+  if (disc) {
+    cpoIconError(disc);
+    return;
+  }
+  if (t.classList && t.classList.contains("cpo-logo") && t.dataset.cpo) {
+    t.outerHTML = initialBadge(cpoDisplay(t.dataset.cpo), 20);
+  }
+}, true);
 
 function prettyPlug(s) {
   return String(s).replace(/_/g, " ").replace(/\bCCS\b/i, "CCS2");

@@ -1,7 +1,20 @@
 # Issue 027 — Security & mobile QA sweep (2026-12)
 
-**Status:** OPEN — findings, to work through
+**Status:** IN PROGRESS — S1/S2/S3 resolved, rest open
 **Scope:** `app/server.js`, `api/main.go`, `nginx.conf`, `public/` (all pages + JS), tested against the running server
+
+Per-task issues (work proceeds one at a time, each with its own tracker):
+
+| Item | Per-task issue | Status |
+| --- | --- | --- |
+| S1 `?refresh=1` public force-refetch | **issue-028** | **DONE** (2026-12) |
+| S2 no security headers | **issue-029** | **DONE** (2026-12) |
+| S3 raw-concat version injection | **issue-030** | **DONE** (via issue-029) |
+| S4 protocol-relative URL → 500 | **issue-031** | OPEN |
+| S5 two `/api/status` shapes | **issue-032** | OPEN |
+| M1 default view = marker blob | **issue-033** | OPEN |
+| M2 17 px CPO-name tap targets | **issue-034** | OPEN |
+| M3 11 px/25 px search input | **issue-035** | OPEN |
 
 Method: manual code audit (server, Go API, client JS, HTML) + header/probe checks
 (`curl -I`, path-traversal probes, SRI hash verification against unpkg) +
