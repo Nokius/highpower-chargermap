@@ -8,6 +8,14 @@
   page or the register), and all 16 links were re-verified to resolve. The
   label still shows the recognisable hostname; the destination is now uniform.
 
+### 🗂️ Sources table: Data Type column no longer says “REST” (issue-018)
+- The “Data Type” column is fed by each source’s `format`, but two rows said
+  **REST** — a transport/architecture style, not a data type. Fixed to name
+  what the provider actually parses: **PL → HTML** (the register page with an
+  embedded JSON array) and **TR → JSON** (the EPDK gateway document). The whole
+  column is now one kind of thing: CSV, DATEX II, GeoJSON, HTML, JSON, KML, OCPI,
+  XLSX. Verified in the rendered table and in `/api/status`.
+
 ### 🇫🇷 France's live status now refreshes every 6 h without re-pulling the 131 MB register (issue-016)
 - `fr-irve` was on the daily tier, but its `load()` bundles the small live
   status feed (turns over many times a day) with the ~131 MB static register
