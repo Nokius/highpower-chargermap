@@ -107,11 +107,11 @@
    "confidence": "high"
   },
   "e.on": {
-   "display": "E.ON",
-   "domain": "eon.com",
+   "display": "E.ON Drive",
+   "domain": "edri.com",
    "confidence": "high",
-   "note": "official eon.com favicon (served via Google favicon service; eon.com is bot-walled)",
-   "file": "logos/eon.png"
+   "note": "E.ON's EV-charging brand (edri.com = E.ON Drive); the 'EDRI Poland' operator in the PL register is the same company. Official edri.com icon.",
+   "file": "logos/e-on-drive.png"
   },
   "abc": {
    "display": "ABC! LATAUS",

@@ -207,11 +207,24 @@ lines.push("// lowercased first word of the operator name). `display` is the off
 lines.push("// brand spelling; `file` is a local favicon (\"\" = use the initial badge);");
 lines.push("// `domain` is the operator's site (for the link).");
 lines.push("window.CPO_LOGOS = {");
+// The UI resolves the logo/domain by the RAW data key (first word of the
+// operator name, e.g. "e.on" — see logoHtml/cpoDomain in public/js/app.js),
+// while cpoDisplay() looks it up by the normalised slug ("e-on"). Emit BOTH
+// forms so brand first-words containing a dot or a diacritic (E.ON, E.Leclerc)
+// resolve to their logo instead of silently falling back to the initial badge.
+// Emitting the same object under two keys is harmless: it only adds a line for
+// the small set of keys where raw form !== slug form.
+const emittedRaw = new Set();
 for (const key of sortedKeys) {
   const normKey = slug(key) || key;
   const p = normalizedPlan[normKey];
   const e = (v) => JSON.stringify(v);
-  lines.push(`  ${e(normKey)}: { display: ${e(p.display)}, file: ${e(p.file)}, domain: ${e(p.domain)} },`);
+  const entry = `  ${e(normKey)}: { display: ${e(p.display)}, file: ${e(p.file)}, domain: ${e(p.domain)} },`;
+  lines.push(entry);
+  if (key !== normKey && !emittedRaw.has(key)) {
+    emittedRaw.add(key);
+    lines.push(`  ${e(key)}: { display: ${e(p.display)}, file: ${e(p.file)}, domain: ${e(p.domain)} },`);
+  }
 }
 lines.push("};");
 writeFileSync(`${ROOT}/public/js/cpo-logos.js`, lines.join("\n") + "\n");

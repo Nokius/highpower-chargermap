@@ -224,6 +224,12 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
   // against the last time each source was actually fetched (not this run).
   const sourceInfo = { ...(prevSourceInfo || {}) };
 
+  // Some operator names in the raw feeds are brand aliases of another CPO we
+  // already track — map them to the canonical key so one company shows up once
+  // in the CPO filter. (EDRI is E.ON's EV-charging brand, edri.com; "EDRI
+  // Poland" in the PL register is the same company as E.ON's German stations.)
+  const CPO_ALIASES = { edri: "e.on" };
+
   // Helper to normalise CPO names: case‑insensitive, strip trailing country/region tokens.
   const normalizeCPO = (cpo) => {
     if (!cpo) return cpo;
@@ -251,6 +257,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
     // and other accented characters (ö, ü, ş, ç, etc.) -> o, u, s, c.
     first = first.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     // Return the first word (brand) – this collapses "Allego FR" and "Allego".
+    first = CPO_ALIASES[first] || first;
     return first;
   };
 

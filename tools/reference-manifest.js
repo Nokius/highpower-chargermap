@@ -95,7 +95,7 @@ window.CPO_LOGOS = {
   },
   "e.on drive": {
     "file": "logos/e-on-drive.png",
-    "domain": "eon-drive.com"
+    "domain": "edri.com"
   },
   "avia volt suisse ag": {
     "file": "logos/avia-volt-suisse-ag.png",

@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### 🏷️ CPOs "e.on" and "edri" merged into one: **E.ON Drive** (issue-021)
+- EDRI is E.ON's EV-charging brand (edri.com); the Polish register's
+  "EDRI Poland Sp. z o. o." had split off as a second CPO row next to E.ON.
+  The merge layer now aliases `edri → e.on`, so the CPO filter shows a single
+  **E.ON Drive** entry (109 stations) instead of two. The CPO gets the red
+  E.ON Drive logo (official mark from edri.com) and links to edri.com. The
+  generator that builds the CPO manifest was also fixed to emit the manifest
+  keyed by the raw data key — brand first-words with a dot (E.ON, E.Leclerc)
+  silently showed a letter badge instead of their logo before.
+
 ### 🗺️ Map no longer zooms the whole world out (issue-019)
 - The initial `fitBounds` was dragged by a single corrupt coordinate in the
   Austrian register — "Parkplatz Kapserkreisel" at 12.4°N 47.4°E
