@@ -33,13 +33,24 @@ Audit every `url` in `app/source-meta.js`, verify each is live and
 human-readable, apply the rule above, regenerate the table
 (`node tools/gen-sources-table.mjs`), re-run the Playwright table check.
 
-**Done (v0.7.3, `dev`):** all 16 URLs verified live (HTTP 200) and
-human-readable via Playwright (titles/content sampled). Exactly one entry
-violated the rule — TR pointed at the raw API gateway
-(`apigateway.epdk.gov.tr/sarjIstasyonlari/`, HTTP 400 in a browser). It
-now points at the EPDK **Şarj@TR** page
-(`epdk.gov.tr/Detay/Icerik/1-3428/…`), the regulator's page for the
-national charging-point search and the "Şarj İstasyonları Listesi".
-The other 15 already complied: portal roots (CH, BE, IE, FR, PL, LT, NL,
-SE, CY, PT) or stable dataset/map pages (FI AFIR, DE Ladesäulenregister,
-GR dataset, MT map, AT app section).
+**Done (v0.7.3, `dev`):** all 16 URLs verified live and audited via
+Playwright (titles/content sampled). Two entries violated the rule:
+
+- **TR** — pointed at the raw API gateway
+  (`apigateway.epdk.gov.tr/sarjIstasyonlari/`, HTTP 400 in a browser).
+  Now points at the EPDK **Şarj@TR** page, the regulator's page for the
+  national charging-point search.
+- **CY** — pointed at `fixcyprus.cy/`, the FixCyprus *road-incident app*
+  landing page (see issue-014). No human page for the charger data
+  exists anywhere (checked the app, its open/stats page, and the
+  national data.gov.cy portal), so the **documented exception** applies:
+  the link goes to the dataset endpoint itself — stable, and it shows
+  the actual DATEX II feed in a browser.
+
+All other 14 comply: portal roots (CH, BE, IE, FR, PL, LT, NL, SE, PT)
+or stable dataset/map pages (FI AFIR, DE Ladesäulenregister, GR dataset,
+MT map, AT app section).
+
+**Rule as refined:** best human page where the data can be seen; if
+none exists, the actual stable dataset publication. Never a raw
+*gateway* path that 400s, never an app about something else.
