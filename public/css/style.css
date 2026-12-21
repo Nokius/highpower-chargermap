@@ -1554,16 +1554,26 @@ main,
 
 /* ===== FIX: FOOTER VISIBLE WHEN CPO LIST LOADED ===== */
 
-/* CPO cards container - scrollable. Desktop-only: at <=700px the whole
-   #panel scrolls (the card keeps its natural height, capped by its list's
-   max-height) and the card must NOT be a flex-grow box — flex:1 there
-   starves it to its 20px header and its list overflows invisibly. */
+/* CPO card: the list fills the card and scrolls INSIDE it. The card is a
+   flex-grow box whose height is set by the panel's free space, so the list
+   must stretch (flex:1) rather than be capped by a viewport percentage
+   (36vh left a ~230px dead zone at the card's bottom; issue-008). Search
+   stays pinned at the card's bottom. Desktop-only: at <=700px the panel
+   itself scrolls and the card keeps its natural height. */
 @media (min-width: 701px) {
-  #panel .cpo-card:first-child {
-    flex: 1;
-    overflow-y: auto !important; /* Allow CPO list to scroll */
-    overflow-x: hidden !important;
-    min-height: 0; /* Important for flex child scrolling */
+  #panel .cpo-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #panel .cpo-card .filter-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    /* The base max-height (36vh) is a viewport percentage; the card's real
+       height depends on the panel's free space, so the cap can't track it
+       (issue-008). The flex allocation + card bounds constrain the list
+       anyway, and the list's own overflow makes it scroll. */
+    max-height: none;
   }
 }
 
