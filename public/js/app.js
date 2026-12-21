@@ -48,6 +48,15 @@ const activeCpos = new Set();
  * ------------------------------------------------------------------ */
 const EV_ICON_SVG = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.77,7.23L19.78,7.22L16.06,3.5L15,4.56L17.11,6.67C16.17,7.03 15.5,7.93 15.5,9A2.5,2.5 0 0,0 18,11.5C18.36,11.5 18.69,11.42 19,11.29V18.5A1,1 0 0,1 18,19.5A1,1 0 0,1 17,18.5V14A2,2 0 0,0 15,12H14V5A2,2 0 0,0 12,3H6A2,2 0 0,0 4,5V21H14V13.5H15.5V18.5A2.5,2.5 0 0,0 18,21A2.5,2.5 0 0,0 20.5,18.5V9C20.5,8.31 20.22,7.68 19.77,7.23M18,10A1,1 0 0,1 17,9A1,1 0 0,1 18,8A1,1 0 0,1 19,9A1,1 0 0,1 18,10M8,18V13.5H6L10,6V11H12L8,18Z"/></svg>`;
 
+// Human country names for the badge hover/accessible label. Only the 14
+// dataset countries are listed; any other code falls back to itself.
+const COUNTRY_NAMES = {
+  AT: "Austria", BE: "Belgium", CH: "Switzerland", DE: "Germany",
+  FI: "Finland", FR: "France", GR: "Greece", IE: "Ireland",
+  LT: "Lithuania", NL: "Netherlands", PL: "Poland", PT: "Portugal",
+  SE: "Sweden", TR: "T\u00fcrkiye",
+};
+
 const viewEngine = {
   built: false,
   view: null, // "badges" | "clusters" | "discs"
@@ -61,6 +70,24 @@ const viewEngine = {
 
   fmtN(n) {
     return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(n);
+  },
+
+  // ISO-3166 alpha-2 → emoji flag (regional indicator pair, U+1F1E6 for
+  // "A" … U+1F1EB for "Z"). Null for anything that isn't exactly two A–Z
+  // letters (malformed feed data) — the badge then shows the code text, and
+  // the "??" placeholder can never break the badge. All 14 dataset countries
+  // are valid. Emoji are plain text: the OS emoji font colors them, so there
+  // is no image, no webfont and no CSP impact.
+  flag(cc) {
+    const s = String(cc || "").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase();
+    if (s.length !== 2) return null;
+    let out = "";
+    for (const ch of s) {
+      const cp = ch.charCodeAt(0);
+      if (cp < 65 || cp > 90) return null;
+      out += String.fromCodePoint(0x1f1e6 + cp - 65);
+    }
+    return out;
   },
 
   passes(c) {
@@ -82,13 +109,25 @@ const viewEngine = {
     });
   },
 
+  // Country names for the badge's accessible/hover label ("Germany
+  // (1445 stations)"); falls back to the code itself.
+  countryName(cc) {
+    return COUNTRY_NAMES[cc] || cc;
+  },
+
   bubbleIcon(cc, n, isActive) {
+    const f = this.flag(cc);
+    const lead = f
+      ? '<i class="hm-fl">' + f + "</i>"
+      : "<b>" + escapeHtml(cc) + "</b>";
+    const title = escapeHtml(this.countryName(cc) + " (" + n + " stations)");
     return L.divIcon({
       className: "hm-bub-wrap",
-      html: '<div class="hm-bub' + (isActive ? " active" : "") + '"><b>' + escapeHtml(cc) +
-        "</b><span>" + this.fmtN(n) + "</span></div>",
-      iconSize: [84, 26],
-      iconAnchor: [42, 13],
+      html: '<div class="hm-bub' + (isActive ? " active" : "") + '" title="' + title + '">' +
+        lead + "<span>" + this.fmtN(n) + "</span></div>",
+      // the flag glyph is a touch wider than the two-letter code
+      iconSize: [f ? 90 : 84, 26],
+      iconAnchor: [f ? 45 : 42, 13],
     });
   },
 

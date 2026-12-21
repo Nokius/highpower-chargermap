@@ -1,6 +1,17 @@
 # Changelog
 ## [Unreleased]
 
+### 🗺️ Map: country badges show the flag, not the ISO code (issue-038)
+- The zoom ≤5 stage's country bubbles now lead with the **emoji flag** (🇩🇪
+  1.4k) instead of the ISO code — recognized in a fraction of a second, with
+  the count unchanged. The flag is plain text rendered by the OS emoji font:
+  no image, no webfont, no network request, no CSP impact. Badges carry
+  `title="Germany (1445 stations)"` for hover/screen readers. Malformed codes
+  (anything that isn't two A–Z letters) fall back to the code text, so the
+  `??` placeholder can never break a badge. The mockup round caught an off-by-
+  one in the regional-indicator math (it rendered Finland as 🇪🇭) — the
+  shipped formula is verified for all 14 dataset countries.
+
 ### 🔒 Security hardening: headers + strict CSP (issues-028/029/030)
 - **`?refresh=1` removed from the public API** — any visitor could trigger a
   full re-fetch of all 16 upstream registers on demand (DoS / upstream-abuse

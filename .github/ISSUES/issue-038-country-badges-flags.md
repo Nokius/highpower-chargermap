@@ -1,6 +1,6 @@
 # Issue 038 — Country badges: show the flag, not the ISO code
 
-**Status:** MOCKUP READY — http://localhost:8081/flags.html (awaiting approval)
+**Status:** DONE — flag badges shipped to the map app (see "Shipped")
 **Severity:** polish (discoverability)
 **Found:** follow-up to issue-033 (zoom-ladder badges)
 
@@ -65,9 +65,16 @@ Verified (Playwright, desktop 1280 + iPhone 13 390):
   a user-level fontconfig alias (Noto Color Emoji preferred for
   system-ui/sans-serif) was added — screenshots are clean now.
 
-## Ship (on approval)
+## Shipped
 
-Inline the `flag()` helper + `COUNTRY_NAMES` + the patched `bubbleIcon`
-(and the one `.hm-fl` size rule) into `public/js/app.js` — replacing the
-mockup's interval-patch with a direct edit. Update issue-033's spec line
-for badge contents.
+Inlined into the production `viewEngine` (`public/js/app.js`) instead of
+the mockup's interval patch: `viewEngine.flag(cc)` (the corrected
+`0x1f1e6 + cp - 65` formula, same validation + `??` fallback),
+`COUNTRY_NAMES` (the 14 dataset countries, `TR` = "Türkiye"), and a
+`bubbleIcon` that leads with the flag (`<i class="hm-fl">`, 16 px via the
+new `.hm-bub .hm-fl` rule in `style.css`; pill 90 px wide, 84 px for the
+code fallback) and sets `title="<Name> (N stations)"`. CSS cache-buster
+bumped. Verified in the real app (8080): 14/14 flags at load, cluster
+counts still exact at zoom 6 (1888 = in-bounds 1888), badge click → 1445
+DE discs + back chip → overview, mobile 390 px — zero console/page/CSP
+errors.

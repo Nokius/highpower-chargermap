@@ -20,8 +20,10 @@ bands); the user picked **C5** and refined the ladder during testing:
 clusters at 7+).
 
 ### Final spec
-- **Zoom ≤ 5 (load → region):** one labelled badge per country — `CC` +
-  station count (e.g. "DE 1.4k") at the country's centroid.
+- **Zoom ≤ 5 (load → region):** one labelled badge per country — **flag** +
+  station count (e.g. "🇩🇪 1.4k") at the country's centroid (the flag
+  replaces the ISO code; a malformed code still falls back to the code text
+  — issue-038).
 - **Zoom 6:** no badges — count-clusters (a station standing alone renders
   as a single disc).
 - **Zoom ≥ 7:** no badges, **no clusters** — the normal individual-disc
