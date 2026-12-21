@@ -15,14 +15,14 @@ Worked out as live mockups on the real app (`/tmp/mockup/`, served on
 :8081; per user request the mockup shows the full map app so it can be
 tested in place, with a live zoom-level chip on the map). Six behaviours
 were compared (badges→clusters ladders, click-to-focus, core-only mid
-bands); the user picked **C5**, with the badge-free boundary set to
-**zoom 7** in a later refinement (badges 3–6, clusters from 7 up).
+bands); the user picked **C5**, and the badge-free boundary was refined
+during testing to **zoom 6** (badges 3–5, clusters from 6 up).
 
 ### Final spec
-- **Zoom ≤ 6 (load → region):** one labelled badge per country — `CC` +
+- **Zoom ≤ 5 (load → region):** one labelled badge per country — `CC` +
   station count (e.g. "DE 1.4k") at the country's centroid. Real discs are
   not rendered at these levels.
-- **Zoom 7+:** no badges — the visible area is covered by count-clusters
+- **Zoom 6+:** no badges — the visible area is covered by count-clusters
   (a station standing alone at that zoom renders as a single disc).
 - **Badge click:** fly to that country (fitBounds, maxZoom 8) and show its
   real CPO discs; a back-chip ("← DE · All countries") returns to the
