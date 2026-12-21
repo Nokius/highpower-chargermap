@@ -1,6 +1,23 @@
 # Changelog
 ## [Unreleased]
 
+### 🗺️ Map: CPO "isolate" stat now focuses the operator with a back chip (issue-039)
+- Clicking the "N chargers in this dataset" stat in a CPO's detail card no
+  longer unchecks every other operator — it now **focuses that CPO** on the
+  map like a country badge: only its discs, and the shared back chip
+  ("← Tesla · all operators") restores the overview. The CPO filter list and
+  the slider are never touched, so "back" is a true restore. CPO focus and
+  country focus are mutually exclusive; any filter or slider interaction —
+  or "strongest" mode — ends the focus cleanly. The old `isolateCpo` (filter
+  mutation + slider reset) is deleted.
+- Along the way a latent engine bug was fixed: the fly-destination zoom
+  (`destZoom`) was never reset after an animation, which pinned the zoom
+  ladder to the destination and made "zoom out drops the focus"
+  unreachable — and killed a wide CPO's focus instantly (its natural fit
+  sits below the discs floor). The destination is now flight-scoped, and
+  wide CPOs clamp to the discs floor exactly like country focus.
+
+
 ### 🗺️ Map: country badges show the flag, not the ISO code (issue-038)
 - The zoom ≤5 stage's country bubbles now lead with the **emoji flag** (🇩🇪
   1.4k) instead of the ISO code — recognized in a fraction of a second, with

@@ -62,6 +62,8 @@ const viewEngine = {
   view: null, // "badges" | "clusters" | "discs"
   active: null, // focused country (badge click) or null
   destZoom: null, // destination zoom while a fly animation runs
+  flight: false, // true only while a fly animation is in flight
+  activeType: null, // "country" (badge click) | "cpo" (detail stat) | null
   initView: null, // the app's fitBounds view, for the back chip
   clusterLayer: null,
   mapHooksBound: false,
@@ -152,8 +154,10 @@ const viewEngine = {
     back.textContent = "← All countries";
     back.addEventListener("click", () => {
       this.active = null;
+      this.activeType = null;
       if (this.initView) {
         this.destZoom = this.initView.zoom; // the view decision follows the destination
+        this.beginFlight();
         map.flyTo(this.initView.center, this.initView.zoom, { duration: 0.6 });
       }
       this.sync();
@@ -170,11 +174,39 @@ const viewEngine = {
 
   focusCountry(cc) {
     this.active = cc;
+    this.activeType = "country"; // vs "cpo" — one focus at a time
     const pts = this.bubbles.get(cc).pts.filter(this.passes);
     if (pts.length) {
       const bounds = L.latLngBounds(pts.map((c) => [c.lat, c.lon]));
-      this.destZoom = map.getBoundsZoom(bounds, false, [30, 30]);
+      this.destZoom = Math.min(Math.max(map.getBoundsZoom(bounds, false, [30, 30]), 6), 8);
+      this.beginFlight();
       map.flyToBounds(bounds, { padding: [30, 30], maxZoom: 8, duration: 0.6 });
+    }
+    this.sync();
+  },
+
+  // The detail card's "N chargers" stat: focus this CPO on the map like a
+  // country badge — only its discs, a back chip to the captured overview —
+  // WITHOUT touching the CPO filter list or the slider, so "back" is a true
+  // restore. (Replaces the old isolateCpo, which mutated the filters.)
+  focusCpo(cpo) {
+    this.active = cpo;
+    this.activeType = "cpo";
+    const pts = allChargers.filter((c) => c.cpo === cpo);
+    if (pts.length) {
+      const bounds = L.latLngBounds(pts.map((c) => [c.lat, c.lon]));
+      const natural = map.getBoundsZoom(bounds, false, [30, 30]);
+      // Wide CPOs (e.g. a national network) fit below the discs floor; the
+      // unclamped fit would land at zoom 4 and the ladder would read that as
+      // "badges" — dropping the focus the instant the flight starts. Clamp
+      // to the discs floor, same as country focus.
+      this.destZoom = Math.min(Math.max(natural, 6), 8);
+      this.beginFlight();
+      if (natural < 6) {
+        map.flyTo(bounds.getCenter(), 6, { duration: 0.6 });
+      } else {
+        map.flyToBounds(bounds, { padding: [30, 30], maxZoom: 8, duration: 0.6 });
+      }
     }
     this.sync();
   },
@@ -185,13 +217,36 @@ const viewEngine = {
     return activeCpos.size === all.size ? null : allChargers.filter((c) => activeCpos.has(c.cpo));
   },
 
+  // Mark the map as mid-flight; the flight flag is dropped when the fly
+  // settles. A fly that lands on the SAME zoom fires only `moveend` (and a
+  // same-position no-op might fire neither), so both plus a short timeout
+  // clear it — a stale flag would otherwise pin the view decision to the
+  // destination zoom forever.
+  beginFlight() {
+    this.flight = true;
+    const end = () => { this.flight = false; };
+    map.once("zoomend", end);
+    map.once("moveend", end);
+    setTimeout(end, 1200);
+  },
+
   targetView() {
+    // A stale destZoom would keep the "zoom out drops the focus" rule
+    // dead forever; it only steers the decision while a fly is in flight.
+    if (!this.flight) this.destZoom = null;
     // during fly animations the current zoom still reports the old level;
     // use the destination so the ladder decision can't race the flight
     const z = Math.max(map.getZoom(), this.destZoom || 0);
     if (this.active) {
-      if (z <= 4) { this.active = null; this.destZoom = null; }
-      else return "discs";
+      if (z <= 4) {
+        // settled (or flying nowhere near the badge tier): zooming out to
+        // the badge tier drops the focus back to the overview
+        this.active = null;
+        this.activeType = null;
+        this.destZoom = null;
+      } else {
+        return "discs";
+      }
     } else {
       this.destZoom = null;
     }
@@ -216,11 +271,18 @@ const viewEngine = {
   },
 
   setMeta(n, scope) {
-    const detail = scope ? ` <span class="of">· ${escapeHtml(scope)}</span>` : "";
+    // For CPO focus the scope is the raw data key; show the display name.
+    const scopeLabel = this.activeType === "cpo" && scope ? cpoDisplay(scope) : scope;
+    const detail = scopeLabel ? ` <span class="of">· ${escapeHtml(scopeLabel)}</span>` : "";
     el("meta").innerHTML = EV_ICON_SVG + '<span class="count">' + n + '</span><span class="of"> of ' +
       allChargers.length + " stations</span>" + detail;
+    // The back chip is shared by both focus kinds; its label says which
+    // one is active and what "back" restores.
     this.backChip.style.display = this.active ? "block" : "none";
-    this.backChip.textContent = "← " + (this.active ? escapeHtml(this.active) : "All") + " · All countries";
+    this.backChip.textContent = "← " + escapeHtml(this.active
+      ? (this.activeType === "cpo" ? cpoDisplay(this.active) : this.active)
+      : "All")
+      + " · " + (this.activeType === "cpo" ? "all operators" : "All countries");
   },
 
   showBadges() {
@@ -239,9 +301,14 @@ const viewEngine = {
   showDiscs(scope) {
     this.clearAll();
     let n = 0;
+    // CPO focus: scope to one operator. Country focus (or none): the usual
+    // passes() — the original code already drew every matching disc, so the
+    // label stays exactly what the user selected.
+    const cpoScope = this.activeType === "cpo" ? scope : null;
     for (const c of allChargers) {
       if (!this.passes(c)) continue;
-      if (scope && c.country !== scope) continue;
+      if (cpoScope && c.cpo !== cpoScope) continue;
+      if (this.activeType === "country" && scope && c.country !== scope) continue;
       markers.get(c.id).addTo(map);
       n++;
     }
@@ -301,6 +368,8 @@ const viewEngine = {
     // "Strongest for this CPO" mode owns the map directly (legacy per-marker
     // view); the ladder must not redraw on top of it while it is active.
     if (strongestFocus) return;
+    // A stale focus type must not outlive the focus itself.
+    if (!this.active) this.activeType = null;
     const t = this.targetView();
     if (t !== this.view) this.view = t;
     if (this.view === "badges") this.showBadges();
@@ -478,6 +547,8 @@ function watchRefresh() {
       viewEngine.built = false;
       viewEngine.view = null;
       viewEngine.active = null;
+      viewEngine.activeType = null;
+      viewEngine.flight = false;
       viewEngine.destZoom = null;
       viewEngine.build();
       buildCpoFilter();
@@ -652,6 +723,23 @@ function buildCpoFilter() {
     cpoRows.push({ cpo, label, inTop: top.includes(cpo) });
   }
   searchInput.addEventListener("input", () => applyCpoSearch(searchInput.value, cpoRows, topHead, restHead));
+
+// Any CPO-filter interaction ends an active map focus (badge or detail-stat
+// focus): the user's own filters then define the normal ladder view. The
+// slider's "input" fires before "change"/"change"-driven applyFilters, so
+// the focus drops in the same tick as the new filter takes effect.
+const endMapFocus = () => {
+  if (viewEngine.active) {
+    viewEngine.active = null;
+    viewEngine.activeType = null;
+    viewEngine.sync();
+  }
+};
+if (!endMapFocus._bound) {
+  endMapFocus._bound = true; // buildCpoFilter re-runs on a data refresh
+  el("cpo-filter").addEventListener("change", endMapFocus, true);
+  el("kw-slider").addEventListener("input", endMapFocus);
+}
 }
 
 // Hide the CPO rows that don't match the query (checked against both the
@@ -820,6 +908,13 @@ function clearStrongestFocus() {
 function showStrongest(cpo) {
   const mine = allChargers.filter((c) => c.cpo === cpo && c.max_kw > 0);
   if (!mine.length) return;
+  // "Strongest" mode owns the map directly: an active badge/CPO focus must
+  // drop and its back chip hide, or it would keep claiming the disc layer.
+  if (viewEngine.active) {
+    viewEngine.active = null;
+    viewEngine.activeType = null;
+  }
+  if (viewEngine.backChip) viewEngine.backChip.style.display = "none";
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw), 0);
   const top = mine.filter((c) => c.max_kw === maxKw && c.lat && c.lon);
   strongestFocus = { cpo, kw: maxKw };
@@ -890,39 +985,14 @@ document.addEventListener("click", (e) => {
 // (and zooms to them). The kW threshold is always the default band (400 kW)
 // regardless of where the slider currently sits, so the same stat click gives
 // the same view; the slider is reset to that default so the UI matches.
+// The "N chargers in this dataset" stat now FOCUSES this CPO on the map
+// (only its discs, a back chip to the overview) instead of mutating the CPO
+// filter list — same behavior as clicking a country badge, so "back" is a
+// true restore of whatever the user had (issue-039). The detail card closes
+// first so its backdrop doesn't dim the focused map.
 function isolateCpo(cpo) {
-  const box = el("cpo-filter");
-  const DEFAULT_KW_INDEX = 2; // 400 kW band (the slider's default value)
-  activeCpos.clear();
-  activeCpos.add(cpo);
-  box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
-    cb.checked = cb.dataset.cpo === cpo;
-  });
-  // The "All" master mirrors the individual state; with a single CPO active it
-  // must read unchecked so the user can re-select everything from there.
-  const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
-  if (allMaster) allMaster.checked = false;
-  const topMaster = box.querySelector(".cpo-top-all input");
-  if (topMaster) topMaster.checked = false;
-  // Isolation replaces any "strongest" focus; the 400 kW default band applies.
-  clearStrongestFocus();
-  // Always isolate at the default power level, not the user's current filter.
-  el("kw-slider").value = String(DEFAULT_KW_INDEX);
-  // Zoom the map to just this operator's chargers at that default level.
-  const minKw = KW_STEPS[DEFAULT_KW_INDEX];
-  const mine = allChargers.filter((c) => c.cpo === cpo && c.max_kw >= minKw && c.lat && c.lon);
-  if (mine.length) {
-    const b = L.latLngBounds(mine.map((c) => [c.lat, c.lon]));
-    map.fitBounds(b, { padding: [40, 40], maxZoom: 10, animate: false });
-    // Exactly one CPO selected ⇒ the ladder shows its discs (never badges)
-    // from zoom 6; a wide-spread CPO could otherwise fit below that. Clamp
-    // up so the view settles on the discs stage, and record the destination
-    // so the engine's view decision can't race the fit.
-    if (map.getZoom() < 6) map.setZoom(6, { animate: false });
-    viewEngine.destZoom = map.getZoom();
-  }
-  applyFilters();
-  closeCpoDetail();
+  if (detailOpen) closeCpoDetail();
+  viewEngine.focusCpo(cpo);
 }
 // Close the detail view: backdrop click or Escape.
 el("cpo-detail-backdrop").addEventListener("click", closeCpoDetail);

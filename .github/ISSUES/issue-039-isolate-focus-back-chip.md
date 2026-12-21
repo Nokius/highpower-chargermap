@@ -1,6 +1,6 @@
 # Issue 039 — Detail-card "isolate" stat: focus the CPO like a country, with a back chip
 
-**Status:** MOCKUP DONE — http://localhost:8081/isolate.html (variant `g`, awaiting approval to port)
+**Status:** DONE — ported into `public/js/app.js` (see "Shipped")
 **Severity:** UX (consistency)
 **Found:** user request after issue-038
 
@@ -76,3 +76,27 @@ flight started. Fix: make the destination **flight-scoped** (`flight` flag,
 cleared on `zoomend`/`moveend`/a 1.2 s fallback) and clamp wide CPOs to the
 discs floor (zoom 6) exactly as country focus clamps up. This fix belongs in
 the production `viewEngine` too (country focus has the same latent bug).
+
+## Shipped
+
+`isolateCpo` now simply closes the detail card and calls the new
+`viewEngine.focusCpo(cpo)` — the old body (filter unchecking, slider reset,
+fitBounds+clamp) is deleted. The engine gains `activeType`
+("country"|"cpo") so the two focuses are mutually exclusive and share the one
+back chip; `showDiscs` scopes by it, `setMeta` labels it (`"← Tesla · all
+operators"`, display names in meta + chip). Any CPO checkbox / slider
+interaction ends the focus (`endMapFocus`, bound once); "strongest" mode
+drops an active focus and hides the chip; a data refresh resets the state.
+
+Also fixed the stale-`destZoom` bug the mockup surfaced (see design note):
+the destination now only steers the view decision **while a fly is in
+flight** (`flight` flag via `beginFlight()`, cleared on `zoomend`/`moveend`/
+a 1.2 s fallback), and wide CPOs are clamped to the discs floor (zoom 6).
+Country focus and the back chip use the same mechanism — its "zoom out drops
+the focus" rule now works, and a Tesla focus no longer dies at zoom 4.
+
+Verified in the real app (desktop 1280 + iPhone 13 390): focus shows only
+the CPO's discs with the correct label and an untouched filter list, back
+restores the overview, filter/slider interactions end the focus, country and
+CPO focus exclude each other, zoom-out drops to badges, and "strongest" mode
+coexists cleanly. Zero console/page/CSP errors.
