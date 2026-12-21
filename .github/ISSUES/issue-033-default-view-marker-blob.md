@@ -1,6 +1,6 @@
 # Issue 033 — Default view is an unreadable blob of 2,917 overlapping markers (M1)
 
-**Status:** DESIGN CHOSEN (C5) — awaiting user go-ahead to implement
+**Status:** DONE — C5 zoom-ladder ported into `public/js/app.js` (viewEngine)
 **Severity:** medium (first impression; the map looks broken before the user does anything)
 **Found:** issue-027 (QA sweep), item M1
 
@@ -53,3 +53,19 @@ clusters at 7+).
   of km (107 shown vs 16 in view). Re-clusters on `moveend`.
 - The mockup's badge/cluster/zoom-ladder engine lives in
   `/tmp/mockup/variants/combo.js` and ports directly.
+
+## Ported (C5) — `public/js/app.js`
+
+The mockup engine was ported into production as the `viewEngine` object:
+`build()` (capture overview, bind `zoomend`/`moveend` once) → `sync()` →
+`targetView()`/`viewAt()` picks the stage; `showBadges`/`showClusters`/
+`showDiscs` render it. `addMarker()` now only *registers* a marker; the
+engine decides when it goes on the map. Filters and the CPO list drive the
+ladder through `viewEngine.sync()`; "strongest" focus keeps the legacy
+per-marker view (the engine steps aside while active); isolate clamps to the
+discs stage. `watchRefresh()` rebuilds the engine on a fresh dataset.
+
+CSP-safe: class-based sizes, `escapeHtml` on all feed-derived text, sanitized
+2-letter country codes. Verified desktop + mobile: zero CSP/console/page
+errors, provably-correct cluster counts at every stage, back chip restores
+the overview. Committed `e7dec70`, pushed to `dev`.
