@@ -97,6 +97,10 @@ window.CPO_LOGOS = {
     "file": "logos/e-on-drive.png",
     "domain": "edri.com"
   },
+  "edp": {
+    "file": "logos/edp.png",
+    "domain": "edp.pt"
+  },
   "avia volt suisse ag": {
     "file": "logos/avia-volt-suisse-ag.png",
     "domain": "avia.ch"

@@ -327,7 +327,9 @@
   "edp": {
    "display": "EDP",
    "domain": "edp.pt",
-   "confidence": "high"
+   "confidence": "high",
+   "file": "logos/edp.png",
+   "note": "official edp.pt favicon (32x32 frame of /favicon.ico, decoded to PNG)"
   },
   "5sarj": {
    "display": "5 Şarj",

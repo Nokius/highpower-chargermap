@@ -1,6 +1,12 @@
 # Changelog
 ## [Unreleased]
 
+### 🔵 EDP (Portugal) gets its logo (issue-023)
+- EDP — the largest CPO in the PT source (26 high-power stations) — had no
+  icon and fell back to a letter badge. The manifest now ships the official
+  edp.pt favicon (the green/blue EDP spiral, 32×32 PNG with real alpha,
+  decoded from the multi-size `.ico` the site serves).
+
 ### 🏷️ CPOs "e.on" and "edri" merged into one: **E.ON Drive** (issue-021)
 - EDRI is E.ON's EV-charging brand (edri.com); the Polish register's
   "EDRI Poland Sp. z o. o." had split off as a second CPO row next to E.ON.
