@@ -15,15 +15,18 @@ Worked out as live mockups on the real app (`/tmp/mockup/`, served on
 :8081; per user request the mockup shows the full map app so it can be
 tested in place, with a live zoom-level chip on the map). Six behaviours
 were compared (badges→clusters ladders, click-to-focus, core-only mid
-bands); the user picked **C5**, and the badge-free boundary was refined
-during testing to **zoom 6** (badges 3–5, clusters from 6 up).
+bands); the user picked **C5** and refined the ladder during testing:
+**badges 3–5 → clusters at 6 → discs from 7 up** (no badges, no
+clusters at 7+).
 
 ### Final spec
 - **Zoom ≤ 5 (load → region):** one labelled badge per country — `CC` +
-  station count (e.g. "DE 1.4k") at the country's centroid. Real discs are
-  not rendered at these levels.
-- **Zoom 6+:** no badges — the visible area is covered by count-clusters
-  (a station standing alone at that zoom renders as a single disc).
+  station count (e.g. "DE 1.4k") at the country's centroid.
+- **Zoom 6:** no badges — count-clusters (a station standing alone renders
+  as a single disc).
+- **Zoom ≥ 7:** no badges, **no clusters** — the normal individual-disc
+  view (the existing `addMarker`/`applyFilters` behaviour), so the user
+  is back in the app they know.
 - **Badge click:** fly to that country (fitBounds, maxZoom 8) and show its
   real CPO discs; a back-chip ("← DE · All countries") returns to the
   overview. The view decision uses the *destination* zoom, so the fly
@@ -34,6 +37,5 @@ during testing to **zoom 6** (badges 3–5, clusters from 6 up).
 - Clustering uses `L.markerClusterGroup` (unpkg 1.5.3, SRI like Leaflet);
   the mockup's badge/cluster/zoom-ladder engine lives in
   `/tmp/mockup/variants/combo.js` and ports directly.
-- Open detail: do clusters resolve to discs at a very deep zoom, or stay
-  clusters forever (discs only via badge click)? Mockup keeps clustering
-  (`disableClusteringAtZoom: 8`).
+- Badge click flies to that country at zoom 8 (discs) — unchanged by the
+  7+ decision, it simply lands in the discs stage.
