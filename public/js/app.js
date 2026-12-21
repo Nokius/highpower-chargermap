@@ -712,6 +712,13 @@ function buildTicks() {
   box.innerHTML = Array.from({ length: n }, () => '<span class="tick"></span>').join("");
 }
 
+// Sync the power bars to the slider's default value (400 kW) the moment the
+// page is ready — before the charger data arrives. load() re-syncs later;
+// without this, a slow or failed /api/chargers left the static markup's bars
+// showing whatever the HTML said (issue-010). The static HTML already
+// declares the same default (bars 0-2 active), so this is belt-and-braces.
+updateActiveBars();
+
 el("kw-slider").addEventListener("input", () => {
   clearStrongestFocus();
   applyFilters();
