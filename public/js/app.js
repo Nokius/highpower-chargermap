@@ -3,7 +3,7 @@
 // and wires the CPO checkboxes + min-kW slider.
 
 const EU_CENTER = [50.5, 12.0];
-const EU_ZOOM = 4;
+const EU_ZOOM = 5;
 
 const statusLabels = {
   available: "available",
@@ -143,7 +143,11 @@ async function load() {
   // Only fit bounds if we have valid chargers with coordinates
   if (validChargers.length) {
     const bounds = L.latLngBounds(validChargers.map((c) => [c.lat, c.lon]));
-    map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
+    map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6, animate: false });
+    // The whole-EU bounds fit below zoom 5 (and far below on phones); the
+    // badge/cluster ladder expects the start at zoom 5, so clamp it up.
+    // fitBounds is non-animated here so getZoom() is final when checked.
+    if (map.getZoom() < EU_ZOOM) map.setZoom(EU_ZOOM, { animate: false });
   }
   
   buildCpoFilter();
@@ -181,7 +185,8 @@ function watchRefresh() {
       const validChargers = allChargers.filter(c => c.lat && c.lon);
       if (validChargers.length) {
         const bounds = L.latLngBounds(validChargers.map((c) => [c.lat, c.lon]));
-        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
+        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6, animate: false });
+        if (map.getZoom() < EU_ZOOM) map.setZoom(EU_ZOOM, { animate: false });
       }
       buildCpoFilter();
       applyFilters();
