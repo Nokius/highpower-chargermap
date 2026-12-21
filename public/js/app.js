@@ -32,6 +32,245 @@ const markers = new Map(); // charger id -> marker
 let allChargers = [];
 const activeCpos = new Set();
 
+/* ------------------------------------------------------------------ *\\
+ * Zoom-ladder view engine (issue-033): country badges (zoom 3–5) →
+ * count-clusters (zoom 6) → individual discs (zoom 7+). The engine
+ * owns marker placement and reacts to zoom, pan and filter changes:
+ *  - badges show the per-country count and, when clicked, fly to that
+ *    country's discs (a back chip restores the captured initial view);
+ *  - clusters are computed over the *visible* area only (60 px screen
+ *    grid), so every count is provably correct — the labels sum to
+ *    exactly the stations in view, even with partial CPO selections;
+ *  - with exactly ONE CPO selected the cluster stage shows its discs
+ *    instead: a hand-picked operator's stations must stay visible.
+ * All content is static markup + textContent (CSP-safe); sizes ride on
+ * classes, never inline styles.
+ * ------------------------------------------------------------------ */
+const EV_ICON_SVG = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.77,7.23L19.78,7.22L16.06,3.5L15,4.56L17.11,6.67C16.17,7.03 15.5,7.93 15.5,9A2.5,2.5 0 0,0 18,11.5C18.36,11.5 18.69,11.42 19,11.29V18.5A1,1 0 0,1 18,19.5A1,1 0 0,1 17,18.5V14A2,2 0 0,0 15,12H14V5A2,2 0 0,0 12,3H6A2,2 0 0,0 4,5V21H14V13.5H15.5V18.5A2.5,2.5 0 0,0 18,21A2.5,2.5 0 0,0 20.5,18.5V9C20.5,8.31 20.22,7.68 19.77,7.23M18,10A1,1 0 0,1 17,9A1,1 0 0,1 18,8A1,1 0 0,1 19,9A1,1 0 0,1 18,10M8,18V13.5H6L10,6V11H12L8,18Z"/></svg>`;
+
+const viewEngine = {
+  built: false,
+  view: null, // "badges" | "clusters" | "discs"
+  active: null, // focused country (badge click) or null
+  destZoom: null, // destination zoom while a fly animation runs
+  initView: null, // the app's fitBounds view, for the back chip
+  clusterLayer: null,
+  mapHooksBound: false,
+  bubbles: new Map(), // cc -> { marker, pts, lat, lon }
+  backChip: null,
+
+  fmtN(n) {
+    return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(n);
+  },
+
+  passes(c) {
+    return activeCpos.has(c.cpo) && c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
+  },
+
+  // zoom ladder: badges 3–5 → clusters 6 → discs 7+
+  viewAt(z) {
+    return z <= 5 ? "badges" : z === 6 ? "clusters" : "discs";
+  },
+
+  clusterIcon(n) {
+    const size = n > 500 ? "cd-l" : n > 100 ? "cd-m" : "cd-s";
+    const label = n >= 1000 ? Math.round(n / 100) + "00" : String(n);
+    return L.divIcon({
+      className: "hm-cluster-wrap",
+      html: '<div class="hm-cluster-disc ' + size + '">' + escapeHtml(label) + "</div>",
+      iconSize: [n > 500 ? 44 : n > 100 ? 38 : 32, n > 500 ? 44 : n > 100 ? 38 : 32],
+    });
+  },
+
+  bubbleIcon(cc, n, isActive) {
+    return L.divIcon({
+      className: "hm-bub-wrap",
+      html: '<div class="hm-bub' + (isActive ? " active" : "") + '"><b>' + escapeHtml(cc) +
+        "</b><span>" + this.fmtN(n) + "</span></div>",
+      iconSize: [84, 26],
+      iconAnchor: [42, 13],
+    });
+  },
+
+  build() {
+    this.built = true;
+    this.initView = { center: map.getCenter(), zoom: map.getZoom() };
+    const by = {};
+    for (const c of allChargers) (by[c.country] = by[c.country] || []).push(c);
+    for (const [cc, pts] of Object.entries(by)) {
+      // sanitize: the badge label is built from the feed's country field
+      const safe = String(cc || "").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "??";
+      const lat = pts.reduce((a, c) => a + c.lat, 0) / pts.length;
+      const lon = pts.reduce((a, c) => a + c.lon, 0) / pts.length;
+      const m = L.marker([lat, lon], { icon: this.bubbleIcon(safe, pts.length, false) });
+      m.on("click", () => this.focusCountry(safe));
+      this.bubbles.set(safe, { marker: m, pts, lat, lon });
+    }
+    const back = document.createElement("button");
+    back.type = "button";
+    back.id = "hm-back";
+    back.style.display = "none"; // the only inline style: a display toggle
+    back.textContent = "← All countries";
+    back.addEventListener("click", () => {
+      this.active = null;
+      if (this.initView) {
+        this.destZoom = this.initView.zoom; // the view decision follows the destination
+        map.flyTo(this.initView.center, this.initView.zoom, { duration: 0.6 });
+      }
+      this.sync();
+    });
+    el("map").appendChild(back);
+    this.backChip = back;
+    if (!this.mapHooksBound) {
+      this.mapHooksBound = true;
+      map.on("zoomend", () => this.sync());
+      map.on("moveend", () => { if (this.view === "clusters") this.sync(); });
+    }
+    this.sync();
+  },
+
+  focusCountry(cc) {
+    this.active = cc;
+    const pts = this.bubbles.get(cc).pts.filter(this.passes);
+    if (pts.length) {
+      const bounds = L.latLngBounds(pts.map((c) => [c.lat, c.lon]));
+      this.destZoom = map.getBoundsZoom(bounds, false, [30, 30]);
+      map.flyToBounds(bounds, { padding: [30, 30], maxZoom: 8, duration: 0.6 });
+    }
+    this.sync();
+  },
+
+  // The user's selected CPOs (all, or a subset)
+  selection() {
+    const all = new Set(allChargers.map((c) => c.cpo));
+    return activeCpos.size === all.size ? null : allChargers.filter((c) => activeCpos.has(c.cpo));
+  },
+
+  targetView() {
+    // during fly animations the current zoom still reports the old level;
+    // use the destination so the ladder decision can't race the flight
+    const z = Math.max(map.getZoom(), this.destZoom || 0);
+    if (this.active) {
+      if (z <= 4) { this.active = null; this.destZoom = null; }
+      else return "discs";
+    } else {
+      this.destZoom = null;
+    }
+    // exactly one selected CPO → its discs are sparse and meaningful;
+    // never swallow them into clusters at zoom 6
+    if (activeCpos.size === 1 && this.selection()) {
+      return z <= 5 ? "badges" : "discs";
+    }
+    return this.viewAt(z);
+  },
+
+  clearAll() {
+    for (const c of allChargers) {
+      const m = markers.get(c.id);
+      if (m && map.hasLayer(m)) map.removeLayer(m);
+    }
+    for (const b of this.bubbles.values()) if (map.hasLayer(b.marker)) map.removeLayer(b.marker);
+    if (this.clusterLayer) {
+      map.removeLayer(this.clusterLayer);
+      this.clusterLayer.clearLayers();
+    }
+  },
+
+  setMeta(n, scope) {
+    const detail = scope ? ` <span class="of">· ${escapeHtml(scope)}</span>` : "";
+    el("meta").innerHTML = EV_ICON_SVG + '<span class="count">' + n + '</span><span class="of"> of ' +
+      allChargers.length + " stations</span>" + detail;
+    this.backChip.style.display = this.active ? "block" : "none";
+    this.backChip.textContent = "← " + (this.active ? escapeHtml(this.active) : "All") + " · All countries";
+  },
+
+  showBadges() {
+    this.clearAll();
+    let total = 0;
+    for (const [cc, b] of this.bubbles) {
+      const n = b.pts.filter(this.passes).length;
+      if (!n) continue;
+      b.marker.setIcon(this.bubbleIcon(cc, n, this.active === cc));
+      map.addLayer(b.marker);
+      total += n;
+    }
+    this.setMeta(total, null);
+  },
+
+  showDiscs(scope) {
+    this.clearAll();
+    let n = 0;
+    for (const c of allChargers) {
+      if (!this.passes(c)) continue;
+      if (scope && c.country !== scope) continue;
+      markers.get(c.id).addTo(map);
+      n++;
+    }
+    this.setMeta(n, scope);
+  },
+
+  // Pixel-grid clustering over the visible area only, so every count is
+  // provably correct: the labels cover exactly the stations on screen.
+  showClusters() {
+    this.clearAll();
+    if (!this.clusterLayer) {
+      this.clusterLayer = L.layerGroup();
+    }
+    this.clusterLayer.clearLayers();
+    map.addLayer(this.clusterLayer); // clearAll detached it; re-attach (idempotent)
+    const b = map.getBounds().pad(0.1); // margin against pan jitter
+    const z = map.getZoom();
+    const cellPx = 60;
+    const origin = map.project([b.getNorth(), b.getEast()], z);
+    const cells = new Map();
+    let n = 0;
+    const sel = this.selection();
+    for (const c of allChargers) {
+      if (!this.passes(c)) continue;
+      if (sel && !activeCpos.has(c.cpo)) continue;
+      if (!b.contains([c.lat, c.lon])) continue;
+      n++;
+      const p = map.project([c.lat, c.lon], z);
+      const key = Math.floor((p.x - origin.x) / cellPx) + ":" + Math.floor((p.y - origin.y) / cellPx);
+      const arr = cells.get(key);
+      if (arr) arr.push(c);
+      else cells.set(key, [c]);
+    }
+    for (const cell of cells.values()) {
+      if (cell.length === 1) {
+        this.clusterLayer.addLayer(markers.get(cell[0].id));
+      } else {
+        const lat = cell.reduce((a, c) => a + c.lat, 0) / cell.length;
+        const lon = cell.reduce((a, c) => a + c.lon, 0) / cell.length;
+        const m = L.marker([lat, lon], { icon: this.clusterIcon(cell.length) });
+        m.on("click", () => map.setView([lat, lon], Math.min(z + 2, 8)));
+        this.clusterLayer.addLayer(m);
+      }
+    }
+    this.setMeta(n, null);
+  },
+
+  // Restore the captured overview (used by the "isolate" filter button);
+  // the ladder then re-declares the view from the destination zoom.
+  resetView() {
+    if (!this.built || !this.initView) return;
+    this.destZoom = this.initView.zoom;
+    map.flyTo(this.initView.center, this.initView.zoom, { duration: 0.5 });
+  },
+
+  sync() {
+    // "Strongest for this CPO" mode owns the map directly (legacy per-marker
+    // view); the ladder must not redraw on top of it while it is active.
+    if (strongestFocus) return;
+    const t = this.targetView();
+    if (t !== this.view) this.view = t;
+    if (this.view === "badges") this.showBadges();
+    else if (this.view === "clusters") this.showClusters();
+    else this.showDiscs(this.active);
+  },
+};
+
+
 const el = (id) => document.getElementById(id);
 
 // The slider is banded, not linear: one stop per real product threshold that
@@ -153,6 +392,10 @@ async function load() {
   buildCpoFilter();
   // M2-2: no more ticks
   updateActiveBars();
+  // The zoom-ladder engine takes over the map (badges / clusters / discs)
+  // now that allChargers + markers are populated; it captures the current
+  // fit as its "overview" for the back chip, then draws the first stage.
+  viewEngine.build();
   applyFilters();
   const status = await statusRes.json().catch(() => null);
   setStatusBadge(status);
@@ -188,6 +431,16 @@ function watchRefresh() {
         map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6, animate: false });
         if (map.getZoom() < EU_ZOOM) map.setZoom(EU_ZOOM, { animate: false });
       }
+      // Rebuild the zoom-ladder engine on the fresh dataset (same overview
+      // view — the data-derived fit center/zoom is captured at build).
+      viewEngine.bubbles.clear();
+      if (viewEngine.backChip) viewEngine.backChip.remove();
+      viewEngine.clusterLayer = null;
+      viewEngine.built = false;
+      viewEngine.view = null;
+      viewEngine.active = null;
+      viewEngine.destZoom = null;
+      viewEngine.build();
       buildCpoFilter();
       applyFilters();
       setStatusBadge(await (await fetch("/api/status")).json().catch(() => null));
@@ -391,23 +644,26 @@ function applyFilters() {
   // Keep the slider's accessible value in kW (its raw value is a 0-9 index).
   el("kw-slider").setAttribute("aria-valuetext", fmtPower(minKw));
 
-  let visibleCount = 0;
-  for (const c of allChargers) {
-    const marker = markers.get(c.id);
-    const visible = inStrongest
-      ? (c.cpo === strongestFocus.cpo && c.max_kw >= minKw)
-      : (activeCpos.has(c.cpo) && c.max_kw >= minKw);
-    if (visible) {
-      if (!map.hasLayer(marker)) marker.addTo(map);
-      visibleCount++;
-    } else if (map.hasLayer(marker)) {
-      map.removeLayer(marker);
+  if (inStrongest) {
+    // "Strongest for this CPO": the legacy per-marker view, unchanged.
+    let visibleCount = 0;
+    for (const c of allChargers) {
+      const marker = markers.get(c.id);
+      const visible = c.cpo === strongestFocus.cpo && c.max_kw >= minKw;
+      if (visible) {
+        if (!map.hasLayer(marker)) marker.addTo(map);
+        visibleCount++;
+      } else if (map.hasLayer(marker)) {
+        map.removeLayer(marker);
+      }
     }
+    const detail = ` <span class="of">· ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}</span>`;
+    el("meta").innerHTML = EV_ICON_SVG + '<span class="count">' + visibleCount + '</span><span class="of"> of ' + allChargers.length + " stations</span>" + detail;
+    return;
   }
-  const detail = inStrongest
-    ? ` <span class="of">· ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}</span>`
-    : '';
-  el("meta").innerHTML = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.77,7.23L19.78,7.22L16.06,3.5L15,4.56L17.11,6.67C16.17,7.03 15.5,7.93 15.5,9A2.5,2.5 0 0,0 18,11.5C18.36,11.5 18.69,11.42 19,11.29V18.5A1,1 0 0,1 18,19.5A1,1 0 0,1 17,18.5V14A2,2 0 0,0 15,12H14V5A2,2 0 0,0 12,3H6A2,2 0 0,0 4,5V21H14V13.5H15.5V18.5A2.5,2.5 0 0,0 18,21A2.5,2.5 0 0,0 20.5,18.5V9C20.5,8.31 20.22,7.68 19.77,7.23M18,10A1,1 0 0,1 17,9A1,1 0 0,1 18,8A1,1 0 0,1 19,9A1,1 0 0,1 18,10M8,18V13.5H6L10,6V11H12L8,18Z"/></svg><span class="count">${visibleCount}</span><span class="of"> of ${allChargers.length} stations</span>${detail}`;
+  // Normal mode: the zoom-ladder engine owns the map (badges / clusters /
+  // discs) and the meta line; it re-reads activeCpos + the slider itself.
+  viewEngine.sync();
 }
 
 // "Strongest" focus: after clicking the strongest-power card in a CPO detail
@@ -613,14 +869,20 @@ function isolateCpo(cpo) {
   clearStrongestFocus();
   // Always isolate at the default power level, not the user's current filter.
   el("kw-slider").value = String(DEFAULT_KW_INDEX);
-  applyFilters();
   // Zoom the map to just this operator's chargers at that default level.
   const minKw = KW_STEPS[DEFAULT_KW_INDEX];
   const mine = allChargers.filter((c) => c.cpo === cpo && c.max_kw >= minKw && c.lat && c.lon);
   if (mine.length) {
     const b = L.latLngBounds(mine.map((c) => [c.lat, c.lon]));
-    map.fitBounds(b, { padding: [40, 40], maxZoom: 10 });
+    map.fitBounds(b, { padding: [40, 40], maxZoom: 10, animate: false });
+    // Exactly one CPO selected ⇒ the ladder shows its discs (never badges)
+    // from zoom 6; a wide-spread CPO could otherwise fit below that. Clamp
+    // up so the view settles on the discs stage, and record the destination
+    // so the engine's view decision can't race the fit.
+    if (map.getZoom() < 6) map.setZoom(6, { animate: false });
+    viewEngine.destZoom = map.getZoom();
   }
+  applyFilters();
   closeCpoDetail();
 }
 // Close the detail view: backdrop click or Escape.
@@ -646,6 +908,9 @@ function popupHtml(c) {
 }
 
 function addMarker(charger) {
+  // Registers the marker (icon + popup) in the markers map; it is NOT added
+  // to the map here — the zoom-ladder engine (viewEngine) places it in the
+  // right stage (badges / clusters / discs) as the user zooms or filters.
   const icon = cpoIcon(charger.cpo);
   const marker = L.marker([charger.lat, charger.lon], { icon }).bindPopup(popupHtml(charger));
   markers.set(charger.id, marker);

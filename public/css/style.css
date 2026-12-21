@@ -711,7 +711,64 @@ a.badge:hover {
 
 #map {
   flex: 1;
+  position: relative; /* anchor for the "back to overview" chip */
 }
+
+/* Country badge + cluster stages (zoom ladder, issue-033). Marker wrappers
+   are Leaflet divIcons: their className is on the outer icon element, which
+   Leaflet positions with inline left/top — the resets below use !important
+   on background/box-shadow only, so the positioning survives. Sizes ride on
+   classes (hb-* style), never inline styles, so the strict CSP holds. */
+.hm-bub-wrap, .hm-cluster-wrap {
+  background: none !important;
+  box-shadow: none !important;
+}
+.hm-bub {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(33, 37, 41, .88);
+  border: 2px solid #fff;
+  border-radius: 12px;
+  padding: 3px 11px 3px 9px;
+  color: #fff;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .4);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hm-bub b { font-size: 12.5px; }
+.hm-bub span { font-variant-numeric: tabular-nums; opacity: .85; font-size: 11.5px; }
+.hm-bub.active { background: rgba(22, 160, 74, .92); }
+.hm-cluster-disc {
+  background: rgba(33, 37, 41, .8);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 13px/1 system-ui, sans-serif;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .4);
+}
+.hm-cluster-disc.cd-s { width: 32px; height: 32px; }
+.hm-cluster-disc.cd-m { width: 38px; height: 38px; }
+.hm-cluster-disc.cd-l { width: 44px; height: 44px; }
+#hm-back {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  background: rgba(33, 37, 41, .92);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 15px;
+  padding: 7px 13px;
+  font: 600 12.5px/1 system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .4);
+}
+#hm-back:hover { background: rgba(22, 160, 74, .92); }
 
 /* Leaflet popup */
 .popup {
