@@ -34,8 +34,11 @@ clusters at 7+).
   overview → 1,439 DE discs, meta "1439 of 10678 · DE").
 - CPO/kW filters update badge counts, cluster contents and the meta line
   in every stage (verified: unchecking IONITY 2921 → 2837).
+- **Individual CPO selection ⇒ discs, never clusters:** the moment the
+  user unchecks any CPO (so the selection is no longer "all"), the zoom-6
+  cluster stage switches to the plain discs stage — hand-picked CPOs must
+  always be individually visible (verified: uncheck IONITY+TESLA at zoom 6
+  → 0 clusters, 2,837 discs; re-check All → clusters return).
 - Clustering uses `L.markerClusterGroup` (unpkg 1.5.3, SRI like Leaflet);
   the mockup's badge/cluster/zoom-ladder engine lives in
   `/tmp/mockup/variants/combo.js` and ports directly.
-- Badge click flies to that country at zoom 8 (discs) — unchanged by the
-  7+ decision, it simply lands in the discs stage.
