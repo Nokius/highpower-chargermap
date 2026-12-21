@@ -393,7 +393,7 @@ function applyFilters() {
   const detail = inStrongest
     ? ` <span class="of">· ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}</span>`
     : '';
-  el("meta").innerHTML = `<i class="mdi mdi-ev-station" aria-hidden="true"></i><span class="count">${visibleCount}</span><span class="of">of ${allChargers.length} stations</span>${detail}`;
+  el("meta").innerHTML = `<i class="mdi mdi-ev-station" aria-hidden="true"></i><span class="count">${visibleCount}</span><span class="of"> of ${allChargers.length} stations</span>${detail}`;
 }
 
 // "Strongest" focus: after clicking the strongest-power card in a CPO detail
