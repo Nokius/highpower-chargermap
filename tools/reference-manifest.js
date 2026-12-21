@@ -264,5 +264,37 @@ window.CPO_LOGOS = {
   "hs-c. hempelmann": {
     "file": "",
     "domain": ""
+  },
+  "kss energia": {
+    "file": "logos/kss-energia.png",
+    "domain": "kssenergia.fi"
+  },
+  "van mossel": {
+    "file": "logos/van-mossel-energy.png",
+    "domain": ""
+  },
+  "faast": {
+    "file": "logos/faast.png",
+    "domain": "faast.fi"
+  },
+  "ikrautas": {
+    "file": "logos/ikrautas.png",
+    "domain": "ikrautas.lt"
+  },
+  "ekoen": {
+    "file": "logos/ekoen.png",
+    "domain": "ekoen.pl"
+  },
+  "electrip": {
+    "file": "logos/electrip.png",
+    "domain": "electripglobal.com"
+  },
+  "eleport": {
+    "file": "logos/eleport.png",
+    "domain": "eleport.com"
+  },
+  "arinea": {
+    "file": "logos/arinea.png",
+    "domain": "arinea.pl"
   }
 };

@@ -83,9 +83,11 @@
    "confidence": "high"
   },
   "faast": {
-   "display": "FaaSt",
-   "domain": "",
-   "confidence": "low"
+   "display": "Faast",
+   "domain": "faast.fi",
+   "confidence": "high",
+   "file": "logos/faast.png",
+   "note": "Finnish charging brand (faast.fi); official spelling is 'Faast', not 'FaaSt'"
   },
   "lichtblick": {
    "display": "LichtBlick",
@@ -291,8 +293,9 @@
   },
   "ekoen": {
    "display": "Ekoen",
-   "domain": "",
-   "confidence": "low"
+   "domain": "ekoen.pl",
+   "confidence": "high",
+   "file": "logos/ekoen.png"
   },
   "home": {
    "display": "Home",
@@ -456,8 +459,10 @@
   },
   "electrip": {
    "display": "Electrip",
-   "domain": "",
-   "confidence": "low"
+   "domain": "electripglobal.com",
+   "confidence": "high",
+   "file": "logos/electrip.png",
+   "note": "present in both the PL and GR feeds"
   },
   "rüdinger": {
    "display": "Rüdinger",
@@ -699,8 +704,9 @@
   },
   "arinea": {
    "display": "Arinea",
-   "domain": "",
-   "confidence": "low"
+   "domain": "arinea.pl",
+   "confidence": "high",
+   "file": "logos/arinea.png"
   },
   "ritter": {
    "display": "Ritter",
@@ -863,10 +869,11 @@
    "confidence": "low"
   },
   "kss": {
-   "display": "KSS",
-   "domain": "kss.fi",
+   "display": "KSS Energia",
+   "domain": "kssenergia.fi",
    "confidence": "high",
-   "note": "KSS Energia"
+   "file": "logos/kss-energia.png",
+   "note": "KSS Energia Oy (FI) — old domain kss.fi was wrong/stale; official site is kssenergia.fi"
   },
   "geeve": {
    "display": "Geeve",
@@ -1070,7 +1077,9 @@
   "eleport": {
    "display": "Eleport",
    "domain": "eleport.com",
-   "confidence": "high"
+   "confidence": "high",
+   "file": "logos/eleport.png",
+   "note": "international site eleport.com; active in both the PL and LT feeds. The favicon is an SVG — rendered to a 32x32 PNG (the repo's logo standard)."
   },
   "technische": {
    "display": "Technische",
@@ -1323,11 +1332,12 @@
    "domain": "",
    "confidence": "low"
   },
-  "įkrautas,": {
+  "ikrautas": {
    "display": "Įkrautas",
-   "domain": "",
-   "confidence": "low",
-   "note": "feed key has trailing comma"
+   "domain": "ikrautas.lt",
+   "confidence": "high",
+   "file": "logos/ikrautas.png",
+   "note": "Lithuanian charging operator (ikrautas.lt); the feed's raw name is 'Įkrautas, UAB' — the research key is the normalised data key (the earlier 'įkrautas,' key with diacritic + trailing comma never matched the generator's data key)"
   },
   "esslinger": {
    "display": "Esslinger",
