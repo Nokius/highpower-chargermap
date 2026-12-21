@@ -310,8 +310,9 @@ statistics & survey office) was pointed at as a possible source. It is a
 - No charging-station table, no GIS layer, no CKAN, no API for infrastructure
   exists on the site.
 
-**Verdict / to-do:** nothing to build. If charger data ever appears it will
-more likely come from a CPO on Åland (which is a Finnish region — the Finnish
-AFIR feed may already cover the island's stations; worth a one-line check of
-`fi:afir` country codes during the next sync) or from an AFIR-style register —
-neither of which exists as a keyless feed today.
+**Verdict / to-do:** nothing to build — and **we currently have zero Åland
+stations**: the Finnish AFIR feed's westernmost points sit on the mainland
+(Rauma, lon ≈ 21.47) and the island (lon ≈ 20.8–21.4, lat ≈ 60.0–60.35) is
+entirely absent from it, verified in `cache.json`. If charger data ever appears
+it will come from a CPO on the island or an AFIR-style register — neither
+exists as a keyless feed today.
