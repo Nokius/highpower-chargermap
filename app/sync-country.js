@@ -14,7 +14,7 @@
  *   REDIS_URL default redis://localhost:6379
  */
 import { redis } from "./redis-client.js";
-import { providerForCountry, COUNTRY_TO_PROVIDER, MIN_KW, isDCCapable, dedupeChargers } from "./merge.js";
+import { providerForCountry, COUNTRY_TO_PROVIDER, passesDataRule, dedupeChargers } from "./merge.js";
 import { sourceForProvider } from "./source-meta.js";
 
 const COUNTRY = (process.env.COUNTRY || "").toUpperCase();
@@ -61,8 +61,9 @@ if (!provider) {
   }
   const { chargers, publishedAt, retained: newRetained } = await provider.load({ retained, prevChargers });
 
-  // Same dataset rule as merge.js: DC-capable and known power >= MIN_KW.
-  const good = chargers.filter((c) => c.country === COUNTRY && c.max_kw >= MIN_KW && isDCCapable(c));
+  // Same dataset rule as merge.js (passesDataRule): DC-capable, power >=
+  // MIN_KW, and a plausible coordinate for this country (issue-019).
+  const good = chargers.filter((c) => c.country === COUNTRY && passesDataRule(c));
   // Same de-dupe as merge.js so both modes produce the same map (one marker
   // per ~11 m point, strongest charger wins).
   const final = dedupeChargers(good);

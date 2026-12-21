@@ -1,12 +1,17 @@
 # Changelog
 ## [Unreleased]
 
-### 🔗 Sources table: every link points at the data, not a portal home (issue-017)
-- The Link column was inconsistent — some rows went to the dataset itself, a
-  few to a generic portal/catalog home page (BE, IE, FR, SE, PT). All five now
-  link to the specific page where the data is published (the dataset detail
-  page or the register), and all 16 links were re-verified to resolve. The
-  label still shows the recognisable hostname; the destination is now uniform.
+### 🗺️ Map no longer zooms the whole world out (issue-019)
+- The initial `fitBounds` was dragged by a single corrupt coordinate in the
+  Austrian register — "Parkplatz Kapserkreisel" at 12.4°N 47.4°E
+  (Saudi Arabia) — the southernmost *and* easternmost point in the dataset,
+  so the view stretched to East Africa and all chargers squashed into a
+  corner. A per-country plausibility box in the merge layer now drops
+  coordinates that can't belong to their country (generous enough for the
+  Azores, Madeira, Greek islands and Istanbul); it removes exactly the one
+  bad point (10,670 → 10,669) and the map settles at zoom 4 again. Applies to
+  both deployment modes (merge layer + per-country worker). The map code was
+  never the bug — it just faithfully fit the garbage.
 
 ### 🗂️ Sources table: Data Type column no longer says “REST” (issue-018)
 - The “Data Type” column is fed by each source’s `format`, but two rows said
@@ -15,6 +20,13 @@
   embedded JSON array) and **TR → JSON** (the EPDK gateway document). The whole
   column is now one kind of thing: CSV, DATEX II, GeoJSON, HTML, JSON, KML, OCPI,
   XLSX. Verified in the rendered table and in `/api/status`.
+
+### 🔗 Sources table: every link points at the data, not a portal home (issue-017)
+- The Link column was inconsistent — some rows went to the dataset itself, a
+  few to a generic portal/catalog home page (BE, IE, FR, SE, PT). All five now
+  link to the specific page where the data is published (the dataset detail
+  page or the register), and all 16 links were re-verified to resolve. The
+  label still shows the recognisable hostname; the destination is now uniform.
 
 ### 🇫🇷 France's live status now refreshes every 6 h without re-pulling the 131 MB register (issue-016)
 - `fr-irve` was on the daily tier, but its `load()` bundles the small live

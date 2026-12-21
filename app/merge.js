@@ -82,6 +82,52 @@ export function isDCCapable(c) {
 }
 
 /**
+ * Per-country plausibility box [latMin, latMax, lonMin, lonMax] — generous
+ * enough to hold the full country INCLUDING its islands and overseas
+ * territories, tight enough to reject a corrupt coordinate. A national
+ * register is authoritative for its own country, so a point far outside it is
+ * a data error (issue-019: the E-Control file listed an Austrian charger at
+ * 12.4°N 47.4°E = Saudi Arabia, which made the map's fitBounds zoom the whole
+ * world out). Boxes verified against the live set: they drop exactly the one
+ * bad point and keep every legitimate one (Azores, Madeira, Greek islands,
+ * Istanbul, …).
+ */
+const EUROPE_BOX = {
+  CH: [45.7, 48.1, 5.8, 10.6],
+  FI: [58.8, 69.6, 19.5, 31.5],
+  NL: [50.6, 53.7, 3.2, 7.5],
+  BE: [49.4, 51.7, 1.8, 6.6],
+  IE: [51.3, 55.6, -11, -5.8],
+  FR: [41.3, 51.4, -5.3, 9.8],
+  PL: [48.9, 55.2, 13.5, 24.5],
+  LT: [53.8, 56.7, 20.8, 26.9],
+  DE: [47.0, 55.2, 5.7, 15.2],
+  SE: [55.1, 69.6, 10.7, 24.6],
+  CY: [34.3, 35.9, 31.8, 34.8],
+  PT: [32.4, 42.3, -31.6, -6.1], // mainland + Azores + Madeira
+  GR: [34.7, 42.0, 19.1, 27.6], // + Ionian/Aegean islands
+  MT: [35.7, 36.1, 14.0, 14.7],
+  AT: [46.2, 49.2, 9.1, 17.4],
+  TR: [35.7, 42.3, 25.4, 45.1],
+};
+
+/** True if a charger's coordinates are plausible for its country (no box -> no opinion). */
+export function isPlausible(c) {
+  const box = EUROPE_BOX[c.country];
+  if (!box || c.lat == null || c.lon == null) return true;
+  return c.lat >= box[0] && c.lat <= box[1] && c.lon >= box[2] && c.lon <= box[3];
+}
+
+/**
+ * The full dataset rule (applied identically by the merge layer and the
+ * per-country worker so both modes produce the same map): DC-capable, known
+ * power ≥ MIN_KW, and a geographically plausible coordinate for its country.
+ */
+export function passesDataRule(c) {
+  return c.max_kw >= MIN_KW && isDCCapable(c) && isPlausible(c);
+}
+
+/**
  * Collapse a list of chargers to one marker per ~11 m coordinate point, keeping
  * the STRONGEST (highest max_kw) charger at each point. Used both by the single
  * container merge and by the per-country sync worker, so both modes produce the
@@ -279,7 +325,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
         };
         stats[name] = { kept: mine.length, backingOff: true, error: prevInfo.error };
         retainedOut[name] = prev.retained ? { retained: prev.retained } : {};
-        chargers.push(...mine.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c)));
+        chargers.push(...mine.filter((c) => passesDataRule(c)));
         continue;
       }
       console.log(`provider ${name}: backoff expired for "${prevInfo.error}", will retry`);
@@ -298,7 +344,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
           if (c.cpo === "borenco") c.cpo = "5sarj";
           return c;
         });
-      const good = mine.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c));
+      const good = mine.filter((c) => passesDataRule(c));
       // Carry the source's existing freshness forward (its real fetchedAt /
       // publishedAt), so per-source staleness is reported honestly.
       sourceInfo[name] = {
@@ -349,7 +395,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
       // list (NL ~90k, FR ~54k) must not stay resident while the next one
       // downloads — the peak is one raw list, not their sum.
       const good = mine
-        .filter((c) => c.max_kw >= MIN_KW && isDCCapable(c))
+        .filter((c) => passesDataRule(c))
         .map((c) => {
           // Normalise the CPO field so identical operators from different feeds map to one.
           c.cpo = normalizeCPO(c.cpo);
@@ -398,7 +444,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
         };
         retainedOut[name] = { retained: result.retained || {} };
         const good = mine
-          .filter((c) => c.max_kw >= MIN_KW && isDCCapable(c))
+          .filter((c) => passesDataRule(c))
           .map((c) => {
             c.cpo = normalizeCPO(c.cpo);
             // Post-normalization fixes: some operators use multiple CPO keys
@@ -446,7 +492,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
   // and this is a cheap pass). dcOnly counts are reported from these final
   // sets so they stay honest no matter which sources were re-fetched vs
   // reused this round.
-  const kept = chargers.filter((c) => c.max_kw >= MIN_KW && isDCCapable(c));
+  const kept = chargers.filter((c) => passesDataRule(c));
 
   // Ownership backstop: in each owned country only the owner's points survive;
   // foreign points in an owned country are dropped. Then collapse each country's
