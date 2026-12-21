@@ -32,7 +32,34 @@ if (!provider) {
 
 (async () => {
   console.log(`Sync started for ${COUNTRY} via ${entry.name}`);
-  const { chargers, publishedAt } = await provider.load({});
+  // State carried across runs (in single-container mode this lives in
+  // cache.json; the worker persists the same thing in Redis): the previous
+  // chargers (so a decoupled-cadence source like FR can re-join a fresh
+  // status feed onto its retained structure instead of re-pulling the whole
+  // register — issue-016) and the provider's `retained` state (e.g.
+  // fr-irve.structureFetchedAt, the Swiss status map). Missing values just
+  // mean the provider does a full pull.
+  let prevChargers = [];
+  let retained = {};
+  try {
+    const prev = await redis.hGetAll(`chargers:${COUNTRY}`);
+    prevChargers = Object.values(prev).map((v) => {
+      try {
+        return JSON.parse(v);
+      } catch {
+        return null;
+      }
+    }).filter(Boolean);
+  } catch {
+    prevChargers = [];
+  }
+  try {
+    const r = await redis.get(`retained:${COUNTRY}`);
+    if (r) retained = JSON.parse(r);
+  } catch {
+    retained = {};
+  }
+  const { chargers, publishedAt, retained: newRetained } = await provider.load({ retained, prevChargers });
 
   // Same dataset rule as merge.js: DC-capable and known power >= MIN_KW.
   const good = chargers.filter((c) => c.country === COUNTRY && c.max_kw >= MIN_KW && isDCCapable(c));
@@ -46,6 +73,12 @@ if (!provider) {
     await redis.hSet(key, c.id, JSON.stringify(c));
   }
   await redis.hSet("metadata:refresh", COUNTRY, new Date().toISOString());
+  // Persist the provider's retained state so the next run can tell e.g.
+  // "structure still fresh, re-join only" from "full pull" (small values;
+  // overwrites the previous copy).
+  if (newRetained && Object.keys(newRetained).length) {
+    await redis.set(`retained:${COUNTRY}`, JSON.stringify(newRetained));
+  }
 
   // Per-source freshness metadata for the data-sources page / /api/status:
   // when we last fetched, when the publisher last published, the tier,

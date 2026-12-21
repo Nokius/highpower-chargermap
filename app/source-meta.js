@@ -70,8 +70,8 @@ export const SOURCES = {
     source: "Base nationale des IRVE",
     url: "https://transport.data.gouv.fr/",
     format: "CSV",
-    desc: "Static (locations, power, operator) + dynamic (availability)",
-    tier: "daily",
+    desc: "Live availability (6 h, re-joined onto the register) + static structure (locations, power, operator, re-pulled daily) — decoupled cadence (issue-016)",
+    tier: "live",
   },
   "pl-eipa": {
     country: "PL",

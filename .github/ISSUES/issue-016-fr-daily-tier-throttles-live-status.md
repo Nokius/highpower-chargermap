@@ -1,6 +1,6 @@
 # Issue 016 — FR's live status feed is throttled to the 24 h daily tier
 
-**Status:** OPEN
+**Status:** DONE
 **Type:** data-freshness / tiering
 **Severity:** medium (France's live availability is up to 24 h stale)
 **Component:** `app/providers/fr-irve.js`, `app/source-meta.js`
@@ -62,3 +62,46 @@ Either way, France's displayed availability becomes as fresh as the source.
 - the extra static-register bandwidth is either acceptable (option 1) or
   avoided (option 2), **and**
 - no regression on the other 15 sources.
+
+
+## Resolution (DONE)
+
+Implemented as **option 2 — decoupled cadences, self-contained in the
+provider**, plus the wiring it exposed:
+
+- `fr-irve.js` `load({ retained, prevChargers })` always refreshes the small
+  dynamic status feed (≈10 MB). It re-streams the ~131 MB static register
+  only when the retained `structureFetchedAt` is older than 24 h — otherwise
+  it re-joins the fresh per-PDC status onto the previous chargers (which
+  carry the PDC ids) and skips the big pull. Only a timestamp is retained
+  (no per-station structure), so `cache.json`/Redis do not grow and the
+  heap stays flat (a retained 54k-station structure segfaulted the V8 heap
+  on this Node version). PDCs missing from the fresh feed read as `unknown`
+  — the same as a full pull; a corrupt status feed throws and the merge
+  layer re-serves the last good data.
+- FR moved `daily → live` in `source-meta.js` so the 6 h window actually
+  triggers `load()`; the tier's *effective* cost is now one small status
+  fetch.
+- **Wiring (both deployment modes):** `merge.js` now passes `prevChargers`
+  to `load()` (it previously passed only `retained`), and `sync-country.js`
+  (the Helm/compose per-country worker) now reads the previous chargers
+  from Redis and passes both `retained` and `prevChargers` — and persists
+  the provider's `retained` back to Redis. That last part also fixes a
+  latent bug in the worker: `swiss-ocpi`'s accumulating status map and
+  `pl-eipa`'s `lastPoolHtml` were rebuilt from scratch on every run there.
+- **Latent bug found while doing this:** `values.yaml sync.liveCountries`
+  was `[CH, FI, BE, IE, PT]` — it never contained **GR**, so the issue-015
+  "GR → live" tier only took effect in single-container mode; the
+  production Helm cron still pulled GR daily. GR and FR are now both in
+  `liveCountries` (with a comment to keep the list in sync with the
+  `live` tier in `source-meta.js`).
+
+Verified: rejoin path returns the full FR set in ~1 s with the static file
+guaranteed-not-read (pointed at a nonexistent path — no error); full path
+in ~13 s, clean exit, 49-byte retained; `mergeAll()` with a 7 h-old FR and
+new shape retains the rejoin (1 s, no static read, fresher statuses,
+`structureFetchedAt` persisted); worker-mode rejoin validated against a
+reconstructed Redis hash. Docs updated (README tiers + cron example,
+DATA_SOURCES.md, data-source-cadence.md). IE stays `live` (the harmless
+inverse noted above — moving it would just change its poll rate, and the
+Helm list would drift again).

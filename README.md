@@ -28,7 +28,7 @@ open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE
 - Per-source **status & freshness** (who publishes, last fetched, last
   published, cadence, and any error in red) on the **Data sources** page and
   at `/api/status`.
-- Live availability where the source provides it (CH, FI, NL, BE, AT, PT, GR); IE, LT and the rest show
+- Live availability where the source provides it (CH, FI, NL, BE, AT, FR, PT, GR); IE, LT and the rest show
   registered locations (OCPI static profile)
 - Footer badge: updated / updating… / cached / sample
 
@@ -110,8 +110,9 @@ docker compose up -d
 ### Scheduling sync jobs (two-tier cadence)
 The sync containers are **one‑shot** – they exit after finishing. In production
 you trigger them from a host crontab on two tiers: the **live** sources
-(availability feeds — `sync-ch`, `sync-fi`, `sync-be`, `sync-ie`, `sync-pt`)
-every **6 h**, and the large **static** registers once a **day**. The same
+(availability feeds — `sync-ch`, `sync-fi`, `sync-be`, `sync-ie`, `sync-pt`,
+`sync-gr`, `sync-fr`) every **6 h**, and the large **static** registers once a
+**day**. The same
 split is built into the Helm chart (`sync.liveCountries` → `sync.liveSchedule`),
 and in the single‑container mode `app/server.js` applies it automatically:
 ```cron
@@ -121,6 +122,8 @@ and in the single‑container mode `app/server.js` applies it automatically:
 0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-be
 0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-ie
 0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-pt
+0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-gr
+0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-fr
 # static tier — once a day
 0 3 * * *   cd /path/to/repo && docker compose run --rm sync-nl
 0 3 * * *   cd /path/to/repo && docker compose run --rm sync-de

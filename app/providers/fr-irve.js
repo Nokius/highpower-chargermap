@@ -28,6 +28,11 @@ const DYNAMIC_URL =
 const FETCH_TIMEOUT_MS = 300_000;
 // Above this a value is a data error (one operator reports 16 000 "kW").
 const MAX_PLAUSIBLE_KW = 3000;
+// Decoupled cadence (issue-016): the live status feed refreshes on the provider
+// tier window, but the ~131 MB static register (which only changes ~daily) is
+// re-streamed only when its structure is older than this — otherwise the small
+// status feed is re-joined onto the previous chargers and the big pull is skipped.
+const STRUCTURE_INTERVAL_MS = 24 * 3600 * 1000;
 
 /** Open a CSV source as an async-iterable of raw byte chunks.
  *  `guard` attaches an error listener immediately: a socket death mid-download
@@ -175,29 +180,19 @@ function bestStatusFor(statuses) {
 const flag = (v) => v === "true" || v === "True" || v === "1";
 
 /**
- * @param {Object} opts
- * @param {Object} opts.retained  unused; the snapshot is complete per fetch
- * @returns {Promise<{chargers: Array, retained: Object}>}
+ * Parse the live status feed into a PDC-id -> status map (~10 MB).
+ * @returns {Promise<Map<string,string>>}
  */
-export async function load() {
-  const [staticSrc, dynamicSrc] = await Promise.all([
-    openCsv(STATIC_URL),
-    openCsv(DYNAMIC_URL),
-  ]);
-  const staticStream = staticSrc.stream;
-  const dynamicStream = dynamicSrc.stream;
-
-  // Pass 1: live state per PDC (id -> best status). The dynamic file is
-  // small (≈10 MB) and is fully folded into the map.
+async function loadDynamicStatuses() {
+  const dynamicSrc = await openCsv(DYNAMIC_URL);
   const pdcStatus = new Map();
   let dynHeader = null;
-  await parseCsvStream(dynamicStream, (f) => {
+  await parseCsvStream(dynamicSrc.stream, (f) => {
     if (!dynHeader) {
       dynHeader = f;
       return;
     }
-    const i = dynHeader.indexOf("id_pdc_itinerance");
-    const id = (f[i] || "").trim();
+    const id = (f[dynHeader.indexOf("id_pdc_itinerance")] || "").trim();
     if (!id) return;
     let st = "unknown";
     if ((f[dynHeader.indexOf("etat_pdc")] || "") === "hors_service") st = "unavailable";
@@ -211,14 +206,22 @@ export async function load() {
     if (!prev || (prev === "unknown" && st !== "unknown")) pdcStatus.set(id, st);
   });
   if (dynamicSrc.error) throw dynamicSrc.error;
-  if (staticSrc.error) throw staticSrc.error; // died while pass 1 was running
+  if (!pdcStatus.size) throw new Error("IRVE dynamic CSV empty");
+  return pdcStatus;
+}
 
-  // Pass 2: the big static file, folded directly into station aggregates
-  // (rows are transient; only ~54k station entries are kept).
+/**
+ * Fold the ~131 MB static register into station aggregates, joined with a
+ * PDC-status map. Streaming (a whole-file string segfaults the V8 heap); only
+ * European France is kept. @returns {Promise<Array>} plain-JSON station list
+ * carrying the full per-station PDC list and per-PDC `statuses`.
+ */
+async function buildStationsFromStatic(pdcStatus) {
+  const staticSrc = await openCsv(STATIC_URL);
   const stations = new Map();
   let header = null;
   let rows = 0;
-  await parseCsvStream(staticStream, (f) => {
+  await parseCsvStream(staticSrc.stream, (f) => {
     if (!header) {
       header = f;
       return;
@@ -236,9 +239,9 @@ export async function load() {
     let kw = Number(f[header.indexOf("puissance_nominale")]);
     if (!Number.isFinite(kw)) kw = 0;
     if (kw > MAX_PLAUSIBLE_KW) kw = 0; // corrupt value -> unknown
-    const dc =
-      flag(f[header.indexOf("prise_type_combo_ccs")] || "") ||
-      flag(f[header.indexOf("prise_type_chademo")] || "");
+    const ccs = flag(f[header.indexOf("prise_type_combo_ccs")] || "");
+    const chademo = flag(f[header.indexOf("prise_type_chademo")] || "");
+    const dc = ccs || chademo;
     const key = idStation || `xy:${lat.toFixed(4)}:${lon.toFixed(4)}:${(f[header.indexOf("adresse_station")] || "").slice(0, 40)}`;
     let s = stations.get(key);
     if (!s) {
@@ -247,8 +250,7 @@ export async function load() {
         lat,
         lon,
         kw: 0,
-        dc: false,
-        connectors: new Set(),
+        connectors: [],
         cpo: f[header.indexOf("nom_operateur")] || f[header.indexOf("nom_enseigne")] || "unknown",
         name: f[header.indexOf("nom_station")] || f[header.indexOf("nom_enseigne")] || "IRVE station",
         address: f[header.indexOf("adresse_station")] || "",
@@ -258,12 +260,11 @@ export async function load() {
     }
     if (kw > s.kw) s.kw = kw;
     if (dc) {
-      s.dc = true;
-      if (flag(f[header.indexOf("prise_type_combo_ccs")])) s.connectors.add("ccs2");
-      if (flag(f[header.indexOf("prise_type_chademo")])) s.connectors.add("chademo");
+      if (ccs && !s.connectors.includes("ccs2")) s.connectors.push("ccs2");
+      if (chademo && !s.connectors.includes("chademo")) s.connectors.push("chademo");
     } else {
-      if (flag(f[header.indexOf("prise_type_2")])) s.connectors.add("type2");
-      if (flag(f[header.indexOf("prise_type_ef")])) s.connectors.add("type1");
+      if (flag(f[header.indexOf("prise_type_2")] || "") && !s.connectors.includes("type2")) s.connectors.push("type2");
+      if (flag(f[header.indexOf("prise_type_ef")] || "") && !s.connectors.includes("type1")) s.connectors.push("type1");
     }
     const pid = (f[header.indexOf("id_pdc_itinerance")] || "").trim();
     if (pid) {
@@ -273,27 +274,76 @@ export async function load() {
   });
   if (staticSrc.error) throw staticSrc.error;
   if (!rows) throw new Error("IRVE static CSV empty");
+  return [...stations.values()];
+}
 
-  const chargers = [];
-  for (const s of stations.values()) {
-    chargers.push({
-      id: `fr:irve:${s.id}`,
-      name: s.name,
-      cpo: s.cpo,
-      address: s.address,
-      postal_code: "",
-      city: "",
-      country: "FR",
-      lat: s.lat,
-      lon: s.lon,
-      max_kw: s.kw,
-      status: bestStatusFor(s.statuses),
-      connectors: [...s.connectors],
-      evse_ids: s.pdc.slice(0, 16),
-      provider: "fr-irve",
-      source: "data.gouv.fr (Base nationale des IRVE)",
-    });
+/** Map a station (with its in-memory `statuses` array) to a charger object. */
+function toCharger(s) {
+  return {
+    id: `fr:irve:${s.id}`,
+    name: s.name,
+    cpo: s.cpo,
+    address: s.address,
+    postal_code: "",
+    city: "",
+    country: "FR",
+    lat: s.lat,
+    lon: s.lon,
+    max_kw: s.kw,
+    status: bestStatusFor(s.statuses),
+    connectors: s.connectors,
+    evse_ids: s.pdc.slice(0, 16),
+    provider: "fr-irve",
+    source: "data.gouv.fr (Base nationale des IRVE)",
+  };
+}
+
+/**
+ * Re-join a fresh PDC-status map onto the previous chargers (structure comes
+ * from the cache; only status changes between status refreshes). PDCs absent
+ * from the new feed keep their last-known status. The input list is not mutated.
+ */
+function rejoinStatuses(prevChargers, pdcStatus) {
+  return prevChargers.map((c) => {
+    const ids = Array.isArray(c.evse_ids) ? c.evse_ids : [];
+    const statuses = ids.map((pid) => pdcStatus.get(pid) || "unknown");
+    if (!statuses.length) statuses.push(c.status || "unknown");
+    return { ...c, status: bestStatusFor(statuses) };
+  });
+}
+
+/**
+ * Decoupled cadence (issue-016): the live status feed refreshes on the
+ * provider tier window, but the ~131 MB static register is re-streamed only
+ * when its structure is older than STRUCTURE_INTERVAL_MS — otherwise the small
+ * status feed is re-joined onto the previous chargers and the big pull is
+ * skipped. Only a timestamp is retained (no per-station structure), so the
+ * cache does not grow and the heap stays flat.
+ *
+ * @param {Object} opts
+ * @param {Object} [opts.retained]  { structureFetchedAt } from the last pull
+ * @param {Array}  [opts.prevChargers] previous merged list (all providers)
+ * @returns {Promise<{chargers: Array, retained: Object}>}
+ */
+export async function load({ retained = {}, prevChargers = [] } = {}) {
+  const pdcStatus = await loadDynamicStatuses();
+  const structureDue =
+    !retained.structureFetchedAt ||
+    Date.now() - new Date(retained.structureFetchedAt).getTime() > STRUCTURE_INTERVAL_MS;
+  const mine = prevChargers.filter((c) => c.provider === "fr-irve");
+
+  // Full pull: structure is due, or there are no previous FR chargers to
+  // re-join (first run / cache cleared). Streams both the static register and
+  // the status feed, then folds them into station aggregates.
+  if (structureDue || !mine.length) {
+    const stations = await buildStationsFromStatic(pdcStatus);
+    const chargers = stations.map(toCharger);
+    return { chargers, retained: { structureFetchedAt: new Date().toISOString() } };
   }
 
-  return { chargers, retained: {} };
+  // Status-only refresh: structure is fresh, so re-join the live status onto
+  // the previous chargers (PDCs missing from the fresh feed read as unknown,
+  // the same as a full pull) and skip the 131 MB static entirely.
+  const chargers = rejoinStatuses(mine, pdcStatus);
+  return { chargers, retained: { ...retained } };
 }

@@ -321,7 +321,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
     }
 
     try {
-      const result = await withTimeout(name, () => provider.load({ retained: prev.retained || {} }));
+      const result = await withTimeout(name, () => provider.load({ retained: prev.retained || {}, prevChargers }));
       const allowed = new Set(provider.countries);
       const mine = result.chargers.filter((c) => allowed.has(c.country));
       stats[name] = { fetched: result.chargers.length, kept: mine.length };
@@ -371,7 +371,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
         try {
           console.log(`provider ${name}: retrying after failure`);
           await new Promise((r) => setTimeout(r, 2000));
-          const r2 = await withTimeout(name, () => provider.load({ retained: prev.retained || {} }));
+          const r2 = await withTimeout(name, () => provider.load({ retained: prev.retained || {}, prevChargers }));
           const allowedR = new Set(provider.countries);
           if (r2.chargers.some((c) => allowedR.has(c.country))) result = r2;
         } catch (err2) {

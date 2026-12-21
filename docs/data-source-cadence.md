@@ -18,7 +18,7 @@ but **how often the publisher actually refreshes the data**.
 | IE | TII | live | **Daily-ish** (OCPI snapshot) | no per-record stamp; full daily snapshot |
 | NL | NDW | daily | **Daily** | file `Last-Modified` = same day |
 | AT | E-Control / ladestellen.at | daily | **Daily** (register export) | XLSX republished ~daily |
-| FR | Ministry (IRVE) | daily | **Two feeds:** statuses near-live; static register **~daily** | dynamic `horodatage` = today; static no stamp |
+| FR | Ministry (IRVE) | live (decoupled) | **Two feeds, decoupled cadence (issue-016):** status refresh 6 h, register ~daily | dynamic `horodatage` = today; static no stamp |
 | CY | EMS / FixCyprus | daily | **Daily** (DATEX II) | feed `publicationTime` = today |
 | LT | Vialietuva (EMS) | daily | **Daily** (DATEX II) | `publicationTime` = today |
 | PL | UDT EIPA | daily | **Daily** (register snapshot) | no in-file stamp; full daily snapshot |
@@ -49,9 +49,9 @@ but **how often the publisher actually refreshes the data**.
    source is left silently stale.
 
 3. **CH and FR are dual-cadence**: a near-live *status* feed plus a slower
-   *structure/register* feed. We model this for CH (live tier). For FR the
-   whole `load()` sits on the 24 h daily tier, so its fast status feed is
-   throttled — see **issue-016**.
+   *structure/register* feed. We model this for both: CH refreshes on the live
+   tier; FR now refreshes the status feed every 6 h and re-streams the 131 MB
+   register only when it is >24 h old (issue-016).
 
 ## What this means for the product
 

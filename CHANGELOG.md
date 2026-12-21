@@ -1,6 +1,29 @@
 # Changelog
 ## [Unreleased]
 
+### 🇫🇷 France's live status now refreshes every 6 h without re-pulling the 131 MB register (issue-016)
+- `fr-irve` was on the daily tier, but its `load()` bundles the small live
+  status feed (turns over many times a day) with the ~131 MB static register
+  under one 24 h cadence — so French availability sat up to a day stale. The
+  provider now decouples the two: every 6 h it re-pulls only the small status
+  feed and re-joins it onto the last register structure; the big register is
+  re-streamed only when it is >24 h old. FR moves `daily → live` (the tier
+  window now triggers the cheap path).
+- Wiring: `merge.js` passes the previous charger list to providers; the
+  per-country worker (`sync-country.js`, used by Helm/compose) now carries the
+  providers' previous state and `retained` via Redis — which also fixes CH's
+  accumulating status map and PL's retained details being rebuilt from scratch
+  on every worker run.
+- Fixed a drift while wiring it: the Helm `liveCountries` list never had GR
+  (added with FR), so the "GR → live" tier from the Greece fix only applied in
+  single-container mode before.
+
+### 📊 Data-source cadence audit (issue-015 investigation)
+- `docs/data-source-cadence.md`: what each of the 16 sources actually
+  publishes (continuous / daily / monthly / unstamped) and what we consume.
+- The sources-table "Cadence" column and `/api/status` tiers now match that
+  reality (GR is a live-tier source with a 10-minute status overlay).
+
 ### 📱 Static-page header: no more pill/title overlap below ~1136px
 - On impressum/datenschutz/disclaimer/sources the back pill (absolute, left
   page edge) and the title (absolute at the content column's left edge) shared

@@ -20,9 +20,11 @@ Data flow (performance): the sync runs **in the background**; requests are
 answered instantly from the in-memory cache (or sample markers on first boot)
 and the browser swaps in the fresh set via a tiny status poll. No request ever
 blocks on a provider fetch. **Refresh cadence is per-source (two tiers**,
-defined in `app/source-meta.js`): live availability feeds (CH, FI, BE, IE, PT)
-refresh every **6 h**, large static registers (DE, FR, NL, AT, …) once a
-**day**. Each scheduled sync re-fetches only the sources whose tier window has
+defined in `app/source-meta.js`): live availability feeds (CH, FI, BE, IE, PT,
+GR, FR) refresh every **6 h**, large static registers (DE, NL, AT, …) once a
+**day** — with FR decoupled internally: its 6 h turn only re-pulls the small
+status feed and re-joins it onto the last register structure; the ~131 MB
+register itself is re-streamed at most once a day (issue-016). Each scheduled sync re-fetches only the sources whose tier window has
 elapsed and **reuses the cached data for the rest** — so a 6-hourly live turn
 over does NOT re-pull the multi-megabyte daily feeds. A forced `?refresh=1` or
 `POST /api/sync` still pulls everything. Per-source freshness — who publishes,

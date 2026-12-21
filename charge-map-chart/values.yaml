@@ -37,6 +37,9 @@ sync:
   # Live-tier sources (availability feeds) refresh more often than the static
   # registers. List the countries to put on `liveSchedule` instead of the
   # daily `schedule` above. Leave empty to run everything on `schedule`.
+  # Keep in sync with the `live` tier in app/source-meta.js (single-container
+  # mode uses that tier, Helm uses this list — they drifted once: GR and FR
+  # were missing here, issue-015/016).
   liveSchedule: "0 3/6 * * *"   # live feeds: 6-hourly (03:00/09:00/15:00/21:00)
   liveCountries:
     - CH
@@ -44,6 +47,8 @@ sync:
     - BE
     - IE
     - PT
+    - GR   # live status overlay (issue-015)
+    - FR   # live status re-join; the 131 MB register stays on the daily cadence (issue-016)
   image:
     repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap"
     tag: "0.3.2"

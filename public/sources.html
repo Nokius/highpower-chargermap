@@ -272,7 +272,7 @@
 
       <h2>Technical notes</h2>
       <ul class="tech">
-        <li><strong>Update cycle:</strong> a two-tier schedule — live availability feeds (CH, FI, BE, IE, PT) are refreshed every 6 h, while the large static registers (DE, FR, NL, AT, …) are refreshed once a day. Only the sources whose cadence has elapsed are re-fetched; the rest are served from cache. Per-source times and errors are shown above.</li>
+        <li><strong>Update cycle:</strong> a two-tier schedule — live availability feeds (CH, FI, BE, IE, PT, GR, FR) are refreshed every 6 h, while the large static registers (DE, NL, AT, …) are refreshed once a day. Only the sources whose cadence has elapsed are re-fetched; the rest are served from cache. France is decoupled: its 6 h turn re-pulls only the small status feed (the ~131 MB register is re-streamed at most daily). Per-source times and errors are shown above.</li>
         <li><strong>Availability:</strong> reported by operators (or the CPO's roaming network) and can be delayed. A charger marked "in use" or "unknown" may in fact be free.</li>
         <li><strong>Coverage:</strong> registers only contain points operators have reported; some private or very recent chargers may be missing.</li>
       </ul>
