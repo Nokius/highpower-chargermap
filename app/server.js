@@ -301,13 +301,30 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, state.chargers || SAMPLE_CHARGERS);
     }
     if (url.pathname === "/api/status") {
+      // Display fields (publisher / source / url / format) come from the
+      // source registry — the single source of truth for human-facing names —
+      // so the data-sources page always shows current registry data, not the
+      // copy frozen into the cache at last sync. Freshness bits (fetchedAt,
+      // publishedAt, counts, error, tier) stay from the per-source info. The
+      // registry `format` backs the "Data Type" column on /sources.
+      const sources = {};
+      for (const [name, info] of Object.entries(state.sourceInfo || {})) {
+        const reg = SOURCES[name] || {};
+        sources[name] = {
+          ...info,
+          publisher: reg.publisher ?? info.publisher,
+          source: reg.source ?? info.source,
+          url: reg.url ?? info.url,
+          format: reg.format ?? "",
+        };
+      }
       return json(res, 200, {
         mode: state.chargers ? (isFresh() ? "cache" : "stale-cache") : "sample",
         refreshing,
         fetchedAt: state.fetchedAt ? new Date(state.fetchedAt).toISOString() : null,
         count: state.chargers?.length ?? 0,
         stats: state.stats,
-        sources: state.sourceInfo,
+        sources,
         tiers: Object.fromEntries(
           Object.entries(TIERS).map(([k, v]) => [k, { label: v.label, intervalMs: v.intervalMs }]),
         ),
