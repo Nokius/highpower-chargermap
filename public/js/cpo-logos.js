@@ -140,7 +140,7 @@ window.CPO_LOGOS = {
   "strombox": { display: "Strombox", file: "", domain: "strombox.at" },
   "e-laden": { display: "E-Laden", file: "", domain: "" },
   "e-sprit": { display: "E-Sprit", file: "", domain: "" },
-  "in": { display: "In", file: "", domain: "" },
+  "in": { display: "In Balance grid", file: "logos/inbalance-grid.png", domain: "inbalancegrid.com" },
   "powergo": { display: "PowerGo", file: "logos/powergo.png", domain: "powergo.eu" },
   "ev": { display: "EV", file: "", domain: "" },
   "stawag": { display: "STAWAG", file: "", domain: "stawag.de" },

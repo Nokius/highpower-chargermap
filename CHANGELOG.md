@@ -1,6 +1,13 @@
 # Changelog
 ## [Unreleased]
 
+### 🇱🇹 The LT CPO “In” is really In Balance grid — fixed + logo (issue-024)
+- Lithuania's stations list the operator as “In Balance grid, UAB”, but the
+  first-word CPO normaliser chopped it to **"In"** — the filter showed a CPO
+  named "In" with a letter badge. The display name is now corrected to
+  **In Balance grid** and it ships the orange brand icon from
+  inbalancegrid.com's favicon. (Key stays `in` — the data is untouched.)
+
 ### 🔵 EDP (Portugal) gets its logo (issue-023)
 - EDP — the largest CPO in the PT source (26 high-power stations) — had no
   icon and fell back to a letter badge. The manifest now ships the official

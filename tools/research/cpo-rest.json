@@ -341,9 +341,11 @@
    "confidence": "low"
   },
   "in": {
-   "display": "In",
-   "domain": "",
-   "confidence": "low"
+   "display": "In Balance grid",
+   "domain": "inbalancegrid.com",
+   "confidence": "high",
+   "file": "logos/inbalance-grid.png",
+   "note": "LT grid operator (feed: 'In Balance grid, UAB'); the first-word CPO normaliser chopped the brand to 'in'. Official inbalancegrid.com favicon."
   },
   "powergo": {
    "display": "PowerGo",

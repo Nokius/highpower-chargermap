@@ -101,6 +101,10 @@ window.CPO_LOGOS = {
     "file": "logos/edp.png",
     "domain": "edp.pt"
   },
+  "in balance grid": {
+    "file": "logos/inbalance-grid.png",
+    "domain": "inbalancegrid.com"
+  },
   "avia volt suisse ag": {
     "file": "logos/avia-volt-suisse-ag.png",
     "domain": "avia.ch"
