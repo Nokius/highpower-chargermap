@@ -1,6 +1,13 @@
 # Changelog
 ## [Unreleased]
 
+### 🔗 Sources table: every link points at the data, not a portal home (issue-017)
+- The Link column was inconsistent — some rows went to the dataset itself, a
+  few to a generic portal/catalog home page (BE, IE, FR, SE, PT). All five now
+  link to the specific page where the data is published (the dataset detail
+  page or the register), and all 16 links were re-verified to resolve. The
+  label still shows the recognisable hostname; the destination is now uniform.
+
 ### 🇫🇷 France's live status now refreshes every 6 h without re-pulling the 131 MB register (issue-016)
 - `fr-irve` was on the daily tier, but its `load()` bundles the small live
   status feed (turns over many times a day) with the ~131 MB static register
