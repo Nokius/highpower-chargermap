@@ -115,8 +115,9 @@
   },
   "lother": {
    "display": "Lother",
-   "domain": "",
-   "confidence": "low"
+   "domain": "lother.de",
+   "file": "logos/lother.png",
+   "confidence": "high"
   },
   "leikermoser": {
    "display": "Leikermoser",
@@ -618,6 +619,7 @@
   "izivia": {
    "display": "Izivia",
    "domain": "izivia.com",
+   "file": "logos/izivia.png",
    "confidence": "high"
   },
   "soregies": {
@@ -1003,8 +1005,9 @@
   },
   "nanuq": {
    "display": "Nanuq",
-   "domain": "",
-   "confidence": "low"
+   "domain": "nanuq.tech",
+   "file": "logos/nanuq.png",
+   "confidence": "high"
   },
   "energieberatung": {
    "display": "Energieberatung",

@@ -1,6 +1,13 @@
 # Changelog
 ## [Unreleased]
 
+### 🖼️ Logos added for izivia, nanuq, lother (issue-056)
+- Three CPOs fell back to the generic initial badge. Each now has its
+  official 32×32 mark, sourced from the company's own site: izivia
+  (izivia.com, FR), nanuq (nanuq.tech, DE — the "n" was white in the
+  original, so it was recolored dark for the white list), and lother
+  (lother.de, DE).
+
 ### 🎯 Clicking a CPO now spotlights that CPO (issue-055)
 - Clicking a CPO from the default all-selected state used to **un-check**
   it and show the *other* operators — in NL that read as "I picked IONITY,
