@@ -211,10 +211,20 @@ const viewEngine = {
         // of what was selected before it was checked (issue-046).
         this.showAllCpos();
       } else {
+        const wasCpo = this.activeType === "cpo";
         this.active = null;
         this.activeType = null;
         this.fallbackEntryBand = null;
-        this.restoreList(); // undo the list mirror (no-op after country focus)
+        // A CPO focus left behind an EMPTY pre-state (the user selected a
+        // single CPO after deselecting everything) must not "restore" into a
+        // 0-of-N dead end: back goes to the home view — all CPOs selected,
+        // chargers on the map (issue-058). Any non-empty pre-state is still
+        // restored exactly (issue-042); country focus has no selection
+        // pre-state to begin with.
+        const snap = this.listSnapshot;
+        const preEmpty = snap && Object.values(snap.rows).every((v) => !v);
+        if (wasCpo && preEmpty) this.showAllCpos();
+        else this.restoreList();
       }
       if (this.initView) {
         this.destZoom = this.initView.zoom; // the view decision follows the destination
@@ -1258,6 +1268,17 @@ const endMapFocus = (e) => {
         // box's own handler fires after us (bubble phase) and would otherwise
         // re-apply this toggle on top of the restore — the flag makes it
         // defer to our decision.
+        // A pre-state with NO operators selected would restore into an empty
+        // map (issue-058): "back" then goes to the home view — all CPOs —
+        // instead.
+        const snap = viewEngine.listSnapshot;
+        const preEmpty = snap && Object.values(snap.rows).every((v) => !v);
+        if (preEmpty) {
+          viewEngine.showAllCpos();
+          viewEngine.editRestored = true;
+          viewEngine.sync();
+          return;
+        }
         viewEngine.restoreList();
         viewEngine.active = null;
         viewEngine.activeType = null;

@@ -8,6 +8,13 @@
   original, so it was recolored dark for the white list), and lother
   (lother.de, DE).
 
+### 🏠 "Back" from a spotlight never strands you in an empty view (issue-058)
+- Deselecting every CPO and then tapping one spotlights it; "back" used to
+  restore the empty pre-state — a blank map with the list still unchecked
+  and no way forward. An empty pre-state now restores to the home view
+  (all CPOs on, chargers on the map). Non-empty pre-states still restore
+  exactly as before.
+
 ### 🎚️ Moving the slider during a CPO focus now actually filters it (issue-057)
 - Selecting a CPO with nothing in the selected band used to step the band
   down to its next lower one so the map wouldn't be empty — correct, but
