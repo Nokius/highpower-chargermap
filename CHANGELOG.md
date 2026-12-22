@@ -8,6 +8,16 @@
   original, so it was recolored dark for the white list), and lother
   (lother.de, DE).
 
+### 🎚️ Moving the slider during a CPO focus now actually filters it (issue-057)
+- Selecting a CPO with nothing in the selected band used to step the band
+  down to its next lower one so the map wouldn't be empty — correct, but
+  the fallback then kept following the slider: drag to the scale end (1200
+  kW) and a 396 kW CPO was still shown. The fallback is now armed only at
+  the band the focus was created at; any other slider position is a strict
+  filter, so out-of-band chargers disappear and the map can go empty.
+  Moving the slider back re-engages the fallback (one state, one number);
+  adding/removing CPOs to a focus doesn't re-arm it.
+
 ### 🎯 Clicking a CPO now spotlights that CPO (issue-055)
 - Clicking a CPO from the default all-selected state used to **un-check**
   it and show the *other* operators — in NL that read as "I picked IONITY,

@@ -68,6 +68,7 @@ const viewEngine = {
   pendingPre: null, // selection BEFORE the list edit that is about to create a focus (issue-042)
   editRestored: false, // the capture phase already restored the pre-focus state for this box edit — the box's own handler must defer (issue-046)
   editHandled: false, // the capture phase fully handled this box edit (it already mutated the focus) — the box's own handler must defer (issue-046)
+  fallbackEntryBand: null, // the slider band when the CPO focus was (re)created — the per-CPO band fallback (issue-048) is armed ONLY at this band (issue-057)
   topFocus: false, // the active CPO focus is the Top 20 view (issue-046); leaving it always returns to ALL CPOs
   initView: null, // the app's fitBounds view, for the back chip
   clusterLayer: null,
@@ -120,7 +121,17 @@ const viewEngine = {
     // has chargers in the selected band the band stays the selected one
     // (identical to passes); if not, it steps down to the highest lower band
     // the CPO has chargers in (issue-048) — a CPO focus is never an empty map
-    // just because the CPO has nothing in the selected band.
+    // just because the CPO has nothing in the selected band. The fallback is
+    // armed only while the slider sits at the band the focus was CREATED at
+    // (fallbackEntryBand, set in focusCpos): move the slider to any other
+    // band and the filter becomes strict again (c.max_kw >= that band) — a
+    // 396 kW CPO focused at 400 shows nothing at 1200 instead of being
+    // dragged back down to 350 (issue-057). The view is a pure function of
+    // (selection, slider position): the band only "follows" the CPO at the
+    // one position where an empty map was the problem.
+    if (this.fallbackEntryBand !== Number(el("kw-slider").value)) {
+      return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
+    }
     const band = cpoEffectiveBand.forCpo(c.cpo, Number(el("kw-slider").value));
     return c.max_kw >= band;
   },
@@ -202,6 +213,7 @@ const viewEngine = {
       } else {
         this.active = null;
         this.activeType = null;
+        this.fallbackEntryBand = null;
         this.restoreList(); // undo the list mirror (no-op after country focus)
       }
       if (this.initView) {
@@ -265,6 +277,7 @@ const viewEngine = {
     if (topCb) topCb.checked = false;
     this.active = null;
     this.activeType = null;
+    this.fallbackEntryBand = null;
     this.listSnapshot = null;
     this.topFocus = false;
   },
@@ -365,8 +378,17 @@ const viewEngine = {
       this.pendingPre = null;
     }
     this.active = cpos.length === 1 ? cpos[0] : [...cpos];
+    const freshCpoFocus = this.activeType !== "cpo";
     this.activeType = "cpo";
     this.topFocus = topFocus === true;
+    // Arm the band fallback (issue-048) at the slider's band when a focus is
+    // FRESHLY created (issue-057): a CPO with nothing in that band shows its
+    // highest lower band at that one position. Compositions (adding/removing
+    // CPOs while a focus is up, the strongest-exit restore) do NOT re-arm it
+    // — the armed band belongs to the focus, not to any later edit, so the
+    // view stays a pure function of (selection, slider position): moving the
+    // slider off that band makes the filter strict again, at every zoom.
+    if (freshCpoFocus) this.fallbackEntryBand = Number(el("kw-slider").value);
     this.mirrorList(cpos);
     if (fly) {
       const pts = allChargers.filter((c) => cpos.includes(c.cpo));
@@ -395,6 +417,7 @@ const viewEngine = {
   dismissCpoFocus() {
     this.active = null;
     this.activeType = null;
+    this.fallbackEntryBand = null;
     this.listSnapshot = null;
     this.sync();
   },
@@ -614,7 +637,7 @@ const viewEngine = {
     // view); the ladder must not redraw on top of it while it is active.
     if (strongestFocus) return;
     // A stale focus type must not outlive the focus itself.
-    if (!this.active) this.activeType = null;
+    if (!this.active) { this.activeType = null; this.fallbackEntryBand = null; }
     const t = this.targetView();
     if (t !== this.view) this.view = t;
     if (this.view === "badges") this.showBadges();
@@ -843,6 +866,7 @@ function watchRefresh() {
       viewEngine.view = null;
       viewEngine.active = null;
       viewEngine.activeType = null;
+      viewEngine.fallbackEntryBand = null;
       viewEngine.flight = false;
       viewEngine.destZoom = null;
       viewEngine.listSnapshot = null;
@@ -1237,6 +1261,7 @@ const endMapFocus = (e) => {
         viewEngine.restoreList();
         viewEngine.active = null;
         viewEngine.activeType = null;
+        viewEngine.fallbackEntryBand = null;
         viewEngine.editRestored = true;
         viewEngine.sync();
       } else {
@@ -1264,6 +1289,7 @@ const endMapFocus = (e) => {
   // filters define the normal ladder view from now on).
   viewEngine.active = null;
   viewEngine.activeType = null;
+  viewEngine.fallbackEntryBand = null;
   viewEngine.sync();
 };
 if (!endMapFocus._bound) {
@@ -1443,6 +1469,9 @@ function clearStrongestFocus() {
     // put it — the ladder redraws at the restored view (no re-fly otherwise).
     viewEngine.active = captured.cpos.length === 1 ? captured.cpos[0] : [...captured.cpos];
     viewEngine.activeType = "cpo";
+    // fallbackEntryBand is intentionally NOT touched: the focus it restores
+    // was armed at its original entry band, and strongest-exit is a restore,
+    // not a fresh creation (issue-057).
     viewEngine.listSnapshot = captured.list;
     viewEngine.mirrorList(captured.cpos);
     if (captured.view) {
