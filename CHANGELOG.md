@@ -1,6 +1,19 @@
 # Changelog
 ## [Unreleased]
 
+### 🗂️ CPO list: focusing a CPO mirrors the list (issue-041)
+- Picking the "N chargers" stat from a CPO's detail card (issue-039's focus)
+  now checks **exactly that CPO** in the filter list — everything else and
+  both master boxes off — so the list and the map finally agree (previously
+  the map showed only the focused CPO while the list still had all 483
+  operators checked).
+- The pre-focus list state is snapshotted when the focus starts: the back
+  chip restores it bit-for-bit. Any list or slider edit while a CPO focus is
+  active dismisses the focus and reverts the touched box to its pre-focus
+  value (the user's click was aimed at the one-CPO mirror, so re-applying it
+  to the full list proved lossy); switching focus mid-way keeps the original
+  snapshot. The slider is still never touched by focusing.
+
 ### 📄 Static pages: /sources.html is scrollable again (issue-040)
 - The sources page could not be scrolled at all — everything below the first
   viewport was unreachable. The scrolling override was written as
@@ -16,9 +29,10 @@
 - Clicking the "N chargers in this dataset" stat in a CPO's detail card no
   longer unchecks every other operator — it now **focuses that CPO** on the
   map like a country badge: only its discs, and the shared back chip
-  ("← Tesla · all operators") restores the overview. The CPO filter list and
-  the slider are never touched, so "back" is a true restore. CPO focus and
-  country focus are mutually exclusive; any filter or slider interaction —
+  ("← Tesla · all operators") restores the overview. The filter list mirrors
+  the focus (issue-041) and the slider is never touched, so "back" is a true
+  restore. CPO focus and country focus are mutually exclusive; any filter or
+  slider interaction —
   or "strongest" mode — ends the focus cleanly. The old `isolateCpo` (filter
   mutation + slider reset) is deleted.
 - Along the way a latent engine bug was fixed: the fly-destination zoom
