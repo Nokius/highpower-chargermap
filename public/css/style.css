@@ -1284,9 +1284,15 @@ html:has(.static-page) {
 
 /* Static page layout overrides */
 body.static-page-layout,
-body.static-page-layout html,
-body.sources-page,
-body.sources-page html {
+body.sources-page {
+  height: auto;
+  overflow: auto;
+}
+/* html is body's ancestor, so the old "body.sources-page html" part of this
+   rule could never match (html is not a descendant of body) and left
+   sources.html's viewport locked at height:100vh; overflow:hidden — the
+   page could not scroll. Selecting html from the ancestor works. (040) */
+html:has(body.sources-page) {
   height: auto;
   overflow: auto;
 }

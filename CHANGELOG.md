@@ -1,6 +1,17 @@
 # Changelog
 ## [Unreleased]
 
+### 📄 Static pages: /sources.html is scrollable again (issue-040)
+- The sources page could not be scrolled at all — everything below the first
+  viewport was unreachable. The scrolling override was written as
+  `body.sources-page html`, a selector that can never match (`html` is not a
+  descendant of `body`), so `html` kept the global `height:100vh;
+  overflow:hidden` and clipped the page. `html` is now selected from the
+  ancestor (`html:has(body.sources-page)`) and the dead, brace-mismatched
+  `.sources` override blocks in `sources.css` are gone. All other static
+  pages and the map app are unaffected.
+
+
 ### 🗺️ Map: CPO "isolate" stat now focuses the operator with a back chip (issue-039)
 - Clicking the "N chargers in this dataset" stat in a CPO's detail card no
   longer unchecks every other operator — it now **focuses that CPO** on the

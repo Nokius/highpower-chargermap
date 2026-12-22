@@ -128,18 +128,10 @@
 .freshness-tbl tr.err td:last-child  { color: #f5838a; font-weight: 600; }
 .freshness-tbl tr.err td { background: rgba(245, 131, 138, 0.06); }
 
-/* Fix scrolling - override global overflow:hidden */
+/* Scrolling: the page scrolls as a whole (html/body, fixed in 040); the
+   .sources container must not clip its own content. */
 .sources {
-  display: block;
-
-/* Sources page scrolling - full page scroll like other static pages */
-.sources {
-  overflow-y: visible;  /* Let parent scroll, not this element */
-}
-
-/* Override: make sources page scroll as a whole, not embedded */
-.sources-page #app .sources {
-  overflow-y: visible !important;
+  overflow-y: visible;
 }
 
 /* Lead paragraph - slightly larger for emphasis */
