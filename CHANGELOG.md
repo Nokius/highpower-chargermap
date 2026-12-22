@@ -1,6 +1,17 @@
 # Changelog
 ## [Unreleased]
 
+### 🎯 Clicking a CPO now spotlights that CPO (issue-055)
+- Clicking a CPO from the default all-selected state used to **un-check**
+  it and show the *other* operators — in NL that read as "I picked IONITY,
+  why do I see Shell?" (IONITY was excluded, so the complement showed). A
+  single tap on a CPO's row now **spotlights** that CPO — the same path as
+  the detail card's "N chargers" stat — so the operator you pointed at is
+  the one on the map (chip "← IONITY · all operators"). Back or a second
+  tap returns to the pre-tap selection. Tapping one CPO when *none* are
+  selected spotlights it too; every other gesture (master boxes, edits while
+  a focus is up) keeps its existing behaviour.
+
 ### 🏢 VINCharge stations now count under Eliso (issue-054)
 - The BNetzA register lists eliso's fleet under several legal entities
   (`eliso GmbH`, `VINCharge 1/2/3 GmbH`, `eliso Voltix`, `eliso public`

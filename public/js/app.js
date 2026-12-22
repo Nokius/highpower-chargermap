@@ -1140,11 +1140,32 @@ function buildCpoFilter() {
 // it is the pre-toggle value, and `defaultChecked !== snapshot` tells us the
 // user genuinely flipped the box (rather than re-affirming its old value).
 const endMapFocus = (e) => {
-  if (!viewEngine.active) return;
-  const wasCpoFocus = viewEngine.activeType === "cpo";
   const t = e.target;
   const input = (t.matches ? t : (t.closest ? t.closest('input[type="checkbox"]') : null)) || null;
   const isBox = !!(input && input.matches('input[type="checkbox"][data-cpo], .cpo-all input'));
+  // Tapping ONE CPO from the no-focus view spotlights it (issue-055): with
+  // every box on by default, clicking a CPO used to UN-check it and focus the
+  // other operators — "I picked IONITY, why do I see Shell?" Now the tap
+  // shows exactly the CPO the user pointed at, like the detail card's "N
+  // chargers" stat; the chip / tapping it again returns to the pre-tap view.
+  // pendingPre (stashed by the click-capture listener before the flip) holds
+  // the pre-click selection; only the two "from a clean slate" row toggles
+  // qualify — unchecking one CPO from all-on, or checking one from all-off.
+  // Any other state keeps the plain filter behaviour (issue-045's subset
+  // rule). The All/Top-20 boxes carry no data-cpo, so they fall through to
+  // the normal path.
+  if (!viewEngine.active && isBox && input.hasAttribute("data-cpo") && viewEngine.pendingPre != null) {
+    const total = new Set(allChargers.map((c) => c.cpo)).size;
+    const preAll = viewEngine.pendingPre.length === total;
+    const preNone = viewEngine.pendingPre.length === 0;
+    if ((preAll && !input.checked) || (preNone && input.checked)) {
+      viewEngine.focusCpos([input.dataset.cpo], true, true);
+      viewEngine.editRestored = true; // the row handler defers to the focus
+      return;
+    }
+  }
+  if (!viewEngine.active) return;
+  const wasCpoFocus = viewEngine.activeType === "cpo";
   // A CPO focus is a SELECTION: edits made while it is active compose it
   // (issue-042) instead of discarding it. We run in the capture phase, BEFORE
   // the box's own `change` handler; by now the box already holds the user's
