@@ -1,6 +1,25 @@
 # Changelog
 ## [Unreleased]
 
+### 🧭 Back button is now always present (and correctly labelled) in any narrowed view (issue-045)
+- **The rule:** unless ALL operators are shown, the map shows the back button.
+  Previously three interactions broke it: unchecking a large block (e.g.
+  "Top 20" → 464/484 shown, no way back — issue-042's minority gate),
+  "strongest" from a plain selection (1/484 on screen, no chip), and the
+  country chip read a raw ISO code ("← DE") instead of the country name.
+- **Any non-empty proper subset is now a focus** (chip + list mirror +
+  restore snapshot), so unchecking "Top 20" or a single box gives a back
+  button ("← 464 operators · all operators") instead of silently leaving you
+  in a narrowed view.
+- **Country focus is labelled by name** — "← Germany · All countries" (the
+  meta line matches); `COUNTRY_NAMES` gains the missing Cyprus entry.
+- **"Strongest" always shows the back button**, and it names the place it
+  returns *to* — the captured focus when one was taken in (a chained
+  "strongest" still points at the first capture), the operator otherwise. A
+  new `setChip()` is the single source of truth for the chip; exiting a
+  plain-selection strongest flies back to the pre-strongest view and the chip
+  re-hides once all operators are shown again.
+
 ### 🧭 The "← CPO · all operators" chip is now the way back from "strongest" (issue-044)
 - Re-report of the "chip gone after N chargers → strongest" bug: the 0.7.3
   fix (issue-043) restored the chip on *exit*, but **hid it while the

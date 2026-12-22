@@ -51,7 +51,7 @@ const EV_ICON_SVG = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17"
 // Human country names for the badge hover/accessible label. Only the 14
 // dataset countries are listed; any other code falls back to itself.
 const COUNTRY_NAMES = {
-  AT: "Austria", BE: "Belgium", CH: "Switzerland", DE: "Germany",
+  AT: "Austria", BE: "Belgium", CH: "Switzerland", CY: "Cyprus", DE: "Germany",
   FI: "Finland", FR: "France", GR: "Greece", IE: "Ireland",
   LT: "Lithuania", NL: "Netherlands", PL: "Poland", PT: "Portugal",
   SE: "Sweden", TR: "T\u00fcrkiye",
@@ -271,8 +271,13 @@ const viewEngine = {
   // is trimming, not a selection. The detail-card stat (focusCpo) always
   // focuses, no matter what.
   focusCpos(cpos, fly = true, fromList = false) {
+    // The back-button rule (issue-045): unless ALL operators are shown there
+    // must be a back button — so any proper non-empty subset is a focus
+    // (chip + mirror + snapshot), not just a minority one (issue-042's
+    // n*2 < total gate hid the only way back after e.g. unchecking "Top 20").
+    // n === total (all shown) or n === 0 (nothing selected) is not a focus.
     const total = new Set(allChargers.map((c) => c.cpo)).size;
-    if (fromList && !(cpos.length > 0 && cpos.length * 2 < total)) {
+    if (fromList && (cpos.length === 0 || cpos.length >= total)) {
       this.dismissCpoFocus();
       this.pendingPre = null;
       return;
@@ -394,21 +399,45 @@ const viewEngine = {
     }
   },
 
+  // The focused scope as a human-readable label (meta line and chip):
+  // CPO focus names the operator (display name, count for a multi-focus),
+  // country focus the country NAME, not the ISO code (issue-045 — "← DE" read
+  // as a code, "← Germany" is the operator you actually clicked).
+  scopeLabel(scope) {
+    if (!scope) return "";
+    if (this.activeType === "cpo") {
+      return Array.isArray(scope) ? scope.length + " operators" : cpoDisplay(scope);
+    }
+    if (this.activeType === "country") return this.countryName(scope);
+    return scope;
+  },
   setMeta(n, scope) {
-    // For CPO focus the scope is the raw data key; show the display name.
-    const scopeLabel = this.activeType === "cpo" && scope ? cpoDisplay(scope) : scope;
+    const scopeLabel = this.scopeLabel(scope);
     const detail = scopeLabel ? ` <span class="of">· ${escapeHtml(scopeLabel)}</span>` : "";
     el("meta").innerHTML = EV_ICON_SVG + '<span class="count">' + n + '</span><span class="of"> of ' +
       allChargers.length + " stations</span>" + detail;
-    // The back chip is shared by both focus kinds; its label says which
-    // one is active and what "back" restores.
+    this.setChip();
+  },
+  // The back chip is shared by both focus kinds (and the "strongest" view);
+  // its label says which one is active and what "back" restores. Hidden only
+  // when nothing is focused — i.e. all operators are shown.
+  setChip() {
+    if (strongestFocus) {
+      // "Strongest" narrows the map: the chip stays visible and names the
+      // place "back" returns TO (043/044/045) — the captured focus when one
+      // was taken into strongest (so a chained "strongest" still points at the
+      // first capture), otherwise the strongest operator itself. Multi-focus
+      // labels by count.
+      this.backChip.style.display = "block";
+      const cap = strongestFocus.cpoFocus;
+      const label = cap
+        ? (cap.cpos.length > 1 ? cap.cpos.length + " operators" : cpoDisplay(cap.cpos[0]))
+        : cpoDisplay(strongestFocus.cpo);
+      this.backChip.textContent = "← " + escapeHtml(label) + " · all operators";
+      return;
+    }
     this.backChip.style.display = this.active ? "block" : "none";
-    this.backChip.textContent = "← " + escapeHtml(this.active
-      ? (this.activeType === "cpo"
-          ? (Array.isArray(this.active) ? this.active.length + " operators"
-            : cpoDisplay(this.active))
-          : this.active)
-      : "All")
+    this.backChip.textContent = "← " + escapeHtml(this.active ? this.scopeLabel(this.active) : "All")
       + " · " + (this.activeType === "cpo" ? "all operators" : "All countries");
   },
 
@@ -764,7 +793,11 @@ function buildCpoFilter() {
     if (viewEngine.activeType === "cpo") return true; // edits composed by endMapFocus
     const n = activeCpos.size;
     const total = new Set(allChargers.map((c) => c.cpo)).size;
-    if (n > 0 && n * 2 < total) { viewEngine.focusCpos([...activeCpos], flySingle && n === 1, true); return true; }
+    // Back-button rule (issue-045): any non-empty PROPER subset is a focus
+    // (chip + mirror), not just a minority (issue-042's n*2 < total gate hid
+    // the only way back after unchecking e.g. "Top 20" or a single box).
+    // n === total (all shown) or n === 0 (nothing) is not a focus.
+    if (n > 0 && n < total) { viewEngine.focusCpos([...activeCpos], flySingle && n === 1, true); return true; }
     viewEngine.pendingPre = null; // no focus created — drop the pending state
     return false;
   };
@@ -1111,6 +1144,7 @@ function clearStrongestFocus() {
   // its own one-CPO list — that reset would clobber the mirror).
   if (!strongestFocus) return;
   const captured = strongestFocus.cpoFocus;
+  const preView = strongestFocus.view;
   strongestFocus = null;
   document.querySelectorAll(".map-cpo-wrap.strongest-ring").forEach((w) =>
     w.classList.remove("strongest-ring"));
@@ -1147,6 +1181,15 @@ function clearStrongestFocus() {
     const topMaster = box.querySelector(".cpo-all.cpo-top-all input");
     if (topMaster) topMaster.checked = true;
   }
+  // No focus was captured: "back" returns to the full view. Fly back to the
+  // pre-strongest view and re-render so the chip re-hides via setChip
+  // (issue-045) rather than lingering over the all-operators view.
+  if (preView) {
+    viewEngine.destZoom = preView.zoom;
+    viewEngine.beginFlight();
+    map.flyTo(preView.center, preView.zoom, { duration: 0.6 });
+  }
+  viewEngine.sync();
 }
 // Clicking the "strongest" card shows this CPO's most powerful charger(s)
 // only, zooms to them, rings them in gold and opens the popup of the first
@@ -1173,14 +1216,16 @@ function showStrongest(cpo) {
     viewEngine.active = null;
     viewEngine.activeType = null;
   }
-  // The chip stays VISIBLE while a CPO focus is captured into strongest mode
-  // (issue-044) — it is the "back" to that focus, and clicking it exits
-  // strongest (see the chip handler + clearStrongestFocus). Hide it only when
-  // strongest was entered with no CPO focus to restore to.
-  if (!capturedFocus && viewEngine.backChip) viewEngine.backChip.style.display = "none";
+  // Remember the pre-strongest view so "back" (chip click or any exit) can
+  // fly the user back to it (issue-045: strongest always shows the chip).
+  const preView = { center: map.getCenter(), zoom: map.getZoom() };
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw), 0);
   const top = mine.filter((c) => c.max_kw === maxKw && c.lat && c.lon);
-  strongestFocus = { cpo, kw: maxKw, cpoFocus: capturedFocus };
+  strongestFocus = { cpo, kw: maxKw, cpoFocus: capturedFocus, view: preView };
+  // The chip stays visible for the whole strongest view — it names the
+  // operator and is the way back out (043/044/045): with a captured focus it
+  // returns to that focus, without one it returns to the full view.
+  viewEngine.setChip();
   // Mirror the isolation UI state so the filter list matches the map: only
   // this CPO on, masters off. The slider is left untouched (the meta line
   // carries the real threshold).
