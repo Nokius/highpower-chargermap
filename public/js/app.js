@@ -515,7 +515,11 @@ const viewEngine = {
     this.clearAll();
     let total = 0;
     for (const [cc, b] of this.bubbles) {
-      const n = b.pts.filter(this.passes).length;
+      // passFor (not passes) so a CPO focus keeps its band fallback at the
+      // badge tier too (issue-052): the badges count the same stations the
+      // disc stage draws, one selection = one number at every zoom. (Arrow,
+      // not a bare reference: passFor reads `this`, unlike the old passes.)
+      const n = b.pts.filter((c) => this.passFor(c)).length;
       if (!n) continue;
       b.marker.setIcon(this.bubbleIcon(cc, n, this.active === cc));
       map.addLayer(b.marker);
@@ -563,7 +567,10 @@ const viewEngine = {
     // chargers (they must cover exactly what is on screen).
     let total = 0;
     for (const c of allChargers) {
-      if (!this.passes(c)) continue;
+      // passFor (not passes): under a CPO focus the per-CPO band fallback
+      // (issue-048) must apply here too, so the cluster stage counts the
+      // same stations as the badge and disc stages (issue-052).
+      if (!this.passFor(c)) continue;
       if (sel && !activeCpos.has(c.cpo)) continue;
       total++;
       if (!b.contains([c.lat, c.lon])) continue;

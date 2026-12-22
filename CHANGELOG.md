@@ -1,6 +1,15 @@
 # Changelog
 ## [Unreleased]
 
+### 🎯 The power slider filters correctly for a selected CPO (issue-052)
+- The band fallback from issue-048 only reached the disc stage: the badge
+  and cluster stages still filtered with the plain selected band, so a CPO
+  with nothing in that band showed an empty map at the badge tier, and a
+  multi-CPO focus read different counts depending on the zoom (84 vs 86
+  for IONITY + VARO at the 400 kW band). All three stages now use the same
+  per-CPO band logic — one selection, one number, no empty map — while the
+  all-operators and country views are untouched.
+
 ### 🎯 Zooming out no longer drops a CPO focus (issue-049)
 - Picking a CPO and then zooming out to the country-badge tier used to
   **silently discard the focus**: the back chip vanished while the CPO list
