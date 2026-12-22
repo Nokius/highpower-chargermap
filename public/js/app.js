@@ -64,6 +64,7 @@ const viewEngine = {
   destZoom: null, // destination zoom while a fly animation runs
   flight: false, // true only while a fly animation is in flight
   activeType: null, // "country" (badge click) | "cpo" (detail stat) | null
+  listSnapshot: null, // pre-focus CPO-list state (rows + masters), for the back chip / take-over
   initView: null, // the app's fitBounds view, for the back chip
   clusterLayer: null,
   mapHooksBound: false,
@@ -155,6 +156,7 @@ const viewEngine = {
     back.addEventListener("click", () => {
       this.active = null;
       this.activeType = null;
+      this.restoreList(); // undo the list mirror (no-op after country focus)
       if (this.initView) {
         this.destZoom = this.initView.zoom; // the view decision follows the destination
         this.beginFlight();
@@ -185,13 +187,53 @@ const viewEngine = {
     this.sync();
   },
 
+  // ---- CPO-list mirror (issue-041) ----------------------------------
+  // Focusing a CPO from the detail card used to leave the CPO list showing
+  // every operator checked while the map showed only one — a contradiction.
+  // The focus now mirrors the list (only this CPO checked) and remembers the
+  // previous selection so the back chip / any later filter edit can restore
+  // it, keeping "back" a true restore.
+  snapshotList() {
+    const box = el("cpo-filter");
+    const rows = {};
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => { rows[cb.dataset.cpo] = cb.checked; });
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    const topCb = box.querySelector(".cpo-top-all input");
+    this.listSnapshot = { rows, all: allCb ? allCb.checked : false, top: topCb ? topCb.checked : false };
+  },
+  mirrorCpo(cpo) {
+    const box = el("cpo-filter");
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => { cb.checked = (cb.dataset.cpo === cpo); });
+    activeCpos.clear();
+    activeCpos.add(cpo);
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    const topCb = box.querySelector(".cpo-top-all input");
+    if (allCb) allCb.checked = false; // only one of many operators is selected
+    if (topCb) topCb.checked = false;
+  },
+  restoreList() {
+    if (!this.listSnapshot) return;
+    const box = el("cpo-filter");
+    const snap = this.listSnapshot;
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => { cb.checked = !!snap.rows[cb.dataset.cpo]; });
+    activeCpos.clear();
+    for (const [cpo, on] of Object.entries(snap.rows)) if (on) activeCpos.add(cpo);
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    const topCb = box.querySelector(".cpo-top-all input");
+    if (allCb) allCb.checked = snap.all;
+    if (topCb) topCb.checked = snap.top;
+    this.listSnapshot = null;
+  },
+
   // The detail card's "N chargers" stat: focus this CPO on the map like a
-  // country badge — only its discs, a back chip to the captured overview —
-  // WITHOUT touching the CPO filter list or the slider, so "back" is a true
-  // restore. (Replaces the old isolateCpo, which mutated the filters.)
+  // country badge — only its discs, a back chip to the captured overview.
+  // The CPO list mirrors the focus (only this CPO checked); the slider is
+  // untouched. (Replaces the old isolateCpo, which mutated the filters.)
   focusCpo(cpo) {
+    if (this.activeType !== "cpo") this.snapshotList(); // keep the first snapshot
     this.active = cpo;
     this.activeType = "cpo";
+    this.mirrorCpo(cpo);
     const pts = allChargers.filter((c) => c.cpo === cpo);
     if (pts.length) {
       const bounds = L.latLngBounds(pts.map((c) => [c.lat, c.lon]));
@@ -550,6 +592,7 @@ function watchRefresh() {
       viewEngine.activeType = null;
       viewEngine.flight = false;
       viewEngine.destZoom = null;
+      viewEngine.listSnapshot = null;
       viewEngine.build();
       buildCpoFilter();
       applyFilters();
@@ -728,11 +771,42 @@ function buildCpoFilter() {
 // focus): the user's own filters then define the normal ladder view. The
 // slider's "input" fires before "change"/"change"-driven applyFilters, so
 // the focus drops in the same tick as the new filter takes effect.
-const endMapFocus = () => {
-  if (viewEngine.active) {
-    viewEngine.active = null;
-    viewEngine.activeType = null;
-    viewEngine.sync();
+// The box the user just toggled, and its value BEFORE this click. A real
+// user click sets `checked` but leaves `defaultChecked` at the pre-click
+// value, and the row/master `change` handler fires (bubbling) BEFORE our
+// capture-phase handler below — so at the moment we read `defaultChecked`
+// it is the pre-toggle value, and `defaultChecked !== snapshot` tells us the
+// user genuinely flipped the box (rather than re-affirming its old value).
+const endMapFocus = (e) => {
+  if (!viewEngine.active) return;
+  const wasCpoFocus = viewEngine.activeType === "cpo";
+  const t = e.target;
+  const input = (t.matches ? t : (t.closest ? t.closest('input[type="checkbox"]') : null)) || null;
+  const isBox = !!(input && input.matches('input[type="checkbox"][data-cpo], .cpo-all input'));
+  // Editing the filters while a CPO focus is active dismisses the focus. We
+  // run in the capture phase, BEFORE the box's own `change` handler, which
+  // would otherwise apply the edit to the one-CPO mirror. So: undo the mirror
+  // (snapshot), and if a box was actually flipped, re-assert its PRE-FOCUS
+  // value on the next microtask (after the box handler ran) to undo that flip
+  // too. Net effect: focus dropped, list back to the pre-focus state — never
+  // a phantom selection or a click applied to the wrong base.
+  let revert = null;
+  if (wasCpoFocus && isBox) revert = input;
+  const snap = wasCpoFocus ? viewEngine.listSnapshot : null;
+  viewEngine.active = null;
+  viewEngine.activeType = null;
+  if (wasCpoFocus) viewEngine.restoreList(); // discards the snapshot
+  viewEngine.sync();
+  if (revert && snap) {
+    const snapVal = revert.hasAttribute("data-cpo")
+      ? !!snap.rows[revert.dataset.cpo]
+      : revert.classList.contains("cpo-top-all") ? snap.top : snap.all;
+    queueMicrotask(() => {
+      if (revert.checked !== snapVal) {
+        revert.checked = snapVal;
+        revert.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
   }
 };
 if (!endMapFocus._bound) {
@@ -910,9 +984,11 @@ function showStrongest(cpo) {
   if (!mine.length) return;
   // "Strongest" mode owns the map directly: an active badge/CPO focus must
   // drop and its back chip hide, or it would keep claiming the disc layer.
+  // A CPO focus also mirrored the list, so undo that mirror too.
   if (viewEngine.active) {
     viewEngine.active = null;
     viewEngine.activeType = null;
+    viewEngine.restoreList();
   }
   if (viewEngine.backChip) viewEngine.backChip.style.display = "none";
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw), 0);
