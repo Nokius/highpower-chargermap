@@ -1,0 +1,305 @@
+{
+  "cacheBuiltAt": "2026-12-22T09:46:31.124Z",
+  "tiers": {
+    "live": {
+      "label": "live feed · refresh every 6 h",
+      "intervalMs": 21600000
+    },
+    "daily": {
+      "label": "daily register · refresh once a day",
+      "intervalMs": 86400000
+    }
+  },
+  "countries": [
+    {
+      "country": "CH",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "FI",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "NL",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "BE",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "IE",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "FR",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "PL",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "LT",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "DE",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "SE",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "CY",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "PT",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "GR",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "MT",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "AT",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "TR",
+      "refreshed": "2026-12-22T09:46:31.124Z"
+    }
+  ],
+  "sources": {
+    "CH": {
+      "provider": "ich-tanke-strom.ch",
+      "country": "CH",
+      "publisher": "BFE / swisstopo (EnergieSchweiz)",
+      "source": "ich-tanke-strom.ch",
+      "url": "https://ich-tanke-strom.ch",
+      "desc": "Public OCPI API, live status for all charge points",
+      "tier": "live",
+      "fetchedAt": "2026-12-22T05:10:19.334Z",
+      "publishedAt": "",
+      "fetched": "291",
+      "kept": "291",
+      "error": ""
+    },
+    "FI": {
+      "provider": "AFIR national access point",
+      "country": "FI",
+      "publisher": "Digitraffic (Finnish Transport Infrastructure Agency)",
+      "source": "AFIR national access point",
+      "url": "https://www.digitraffic.fi/en/road-traffic/afir/",
+      "desc": "Charging-network API (locations + live statuses)",
+      "tier": "live",
+      "fetchedAt": "2026-12-22T05:10:41.374Z",
+      "publishedAt": "2026-12-22T05:10:19.530Z",
+      "fetched": "346",
+      "kept": "346",
+      "error": ""
+    },
+    "NL": {
+      "provider": "opendata.ndw.nu",
+      "country": "NL",
+      "publisher": "NDW (Nationaal Datacentrum), Rijkswaterstaat",
+      "source": "opendata.ndw.nu",
+      "url": "https://opendata.ndw.nu/",
+      "desc": "Charging point locations (OCPI snapshot with status), ~90k sites",
+      "tier": "daily",
+      "fetchedAt": "2026-12-21T10:50:35.270Z",
+      "publishedAt": "",
+      "fetched": "449",
+      "kept": "449",
+      "error": ""
+    },
+    "BE": {
+      "provider": "Road Public Charging Network",
+      "country": "BE",
+      "publisher": "road.io (Belgian AFIR access point)",
+      "source": "Road Public Charging Network",
+      "url": "https://transportdata.be/dataset/road-public-charging-network",
+      "desc": "OCPI snapshot with live status via the Belgian NAP",
+      "tier": "live",
+      "fetchedAt": "2026-12-22T05:10:41.827Z",
+      "publishedAt": "",
+      "fetched": "33",
+      "kept": "33",
+      "error": ""
+    },
+    "IE": {
+      "provider": "National OCPI service",
+      "country": "IE",
+      "publisher": "Transport Infrastructure Ireland (TII)",
+      "source": "National OCPI service",
+      "url": "https://data.gov.ie/dataset/dxp-ocpi-api-service-ev-charging-infrastructure-data",
+      "desc": "All CPOs' registered locations (ESB ecars, IONITY, …)",
+      "tier": "live",
+      "fetchedAt": "2026-12-22T05:10:43.855Z",
+      "publishedAt": "",
+      "fetched": "51",
+      "kept": "51",
+      "error": ""
+    },
+    "FR": {
+      "provider": "Base nationale des IRVE",
+      "country": "FR",
+      "publisher": "Ministère de la Transition écologique",
+      "source": "Base nationale des IRVE",
+      "url": "https://transport.data.gouv.fr/datasets/base-nationale-des-points-de-recharge-pour-vehicules-electriques-en-france-irve",
+      "desc": "Live availability (6 h, re-joined onto the register) + static structure (locations, power, operator, re-pulled daily) — decoupled cadence (issue-016)",
+      "tier": "live",
+      "fetchedAt": "2026-12-22T05:10:45.040Z",
+      "publishedAt": "",
+      "fetched": "1937",
+      "kept": "1937",
+      "error": ""
+    },
+    "PL": {
+      "provider": "EIPA — national charging-point register (EIP-POD)",
+      "country": "PL",
+      "publisher": "UDT — General Directorate for Waterways and Land Transport",
+      "source": "EIPA — national charging-point register (EIP-POD)",
+      "url": "https://eipa.udt.gov.pl/",
+      "desc": "National register with map service, live point states",
+      "tier": "daily",
+      "fetchedAt": "2026-12-21T10:50:51.162Z",
+      "publishedAt": "",
+      "fetched": "215",
+      "kept": "215",
+      "error": ""
+    },
+    "LT": {
+      "provider": "Elektromobilių įkrovos stotelės (dataset 1854 on data.gov.lt, served as DATEX II)",
+      "country": "LT",
+      "publisher": "Vialietuva (Lithuanian Roads Bureau)",
+      "source": "Elektromobilių įkrovos stotelės (dataset 1854 on data.gov.lt, served as DATEX II)",
+      "url": "https://ev.vialietuva.lt/",
+      "desc": "EV charging stations (public-data XML table + live status)",
+      "tier": "daily",
+      "fetchedAt": "2026-12-21T10:50:52.831Z",
+      "publishedAt": "",
+      "fetched": "64",
+      "kept": "64",
+      "error": ""
+    },
+    "DE": {
+      "provider": "Ladesäulenregister",
+      "country": "DE",
+      "publisher": "Bundesnetzagentur (federal network agency)",
+      "source": "Ladesäulenregister",
+      "url": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenkarte/start.html",
+      "desc": "National register (public CSV, per-connector power)",
+      "tier": "daily",
+      "fetchedAt": "2026-12-21T10:51:08.366Z",
+      "publishedAt": "2026-12-08",
+      "fetched": "5748",
+      "kept": "5748",
+      "error": ""
+    },
+    "SE": {
+      "provider": "Public charging infrastructure (DATEX II, AFIR)",
+      "country": "SE",
+      "publisher": "Trafikverket, via TrafficData.SE (Eco-Movement)",
+      "source": "Public charging infrastructure (DATEX II, AFIR)",
+      "url": "https://trafficdata.se/dataset/public-charging-infrastructure-datex-ii-afir-from-eco-movement",
+      "desc": "Live resource resolved via the TrafficData.SE catalogue",
+      "tier": "daily",
+      "fetchedAt": "2026-12-21T10:51:11.675Z",
+      "publishedAt": "",
+      "fetched": "16",
+      "kept": "16",
+      "error": ""
+    },
+    "CY": {
+      "provider": "Electric-vehicle chargers (DATEX II) — no human dataset page exists; this IS the publication (issue-014)",
+      "country": "CY",
+      "publisher": "Ministry of Energy (Department of Electrical and Mechanical Services), via the FixCyprus open-data API",
+      "source": "Electric-vehicle chargers (DATEX II) — no human dataset page exists; this IS the publication (issue-014)",
+      "url": "https://fixcyprus.cy/gnosis/open/api/nap/datasets/electric_vehicle_chargers/",
+      "desc": "EV charger register of the road/network operator, published as a raw DATEX II feed",
+      "tier": "daily",
+      "fetchedAt": "2026-12-21T10:51:12.331Z",
+      "publishedAt": "",
+      "fetched": "1",
+      "kept": "1",
+      "error": ""
+    },
+    "PT": {
+      "provider": "MOBI.Data (national access point)",
+      "country": "PT",
+      "publisher": "Mobi.e (national charging operator)",
+      "source": "MOBI.Data (national access point)",
+      "url": "https://data.mobie.pt/mapas/rede-total-disponivel",
+      "desc": "All public charging stations, live socket status",
+      "tier": "live",
+      "fetchedAt": "2026-12-22T05:10:45.661Z",
+      "publishedAt": "2026-12-22T00:01:44.410Z",
+      "fetched": "176",
+      "kept": "176",
+      "error": ""
+    },
+    "GR": {
+      "provider": "Μ.Υ.Φ.Α.Η. — national e-mobility register",
+      "country": "GR",
+      "publisher": "Ministry of Infrastructure & Transport (Greece)",
+      "source": "Μ.Υ.Φ.Α.Η. — national e-mobility register",
+      "url": "https://data.gov.gr/dataset/dimosios-prosvasima-simeia-fortisis",
+      "desc": "Static register (structure) + live status overlay republished every ~10 min; the static file's own statuses are frozen, so status comes from the overlay (issue-015)",
+      "tier": "live",
+      "fetchedAt": "2026-12-22T05:10:50.060Z",
+      "publishedAt": "2026-12-22T05:06:43",
+      "fetched": "36",
+      "kept": "36",
+      "error": ""
+    },
+    "MT": {
+      "provider": "REWS “Charge My Ride” register",
+      "country": "MT",
+      "publisher": "REWS / Climate Action Authority",
+      "source": "REWS “Charge My Ride” register",
+      "url": "https://www.rews.org.mt/services/ev-charging-pillars-map/",
+      "desc": "National charging pillar register (243 pillars; none ≥300 kW yet)",
+      "tier": "daily",
+      "fetchedAt": "2026-12-21T10:51:17.970Z",
+      "publishedAt": "",
+      "fetched": "0",
+      "kept": "0",
+      "error": ""
+    },
+    "AT": {
+      "provider": "E-Control Ladesäulenregister",
+      "country": "AT",
+      "publisher": "E-Control (federal energy regulator)",
+      "source": "E-Control Ladesäulenregister",
+      "url": "https://www.ladestellen.at/#/electric",
+      "desc": "Full national register export (42,000+ charge points, live status)",
+      "tier": "daily",
+      "fetchedAt": "2026-12-21T10:51:24.207Z",
+      "publishedAt": "2026-12-21T10:51:18Z",
+      "fetched": "813",
+      "kept": "813",
+      "error": ""
+    },
+    "TR": {
+      "provider": "Şarj İstasyonları (charging-station registry API)",
+      "country": "TR",
+      "publisher": "EPDK (Energy Market Regulatory Authority)",
+      "source": "Şarj İstasyonları (charging-station registry API)",
+      "url": "https://www.epdk.gov.tr/Detay/Icerik/1-3428/enerji-donusumuserbest-erisim-platformu--sarj@tr",
+      "desc": "National register: 17,000+ stations, per-socket power and type",
+      "tier": "daily",
+      "fetchedAt": "2026-12-21T11:44:53.417Z",
+      "publishedAt": "",
+      "fetched": "502",
+      "kept": "502",
+      "error": ""
+    }
+  }
+}

@@ -71,12 +71,35 @@ func statusHandler(w http.ResponseWriter, _ *http.Request) {
 	applySecurityHeaders(w)
 	ctx := context.Background()
 	meta, _ := rdb.HGetAll(ctx, "metadata:refresh").Result()
+	sources := map[string]map[string]string{}
+	if srcKeys, err := rdb.Keys(ctx, "metadata:sources:*").Result(); err == nil {
+		for _, k := range srcKeys {
+			m, err := rdb.HGetAll(ctx, k).Result()
+			if err != nil || len(m) == 0 {
+				continue
+			}
+			sources[strings.TrimPrefix(k, "metadata:sources:")] = m
+		}
+	}
+	resp := buildStatusResponse(meta, sources, cacheTS)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
+}
+
+// buildStatusResponse assembles the /api/status body from raw Redis state. It
+// is a pure function of its inputs so the shared status contract can be
+// unit-tested without a running Redis (issue-032).
+//
+//	meta      = the "metadata:refresh" hash (cc -> last refresh ts)
+//	sources   = per-source hash maps, keyed by the redis key suffix (cc)
+//	cacheBuiltAt = when the in-memory charger cache was last built
+func buildStatusResponse(meta map[string]string, sources map[string]map[string]string, cacheBuiltAt time.Time) map[string]any {
 	type countryInfo struct {
 		Country   string `json:"country"`
 		Refreshed string `json:"refreshed,omitempty"`
 	}
 	resp := map[string]any{
-		"cacheBuiltAt": cacheTS.UTC().Format(time.RFC3339),
+		"cacheBuiltAt": cacheBuiltAt.UTC().Format(time.RFC3339),
 		// Two-tier refresh cadence (mirrors app/source-meta.js in the
 		// single-container server) so the data-sources page can label each
 		// source and test staleness against its own window.
@@ -89,34 +112,32 @@ func statusHandler(w http.ResponseWriter, _ *http.Request) {
 	for cc, ts := range meta {
 		list = append(list, countryInfo{Country: strings.ToUpper(cc), Refreshed: ts})
 	}
+	if list == nil {
+		list = []countryInfo{}
+	}
 	resp["countries"] = list
 
 	// Per-source freshness (who publishes, when we last fetched, when the data
 	// was published, tier, counts, and any error) for the data-sources page.
-	if srcKeys, err := rdb.Keys(ctx, "metadata:sources:*").Result(); err == nil && len(srcKeys) > 0 {
-		sources := map[string]map[string]any{}
-		for _, k := range srcKeys {
-			m, err := rdb.HGetAll(ctx, k).Result()
-			if err != nil || len(m) == 0 {
-				continue
-			}
-			row := make(map[string]any, len(m))
-			for key, val := range m {
-				if val == "" {
-					row[key] = nil // "" means absent/no-error -> null in JSON
-				} else {
-					row[key] = val
-				}
-			}
-			cc := strings.ToUpper(strings.TrimPrefix(k, "metadata:sources:"))
-			sources[cc] = row
+	srcOut := map[string]map[string]any{}
+	for cc, m := range sources {
+		if len(m) == 0 {
+			continue
 		}
-		if len(sources) > 0 {
-			resp["sources"] = sources
+		row := make(map[string]any, len(m))
+		for key, val := range m {
+			if val == "" {
+				row[key] = nil // "" means absent/no-error -> null in JSON
+			} else {
+				row[key] = val
+			}
 		}
+		srcOut[strings.ToUpper(cc)] = row
 	}
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(resp)
+	if len(srcOut) > 0 {
+		resp["sources"] = srcOut
+	}
+	return resp
 }
 
 func buildCache() {

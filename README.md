@@ -47,6 +47,37 @@ cache is served (with a warning in the logs, the UI badge, and the data-sources
 page). If there is no cache yet and no live data, the app serves clearly-labelled
 sample markers so the UI is always usable.
 
+## Deployment shapes
+
+The same code ships in three shapes that differ in **who serves what** and in
+the **ops levers** available. The sections below each show how to run one;
+this table is the cross-cutting summary (issue-036 / QA M4).
+
+| | **Single container**<br>`Dockerfile` → `node app/server.js` | **Docker Compose**<br>`docker-compose.yml` (Redis + `sync-*` workers + `api` + `frontend`) | **Helm**<br>`charge-map-chart/` (Kubernetes) |
+|---|---|---|---|
+| Serves `/` (UI) | the Node server | Nginx (`frontend`) | Nginx (Deployment) |
+| Serves `/api/*` | the Node server | Go API (`api`); Nginx proxies `/api/*` → `api:8080` | Go API (Deployment); Nginx proxies `/api/*` → `api` Service |
+| Runs the sync | in-process, on the Node server's own two-tier schedule | one-shot `sync-<cc>` workers, triggered by a host cron | a CronJob per country |
+| Force-refresh lever | `docker restart <ctr>` (re-runs the in-process sync on next boot) | re-run `docker compose run --rm sync-<cc>` (or let the cron do it) | re-trigger the CronJob (`kubectl create job` from it, or delete the pod) |
+
+Notes that matter when switching shapes:
+
+* **`/api/status` differs by shape.** The Node server returns
+  `{mode, refreshing, fetchedAt, count, stats, sources{name:…}, tiers, version,
+  commit, tag, buildDate, error, providers}`; the Go API returns
+  `{cacheBuiltAt, countries[…], sources{CC:…}, tiers}`. The front end degrades
+  gracefully to whichever it gets (missing fields → "dev" / "sample data"), and
+  the shared subset is pinned by the contract test (see [Testing](#testing)) so
+  neither shape can silently drop a field the UI reads.
+* **The `/api/refresh` trigger does not exist in any shape** (removed in
+  issue-028). In the Go shape it was never implemented; in the Node shape it is
+  gone. A container restart (Node shape) or a sync re-run (Compose/Helm) is the
+  only force-refresh lever, and it exists in all three.
+* **Security headers** (CSP, `X-Frame-Options`, `Referrer-Policy`,
+  `Permissions-Policy`, `X-Content-Type-Options`) are set by **both** the Node
+  server and the Go API, and again on the Nginx edge — so every shape is
+  hardened regardless of which component answers a request (issue-029).
+
 ## Run with Docker (single‑container legacy mode)
 CI (`.github/workflows/build-image.yml`) builds a container image on every
 push to `main` and pushes it to GitHub Container Registry:
@@ -185,7 +216,18 @@ PLAN.md               Milestones + data-source research
 ```
 
 ## Testing
-Mobile/responsive layout is checked by a Playwright viewport sweep (320/375/414/480 px) asserting no document horizontal scroll and that the panel footer stays on one line. Real-device coverage and the remaining gaps (WebKit, touch, pinch-zoom, on-device performance) are documented in [`docs/mobile-test-report.md`](docs/mobile-test-report.md).
+* **`/api/status` contract** (issue-032 / QA S5): `npm test` runs `node --test
+  test/status-contract.mjs`, which starts the Node server and asserts the
+  *shared* subset of fields the front end reads (`sources`, `tiers`, and per
+  source `country`/`tier`/`fetchedAt`/`publishedAt`/`error`) is present and
+  well-formed. A parallel Go test (`api/status_test.go`, run by the Go image
+  build) drives the Go API's `buildStatusResponse()` through the same lens, so
+  neither deployment shape can silently drop a field the UI depends on.
+* **Layout:** a Playwright viewport sweep (320/375/414/480 px) asserts no
+  document horizontal scroll and that the panel footer stays on one line.
+  Real-device coverage and the remaining gaps (WebKit, touch, pinch-zoom,
+  on-device performance) are documented in
+  [`docs/mobile-test-report.md`](docs/mobile-test-report.md).
 
 ## Data source
 National open-data registers, one owner provider per country (no duplicates).

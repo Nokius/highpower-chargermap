@@ -1,0 +1,47 @@
+# Runs the /api/status contract test (issue-032 / QA S5) on every PR and on
+# main. This is the guard that keeps the two deployment shapes (Node
+# single-container and the Go API) from silently diverging on the fields the
+# front end reads off /api/status. The image build (build-image.yml) only
+# runs on push to main / tags and needs Docker, so the test lives here.
+name: Test
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  node-status-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install deps
+        run: npm ci
+      - name: Run /api/status contract test
+        run: npm test
+
+  go-status-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache-dependency-path: api/go.sum
+      - name: Run Go /api/status contract test
+        # buildStatusResponse is a pure function, so no Redis is needed.
+        working-directory: api
+        run: go test -mod=readonly ./...

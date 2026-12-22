@@ -268,14 +268,29 @@ function cacheHeaders(file) {
   return { "cache-control": "max-age=600" };
 }
 
-async function serveStatic(req, res) {
-  const urlPath = new URL(req.url, "http://localhost").pathname;
+// Safely extract the request path from the raw request target. `new URL(t,
+// base)` throws ERR_INVALID_URL on a protocol-relative target ("//…"), which
+// the top-level catch would turn into a 500 (issue-031 S4). A path-form
+// target starts with "/" (possibly followed by ?query / #hash) — return it.
+// Anything else (absolute-URI form, origin-form, or a bare "…%2f…" probe)
+// is not a file we serve → null, which the router maps to a 404. No
+// percent-decoding: file names on disk are literal, and leaving "%2f" encoded
+// is what keeps "..%2f.." traversal from resolving to a real ".." segment.
+function requestPath(req) {
+  const t = req.url || "";
+  if (!t.startsWith("/")) return null;
+  return t.split("?")[0].split("#")[0];
+}
+
+async function serveStatic(urlPath, res, req) {
   const rel = urlPath === "/" ? "index.html" : urlPath.slice(1);
   const file = normalize(join(PUBLIC_DIR, rel));
-  // Trailing-separator guard: prevent sibling dirs with the same prefix
-  // (e.g. PUBLIC_DIR + "-evil") from passing the startsWith check.
+  // Traversal guard: reject any path that, after normalize(join(PUBLIC_DIR,
+  // rel)), does not stay under PUBLIC_DIR. The trailing-separator guard also
+  // stops sibling dirs with the same prefix (e.g. PUBLIC_DIR + "-evil") from
+  // passing the startsWith check.
   if (file !== PUBLIC_DIR && !file.startsWith(PUBLIC_DIR + "/")) {
-    res.writeHead(403);
+    res.writeHead(403, SECURITY_HEADERS);
     return res.end("Forbidden");
   }
   try {
@@ -302,15 +317,20 @@ async function serveStatic(req, res) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url, "http://localhost");
-    if (url.pathname === "/api/chargers") {
+    const urlPath = requestPath(req);
+    // Malformed / non-path request targets (e.g. protocol-relative "//…") are
+    // not things we serve — 404, not a 500 from a throwing URL parse.
+    if (urlPath === null) {
+      return json(res, 404, { error: "not found" });
+    }
+    if (urlPath === "/api/chargers") {
       // Refresh only when the cache is stale (a source is past its tier
       // window or failed last time). No public force override (issue-028
       // S1): a full re-fetch of every upstream on demand is a DoS vector.
       if (!isFresh() && !refreshing) scheduleRefresh();
       return json(res, 200, state.chargers || SAMPLE_CHARGERS);
     }
-    if (url.pathname === "/api/status") {
+    if (urlPath === "/api/status") {
       // Display fields (publisher / source / url / format) come from the
       // source registry — the single source of truth for human-facing names —
       // so the data-sources page always shows current registry data, not the
@@ -346,10 +366,10 @@ const server = http.createServer(async (req, res) => {
         buildDate: versionInfo.buildDate,
       });
     }
-    if (url.pathname.startsWith("/api/")) {
+    if (urlPath.startsWith("/api/")) {
       return json(res, 404, { error: "unknown endpoint" });
     }
-    await serveStatic(req, res);
+    await serveStatic(urlPath, res, req);
   } catch (err) {
     console.error(err);
     if (!res.headersSent) json(res, 500, { error: "internal error" });

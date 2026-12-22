@@ -1072,6 +1072,25 @@ body.panel-collapsed #panel-toggle .chev { transform: rotate(180deg); }
   #panel .cpo-card .cpo-search { order: -1; margin-bottom: 2px; }
   /* list cap: ~10-12 rows at 667px-tall phones, more on taller ones */
   #panel .cpo-card .filter-list { max-height: 60vh; }
+
+  /* Mobile touch targets (issue-034 M2 / issue-035 M3). Desktop keeps the
+     dense 13px rows / 11px search; on phones a finger, not a cursor, does the
+     pointing, so both the row and the name it holds must be >=44px, and the
+     search input must be >=16px (iOS auto-zooms any focused input smaller
+     than 16px). The name button stretches to the full row height so its own
+     box — not just the 17px text — is the detail tap target; the rest of the
+     row still toggles the checkbox. */
+  #panel .cpo-card .filter-list label { min-height: 44px; padding-top: 0; padding-bottom: 0; }
+  #panel .cpo-card .filter-list .cpo-name-btn { align-self: stretch; display: flex; align-items: center; }
+  #panel .cpo-card .cpo-search-input { font-size: 16px; min-height: 44px; padding: 10px 12px; }
+
+  /* Footer legal links (Impressum/Datenschutz) are 11px on desktop; on
+     phones a finger taps them, so bump to 13px for a more comfortable
+     target (issue-035 M3). */
+  #app footer .src-link { font-size: 13px !important; }
+  /* The "Data sources" badge is a .badge with its own !important 11px rule
+     further down; #app footer .badge.sources-link outranks it. */
+  #app footer .badge.sources-link { font-size: 13px !important; }
 }
 
 /* Footer version line - Option 5 v2 */

@@ -1,6 +1,30 @@
 # Changelog
 ## [Unreleased]
 
+### 🔒 Security, touch & docs sweep (issues 031, 032, 034, 035, 036)
+- **Malformed URLs no longer 500** (031): the server now extracts the request
+  path safely instead of `new URL(req.url, base)`, which threw on a
+  protocol-relative target (`//…`) and surfaced as a 500. Path-form targets
+  still serve; everything else is a clean 404, and the traversal guard is
+  unchanged.
+- **`/api/status` contract test** (032): a zero-dependency `node --test` test
+  (`npm test`) pins the subset of fields the front end reads off `/api/status`
+  against the live Node shape *and* the documented Go shape, so the two
+  deployment shapes can't silently diverge. The Go API's response is now built
+  by a pure `buildStatusResponse()` and unit-tested the same way (no Redis
+  needed). Both run in a new `test.yml` workflow on PRs.
+- **Bigger mobile touch targets** (034/035): in the `≤700px` layout the CPO
+  rows are 44px and the name button stretches to fill its row (the detail
+  dialog now opens on edge taps, not just the 17px text), the CPO search field
+  is 16px/44px (no iOS auto-zoom), and the footer legal links are 13px instead
+  of 11px. Desktop is unchanged.
+- **"Deployment shapes" docs** (036): the README now has a table spelling out,
+  for each of the three shapes (single container, Docker Compose, Helm), who
+  serves `/`, who serves `/api/*`, who runs the sync, and the force-refresh
+  lever — plus the notes that bite when switching shapes (the two `/api/status`
+  shapes, the removed `?refresh=1`, and the security headers set on every
+  shape).
+
 ### 🗂️ CPO list: selecting CPOs via the list now behaves like the "N chargers" stat (issue-042)
 - Selecting CPOs with the checkboxes — instead of giving no way back — now
   creates the same map focus as the detail card's "N chargers" stat:

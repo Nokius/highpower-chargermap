@@ -5,7 +5,8 @@
   "type": "module",
   "main": "app/server.js",
   "scripts": {
-    "start": "node app/server.js"
+    "start": "node app/server.js",
+    "test": "node --test test/status-contract.mjs"
   },
   "engines": {
     "node": ">=22"
