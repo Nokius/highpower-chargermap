@@ -620,11 +620,6 @@ const el = (id) => document.getElementById(id);
 // ~12 stations (1.2% each). The index is the slider value; see index.html.
 // Zone labels show the grouped kW ranges: 300-400, 450-600, 700-1000, 1 MW-1.2 MW.
 const KW_STEPS = [300, 350, 400, 450, 500, 600, 700, 800, 1000, 1200];
-// The slider's DEFAULT band: the lowest one (300 kW). The dataset is itself
-// the high-power set — every charger in it is ≥ 300 kW — so the home view
-// must show all of them ("10,688 of 10,688" on load, issue-051). Raising the
-// band is the user's explicit act.
-const DEFAULT_BAND = 300;
 // The band a charger of `kw` sits in: the highest band threshold ≤ kw
 // (a 396 kW charger is in the 350 band; a 600 kW one in the 600 band).
 // Used to point the slider thumb at the "strongest" threshold so the thumb
@@ -1729,12 +1724,11 @@ function buildTicks() {
   box.innerHTML = Array.from({ length: n }, () => '<span class="tick"></span>').join("");
 }
 
-// Sync the power bars to the slider's default value (300 kW — the dataset's
-// floor, issue-051) the moment the page is ready, before the charger data
-// arrives. load() re-syncs later; without this, a slow or failed
-// /api/chargers left the static markup's bars showing whatever the HTML said
-// (issue-010). The static HTML already declares the same default (bar 0
-// active), so this is belt-and-braces.
+// Sync the power bars to the slider's default value (400 kW) the moment the
+// page is ready — before the charger data arrives. load() re-syncs later;
+// without this, a slow or failed /api/chargers left the static markup's bars
+// showing whatever the HTML said (issue-010). The static HTML already
+// declares the same default (bars 0-2 active), so this is belt-and-braces.
 updateActiveBars();
 
 el("kw-slider").addEventListener("input", () => {

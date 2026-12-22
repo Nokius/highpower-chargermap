@@ -10,29 +10,22 @@
   selection, the chip stays, and "back" flies to the captured overview as
   before.
 
-### 🎚️ The power card tells one story: slider default, thumb, and meta (issues 050, 051)
-- **The default band is 300 kW — the dataset's floor.** The slider started
-  at the 400 kW stop, so the first paint read "2926 of 10688 stations":
-  the number was the correct count *for the 400 kW filter*, but that filter
-  silently hid 77% of the data (everything in this dataset is ≥ 300 kW, so
-  2926 is simply "the 400 kW and above" slice). The slider now starts at
-  the lowest band, the home view shows **all** chargers
-  ("10,688 of 10,688 stations"), and raising the band is the user's
-  explicit act. Bars/readout/aria mark 300 kW from the first paint
-  (issue-010's rule, at the new default).
-- **The meta count no longer depends on the zoom stage.** The cluster stage
-  (zoom 6) reported only the chargers inside the viewport, so the same
-  selection read 2403 at one pan position and 2926 at another. The cluster
-  *labels* keep their viewport scope (they must cover exactly what's on
-  screen); the headline now reports the full filtered total at every zoom.
-- **In "strongest" the slider thumb moves to the CPO's kW** (issue-050).
-  The readout and aria said 600 kW while the thumb sat on the 400 stop —
-  one card, two numbers. Entering strongest points the thumb at the band
+### 🎚️ The power card tells one story (issues 050, 051)
+- **The slider thumb now matches the kW readout in "strongest"** (050).
+  The readout and aria said 600 kW while the thumb sat on its old stop —
+  one card, two numbers. Entering strongest moves the thumb to the band
   matching the CPO's max kW, so value, thumb, aria and bars all agree;
-  leaving strongest puts the thumb back where it was (issue-047 already
-  restored the readout — now the thumb comes with it). Leaving it by
-  *moving the slider* keeps the user's new position instead of snapping
-  back.
+  the pre-strongest position is restored on every non-slider exit (back
+  chip, box/master, search, chained strongest), and leaving it by *moving
+  the slider* keeps the user's new position instead of snapping back.
+- **The meta count no longer depends on the zoom level** (051). The
+  cluster stage (zoom 6) reported only the chargers inside the viewport,
+  so the same selection read a different total depending on where the
+  user was looking (2403 vs 2926 at the 400 kW band). The headline now
+  reports the full filtered total at every zoom — only the little cluster
+  *labels* stay viewport-scoped, as they must (their counts cover exactly
+  the stations on screen). The 400 kW default band is unchanged: the load
+  value "2926 of 10688" is the correct count for that band.
 
 ### 🔌 "Top 20" is now a view toggle, and leaving it returns to all CPOs (issue-046)
 - The **Top 20 box is unchecked by default** (all 484 CPOs are shown either

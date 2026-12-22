@@ -62,15 +62,14 @@
         </section>
         <section class="power-card">
           <div class="panel-section m2-2">
-            <h2 class="h2">Power: <span id="kw-value" class="kw">300</span> kW</h2>
+            <h2 class="h2">Power: <span id="kw-value" class="kw">400</span> kW</h2>
             <div class="track" id="track">
               <div class="bar-layer" id="bar-layer">
-                <div class="bar active"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                <div class="bar active"></div><div class="bar active"></div><div class="bar active"></div><div class="bar"></div><div class="bar"></div>
                 <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
               </div>
-              <!-- Default band: 300 kW (the dataset's floor) — the home view shows every
-                   charger; the bands are 300/350/400/450/500/600/700/800/1000/1200. -->
-              <input type="range" id="kw-slider" class="slider" min="0" max="9" value="0" step="1" aria-label="Minimum charging power" aria-valuetext="300 kW" />
+              <!-- Default band: 400 kW. Bands: 300/350/400/450/500/600/700/800/1000/1200. -->
+              <input type="range" id="kw-slider" class="slider" min="0" max="9" value="2" step="1" aria-label="Minimum charging power" aria-valuetext="400 kW" />
               <div class="bar-labels">
                 <span class="bar-label left">300</span>
                 <span class="bar-label right">1200</span>
