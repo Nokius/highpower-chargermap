@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### 🏢 VINCharge stations now count under Eliso (issue-054)
+- The BNetzA register lists eliso's fleet under several legal entities
+  (`eliso GmbH`, `VINCharge 1/2/3 GmbH`, `eliso Voltix`, `eliso public`
+  GmbH). The first-word chop split it into two operators — and the
+  orphaned "vincharge" one carried a foreign icon (vincharge.in, an
+  Indian company, dead link) and the wrong domain. A `vincharge → eliso`
+  alias (same mechanism as E.ON/EDRI) merges the 35 VINCharge stations
+  into the 21 eliso ones (56 total); the CPO list now has 483 operators,
+  every station shows the Eliso branding, and the bad logo file is gone.
+
 ### 🎯 The Top 20 view now honors the selected power band (issue-053)
 - With all operators selected at the 1 MW band the map shows 14 stations;
   checking **Top 20** then showed **611** — the per-CPO band fallback

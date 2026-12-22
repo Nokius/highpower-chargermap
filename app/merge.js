@@ -226,9 +226,13 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
 
   // Some operator names in the raw feeds are brand aliases of another CPO we
   // already track — map them to the canonical key so one company shows up once
-  // in the CPO filter. (EDRI is E.ON's EV-charging brand, edri.com; "EDRI
-  // Poland" in the PL register is the same company as E.ON's German stations.)
-  const CPO_ALIASES = { edri: "e.on" };
+  // in the CPO filter. Applied AFTER the first-word chop (see normalizeCPO).
+  // edri: "E.ON Drive" (issue-021) — "EDRI Poland" in the PL register is
+  //   E.ON's EV-charging brand (edri.com), same company as its German stations.
+  // vincharge: the BNetzA register lists "VINCharge 1/2/3 GmbH" as separate
+  //   operators — sub-brands of eliso GmbH (issue-054), so they collapse into
+  //   the existing "eliso" CPO (which already covers eliso GmbH et al.).
+  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso" };
 
   // Helper to normalise CPO names: case‑insensitive, strip trailing country/region tokens.
   const normalizeCPO = (cpo) => {

@@ -54,7 +54,6 @@ window.CPO_LOGOS = {
   "anwim": { display: "Moya Energia", file: "logos/moya-energia.png", domain: "moya-energia.pl" },
   "amperio": { display: "Amperio", file: "", domain: "" },
   "yusco": { display: "YUSCO", file: "logos/yusco.png", domain: "yusco.nl" },
-  "vincharge": { display: "Vincharge", file: "logos/vincharge.png", domain: "vincharge.in" },
   "zunder": { display: "Zunder", file: "logos/zunder.png", domain: "zunder.fr" },
   "evn": { display: "EVN", file: "logos/evn.png", domain: "evn.at" },
   "eam": { display: "EAM", file: "", domain: "" },

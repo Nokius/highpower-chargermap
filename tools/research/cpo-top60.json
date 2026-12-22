@@ -258,8 +258,9 @@
   },
   "vincharge": {
    "display": "Vincharge",
-   "domain": "vincharge.in",
-   "confidence": "high"
+   "domain": "eliso.io",
+   "confidence": "high",
+   "note": "Sub-brand of eliso GmbH (VINCharge 1/2/3 GmbH in the BNetzA register); aliased to the 'eliso' CPO via CPO_ALIASES in merge.js (issue-054). Shown under the eliso branding — no separate icon."
   },
   "zunder": {
    "display": "Zunder",
