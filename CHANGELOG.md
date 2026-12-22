@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### 🎯 The Top 20 view now honors the selected power band (issue-053)
+- With all operators selected at the 1 MW band the map shows 14 stations;
+  checking **Top 20** then showed **611** — the per-CPO band fallback
+  (issue-048) was widening every one of the 20 operators down to its own
+  largest band, so 607 chargers *below* 1 MW (bp@600, ionity@600, …)
+  appeared. The Top 20 view is a strict band filter across its operators:
+  a charger shows only if it is at or above the selected band. The
+  fallback is reserved for one/few-CPO focus, where an empty map is the
+  problem it solves.
+
 ### 🎯 The power slider filters correctly for a selected CPO (issue-052)
 - The band fallback from issue-048 only reached the disc stage: the badge
   and cluster stages still filtered with the plain selected band, so a CPO

@@ -110,6 +110,12 @@ const viewEngine = {
     // touch the all-operators or country views.
     if (this.activeType !== "cpo") return this.passes(c);
     if (!activeCpos.has(c.cpo)) return false;
+    // The Top 20 view is a strict band filter ACROSS its operators — the
+    // per-CPO fallback must not apply there (issue-053), or at the 1 MW
+    // band it would widen every operator down to its own largest band and
+    // show e.g. 607 sub-1 MW stations. The fallback only serves the
+    // "focus one or a few CPOs" case, where an empty map is the problem.
+    if (this.topFocus) return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
     // With a CPO focus: the charger's own CPO decides the band. If that CPO
     // has chargers in the selected band the band stays the selected one
     // (identical to passes); if not, it steps down to the highest lower band
