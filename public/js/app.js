@@ -420,13 +420,14 @@ const viewEngine = {
     // use the destination so the ladder decision can't race the flight
     const z = Math.max(map.getZoom(), this.destZoom || 0);
     if (this.active) {
-      if (z <= 4) {
-        // settled (or flying nowhere near the badge tier): zooming out to
-        // the badge tier drops the focus back to the overview
-        this.active = null;
-        this.activeType = null;
-        this.destZoom = null;
-      } else if (!Array.isArray(this.active)) {
+      // A focus survives zooming out (issue-049): the old behaviour
+      // DISCARDED it at z <= 4 (active = null), which hid the back chip while
+      // the CPO list stayed narrowed — no way back, exactly what issue-045
+      // forbids. At the badge tier the map shows the counts of the current
+      // selection (passes() already filters it) and the chip stays; "back"
+      // flies to the captured overview as before.
+      if (z <= 4) return "badges";
+      if (!Array.isArray(this.active)) {
         // Country focus, or a single-CPO focus: discs at any zoom ≥5 (a
         // single CPO's discs are sparse and meaningful; never swallow them
         // into clusters at zoom 6).
@@ -557,9 +558,14 @@ const viewEngine = {
     const cells = new Map();
     let n = 0;
     const sel = this.selection();
+    // The meta reports the FULL filtered selection (independent of the zoom
+    // stage — issue-051); the cluster labels count only the in-viewport
+    // chargers (they must cover exactly what is on screen).
+    let total = 0;
     for (const c of allChargers) {
       if (!this.passes(c)) continue;
       if (sel && !activeCpos.has(c.cpo)) continue;
+      total++;
       if (!b.contains([c.lat, c.lon])) continue;
       n++;
       const p = map.project([c.lat, c.lon], z);
@@ -579,7 +585,7 @@ const viewEngine = {
         this.clusterLayer.addLayer(m);
       }
     }
-    this.setMeta(n, null);
+    this.setMeta(total, null);
   },
 
   // Restore the captured overview (used by the "isolate" filter button);
@@ -614,6 +620,21 @@ const el = (id) => document.getElementById(id);
 // ~12 stations (1.2% each). The index is the slider value; see index.html.
 // Zone labels show the grouped kW ranges: 300-400, 450-600, 700-1000, 1 MW-1.2 MW.
 const KW_STEPS = [300, 350, 400, 450, 500, 600, 700, 800, 1000, 1200];
+// The slider's DEFAULT band: the lowest one (300 kW). The dataset is itself
+// the high-power set — every charger in it is ≥ 300 kW — so the home view
+// must show all of them ("10,688 of 10,688" on load, issue-051). Raising the
+// band is the user's explicit act.
+const DEFAULT_BAND = 300;
+// The band a charger of `kw` sits in: the highest band threshold ≤ kw
+// (a 396 kW charger is in the 350 band; a 600 kW one in the 600 band).
+// Used to point the slider thumb at the "strongest" threshold so the thumb
+// and the kW readout agree (issue-050).
+function bandIndexForKw(kw) {
+  for (let i = KW_STEPS.length - 1; i >= 0; i--) {
+    if (kw >= KW_STEPS[i]) return i;
+  }
+  return 0;
+}
 // Per-CPO effective band (issue-048): a CPO focus must never land on an
 // empty map. If the CPO has no charger in the selected band, its effective
 // band is the highest lower band in which it has chargers — "the next
@@ -1250,6 +1271,8 @@ function applyFilters() {
     : KW_STEPS[Number(el("kw-slider").value)];
   el("kw-value").textContent = fmtPowerNumber(minKw);
   // Keep the slider's accessible value in kW (its raw value is a 0-9 index).
+  // In strongest mode the thumb itself was moved to the strongest's band
+  // (issue-050), so value, thumb, aria and bars all read the same number.
   el("kw-slider").setAttribute("aria-valuetext", fmtPower(minKw));
 
   if (inStrongest) {
@@ -1372,9 +1395,17 @@ function clearStrongestFocus() {
   if (!strongestFocus) return;
   const captured = strongestFocus.cpoFocus;
   const preView = strongestFocus.view;
+  const preSlider = strongestFocus.preSlider;
+  const viaSlider = strongestFocus.viaSlider;
   strongestFocus = null;
   document.querySelectorAll(".map-cpo-wrap.strongest-ring").forEach((w) =>
     w.classList.remove("strongest-ring"));
+  // Put the thumb back where it was before the strongest view — unless the
+  // user left BY MOVING THE SLIDER (their new position wins, issue-050).
+  if (!viaSlider && preSlider != null) {
+    el("kw-slider").value = preSlider;
+    updateActiveBars();
+  }
   if (captured) {
     // Strongest was entered from a CPO focus (issue-043): restore it now —
     // selection, mirrored list, snapshot and the chip (its label comes from
@@ -1463,7 +1494,15 @@ function showStrongest(cpo) {
   const preView = { center: map.getCenter(), zoom: map.getZoom() };
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw), 0);
   const top = mine.filter((c) => c.max_kw === maxKw && c.lat && c.lon);
-  strongestFocus = { cpo, kw: maxKw, cpoFocus: capturedFocus, view: preView };
+  // Remember the slider's position so leaving strongest can put the thumb
+  // back (issue-050): while the strongest view is up the thumb shows the
+  // CPO's max-kW band, and the readout/aria/bars must follow it.
+  const slider = el("kw-slider");
+  const preSlider = Number(slider.value);
+  strongestFocus = { cpo, kw: maxKw, cpoFocus: capturedFocus, view: preView, preSlider,
+    viaSlider: false };
+  slider.value = bandIndexForKw(maxKw);
+  updateActiveBars();
   // The chip stays visible for the whole strongest view — it names the
   // operator and is the way back out (043/044/045): with a captured focus it
   // returns to that focus, without one it returns to the full view.
@@ -1522,8 +1561,9 @@ function showStrongest(cpo) {
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-cpo].cpo-name");
   if (t) openCpoDetail(t.dataset.cpo);
-  // Stat cards in the CPO detail panel: "N chargers" isolates at the 400 kW
-  // default, "strongest" jumps to the CPO's most powerful charger(s).
+  // Stat cards in the CPO detail panel: "N chargers" focuses the CPO (the
+  // slider keeps its current band), "strongest" jumps to the CPO's most
+  // powerful charger(s) and points the slider at that kW.
   const s = e.target.closest(".cpd-stat-click[data-cpo]");
   if (s) {
     // The "strongest" path tears down any active focus itself (restoring the
@@ -1536,9 +1576,9 @@ document.addEventListener("click", (e) => {
 });
 // Clicking the "N charger(s) in this dataset" stat isolates that CPO: every
 // other operator is switched off so the map shows ONLY this operator's chargers
-// (and zooms to them). The kW threshold is always the default band (400 kW)
-// regardless of where the slider currently sits, so the same stat click gives
-// the same view; the slider is reset to that default so the UI matches.
+// (and zooms to them). The slider's band is left as the user set it (the
+// focus only changes which operators are shown, never the power band);
+// "strongest" is the one path that moves the slider, to the CPO's max kW.
 // The "N chargers in this dataset" stat now FOCUSES this CPO on the map
 // (only its discs, a back chip to the overview) instead of mutating the CPO
 // filter list — same behavior as clicking a country badge, so "back" is a
@@ -1689,14 +1729,19 @@ function buildTicks() {
   box.innerHTML = Array.from({ length: n }, () => '<span class="tick"></span>').join("");
 }
 
-// Sync the power bars to the slider's default value (400 kW) the moment the
-// page is ready — before the charger data arrives. load() re-syncs later;
-// without this, a slow or failed /api/chargers left the static markup's bars
-// showing whatever the HTML said (issue-010). The static HTML already
-// declares the same default (bars 0-2 active), so this is belt-and-braces.
+// Sync the power bars to the slider's default value (300 kW — the dataset's
+// floor, issue-051) the moment the page is ready, before the charger data
+// arrives. load() re-syncs later; without this, a slow or failed
+// /api/chargers left the static markup's bars showing whatever the HTML said
+// (issue-010). The static HTML already declares the same default (bar 0
+// active), so this is belt-and-braces.
 updateActiveBars();
 
 el("kw-slider").addEventListener("input", () => {
+  // Leaving strongest BY MOVING THE SLIDER: the user's new thumb position is
+  // the intended one — mark the exit so clearStrongestFocus does not snap
+  // the thumb back to the pre-strongest position (issue-050).
+  if (strongestFocus) strongestFocus.viaSlider = true;
   clearStrongestFocus();
   applyFilters();
   updateActiveBars();
