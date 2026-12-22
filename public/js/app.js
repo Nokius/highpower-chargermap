@@ -266,8 +266,20 @@ const viewEngine = {
     }
     if (!cpos.length) { this.dismissCpoFocus(); return; }
     if (this.activeType !== "cpo") {
-      if (fromList && this.pendingPre) this.snapshotFromCpos(this.pendingPre); // pre-click state
-      else this.snapshotList(); // keep the first snapshot (stat path, or focus switch)
+      // The snapshot for "back" must be the state BEFORE this focus, never
+      // the focus itself:
+      // - from the list (fromList): the click that created the focus IS the
+      //   mirror, so the live boxes already contain the focused CPO — use
+      //   pendingPre, stashed by the click-capture listener before the flip.
+      // - from the stat (focusCpo): the stat flips no box; the live list as
+      //   of the click IS the pre-focus state (the mirror runs after this).
+      // - focus switch (a CPO focus already active): keep the first snapshot
+      //   (handled above — this block is skipped).
+      // Recording the live boxes on the list path would make "back" restore
+      // into the focus (issue-041/043); a stale pendingPre on the stat path
+      // would record some earlier click's pre-state.
+      if (fromList) this.snapshotFromCpos(this.pendingPre || []);
+      else this.snapshotList();
       this.pendingPre = null;
     }
     this.active = cpos.length === 1 ? cpos[0] : [...cpos];
@@ -735,29 +747,39 @@ function buildCpoFilter() {
   // pre-click selection so "back" restores the state before THIS click.
   // Returns true when a focus was created (the map is already in sync);
   // otherwise the caller still runs applyFilters().
-  const autoFocusFromSelection = (flySingle, pre) => {
-    if (viewEngine.activeType === "cpo") { viewEngine.pendingPre = null; return true; } // edits handled by endMapFocus
-    viewEngine.pendingPre = pre ?? null;
+  const autoFocusFromSelection = (flySingle) => {
+    if (viewEngine.activeType === "cpo") return true; // edits composed by endMapFocus
     const n = activeCpos.size;
     const total = new Set(allChargers.map((c) => c.cpo)).size;
     if (n > 0 && n * 2 < total) { viewEngine.focusCpos([...activeCpos], flySingle && n === 1, true); return true; }
-    viewEngine.pendingPre = null;
+    viewEngine.pendingPre = null; // no focus created — drop the pending state
     return false;
   };
+  // A click on any CPO/master box (CAPTURE phase, i.e. before the box's own
+  // handler runs and before it flips the state) stashes the pre-click
+  // selection. The row/master handlers use this for their focus snapshot;
+  // the detail card's "N chargers" stat uses it too — its click fires no
+  // row `change`, so without this it would snapshot the live boxes, which
+  // already reflect the focus (issue-041/043's restore-into-focus bug).
+  box.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.matches && t.matches('input[type="checkbox"][data-cpo], .cpo-all input')) {
+      viewEngine.pendingPre = [...activeCpos];
+    }
+  }, true);
   allCb.addEventListener("change", () => {
     clearStrongestFocus();
-    const pre = [...activeCpos]; // selection before this click (for the back chip)
     if (allCb.checked) cpos.forEach((cpo) => activeCpos.add(cpo));
     else cpos.forEach((cpo) => activeCpos.delete(cpo));
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
       cb.checked = allCb.checked;
     });
     syncMasters();
-    if (!autoFocusFromSelection(false, pre)) applyFilters();
+    if (!autoFocusFromSelection(false)) applyFilters();
+    viewEngine.pendingPre = null; // consumed (or unused) — never stale
   });
   topCb.addEventListener("change", () => {
     clearStrongestFocus();
-    const pre = [...activeCpos];
     for (const k of top) {
       if (topCb.checked) activeCpos.add(k);
       else activeCpos.delete(k);
@@ -766,7 +788,8 @@ function buildCpoFilter() {
       if (top.includes(cb.dataset.cpo)) cb.checked = topCb.checked;
     });
     syncMasters();
-    if (!autoFocusFromSelection(false, pre)) applyFilters();
+    if (!autoFocusFromSelection(false)) applyFilters();
+    viewEngine.pendingPre = null; // consumed (or unused) — never stale
   });
   all.append(allCb, " All");
   topBox.append(topCb, " Top 20");
@@ -815,19 +838,20 @@ function buildCpoFilter() {
     cb.checked = true;
     cb.dataset.cpo = cpo; // so the master "All"/"Top 20" boxes can sync this box
     cb.addEventListener("change", () => {
-      const pre = [...activeCpos]; // state before this toggle (for the back chip)
       clearStrongestFocus();
       if (cb.checked) activeCpos.add(cpo);
       else activeCpos.delete(cpo);
       syncMasters();
       // A selection made through the list gets the same focus treatment as
       // the detail card's "N chargers" stat — the map flies only when
-      // exactly one CPO ends up selected. The pre-click selection is passed
-      // so a new focus snapshots it ("back" restores the state BEFORE this
-      // click, not the focus itself). Edits made while a focus is
-      // already active are composed by endMapFocus (capture phase) instead
-      // and keep the original snapshot.
-      if (!autoFocusFromSelection(true, pre)) applyFilters();
+      // exactly one CPO is left. The pre-click selection was stashed in
+      // pendingPre by the click-capture listener BEFORE the flip, so the
+      // new focus snapshots it ("back" restores the state before THIS
+      // click, not the focus itself). Edits made while a focus is already
+      // active are composed by endMapFocus (capture phase) instead and keep
+      // the original snapshot.
+      if (!autoFocusFromSelection(true)) applyFilters();
+      viewEngine.pendingPre = null; // consumed (or unused) — never stale
     });
     label.append(cb);
     label.insertAdjacentHTML("beforeend", logoHtml(cpo, 14));
@@ -901,9 +925,14 @@ const endMapFocus = (e) => {
         viewEngine.focusCpos(next, growsToMulti);
       }
     } else {
-      // Non-box filter input (e.g. the search field) while a CPO focus is
-      // active: drop the focus, keep the selection — it is what the user
-      // asked for.
+      // Slider/search input while a CPO focus is active: keep the focus and
+      // its chip (issue-043) — the slider changes the power band, not the
+      // selection (and can be moved back); the user is still working within
+      // the selection. (A slider move during a COUNTRY focus still ends it,
+      // as issue-039 requires — and "All"/"Top 20"/row edits are handled
+      // above, where they compose the selection.)
+      if (e.type === "input") return;
+      // Other non-box filter input: drop the focus, keep the selection.
       viewEngine.dismissCpoFocus();
     }
     return;
@@ -1068,25 +1097,42 @@ function clearStrongestFocus() {
   // "strongest" stat path (which tears down any CPO focus itself and mirrors
   // its own one-CPO list — that reset would clobber the mirror).
   if (!strongestFocus) return;
-  const wasStrongest = strongestFocus;
+  const captured = strongestFocus.cpoFocus;
   strongestFocus = null;
   document.querySelectorAll(".map-cpo-wrap.strongest-ring").forEach((w) =>
     w.classList.remove("strongest-ring"));
-  if (wasStrongest) {
-    // Reset CPO filter to show all chargers (not just the previously isolated one).
-    activeCpos.clear();
-    const allCpos = [...new Set(allChargers.map((c) => c.cpo))];
-    allCpos.forEach((cpo) => activeCpos.add(cpo));
-    const box = el("cpo-filter");
-    if (box) {
-      box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
-        cb.checked = true;
-      });
-      const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
-      if (allMaster) allMaster.checked = true;
-      const topMaster = box.querySelector(".cpo-top-all input");
-      if (topMaster) topMaster.checked = true;
+  if (captured) {
+    // Strongest was entered from a CPO focus (issue-043): restore it now —
+    // selection, mirrored list, snapshot and the chip (its label comes from
+    // setMeta during the re-sync). Fly back to the pre-strongest view (the
+    // strongest jump had zoomed in hard). The slider stays where the user
+    // put it — the ladder redraws at the restored view (no re-fly otherwise).
+    viewEngine.active = captured.cpos.length === 1 ? captured.cpos[0] : [...captured.cpos];
+    viewEngine.activeType = "cpo";
+    viewEngine.listSnapshot = captured.list;
+    viewEngine.mirrorList(captured.cpos);
+    if (captured.view) {
+      viewEngine.destZoom = captured.view.zoom; // steer the ladder decision during the fly
+      viewEngine.beginFlight();
+      map.flyTo(captured.view.center, captured.view.zoom, { duration: 0.6 });
     }
+    viewEngine.sync();
+    return;
+  }
+  // No focus was captured (strongest entered from a plain selection): reset
+  // the filter to "all" on the way out (pre-existing behavior).
+  activeCpos.clear();
+  const allCpos = [...new Set(allChargers.map((c) => c.cpo))];
+  allCpos.forEach((cpo) => activeCpos.add(cpo));
+  const box = el("cpo-filter");
+  if (box) {
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
+      cb.checked = true;
+    });
+    const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    if (allMaster) allMaster.checked = true;
+    const topMaster = box.querySelector(".cpo-all.cpo-top-all input");
+    if (topMaster) topMaster.checked = true;
   }
 }
 // Clicking the "strongest" card shows this CPO's most powerful charger(s)
@@ -1096,17 +1142,28 @@ function showStrongest(cpo) {
   const mine = allChargers.filter((c) => c.cpo === cpo && c.max_kw > 0);
   if (!mine.length) return;
   // "Strongest" mode owns the map directly: an active badge/CPO focus must
-  // drop and its back chip hide, or it would keep claiming the disc layer.
-  // A CPO focus also mirrored the list, so undo that mirror too.
-  if (viewEngine.active) {
+  // step back — its chip hidden while the strongest view is up. A CPO focus
+  // is NOT discarded but captured (selection + list + snapshot) so that
+  // leaving strongest mode (slider move, box/master, search, another
+  // "strongest") restores it — otherwise the chip and the restore point
+  // vanish while the list stays narrowed (issue-043). A chained "strongest"
+  // (B clicked while A's strongest is up) keeps the first capture.
+  let capturedFocus = strongestFocus ? strongestFocus.cpoFocus : null;
+  if (viewEngine.activeType === "cpo") {
+    // Also capture the current map view: the strongest jump zooms in hard,
+    // so leaving strongest flies back here (a true undo of the jump).
+    capturedFocus = { cpos: Array.isArray(viewEngine.active) ? viewEngine.active : [viewEngine.active], list: viewEngine.listSnapshot, view: { center: map.getCenter(), zoom: map.getZoom() } };
     viewEngine.active = null;
     viewEngine.activeType = null;
-    viewEngine.restoreList();
+    // The list keeps showing the focus's mirror — what will be restored.
+  } else if (viewEngine.active) {
+    viewEngine.active = null;
+    viewEngine.activeType = null;
   }
   if (viewEngine.backChip) viewEngine.backChip.style.display = "none";
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw), 0);
   const top = mine.filter((c) => c.max_kw === maxKw && c.lat && c.lon);
-  strongestFocus = { cpo, kw: maxKw };
+  strongestFocus = { cpo, kw: maxKw, cpoFocus: capturedFocus };
   // Mirror the isolation UI state so the filter list matches the map: only
   // this CPO on, masters off. The slider is left untouched (the meta line
   // carries the real threshold).
@@ -1183,6 +1240,19 @@ document.addEventListener("click", (e) => {
 // filter list — same behavior as clicking a country badge, so "back" is a
 // true restore of whatever the user had (issue-039). The detail card closes
 // first so its backdrop doesn't dim the focused map.
+// The "N charger(s) in this dataset" stat now FOCUSES this CPO on the map
+// (only its discs, a back chip to the overview) instead of mutating the CPO
+// filter list — same behavior as clicking a country badge (issue-039),
+// mirroring the CPO list (issue-041). The pre-click selection was stashed in
+// pendingPre by the click-capture listener at the moment of the CLICK that
+// caused this (a row/master box). A click-capture value is only trusted when
+// it does NOT contain the focused CPO — the pre-click state of a click that
+// flipped this CPO never contains it, while a stale value from an earlier
+// interaction (e.g. a row edit while a focus was active) may — using a stale
+// value would overwrite the original snapshot on a focus switch. With no
+// usable pendingPre (pure stat click, e.g. detail opened via a name button),
+// the pre-state is the live boxes minus this CPO: at rest its box is checked,
+// so "live minus it" is exactly the state the focus is replacing.
 function isolateCpo(cpo) {
   if (detailOpen) closeCpoDetail();
   viewEngine.focusCpo(cpo);
