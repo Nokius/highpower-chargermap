@@ -155,6 +155,19 @@ const viewEngine = {
     back.style.display = "none"; // the only inline style: a display toggle
     back.textContent = "← All countries";
     back.addEventListener("click", () => {
+      // issue-044: while a CPO focus was captured into "strongest" mode the
+      // chip stays visible as the "back" to that focus. Clicking it exits the
+      // strongest view and restores the focus (selection, mirrored list, chip,
+      // and a fly back to the pre-strongest view) — the same restore
+      // clearStrongestFocus performs on a slider/box/search exit, now reachable
+      // straight from the chip. Without this, strongest hid the chip and the
+      // user had no visible way back.
+      if (strongestFocus) {
+        document.querySelectorAll(".map-cpo-wrap.strongest-ring").forEach((w) =>
+          w.classList.remove("strongest-ring"));
+        clearStrongestFocus();
+        return;
+      }
       this.active = null;
       this.activeType = null;
       this.restoreList(); // undo the list mirror (no-op after country focus)
@@ -1160,7 +1173,11 @@ function showStrongest(cpo) {
     viewEngine.active = null;
     viewEngine.activeType = null;
   }
-  if (viewEngine.backChip) viewEngine.backChip.style.display = "none";
+  // The chip stays VISIBLE while a CPO focus is captured into strongest mode
+  // (issue-044) — it is the "back" to that focus, and clicking it exits
+  // strongest (see the chip handler + clearStrongestFocus). Hide it only when
+  // strongest was entered with no CPO focus to restore to.
+  if (!capturedFocus && viewEngine.backChip) viewEngine.backChip.style.display = "none";
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw), 0);
   const top = mine.filter((c) => c.max_kw === maxKw && c.lat && c.lon);
   strongestFocus = { cpo, kw: maxKw, cpoFocus: capturedFocus };

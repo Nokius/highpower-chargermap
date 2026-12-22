@@ -1,6 +1,18 @@
 # Changelog
 ## [Unreleased]
 
+### 🧭 The "← CPO · all operators" chip is now the way back from "strongest" (issue-044)
+- Re-report of the "chip gone after N chargers → strongest" bug: the 0.7.3
+  fix (issue-043) restored the chip on *exit*, but **hid it while the
+  strongest view was up** — with nothing on screen to prompt an exit, it read
+  as a lost button. The chip now **stays visible during the strongest view**
+  (labelled with the focused CPO) and **clicking it exits strongest**,
+  restoring the CPO focus (selection, list mirror, chip) and flying back to
+  the pre-strongest view. Strongest entered without a focus is unchanged.
+- The slider-moves-during-focus half of the report was the unfixed 0.7.2
+  behavior — that fix (043) is already in this release; both paths now keep /
+  restore the chip.
+
 ### 🔒 Security, touch & docs sweep (issues 031, 032, 034, 035, 036)
 - **Malformed URLs no longer 500** (031): the server now extracts the request
   path safely instead of `new URL(req.url, base)`, which threw on a
