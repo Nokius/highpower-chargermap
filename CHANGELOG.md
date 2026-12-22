@@ -1,6 +1,40 @@
 # Changelog
 ## [Unreleased]
 
+### 🔌 "Top 20" is now a view toggle, and leaving it returns to all CPOs (issue-046)
+- The **Top 20 box is unchecked by default** (all 484 CPOs are shown either
+  way; a checked box read as a phantom filter). Checking it shows exactly
+  the top 20 — with the back chip "← Top 20 · all operators"; **unchecking
+  it (or the chip) shows all CPOs again**, no matter what was selected
+  before the check. It is a *view* toggle, never a selection edit — the
+  old "restore the pre-check snapshot" behaviour is gone, because in the
+  common case (uncheck all → check Top 20 → back) that snapshot is the
+  empty selection and the map came back blank.
+- The fix also covers every way out of the Top 20 view: the back chip,
+  unchecking the box, the "All" master, and editing a row down to empty —
+  all land on the full list, and a row edited *while* the view is up simply
+  reshapes it (e.g. top 20 + one more = "← 21 operators").
+
+### 🔌 The power card's readouts follow the slider out of "strongest" (issue-047)
+- Entering "strongest" (e.g. IONITY @ 600 kW) points the power card at the
+  strongest's kW; exiting (back chip, box/master, search, chained
+  strongest) previously left `#kw-value` and the slider's `aria-valuetext`
+  stuck on 600 kW while the map showed the 400 kW band. Every exit path
+  now re-syncs the readouts (value, aria, active bars) to the slider's
+  actual position — the 400 kW default when the slider was untouched.
+
+### 📉 Focusing a CPO with no charger in the selected band no longer shows an empty map (issue-048)
+- 241 of the 484 CPOs have a max power below the default 400 kW band
+  (varo 396, kia 396, mick-e 375, kaufland 365, …). Selecting one of them
+  — via the list or the detail card — rendered **zero stations** with a
+  back chip pointing at the void. A CPO focus now uses a per-operator
+  effective band: when the CPO has no charger in the selected band, it is
+  shown at the **next smaller band in which it has chargers** (varo at the
+  400 kW band → its 300 kW chargers). The fallback is scoped to the CPO
+  focus — the all-operators and country views keep the band as a plain
+  filter (verified: the home view's count matches the plain-filter count
+  exactly) — and the slider/readout are never touched.
+
 ### 🧭 Back button is now always present (and correctly labelled) in any narrowed view (issue-045)
 - **The rule:** unless ALL operators are shown, the map shows the back button.
   Previously three interactions broke it: unchecking a large block (e.g.

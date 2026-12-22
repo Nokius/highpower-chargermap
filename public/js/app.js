@@ -66,6 +66,9 @@ const viewEngine = {
   activeType: null, // "country" (badge click) | "cpo" (detail stat) | null
   listSnapshot: null, // pre-focus CPO-list state (rows + masters), for the back chip / take-over
   pendingPre: null, // selection BEFORE the list edit that is about to create a focus (issue-042)
+  editRestored: false, // the capture phase already restored the pre-focus state for this box edit — the box's own handler must defer (issue-046)
+  editHandled: false, // the capture phase fully handled this box edit (it already mutated the focus) — the box's own handler must defer (issue-046)
+  topFocus: false, // the active CPO focus is the Top 20 view (issue-046); leaving it always returns to ALL CPOs
   initView: null, // the app's fitBounds view, for the back chip
   clusterLayer: null,
   mapHooksBound: false,
@@ -96,6 +99,24 @@ const viewEngine = {
 
   passes(c) {
     return activeCpos.has(c.cpo) && c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
+  },
+  // passes() plus the per-CPO band fallback (issue-048). Only active while a
+  // CPO focus is up; for everything else it is exactly passes(). The fallback
+  // keeps a CPO focus from rendering an empty map when the CPO has no charger
+  // in the selected band — it renders the CPO at the largest band ≤ selected
+  // in which it has chargers.
+  passFor(c, scope) {
+    // Without a CPO focus this is exactly passes() — the fallback must not
+    // touch the all-operators or country views.
+    if (this.activeType !== "cpo") return this.passes(c);
+    if (!activeCpos.has(c.cpo)) return false;
+    // With a CPO focus: the charger's own CPO decides the band. If that CPO
+    // has chargers in the selected band the band stays the selected one
+    // (identical to passes); if not, it steps down to the highest lower band
+    // the CPO has chargers in (issue-048) — a CPO focus is never an empty map
+    // just because the CPO has nothing in the selected band.
+    const band = cpoEffectiveBand.forCpo(c.cpo, Number(el("kw-slider").value));
+    return c.max_kw >= band;
   },
 
   // zoom ladder: badges 3–5 → clusters 6 → discs 7+
@@ -168,9 +189,15 @@ const viewEngine = {
         clearStrongestFocus();
         return;
       }
-      this.active = null;
-      this.activeType = null;
-      this.restoreList(); // undo the list mirror (no-op after country focus)
+      if (this.activeType === "cpo" && this.topFocus) {
+        // The Top 20 view returns to the home view — ALL CPOs — regardless
+        // of what was selected before it was checked (issue-046).
+        this.showAllCpos();
+      } else {
+        this.active = null;
+        this.activeType = null;
+        this.restoreList(); // undo the list mirror (no-op after country focus)
+      }
       if (this.initView) {
         this.destZoom = this.initView.zoom; // the view decision follows the destination
         this.beginFlight();
@@ -214,6 +241,26 @@ const viewEngine = {
     const allCb = box.querySelector(".cpo-all:not(.cpo-top-all) input");
     const topCb = box.querySelector(".cpo-top-all input");
     this.listSnapshot = { rows, all: allCb ? allCb.checked : false, top: topCb ? topCb.checked : false };
+    return this.listSnapshot; // so callers can use it as an inline fallback
+  },
+  // Show ALL CPOs and drop the map focus. This is the home view and the
+  // restore target of the Top 20 focus: issue-046 — "back … I want all CPOs
+  // shown, not to return to the previous state". The Top 20 box is a VIEW
+  // toggle (show the top 20 / show everything), never a selection edit, so
+  // it never snapshots or restores a pre-check selection.
+  showAllCpos() {
+    const box = el("cpo-filter");
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => { cb.checked = true; });
+    activeCpos.clear();
+    for (const c of allChargers) activeCpos.add(c.cpo);
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    const topCb = box.querySelector(".cpo-top-all input");
+    if (allCb) allCb.checked = true;
+    if (topCb) topCb.checked = false;
+    this.active = null;
+    this.activeType = null;
+    this.listSnapshot = null;
+    this.topFocus = false;
   },
   // Snapshot from an explicit CPO key set (instead of the live boxes). The
   // list-driven focus path uses this: the user's click IS the mirror, so the
@@ -228,7 +275,9 @@ const viewEngine = {
     this.listSnapshot = {
       rows,
       all: allKeys.length > 0 && on.size === allKeys.length,
-      top: topKeys.length > 0 && topKeys.every((k) => on.has(k)),
+      // Same "exactly the top 20" rule as syncMasters (issue-046): a full
+      // pre-state must not snapshot the Top 20 box as checked.
+      top: topKeys.length > 0 && on.size === topKeys.length && topKeys.every((k) => on.has(k)),
     };
   },
   // Mirror a CPO selection (one or several) into the filter list: the
@@ -246,12 +295,17 @@ const viewEngine = {
     const allCb = box.querySelector(".cpo-all:not(.cpo-top-all) input");
     const topCb = box.querySelector(".cpo-top-all input");
     if (allCb) allCb.checked = allKeys.length > 0 && on.size === allKeys.length;
-    if (topCb) topCb.checked = topKeys.length > 0 && topKeys.every((k) => on.has(k));
+    if (topCb) topCb.checked = topKeys.length > 0 && on.size === topKeys.length
+      && topKeys.every((k) => on.has(k));
   },
   restoreList() {
     if (!this.listSnapshot) return;
     const box = el("cpo-filter");
     const snap = this.listSnapshot;
+    // A true restore: the boxes go back to exactly what they held before the
+    // focus — including an empty pre-state (issue-042). The Top 20 view is
+    // different: it is a view toggle that always returns to ALL CPOs (the
+    // showAllCpos path, issue-046), which is why it never uses this.
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => { cb.checked = !!snap.rows[cb.dataset.cpo]; });
     activeCpos.clear();
     for (const [cpo, on] of Object.entries(snap.rows)) if (on) activeCpos.add(cpo);
@@ -270,7 +324,7 @@ const viewEngine = {
   // MINORITY of the operators (n*2 < total): unchecking one box from "all"
   // is trimming, not a selection. The detail-card stat (focusCpo) always
   // focuses, no matter what.
-  focusCpos(cpos, fly = true, fromList = false) {
+  focusCpos(cpos, fly = true, fromList = false, topFocus = false) {
     // The back-button rule (issue-045): unless ALL operators are shown there
     // must be a back button — so any proper non-empty subset is a focus
     // (chip + mirror + snapshot), not just a minority one (issue-042's
@@ -283,7 +337,11 @@ const viewEngine = {
       return;
     }
     if (!cpos.length) { this.dismissCpoFocus(); return; }
-    if (this.activeType !== "cpo") {
+    if (this.activeType === "cpo" && this.topFocus) {
+      // Re-shaping the Top 20 focus (a row edit during it): "leaving" it
+      // always returns to ALL CPOs (issue-046), so no pre-state is recorded.
+      this.pendingPre = null;
+    } else if (this.activeType !== "cpo") {
       // The snapshot for "back" must be the state BEFORE this focus, never
       // the focus itself:
       // - from the list (fromList): the click that created the focus IS the
@@ -302,6 +360,7 @@ const viewEngine = {
     }
     this.active = cpos.length === 1 ? cpos[0] : [...cpos];
     this.activeType = "cpo";
+    this.topFocus = topFocus === true;
     this.mirrorList(cpos);
     if (fly) {
       const pts = allChargers.filter((c) => cpos.includes(c.cpo));
@@ -406,7 +465,17 @@ const viewEngine = {
   scopeLabel(scope) {
     if (!scope) return "";
     if (this.activeType === "cpo") {
-      return Array.isArray(scope) ? scope.length + " operators" : cpoDisplay(scope);
+      if (!Array.isArray(scope)) return cpoDisplay(scope);
+      // Exactly the top-20 set (and nothing else) reads "Top 20" — the
+      // master box's own name — instead of the bare count (issue-046).
+      // Compare against the FULL top-20 list, never the (mirrored)
+      // selection — a small focus of top-20 members must not misread as
+      // "Top 20".
+      const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
+      const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
+      if (topKeys.length > 0 && scope.length === topKeys.length
+          && topKeys.every((k) => scope.includes(k))) return "Top 20";
+      return scope.length + " operators";
     }
     if (this.activeType === "country") return this.countryName(scope);
     return scope;
@@ -462,7 +531,7 @@ const viewEngine = {
     // label stays exactly what the user selected.
     const cpoScope = this.activeType === "cpo" ? scope : null;
     for (const c of allChargers) {
-      if (!this.passes(c)) continue;
+      if (!this.passFor(c, scope)) continue;
       // scope is the raw key (single focus) or the key array (multi focus)
       if (cpoScope && !cpoScope.includes(c.cpo)) continue;
       if (this.activeType === "country" && scope && c.country !== scope) continue;
@@ -545,6 +614,44 @@ const el = (id) => document.getElementById(id);
 // ~12 stations (1.2% each). The index is the slider value; see index.html.
 // Zone labels show the grouped kW ranges: 300-400, 450-600, 700-1000, 1 MW-1.2 MW.
 const KW_STEPS = [300, 350, 400, 450, 500, 600, 700, 800, 1000, 1200];
+// Per-CPO effective band (issue-048): a CPO focus must never land on an
+// empty map. If the CPO has no charger in the selected band, its effective
+// band is the highest lower band in which it has chargers — "the next
+// smaller available value". If even the highest lower band is empty (no
+// chargers at all), the selected band is kept (the view is empty either
+// way). Returns a band value usable as `c.max_kw >= band`.
+const cpoEffectiveBand = (() => {
+  const by = {}; // cpo -> band index -> charger count
+  const rebuild = () => {
+    for (const k in by) delete by[k];
+    for (const c of allChargers) {
+      const m = c.max_kw;
+      if (!m || m <= 0) continue;
+      let idx = -1;
+      for (let i = 0; i < KW_STEPS.length; i++) {
+        if (m >= KW_STEPS[i]) idx = i; else break;
+      }
+      if (idx < 0) continue;
+      (by[c.cpo] = by[c.cpo] || new Array(KW_STEPS.length).fill(0))[idx]++;
+    }
+  };
+  const forCpo = (cpo, selectedIdx) => {
+    const counts = by[cpo];
+    const selectedBand = KW_STEPS[selectedIdx];
+    if (!counts) return selectedBand; // no chargers at all — keep the band
+    // The CPO has charger(s) in (or above) the selected band: no fallback.
+    for (let i = selectedIdx; i < KW_STEPS.length; i++) {
+      if (counts[i] > 0) return selectedBand;
+    }
+    // None in the selected band: fall back to the HIGHEST lower band in
+    // which it has charger(s) ("the next smaller available value").
+    for (let i = selectedIdx - 1; i >= 0; i--) {
+      if (counts[i] > 0) return KW_STEPS[i];
+    }
+    return selectedBand; // nothing below either — the view is empty regardless
+  };
+  return { rebuild, forCpo };
+})();
 
 /**
  * Official brand spelling for a CPO key ("EnBW", "IONITY", "E.ON", …).
@@ -639,6 +746,7 @@ async function load() {
   ]);
   if (!chargersRes.ok) throw new Error(`GET /api/chargers -> ${chargersRes.status}`);
   allChargers = await chargersRes.json();
+  cpoEffectiveBand.rebuild(); // per-CPO band histogram for the fallback (issue-048)
   
   // Validate that we have chargers with valid coordinates before fitting bounds
   const validChargers = allChargers.filter(c => c.lat && c.lon);
@@ -688,6 +796,7 @@ function watchRefresh() {
       for (const m of markers.values()) map.removeLayer(m);
       markers.clear();
       allChargers = d;
+      cpoEffectiveBand.rebuild(); // refresh the per-CPO band histogram (issue-048)
       for (const c of allChargers) addMarker(c);
       // Only fit bounds if we have valid chargers with coordinates
       const validChargers = allChargers.filter(c => c.lat && c.lon);
@@ -773,12 +882,19 @@ function buildCpoFilter() {
   topBox.className = "cpo-all cpo-top-all";
   const topCb = document.createElement("input");
   topCb.type = "checkbox";
-  topCb.checked = top.every((k) => activeCpos.has(k));
-  topCb.title = "Toggle the top 20 CPOs";
+  // Unchecked by default (issue-046): all 484 CPOs are on at load, so a
+  // derived "all top-20 are on" state read as if a filter were active. The
+  // box is a focus control — checking it is how you get "the top 20 shown".
+  topCb.checked = false;
+  topCb.title = "Show the top 20 CPOs";
   // Both master boxes mirror the state derived from the individual checks.
   const syncMasters = () => {
     allCb.checked = cpos.every((k) => activeCpos.has(k));
-    topCb.checked = top.length > 0 && top.every((k) => activeCpos.has(k));
+    // The Top 20 box reflects "this selection IS the top 20" (issue-046),
+    // not "all top 20 happen to be on" — the latter is true whenever the
+    // full list is on and reads as a phantom focus.
+    topCb.checked = top.length > 0 && activeCpos.size === top.length
+      && top.every((k) => activeCpos.has(k));
   };
   // A list selection that is a MINORITY of the operators (n*2 < total) is a
   // map focus: it gets the back chip, the mirrored list and the same
@@ -815,6 +931,19 @@ function buildCpoFilter() {
   }, true);
   allCb.addEventListener("change", () => {
     clearStrongestFocus();
+    if (viewEngine.editRestored || viewEngine.editHandled) {
+      viewEngine.editRestored = false;
+      viewEngine.editHandled = false;
+      viewEngine.pendingPre = null;
+      const wantAll = allCb.checked; // the user's click, before re-derivation
+      syncMasters();
+      // If the click asked for "all on" but the capture restored a partial
+      // pre-state, respect the click (select everything) — the capture's
+      // restore is only meaningful when leaving, which it already did.
+      if (wantAll) { cpos.forEach((cpo) => activeCpos.add(cpo)); syncMasters(); }
+      applyFilters();
+      return; // endMapFocus already handled this edit (issue-046)
+    }
     if (allCb.checked) cpos.forEach((cpo) => activeCpos.add(cpo));
     else cpos.forEach((cpo) => activeCpos.delete(cpo));
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
@@ -826,15 +955,52 @@ function buildCpoFilter() {
   });
   topCb.addEventListener("change", () => {
     clearStrongestFocus();
-    for (const k of top) {
-      if (topCb.checked) activeCpos.add(k);
-      else activeCpos.delete(k);
+    if (viewEngine.editRestored) {
+      viewEngine.editRestored = false;
+      viewEngine.pendingPre = null;
+      syncMasters();
+      viewEngine.sync();
+      return; // the capture phase already restored the pre-focus state
     }
-    box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
-      if (top.includes(cb.dataset.cpo)) cb.checked = topCb.checked;
-    });
-    syncMasters();
-    if (!autoFocusFromSelection(false)) applyFilters();
+    if (viewEngine.editHandled) {
+      // The capture phase already acted on this edit (entered/kept/entered-
+      // no-op the Top 20 view, or left it to all CPOs). Either way the boxes
+      // now hold the post-edit state, so re-derive the masters and redraw —
+      // do NOT re-apply the toggle on top of it (that would undo it).
+      viewEngine.editHandled = false;
+      viewEngine.pendingPre = null;
+      syncMasters();
+      applyFilters();
+      return;
+    }
+    // No focus is up (or a non-Top-20 one the capture left untouched): this
+    // click is a pure TOGGLE (issue-046). Checking shows exactly the top 20
+    // (a focus, with a back chip); unchecking shows all CPOs again.
+    if (topCb.checked) {
+      // Enter the Top 20 focus. Leaving it (back chip, unchecking, or any
+      // box edit) returns to ALL CPOs — the box is a view toggle, not a
+      // selection edit (issue-046).
+      for (const k of cpos) {
+        if (top.includes(k)) activeCpos.add(k); else activeCpos.delete(k);
+      }
+      box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
+        cb.checked = top.includes(cb.dataset.cpo);
+      });
+      syncMasters();
+      viewEngine.focusCpos([...top], false, true, true);
+    } else {
+      // Leave it: show ALL CPOs (issue-046). If the capture phase already
+      // left the view (focus dropped) showAllCpos is an idempotent no-op;
+      // otherwise it leaves a focus the capture didn't touch.
+      if (viewEngine.activeType === "cpo" && viewEngine.topFocus) {
+        viewEngine.showAllCpos();
+      }
+      syncMasters();
+      applyFilters();
+    }
+    // The capture click-listener stashes pendingPre on EVERY box click,
+    // focus or not — clear it so a stale value can never be consumed by a
+    // later focus creation (issue-042).
     viewEngine.pendingPre = null; // consumed (or unused) — never stale
   });
   all.append(allCb, " All");
@@ -885,6 +1051,14 @@ function buildCpoFilter() {
     cb.dataset.cpo = cpo; // so the master "All"/"Top 20" boxes can sync this box
     cb.addEventListener("change", () => {
       clearStrongestFocus();
+      if (viewEngine.editRestored || viewEngine.editHandled) {
+        viewEngine.editRestored = false;
+        viewEngine.editHandled = false;
+        viewEngine.pendingPre = null;
+        syncMasters();
+        viewEngine.sync();
+        return; // endMapFocus already restored the pre-focus state (issue-046)
+      }
       if (cb.checked) activeCpos.add(cpo);
       else activeCpos.delete(cpo);
       syncMasters();
@@ -956,19 +1130,72 @@ const endMapFocus = (e) => {
       if (input.hasAttribute("data-cpo")) {
         next = [...activeCpos];
         if (input.checked) next.push(input.dataset.cpo); else next = next.filter((k) => k !== input.dataset.cpo);
-      } else if (input.classList.contains("cpo-top-all")) {
-        next = input.checked ? [...new Set([...activeCpos, ...topKeys])] : [...activeCpos].filter((k) => !topKeys.includes(k));
+        if (viewEngine.topFocus && !next.length) {
+          // Removing the last CPO of the Top 20 focus is "leaving" it:
+          // return to ALL CPOs (issue-046). The box handler runs next and
+          // would re-apply the edit, so mark it handled.
+          viewEngine.showAllCpos();
+          viewEngine.editHandled = true;
+          viewEngine.sync();
+          return;
+        }
+      } else if (input.classList.contains("cpo-top-all") || (input.closest && input.closest(".cpo-top-all"))) {
+        // The Top 20 box is a VIEW TOGGLE (issue-046): checked = show the
+        // top 20 (a focus); unchecked = show ALL CPOs. It never snapshots or
+        // restores a selection — leaving the Top 20 view returns to the home
+        // view, whatever was selected before the check. (The class is on the
+        // label; the input is detected via closest().)
+        if (input.checked) {
+          if (viewEngine.topFocus) {
+            // Re-checking while the Top 20 view is up: no-op.
+            next = [...topKeys];
+            viewEngine.editHandled = true; // finalize in the box handler
+          } else {
+            next = [...topKeys];
+            viewEngine.editHandled = true; // the box handler enters the focus
+          }
+        } else {
+          // Leaving: back to ALL CPOs (the user's report, issue-046).
+          viewEngine.showAllCpos();
+          viewEngine.editHandled = true;
+          viewEngine.sync();
+          return;
+        }
       } else { // the "All" master
-        next = input.checked ? [...allKeys] : [];
+        if (input.checked) {
+          next = [...allKeys];
+        } else if (viewEngine.topFocus) {
+          // Deselecting everything while the Top 20 view is up is "leaving"
+          // it: the box handler shows ALL CPOs (issue-046).
+          viewEngine.showAllCpos();
+          viewEngine.editHandled = true;
+          viewEngine.sync();
+          return;
+        } else {
+          next = [];
+        }
       }
-      if (next.length === 0 || next.length === allKeys.length) viewEngine.dismissCpoFocus();
-      else {
+      if (next.length === allKeys.length) {
+        viewEngine.dismissCpoFocus();
+      } else if (next.length === 0) {
+        // Editing down to empty is the user pressing "back": restore the
+        // pre-focus state (all CPOs when it was empty — issue-046) instead of
+        // dropping to a blank map with no way back (issue-045's rule). The
+        // box's own handler fires after us (bubble phase) and would otherwise
+        // re-apply this toggle on top of the restore — the flag makes it
+        // defer to our decision.
+        viewEngine.restoreList();
+        viewEngine.active = null;
+        viewEngine.activeType = null;
+        viewEngine.editRestored = true;
+        viewEngine.sync();
+      } else {
         // Fly to the union only when a single-CPO focus grows into a multi;
         // shrinking or re-mirroring an already-multi focus stays in place.
         // The minority gate (fromList) never applies here: a focus is active,
         // so the user's edits keep it (it is dropped only at empty/full).
         const growsToMulti = !Array.isArray(viewEngine.active) && next.length > 1;
-        viewEngine.focusCpos(next, growsToMulti);
+        viewEngine.focusCpos(next, growsToMulti, false, viewEngine.topFocus);
       }
     } else {
       // Slider/search input while a CPO focus is active: keep the focus and
@@ -1164,6 +1391,7 @@ function clearStrongestFocus() {
       map.flyTo(captured.view.center, captured.view.zoom, { duration: 0.6 });
     }
     viewEngine.sync();
+    resyncPowerReadouts();
     return;
   }
   // No focus was captured (strongest entered from a plain selection): reset
@@ -1190,6 +1418,20 @@ function clearStrongestFocus() {
     map.flyTo(preView.center, preView.zoom, { duration: 0.6 });
   }
   viewEngine.sync();
+  resyncPowerReadouts();
+}
+// The power card's readouts (#kw-value, aria-valuetext, bars) are derived
+// from the slider ONLY in applyFilters' normal branch; strongest mode points
+// them at the operator's max power. Leaving strongest any other way (back
+// chip, box/master, search, a chained strongest) re-renders the map via
+// sync() and would strand the readouts on the strongest kW — re-derive them
+// from the slider so the card matches the band actually in use (issue-047).
+function resyncPowerReadouts() {
+  const slider = el("kw-slider");
+  const minKw = KW_STEPS[Number(slider.value)];
+  el("kw-value").textContent = fmtPowerNumber(minKw);
+  slider.setAttribute("aria-valuetext", fmtPower(minKw));
+  updateActiveBars();
 }
 // Clicking the "strongest" card shows this CPO's most powerful charger(s)
 // only, zooms to them, rings them in gold and opens the popup of the first
