@@ -1,6 +1,27 @@
 # Changelog
 ## [Unreleased]
 
+### 🗂️ CPO list: selecting CPOs via the list now behaves like the "N chargers" stat (issue-042)
+- Selecting CPOs with the checkboxes — instead of giving no way back — now
+  creates the same map focus as the detail card's "N chargers" stat:
+  uncheck everything except **one** CPO and you get its discs, the fly to its
+  footprint, and the shared back chip ("← Tesla · all operators") that
+  restores your previous selection. Selecting **several** CPOs focuses the
+  group (chip "← N operators · all operators", the normal cluster stage at
+  zoom 6 so wide selections stay legible). The back chip restores the state
+  from **before** the click that created the focus. (Selecting everything
+  but a handful of operators is treated as trimming, not a selection — no
+  chip — so a single careless uncheck can't trap you in a "focus".)
+- Editing the selection while focused now **composes** it instead of
+  discarding it: checking another CPO grows the focus (1→2 flies to the
+  union, 2→3 re-mirrors in place), unchecking shrinks it (2→1, 1→0 drops the
+  focus), the "Top 20" and "All" masters compose the same way, and back
+  still restores the pre-focus state bit-for-bit. (This supersedes
+  issue-041's "edits during focus revert the touched box" rule.)
+- A slider move while focused drops the focus but keeps your CPO selection.
+  Whittling 400+ boxes down one by one does not fly the map on every click
+  — it flies only when exactly one CPO is left.
+
 ### 🗂️ CPO list: focusing a CPO mirrors the list (issue-041)
 - Picking the "N chargers" stat from a CPO's detail card (issue-039's focus)
   now checks **exactly that CPO** in the filter list — everything else and
@@ -8,11 +29,11 @@
   the map showed only the focused CPO while the list still had all 483
   operators checked).
 - The pre-focus list state is snapshotted when the focus starts: the back
-  chip restores it bit-for-bit. Any list or slider edit while a CPO focus is
-  active dismisses the focus and reverts the touched box to its pre-focus
-  value (the user's click was aimed at the one-CPO mirror, so re-applying it
-  to the full list proved lossy); switching focus mid-way keeps the original
-  snapshot. The slider is still never touched by focusing.
+  chip restores it bit-for-bit. (The original "any edit during focus dismisses
+  and reverts the touched box" rule was superseded by issue-042: list edits
+  now compose the selection, non-box input drops the focus.) Switching focus
+  mid-way keeps the original snapshot. The slider is still never touched by
+  focusing.
 
 ### 📄 Static pages: /sources.html is scrollable again (issue-040)
 - The sources page could not be scrolled at all — everything below the first

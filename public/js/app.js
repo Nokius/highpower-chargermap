@@ -65,6 +65,7 @@ const viewEngine = {
   flight: false, // true only while a fly animation is in flight
   activeType: null, // "country" (badge click) | "cpo" (detail stat) | null
   listSnapshot: null, // pre-focus CPO-list state (rows + masters), for the back chip / take-over
+  pendingPre: null, // selection BEFORE the list edit that is about to create a focus (issue-042)
   initView: null, // the app's fitBounds view, for the back chip
   clusterLayer: null,
   mapHooksBound: false,
@@ -201,15 +202,38 @@ const viewEngine = {
     const topCb = box.querySelector(".cpo-top-all input");
     this.listSnapshot = { rows, all: allCb ? allCb.checked : false, top: topCb ? topCb.checked : false };
   },
-  mirrorCpo(cpo) {
+  // Snapshot from an explicit CPO key set (instead of the live boxes). The
+  // list-driven focus path uses this: the user's click IS the mirror, so the
+  // box state at focus time already contains the focused CPO — "back" must
+  // restore the state from BEFORE the click (issue-042).
+  snapshotFromCpos(keys) {
+    const on = new Set(keys);
+    const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
+    const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
+    const rows = {};
+    for (const k of allKeys) rows[k] = on.has(k);
+    this.listSnapshot = {
+      rows,
+      all: allKeys.length > 0 && on.size === allKeys.length,
+      top: topKeys.length > 0 && topKeys.every((k) => on.has(k)),
+    };
+  },
+  // Mirror a CPO selection (one or several) into the filter list: the
+  // selected boxes on, everything else off, masters in the derived state,
+  // and activeCpos := the selection. Runs when a CPO focus starts or a list
+  // edit reshapes it (issue-041/042).
+  mirrorList(cpos) {
     const box = el("cpo-filter");
-    box.querySelectorAll("label[data-cpo] input").forEach((cb) => { cb.checked = (cb.dataset.cpo === cpo); });
+    const on = new Set(cpos);
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => { cb.checked = on.has(cb.dataset.cpo); });
     activeCpos.clear();
-    activeCpos.add(cpo);
+    for (const cpo of cpos) activeCpos.add(cpo);
+    const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
+    const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
     const allCb = box.querySelector(".cpo-all:not(.cpo-top-all) input");
     const topCb = box.querySelector(".cpo-top-all input");
-    if (allCb) allCb.checked = false; // only one of many operators is selected
-    if (topCb) topCb.checked = false;
+    if (allCb) allCb.checked = allKeys.length > 0 && on.size === allKeys.length;
+    if (topCb) topCb.checked = topKeys.length > 0 && topKeys.every((k) => on.has(k));
   },
   restoreList() {
     if (!this.listSnapshot) return;
@@ -225,31 +249,58 @@ const viewEngine = {
     this.listSnapshot = null;
   },
 
-  // The detail card's "N chargers" stat: focus this CPO on the map like a
-  // country badge — only its discs, a back chip to the captured overview.
-  // The CPO list mirrors the focus (only this CPO checked); the slider is
-  // untouched. (Replaces the old isolateCpo, which mutated the filters.)
-  focusCpo(cpo) {
-    if (this.activeType !== "cpo") this.snapshotList(); // keep the first snapshot
-    this.active = cpo;
+  // Focus one or several CPOs on the map like a country badge: their discs
+  // (the normal cluster stage for a wide multi-focus), a back chip to the
+  // captured overview, and the CPO list mirroring the selection. The slider
+  // is untouched. (Replaces the old isolateCpo, which mutated the filters.)
+  // From the list (fromList) a focus is only created when the selection is a
+  // MINORITY of the operators (n*2 < total): unchecking one box from "all"
+  // is trimming, not a selection. The detail-card stat (focusCpo) always
+  // focuses, no matter what.
+  focusCpos(cpos, fly = true, fromList = false) {
+    const total = new Set(allChargers.map((c) => c.cpo)).size;
+    if (fromList && !(cpos.length > 0 && cpos.length * 2 < total)) {
+      this.dismissCpoFocus();
+      this.pendingPre = null;
+      return;
+    }
+    if (!cpos.length) { this.dismissCpoFocus(); return; }
+    if (this.activeType !== "cpo") {
+      if (fromList && this.pendingPre) this.snapshotFromCpos(this.pendingPre); // pre-click state
+      else this.snapshotList(); // keep the first snapshot (stat path, or focus switch)
+      this.pendingPre = null;
+    }
+    this.active = cpos.length === 1 ? cpos[0] : [...cpos];
     this.activeType = "cpo";
-    this.mirrorCpo(cpo);
-    const pts = allChargers.filter((c) => c.cpo === cpo);
-    if (pts.length) {
-      const bounds = L.latLngBounds(pts.map((c) => [c.lat, c.lon]));
-      const natural = map.getBoundsZoom(bounds, false, [30, 30]);
-      // Wide CPOs (e.g. a national network) fit below the discs floor; the
-      // unclamped fit would land at zoom 4 and the ladder would read that as
-      // "badges" — dropping the focus the instant the flight starts. Clamp
-      // to the discs floor, same as country focus.
-      this.destZoom = Math.min(Math.max(natural, 6), 8);
-      this.beginFlight();
-      if (natural < 6) {
-        map.flyTo(bounds.getCenter(), 6, { duration: 0.6 });
-      } else {
-        map.flyToBounds(bounds, { padding: [30, 30], maxZoom: 8, duration: 0.6 });
+    this.mirrorList(cpos);
+    if (fly) {
+      const pts = allChargers.filter((c) => cpos.includes(c.cpo));
+      if (pts.length) {
+        const bounds = L.latLngBounds(pts.map((c) => [c.lat, c.lon]));
+        const natural = map.getBoundsZoom(bounds, false, [30, 30]);
+        // Wide selections fit below the discs floor; the unclamped fit would
+        // land at zoom 4 and the ladder would read that as "badges" —
+        // dropping the focus the instant the flight starts. Clamp to the
+        // discs floor, same as country focus.
+        this.destZoom = Math.min(Math.max(natural, 6), 8);
+        this.beginFlight();
+        if (natural < 6) {
+          map.flyTo(bounds.getCenter(), 6, { duration: 0.6 });
+        } else {
+          map.flyToBounds(bounds, { padding: [30, 30], maxZoom: 8, duration: 0.6 });
+        }
       }
     }
+    this.sync();
+  },
+  focusCpo(cpo) { this.focusCpos([cpo], true); },
+  // Drop a CPO focus without touching the (already user-defined) selection:
+  // a list edit that empties the selection or brings it back to the whole
+  // dataset uses this — the boxes already show the right state.
+  dismissCpoFocus() {
+    this.active = null;
+    this.activeType = null;
+    this.listSnapshot = null;
     this.sync();
   },
 
@@ -286,9 +337,15 @@ const viewEngine = {
         this.active = null;
         this.activeType = null;
         this.destZoom = null;
-      } else {
+      } else if (!Array.isArray(this.active)) {
+        // Country focus, or a single-CPO focus: discs at any zoom ≥5 (a
+        // single CPO's discs are sparse and meaningful; never swallow them
+        // into clusters at zoom 6).
         return "discs";
       }
+      // A multi-CPO focus follows the normal ladder (badges ≤5, clusters 6,
+      // discs 7+) so a wide selection stays legible.
+      return this.viewAt(z);
     } else {
       this.destZoom = null;
     }
@@ -322,7 +379,10 @@ const viewEngine = {
     // one is active and what "back" restores.
     this.backChip.style.display = this.active ? "block" : "none";
     this.backChip.textContent = "← " + escapeHtml(this.active
-      ? (this.activeType === "cpo" ? cpoDisplay(this.active) : this.active)
+      ? (this.activeType === "cpo"
+          ? (Array.isArray(this.active) ? this.active.length + " operators"
+            : cpoDisplay(this.active))
+          : this.active)
       : "All")
       + " · " + (this.activeType === "cpo" ? "all operators" : "All countries");
   },
@@ -349,7 +409,8 @@ const viewEngine = {
     const cpoScope = this.activeType === "cpo" ? scope : null;
     for (const c of allChargers) {
       if (!this.passes(c)) continue;
-      if (cpoScope && c.cpo !== cpoScope) continue;
+      // scope is the raw key (single focus) or the key array (multi focus)
+      if (cpoScope && !cpoScope.includes(c.cpo)) continue;
       if (this.activeType === "country" && scope && c.country !== scope) continue;
       markers.get(c.id).addTo(map);
       n++;
@@ -665,18 +726,38 @@ function buildCpoFilter() {
     allCb.checked = cpos.every((k) => activeCpos.has(k));
     topCb.checked = top.length > 0 && top.every((k) => activeCpos.has(k));
   };
+  // A list selection that is a MINORITY of the operators (n*2 < total) is a
+  // map focus: it gets the back chip, the mirrored list and the same
+  // snapshot/restore as the detail card's "N chargers" stat (issue-041/042).
+  // Unchecking one box from "all" is trimming, not a selection, so no chip.
+  // It flies to the selection only when exactly one CPO is left — the
+  // whittling-down case must not fly on every click. pendingPre carries the
+  // pre-click selection so "back" restores the state before THIS click.
+  // Returns true when a focus was created (the map is already in sync);
+  // otherwise the caller still runs applyFilters().
+  const autoFocusFromSelection = (flySingle, pre) => {
+    if (viewEngine.activeType === "cpo") { viewEngine.pendingPre = null; return true; } // edits handled by endMapFocus
+    viewEngine.pendingPre = pre ?? null;
+    const n = activeCpos.size;
+    const total = new Set(allChargers.map((c) => c.cpo)).size;
+    if (n > 0 && n * 2 < total) { viewEngine.focusCpos([...activeCpos], flySingle && n === 1, true); return true; }
+    viewEngine.pendingPre = null;
+    return false;
+  };
   allCb.addEventListener("change", () => {
     clearStrongestFocus();
+    const pre = [...activeCpos]; // selection before this click (for the back chip)
     if (allCb.checked) cpos.forEach((cpo) => activeCpos.add(cpo));
     else cpos.forEach((cpo) => activeCpos.delete(cpo));
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
       cb.checked = allCb.checked;
     });
     syncMasters();
-    applyFilters();
+    if (!autoFocusFromSelection(false, pre)) applyFilters();
   });
   topCb.addEventListener("change", () => {
     clearStrongestFocus();
+    const pre = [...activeCpos];
     for (const k of top) {
       if (topCb.checked) activeCpos.add(k);
       else activeCpos.delete(k);
@@ -685,7 +766,7 @@ function buildCpoFilter() {
       if (top.includes(cb.dataset.cpo)) cb.checked = topCb.checked;
     });
     syncMasters();
-    applyFilters();
+    if (!autoFocusFromSelection(false, pre)) applyFilters();
   });
   all.append(allCb, " All");
   topBox.append(topCb, " Top 20");
@@ -734,11 +815,19 @@ function buildCpoFilter() {
     cb.checked = true;
     cb.dataset.cpo = cpo; // so the master "All"/"Top 20" boxes can sync this box
     cb.addEventListener("change", () => {
+      const pre = [...activeCpos]; // state before this toggle (for the back chip)
       clearStrongestFocus();
       if (cb.checked) activeCpos.add(cpo);
       else activeCpos.delete(cpo);
       syncMasters();
-      applyFilters();
+      // A selection made through the list gets the same focus treatment as
+      // the detail card's "N chargers" stat — the map flies only when
+      // exactly one CPO ends up selected. The pre-click selection is passed
+      // so a new focus snapshots it ("back" restores the state BEFORE this
+      // click, not the focus itself). Edits made while a focus is
+      // already active are composed by endMapFocus (capture phase) instead
+      // and keep the original snapshot.
+      if (!autoFocusFromSelection(true, pre)) applyFilters();
     });
     label.append(cb);
     label.insertAdjacentHTML("beforeend", logoHtml(cpo, 14));
@@ -783,31 +872,47 @@ const endMapFocus = (e) => {
   const t = e.target;
   const input = (t.matches ? t : (t.closest ? t.closest('input[type="checkbox"]') : null)) || null;
   const isBox = !!(input && input.matches('input[type="checkbox"][data-cpo], .cpo-all input'));
-  // Editing the filters while a CPO focus is active dismisses the focus. We
-  // run in the capture phase, BEFORE the box's own `change` handler, which
-  // would otherwise apply the edit to the one-CPO mirror. So: undo the mirror
-  // (snapshot), and if a box was actually flipped, re-assert its PRE-FOCUS
-  // value on the next microtask (after the box handler ran) to undo that flip
-  // too. Net effect: focus dropped, list back to the pre-focus state — never
-  // a phantom selection or a click applied to the wrong base.
-  let revert = null;
-  if (wasCpoFocus && isBox) revert = input;
-  const snap = wasCpoFocus ? viewEngine.listSnapshot : null;
+  // A CPO focus is a SELECTION: edits made while it is active compose it
+  // (issue-042) instead of discarding it. We run in the capture phase, BEFORE
+  // the box's own `change` handler; by now the box already holds the user's
+  // post-toggle value, so compute the resulting selection from it and hand
+  // the focus over to that selection. The box handler then finalizes the row
+  // checkboxes and the redraw with the same values — one pass, no fights.
+  if (wasCpoFocus) {
+    if (isBox) {
+      const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
+      const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
+      let next;
+      if (input.hasAttribute("data-cpo")) {
+        next = [...activeCpos];
+        if (input.checked) next.push(input.dataset.cpo); else next = next.filter((k) => k !== input.dataset.cpo);
+      } else if (input.classList.contains("cpo-top-all")) {
+        next = input.checked ? [...new Set([...activeCpos, ...topKeys])] : [...activeCpos].filter((k) => !topKeys.includes(k));
+      } else { // the "All" master
+        next = input.checked ? [...allKeys] : [];
+      }
+      if (next.length === 0 || next.length === allKeys.length) viewEngine.dismissCpoFocus();
+      else {
+        // Fly to the union only when a single-CPO focus grows into a multi;
+        // shrinking or re-mirroring an already-multi focus stays in place.
+        // The minority gate (fromList) never applies here: a focus is active,
+        // so the user's edits keep it (it is dropped only at empty/full).
+        const growsToMulti = !Array.isArray(viewEngine.active) && next.length > 1;
+        viewEngine.focusCpos(next, growsToMulti);
+      }
+    } else {
+      // Non-box filter input (e.g. the search field) while a CPO focus is
+      // active: drop the focus, keep the selection — it is what the user
+      // asked for.
+      viewEngine.dismissCpoFocus();
+    }
+    return;
+  }
+  // Country focus: any list/slider input simply ends it (the user's own
+  // filters define the normal ladder view from now on).
   viewEngine.active = null;
   viewEngine.activeType = null;
-  if (wasCpoFocus) viewEngine.restoreList(); // discards the snapshot
   viewEngine.sync();
-  if (revert && snap) {
-    const snapVal = revert.hasAttribute("data-cpo")
-      ? !!snap.rows[revert.dataset.cpo]
-      : revert.classList.contains("cpo-top-all") ? snap.top : snap.all;
-    queueMicrotask(() => {
-      if (revert.checked !== snapVal) {
-        revert.checked = snapVal;
-        revert.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-    });
-  }
 };
 if (!endMapFocus._bound) {
   endMapFocus._bound = true; // buildCpoFilter re-runs on a data refresh
@@ -957,23 +1062,31 @@ function closeCpoDetail() {
 }
 
 function clearStrongestFocus() {
+  // Only runs when a strongest mode is actually active (early return), so
+  // typing in the search field or other no-op calls can't reset the filter
+  // list and clobber a CPO focus. It is deliberately NOT called by the
+  // "strongest" stat path (which tears down any CPO focus itself and mirrors
+  // its own one-CPO list — that reset would clobber the mirror).
   if (!strongestFocus) return;
+  const wasStrongest = strongestFocus;
   strongestFocus = null;
   document.querySelectorAll(".map-cpo-wrap.strongest-ring").forEach((w) =>
     w.classList.remove("strongest-ring"));
-  // Reset CPO filter to show all chargers (not just the previously isolated one).
-  activeCpos.clear();
-  const allCpos = [...new Set(allChargers.map((c) => c.cpo))];
-  allCpos.forEach((cpo) => activeCpos.add(cpo));
-  const box = el("cpo-filter");
-  if (box) {
-    box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
-      cb.checked = true;
-    });
-    const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
-    if (allMaster) allMaster.checked = true;
-    const topMaster = box.querySelector(".cpo-top-all input");
-    if (topMaster) topMaster.checked = true;
+  if (wasStrongest) {
+    // Reset CPO filter to show all chargers (not just the previously isolated one).
+    activeCpos.clear();
+    const allCpos = [...new Set(allChargers.map((c) => c.cpo))];
+    allCpos.forEach((cpo) => activeCpos.add(cpo));
+    const box = el("cpo-filter");
+    if (box) {
+      box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
+        cb.checked = true;
+      });
+      const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+      if (allMaster) allMaster.checked = true;
+      const topMaster = box.querySelector(".cpo-top-all input");
+      if (topMaster) topMaster.checked = true;
+    }
   }
 }
 // Clicking the "strongest" card shows this CPO's most powerful charger(s)
@@ -1052,8 +1165,12 @@ document.addEventListener("click", (e) => {
   // default, "strongest" jumps to the CPO's most powerful charger(s).
   const s = e.target.closest(".cpd-stat-click[data-cpo]");
   if (s) {
+    // The "strongest" path tears down any active focus itself (restoring the
+    // mirrored list and hiding the chip) and mirrors its own one-CPO state,
+    // so it does NOT call clearStrongestFocus() here — that would reset the
+    // filter to everything and clobber the mirror.
     if (s.dataset.action === "strongest") showStrongest(s.dataset.cpo);
-    else isolateCpo(s.dataset.cpo);
+    else { clearStrongestFocus(); isolateCpo(s.dataset.cpo); }
   }
 });
 // Clicking the "N charger(s) in this dataset" stat isolates that CPO: every
