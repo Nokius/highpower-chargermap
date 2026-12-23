@@ -1452,7 +1452,7 @@ function openCpoDetail(cpo) {
     <div class="cpd-head">
       ${logoHtml(cpo, 44)}
       <div class="cpd-title">
-        <span class="cpd-name">${escapeHtml(display)}${isTop ? ' <span class="cpo-top-badge">top</span>' : ""}</span>
+        <span class="cpd-name">${escapeHtml(display)}</span>
         <span class="cpd-sub">Charge Point Operator</span>
       </div>
       <button class="cpd-close" type="button" aria-label="Close">&times;</button>
