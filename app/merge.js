@@ -111,6 +111,9 @@ const EUROPE_BOX = {
   LT: [53.8, 56.7, 20.8, 26.9],
   DE: [47.0, 55.2, 5.7, 15.2],
   SE: [55.1, 69.6, 10.7, 24.6],
+  // DK: mainland S (Fyn ~55.0) to N (Frederikshavn ~57.75), W (Fyn/Funen
+  //  ~8.0) to E (Bornholm 15.2); margin covers all the islands.
+  DK: [54.7, 57.9, 7.8, 15.4],
   CY: [34.3, 35.9, 31.8, 34.8],
   PT: [32.4, 42.3, -31.6, -6.1], // mainland + Azores + Madeira
   GR: [34.7, 42.0, 19.1, 27.6], // + Ionian/Aegean islands

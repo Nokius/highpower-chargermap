@@ -1,7 +1,6 @@
 # Issue 091 — Denmark: Eco-Movement Danish NAP (direct Bearer token)
 
-**Status:** WIRED (provider + all registration points in place; first live pull
-pending the token in `.env`)
+**Status:** FIXED (2026-12-23 — token supplied, full pull verified live)
 
 ## What
 
@@ -68,17 +67,30 @@ endpoint** du-portal fronts.
   item checked off. `README.md` — coverage line (15 EU + … + Danmark, DK in
   the country list).
 
-## To go live
+## Live result (2026-12-23)
 
-1. Add the token to `.env` (replace `__FILL_IN_DK_TOKEN__`), or set
-   `DK_ECO_MOVEMENT_TOKEN` in the shell / k8s Secret for the deployment.
-2. Pull once (`node app/sync-country.js` with `COUNTRY=DK`, or restart the
-   server). Check the log line `[dk-danish-nap] N page(s), M sites -> K chargers…`
-   - `K > 0` → done; confirm the map badge + a couple of markers.
-   - `K = 0` (but `M > 0`) → the provider printed a sample raw site; set the
-     winning leaf names in the `FIELDS` map at the top of the provider and
-     re-pull.
-3. Update the /sources + DATA_SOURCES counts with the verified DK numbers.
+The token was supplied and the first pull ran clean: **11 pages / 10,000
+sites → 898 chargers mapped → 436 pass the DC ≥300 kW rule** (3 trimmed by
+the new DK plausibility box). Top CPOs: Clever 212, Circle K 144, Spirii 27,
+IONITY 15, Allego 13, Eviny 8, Fastned 7, Q8 6, Mercedes-Benz 2, Milence 1.
+Strongest charger 600 kW; 435 of 436 carry live status. Dataset total
+11,893 → **12,329**.
+
+The AEGI leaf field names had to be corrected against a real record — the
+public OpenAPI example only showed the `idG` spine. The confirmed paths
+(now the accessors at the top of the provider):
+- power — `aegiElectricChargingPoint.availableChargingPower[]` (watts, e.g.
+  `[400000]` = 400 kW)
+- dc/ac — `aegiElectricChargingPoint.currentType.value` ("dc"/"ac")
+- connector — `aegiElectricChargingPoint.connector[].connectorType.value`
+  (`iec62196T2COMBO` / `iec62196T2` / `chademo`)
+- operator — `site.energyDistributor.afacAnOrganisation.name.values[0].value`
+- site name — `site.brand.values[0].value`
+- lat/lon — `site.entrance[0].locAreaLocation.coordinatesForDisplay.{latitude,longitude}`
+
+The sample-dump-on-0-chargers fallback fired on the first pull (it mapped 0
+because the power field is `availableChargingPower`, not `maxElectricPower`),
+printed a raw site, and the accessors were corrected in one pass.
 
 ## Deploy-time (out of repo)
 

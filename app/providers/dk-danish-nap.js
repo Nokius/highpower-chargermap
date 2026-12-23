@@ -22,12 +22,21 @@
  *   siteStatus → stationStatus → refillPointStatus →
  *   aegiElectricChargingPointStatus, each level referencing its idG.
  *
- *   Field names for the LEAVES (power, coordinates, operator, connector
- *   standard, site name/address) are the one thing the public docs do not
- *   spell out — the OpenAPI example only shows the idG spine. They are kept in
- *   the FIELDS map below so they are a one-place edit; on the first fetch, if
- *   sites come back but 0 chargers are mapped, load() logs a compact sample of
- *   one raw site to stdout so the map can be corrected without re-guessing.
+ *   AEGI LEAF FIELDS (confirmed 2026-12-23 against a live pull — the public
+ *   OpenAPI example only shows the idG spine, not these):
+ *     operator   site.energyDistributor.afacAnOrganisation.name.values[0].value
+ *     site name  site.brand.values[0].value
+ *     lat/lon    site.entrance[0].locAreaLocation.coordinatesForDisplay.{latitude,longitude}
+ *     address    site.entrance[0].…locLocationExtensionG.FacilityLocation.address
+ *     power      aegiElectricChargingPoint.availableChargingPower[]  (watts, e.g. [400000])
+ *     dc/ac      aegiElectricChargingPoint.currentType.value          ("dc"/"ac")
+ *     connector  aegiElectricChargingPoint.connector[].connectorType.value
+ *                ("iec62196T2COMBO" / "iec62196T2" / "chademo" / …)
+ *     status     aegiElectricChargingPointStatus.status.value         (available/charging/…)
+ *   So a 400 kW IONITY EVSE is availableChargingPower:[400000], currentType:dc,
+ *   connectorType iec62196T2COMBO. The accessor functions below read these
+ *   directly; if Eco-Movement ever renames a field, the first pull will map 0
+ *   chargers and load() dumps a raw sample site to make the fix a one-place edit.
  *
  *   Country ownership: DK (see merge.js). Live tier — the endpoint also serves
  *   current EVSE status, so it refreshes on the 6-hourly live schedule.
@@ -62,25 +71,44 @@ export function readToken() {
  *   CONFIRM ON FIRST FETCH: if any of power/coordinates/operator come back empty
  *   for real sites, load() dumps one raw site; set the winning name here.
  */
-const FIELDS = {
-  // aegiElectricChargingPoint (EVSE) → its max power, in W.
-  power: ["maxElectricPower", "energyPower", "ratedPower", "maxPower", "nominalPower"],
-  // ... → its connector standard (plug type), e.g. "IEC_62196_T2_COMBO".
-  connector: ["standard", "connectorStandard", "connectorType"],
-  // energyInfrastructureSite → human name.
-  siteName: ["name", "siteName", "description"],
-  // energyInfrastructureSite → operator / CPO name.
-  operator: ["operatingCompany", "operator", "operatorName", "owner", "energyOperator"],
-  // energyInfrastructureSite → location → a geographic point.
-  location: ["location", "geogPoint", "geographicPoint", "point"],
-  // location point → lat / lon.
-  lat: ["yCoord", "yCoordG", "latitude", "y"],
-  lon: ["xCoord", "xCoordG", "longitude", "x"],
-  // energyInfrastructureSite → whether it is publicly accessible (access flag).
-  publicAccess: ["publicAccess", "publiclyAccessible"],
-  // energyInfrastructureSite → a free-text address (optional).
-  address: ["address", "addressDescription", "locationDescription"],
-};
+/**
+ * AEGI leaf field accessors. The exact paths below were confirmed against a
+ * live 2026-12-23 pull (the public OpenAPI example only showed the idG spine,
+ * not these leaves). Each returns the value or undefined, so a missing field
+ * degrades gracefully rather than throwing.
+ */
+// A localised {values:[{lang,value}]} string array -> the first value.
+function firstLocalised(values) {
+  return values?.[0]?.value ?? undefined;
+}
+// energyInfrastructureSite -> operator (CPO) name.
+function operatorName(site) {
+  return firstLocalised(
+    site?.energyDistributor?.afacAnOrganisation?.name?.values,
+  ) ?? "unknown";
+}
+// energyInfrastructureSite -> human site name (brand).
+function siteName(site) {
+  return firstLocalised(site?.brand?.values) ?? undefined;
+}
+// energyInfrastructureSite -> a geographic point (first entrance).
+function coordinates(site) {
+  const cd = site?.entrance?.[0]?.locAreaLocation?.coordinatesForDisplay;
+  const lat = Number(cd?.latitude);
+  const lon = Number(cd?.longitude);
+  if (Number.isFinite(lat) && Number.isFinite(lon) && (lat !== 0 || lon !== 0)) {
+    return { lat, lon };
+  }
+  return null;
+}
+// energyInfrastructureSite -> free-text address (best effort).
+function addressOf(site) {
+  const a = site?.entrance?.[0]?.locAreaLocation?.locLocationExtensionG?.FacilityLocation?.address;
+  if (!a) return "";
+  const city = firstLocalised(a.city?.values) ?? "";
+  const line = a.addressLine?.[0]?.text?.values ? firstLocalised(a.addressLine[0].text.values) : "";
+  return [line, city, a.postcode].filter(Boolean).join(", ");
+}
 
 // status.value (AEGI) -> our canonical charger status.
 const AEGI_TO_STATUS = {
@@ -92,52 +120,16 @@ const AEGI_TO_STATUS = {
   unknown: "unknown",
 };
 
+// AEGI connectorType.value (lower-case, e.g. "iec62196T2COMBO") -> our plug name.
 const PLUG_NAMES = {
-  IEC_62196_T2: "type2",
-  IEC_62196_T2_COMBO: "ccs2",
-  IEC_62196_T1: "type1",
-  IEC_62196_T1_COMBO: "ccs1",
+  IEC62196T2COMBO: "ccs2",
+  IEC62196T1COMBO: "ccs1",
+  IEC62196T2: "type2",
+  IEC62196T1: "type1",
   CHADEMO: "chademo",
-  TESLA_S: "tesla_s",
-  TESLA_R: "tesla_r",
+  TESLAS: "tesla_s",
+  TESLAR: "tesla_r",
 };
-
-/** First non-empty value among obj[k] for k in keys (handles obj[k] being a
- *  string, number, or object). Returns undefined when nothing matches. */
-function pick(obj, keys) {
-  if (!obj || typeof obj !== "object") return undefined;
-  for (const k of keys) {
-    if (obj[k] != null && obj[k] !== "" && obj[k] !== 0) return obj[k];
-  }
-  return undefined;
-}
-
-/** Resolve a possibly-nested operator: AEGI often gives `operatingCompany` as
- *  a REFERENCE ({idG}) or an inline object ({name}) or a plain string. */
-function operatorName(site) {
-  for (const k of FIELDS.operator) {
-    const v = site[k];
-    if (v == null) continue;
-    if (typeof v === "string") return v;
-    if (typeof v === "object") return v.name || v.idG;
-  }
-  return "unknown";
-}
-
-/** Resolve the site's lat/lon, wherever the AEGI location element lives. */
-function coordinates(site) {
-  const loc = pick(site, FIELDS.location);
-  const candidates = [loc, site, loc?.geogPoint, loc?.point];
-  for (const o of candidates) {
-    if (!o || typeof o !== "object") continue;
-    const lat = Number(pick(o, FIELDS.lat));
-    const lon = Number(pick(o, FIELDS.lon));
-    if (Number.isFinite(lat) && Number.isFinite(lon) && lat !== 0 && lon !== 0) {
-      return { lat, lon };
-    }
-  }
-  return null;
-}
 
 /** Walk the status publication into a Map evseIdG -> canonical status. */
 function statusIndex(page) {
@@ -169,9 +161,11 @@ function chargersFromPage(page, statusMap) {
       const coords = coordinates(site);
       if (!coords) continue; // no usable position -> drop (never map to 0,0)
       const operator = operatorName(site);
-      const siteName = pick(site, FIELDS.siteName);
 
       // Gather the site's EVSEs (they may sit on one or more stations).
+      // Only DC EVSEs count toward the marker's power/connectors: this is a
+      // DC-only map (the AC_CONNECTORS check in passesDataRule would drop an
+      // AC-only site anyway, but skipping AC here keeps max_kw honest).
       let maxKw = 0;
       const connectors = new Set();
       const statuses = [];
@@ -182,18 +176,23 @@ function chargersFromPage(page, statusMap) {
           if (!ev) continue;
           const id = ev.idG;
           if (id) evseIds.push(id);
-          const powerW = Number(pick(ev, FIELDS.power) || 0);
-          if (Number.isFinite(powerW) && powerW > 0) {
-            if (powerW > 3_000_000) continue; // guard against corrupt values
-            const kw = powerW / 1000;
-            if (kw > maxKw) maxKw = kw;
-          }
-          const conn = pick(ev, FIELDS.connector);
-          if (conn) {
-            const pl = PLUG_NAMES[String(conn).toUpperCase()] || String(conn).toLowerCase();
+          const dc = ev.currentType?.value === "dc";
+          if (id && statusMap.has(id)) statuses.push(statusMap.get(id));
+          // Connector standard, per connector of this EVSE.
+          for (const c of ev.connector || []) {
+            const type = c.connectorType?.value;
+            if (!type) continue;
+            const pl = PLUG_NAMES[String(type).toUpperCase()] || String(type).toLowerCase();
             connectors.add(pl);
           }
-          if (id && statusMap.has(id)) statuses.push(statusMap.get(id));
+          // Power: availableChargingPower[] is in WATTs (e.g. [400000] = 400 kW).
+          // Take the EVSE's max; only DC EVSEs raise the marker's max_kw.
+          for (const w of ev.availableChargingPower || []) {
+            const powerW = Number(w);
+            if (!Number.isFinite(powerW) || powerW <= 0 || powerW > 3_000_000) continue;
+            const kw = powerW / 1000;
+            if (dc && kw > maxKw) maxKw = kw;
+          }
         }
       }
       if (!evseIds.length || maxKw === 0) continue; // no DC power -> not our dataset
@@ -207,9 +206,9 @@ function chargersFromPage(page, statusMap) {
 
       out.push({
         id: `dk:nap:${site.idG || site.id}`,
-        name: siteName || operator,
+        name: siteName(site) || operator,
         cpo: operator,
-        address: pick(site, FIELDS.address) || "",
+        address: addressOf(site),
         postal_code: "",
         city: "",
         country: "DK",
@@ -219,9 +218,6 @@ function chargersFromPage(page, statusMap) {
         status: best,
         connectors: [...connectors],
         evse_ids: evseIds,
-        // Access flag (issue-076): present only when the feed marks a site
-        // explicitly non-public.
-        ...(site.publicAccess === false ? { access: { public: false } } : {}),
         provider: "dk-danish-nap",
         source: "Eco-Movement Danish NAP (nap-dk.eco-movement.com)",
       });
@@ -268,6 +264,7 @@ export async function load() {
   let offset = 0;
   let pages = 0;
   let siteCount = 0;
+  let json = null; // last page, retained so the 0-charge sample dump below can inspect it
 
   // Paginate to the end. Prefer the rel="next" Link header (the docs' primary
   // mechanism); if a page advertises none but is a full page, fall back to
@@ -276,7 +273,9 @@ export async function load() {
   // single call returns ONLY the first page and looks complete — so this always
   // walks to the end regardless of which mechanism the server uses.
   for (;;) {
-    const { json, nextUrl } = await fetchPage(url, token);
+    const r = await fetchPage(url, token);
+    json = r.json; // hoisted above the loop for the sample dump
+    const nextUrl = r.nextUrl;
     pages++;
 
     const tables = json?.aegiEnergyInfrastructureTablePublication
@@ -299,17 +298,19 @@ export async function load() {
   }
 
   if (siteCount > 0 && chargers.length === 0) {
-    // The AEGI spine parsed (we saw sites) but the leaf field map produced no
-    // usable chargers — almost certainly a field-name mismatch. Dump one raw
-    // site so the map in FIELDS can be corrected without re-fetching blindly.
-    const sample =
-      json?.aegiEnergyInfrastructureTablePublication?.energyInfrastructureTable?.[0]
-        ?.energyInfrastructureSite?.[0];
+    // The AEGI spine parsed (we saw sites) but the leaf accessors produced no
+    // usable chargers — almost certainly a field-path mismatch (Eco-Movement
+    // renamed something). Dump a raw slice of the last page so the accessors
+    // above can be corrected without re-fetching blindly. (JSON.stringify of an undefined subtree is
+    // undefined, so guard each level.)
+    const tbl =
+      json?.aegiEnergyInfrastructureTablePublication?.energyInfrastructureTable?.[0];
+    const sample = tbl?.energyInfrastructureSite?.[0] ?? tbl ?? json ?? {};
     console.warn(
       "[dk-danish-nap] parsed " + siteCount + " sites across " + pages +
-      " page(s) but mapped 0 chargers — AEGI field names likely differ from the " +
-      "FIELDS map. Sample raw site for the mapping:\n" +
-      JSON.stringify(sample, null, 2).slice(0, 4000),
+      " page(s) but mapped 0 chargers — AEGI leaf field paths differ from the " +
+      "accessors above. Raw sample of the table publication for the mapping:\n" +
+      String(JSON.stringify(sample, null, 2)).slice(0, 4000),
     );
   }
 
