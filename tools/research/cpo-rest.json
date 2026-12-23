@@ -2170,9 +2170,13 @@
    "display": "Eviny",
    "file": "logos/bilkraft.png",
    "domain": "eviny.de",
-   "domains": { "DE": "eviny.de", "NO": "hurtiglading.eviny.no" },
+   "domains": {
+    "DE": "eviny.de",
+    "NO": "hurtiglading.eviny.no",
+    "DK": "eviny.dk"
+   },
    "confidence": "high",
-   "note": "one company in two registers: the DE feed spells it 'Bilkraft' (aliased to eviny, issue-075) and NOBIL (NO) 'Eviny'. Per-country websites: eviny.de / hurtiglading.eviny.no — the manifest `domains` map lists both in the detail card. Icon: the German mark (both parts share it)."
+   "note": "one company in three registers: the DE feed spells it 'Bilkraft' (aliased to eviny, issue-075), NOBIL (NO) 'Eviny', and the Danish NAP 'Eviny' (issue-091). Per-country websites: eviny.de / hurtiglading.eviny.no / eviny.dk — the manifest `domains` map lists all three in the detail card. Icon: the German mark (all parts share it)."
   },
   "uno-x": {
    "display": "Uno-X",
@@ -2235,8 +2239,21 @@
    "confidence": "high",
    "file": "logos/avinor.png",
    "note": "Avinor — the Norwegian airport operator; runs charging at Oslo / Sola / Værnes (NOBIL, issue-074). Icon: the site favicon (issue-077)."
+  },
+  "clever": {
+   "display": "Clever",
+   "file": "logos/clever.png",
+   "domain": "clever.dk",
+   "confidence": "high",
+   "note": "largest DK >=300 kW fleet in the Eco-Movement Danish NAP (212 sites); website clever.dk (favicon, vector) — issue-092"
+  },
+  "spirii": {
+   "display": "Spirii",
+   "file": "logos/spirii.png",
+   "domain": "spirii.com",
+   "confidence": "high",
+   "note": "DK >=300 kW fleet in the Eco-Movement Danish NAP (27 sites); website spirii.com (site's 256px app icon) — issue-092"
   }
-
  },
  "5sarj": {
   "display": "5 Şarj",

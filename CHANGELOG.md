@@ -1,6 +1,17 @@
 # Changelog
 ## [Unreleased]
 
+### 🇩🇰 Denmark: CPO branding for Eviny, Spirii and Clever (issue-092)
+- **Eviny** now links to **eviny.dk** for its Danish stations (the detail
+  card already shows one website per country — DE/NO gained a third, DK);
+  the logo stays the shared company mark.
+- **Spirii** (27 chargers ≥300 kW) and **Clever** (212 — Denmark's largest
+  high-power fleet) get manifest entries with their site favicons as 32×32
+  logos (Spirii's 256 px app icon, Clever's vector favicon rasterised) and
+  their websites (spirii.com, clever.dk).
+- Mirrored into the committed research (`tools/research/cpo-rest.json`) so a
+  future manifest regeneration keeps the entries (issue-022 convention).
+
 ### 🏷️ Rebrand: HighPowerChargerMap + hpcm.nokius.net (issue-088)
 - The product is now **HighPowerChargerMap** (was HighPowerMap) and lives at
   **hpcm.nokius.net** (was highpowermap.nokius.net). The rename is applied

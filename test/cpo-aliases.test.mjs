@@ -11,7 +11,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 // Kept in lockstep with merge.js (which keeps its copy closure-local).
-const OWNERSHIP_KEYS = ["CH", "FI", "NL", "BE", "IE", "FR", "PL", "LT", "DE", "SE", "CY", "PT", "GR", "MT", "AT", "TR", "GB", "NO"];
+const OWNERSHIP_KEYS = ["CH", "FI", "NL", "BE", "DK", "IE", "FR", "PL", "LT", "DE", "SE", "CY", "PT", "GR", "MT", "AT", "TR", "GB", "NO"];
 const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny" };
 const normalizeCPO = (cpo) => {
   if (!cpo) return cpo;
