@@ -170,7 +170,7 @@ export const SOURCES = {
     source: "Eco-Movement PCPR (open-chargepoints.com), OCPI 2.2, per-CPO tokens",
     url: "https://open-chargepoints.com/",
     format: "OCPI",
-    desc: "Each token is scoped to one charge-point operator, so UK coverage grows per CPO (IONITY now; ~88 sites ≥300 kW). Full-register token pending (issue-066).",
+    desc: "Each token is scoped to one charge-point operator, so UK coverage grows per CPO (IONITY, evyve and Shell Recharge live; ~149 sites ≥300 kW). More tokens are added per CPO (issue-066/071/089).",
     tier: "daily",
   },
   "gb-mfg": {
