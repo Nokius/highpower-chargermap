@@ -2350,7 +2350,7 @@
    "file": "logos/powerdot.png",
    "domain": "powerdot.eu",
    "confidence": "high",
-   "note": "BE (issue-098): Powerdot — logo asset pre-existed (also keyed under the unrelated PT power key); added the powerdot key"
+   "note": "BE (issue-098): Powerdot — logo asset pre-existed; the PT/FR/PL registers spell the operator \"Power Dot\" (a space -> key power), aliased to powerdot via CPO_ALIASES so one row covers all countries"
   }
  },
  "5sarj": {

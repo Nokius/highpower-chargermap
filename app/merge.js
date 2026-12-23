@@ -327,7 +327,13 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
   //   say "Q8" — same company (Q8 Danmark A/S), one first-word drift
   //   (issue-093). The manifest keeps a `q8h` entry so a stale pre-alias
   //   cache still resolves to a logo.
-  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8" };
+  //   power: the PT/FR/PL registers spell the operator "Power Dot" (a space),
+  //   whose first word is "power"; the Belgian NAP spells it "Powerdot" (no
+  //   space) -> key "powerdot". Same company (issue-098) — fold "power" into
+  //   "powerdot" so one filter row covers all its stations. Cannot catch the
+  //   distinct powercharge/powergo/powerpal/powerup keys (different first
+  //   words). The manifest keeps a `power` entry for stale pre-alias caches.
+  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot" };
 
   // Helper to normalise CPO names: case‑insensitive, strip trailing country/region tokens.
   const normalizeCPO = (cpo) => {

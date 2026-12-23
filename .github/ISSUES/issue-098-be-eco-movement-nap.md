@@ -65,9 +65,18 @@ now resolved — each favicon taken from the operator's own site, rasterised
 
 Letter badges remain for **Castle Energy** and **PMO** — both are one-off /
 no-resolvable sites (castleenergy.be is down; PMO is a single unnamed station),
-so a letter badge is the honest fallback. The manifest's pre-existing `power`
-key (19 chargers, PT/FR/PL retail — E.Leclerc, Decathlon…) was left untouched:
-it is unrelated to Belgian Powerdot.
+so a letter badge is the honest fallback.
+
+**Powerdot is one company across four registers.** The Belgian NAP spells the
+operator "Powerdot" (no space) → key `powerdot`; the PT Mobi.e, FR IRVE and PL
+EIPA registers spell it **"Power Dot"** (a space) → first word `power`. The
+first-word normalizer split the same company into two filter rows. Fixed with
+an alias `power → powerdot` in `CPO_ALIASES` (same mechanism as
+bilkraft→eviny, q8h→q8), so one Powerdot row now covers all 20 stations
+(12 PT, 6 FR, 1 PL, 1 BE) with the single `powerdot` logo. Distinct operators
+with a `power` prefix (powercharge, powergo, powerpal, powerup) are untouched —
+they have different first words. The manifest keeps the `power` entry so a stale
+pre-alias cache still resolves to the logo.
 
 Note: the existing `easycharge` manifest entry (orange mark, no domain) is a
 different company — the BE `easy` key got its own `logos/easy-energy-elec.png`.

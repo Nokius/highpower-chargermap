@@ -24,6 +24,13 @@
   Gabriëls, DATS 24, NovoEco, Blink, Plugin, Deconinck, Powerdot** — G&V uses a
   dual manifest key (`g&v` raw / `g-v` normalised). Only one-off CPOs with no
   resolvable site (Castle Energy, PMO) keep a letter badge.
+- **Powerdot is one company across four registers.** The BE NAP spells it
+  "Powerdot" (key `powerdot`); the PT/FR/PL registers spell it **"Power Dot"**
+  (a space → first word `power`), so the first-word normalizer had split it into
+  two filter rows. An alias `power → powerdot` in `CPO_ALIASES` (same mechanism
+  as bilkraft→eviny) folds them into one row — 20 stations (12 PT, 6 FR, 1 PL,
+  1 BE). Distinct `power`-prefixed operators (powercharge, powergo, powerpal,
+  powerup) are untouched (different first words).
 
 ### 🇸🇪 Sweden flagged as test data on the sources page (issue-097)
 - The Sweden feed is labelled by Trafikverket itself as “TEST – Eco-Movement

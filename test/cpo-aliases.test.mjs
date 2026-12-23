@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 
 // Kept in lockstep with merge.js (which keeps its copy closure-local).
 const OWNERSHIP_KEYS = ["CH", "FI", "NL", "BE", "DK", "IE", "FR", "PL", "LT", "DE", "SE", "CY", "PT", "GR", "MT", "AT", "TR", "GB", "NO"];
-const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8" };
+const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot" };
 const normalizeCPO = (cpo) => {
   if (!cpo) return cpo;
   let parts = cpo.toLowerCase().split(/\s+/);
@@ -30,6 +30,21 @@ test("alias table maps pre-rebrand / sub-brand keys to the canonical CPO", () =>
   assert.equal(CPO_ALIASES.edri, "e.on"); // issue-021
   assert.equal(CPO_ALIASES.vincharge, "eliso"); // issue-054
   assert.equal(CPO_ALIASES.q8h, "q8"); // DK NAP "Q8H" = Q8 (issue-093)
+  assert.equal(CPO_ALIASES.power, "powerdot"); // "Power Dot" (PT/FR/PL) = Powerdot (BE) (issue-098)
+});
+
+test("the 'Power Dot' (space) operator folds into the powerdot key", () => {
+  // The PT Mobi.e / FR IRVE / PL EIPA registers spell the operator "Power Dot"
+  // (a space) -> first word "power"; the Belgian NAP spells it "Powerdot"
+  // (no space) -> key "powerdot". One company (issue-098): one filter row.
+  assert.equal(normalizeCPO("Power Dot"), "powerdot");
+  assert.equal(normalizeCPO("Powerdot"), "powerdot");
+  assert.equal(normalizeCPO("Powerdot Carrefour market"), "powerdot");
+  // Distinct operators with a "power" prefix must NOT be folded in.
+  assert.equal(normalizeCPO("Powercharge"), "powercharge");
+  assert.equal(normalizeCPO("PowerGo"), "powergo");
+  assert.equal(normalizeCPO("PowerUp"), "powerup");
+  assert.equal(normalizeCPO("PowerPal"), "powerpal");
 });
 
 test("the DE register's 'Bilkraft …' operator folds into the eviny key", () => {
