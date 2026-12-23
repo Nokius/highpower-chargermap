@@ -35,8 +35,10 @@
   alias folds it onto the existing Electra row (logo + go-electra.com).
   "IBERDROLA | BP PULSE" is one CPO across ES (RIPREE) and PT (Mobi.e) — its
   site is per-country (`iberdrola-bppulse.es` / `iberdrola-bppulse.pt`), resolved
-  from the charger's country in the detail card (the Eviny pattern). IONITY /
-  Zunder / Fastned / Cepsa already had logos.
+  from the charger's country in the detail card (the Eviny pattern). **Q8**
+  became a two-country CPO the same way (DK from the Danish NAP; 53 more
+  sites from the Belgian NAP) and carries the same per-country `domains` map
+  (`q8.dk` / `q8.be`). IONITY / Zunder / Fastned / Cepsa already had logos.
 - Coverage prose bumped for the new EU member: **15→16 EU, 19→20 countries**
   (tagline, /sources lead, app.js comment, README) — guarded by the
   coverage-strings test; the "Not live yet" list drops from 12 to 11 EU
