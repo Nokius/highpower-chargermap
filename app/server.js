@@ -87,8 +87,10 @@ const CACHE_TTL_MS = Number(process.env.CACHE_TTL_MS || 24 * 3600 * 1000);
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = join(__dirname, "..", "public");
-const DATA_DIR = join(__dirname, "..", "data");
-const CACHE_FILE = join(DATA_DIR, "cache.json");
+const DATA_DIR = process.env.CHARGEMAP_DATA_DIR || join(__dirname, "..", "data");
+// Overridable so tests can point the server at a scratch cache (hermetic CI)
+// without touching a developer's real data/cache.json.
+const CACHE_FILE = process.env.CHARGEMAP_CACHE_FILE || join(DATA_DIR, "cache.json");
 
 const MIME = {
   ".html": "text/html; charset=utf-8",

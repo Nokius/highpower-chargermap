@@ -18,10 +18,50 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+
+/**
+ * Build a cache file that mirrors what a real sync writes: a `chargers` array
+ * (so `loadCacheFile`'s branch fires) plus a `sourceInfo` entry for every
+ * source in the registry. Building it from the live `SOURCES` registry (the
+ * single source of truth) keeps this fixture in sync automatically: country and
+ * tier always match, so the structural contract assertions are exercised without
+ * depending on any network. The server is pointed at this scratch file via
+ * CHARGEMAP_CACHE_FILE/CHARGEMAP_DATA_DIR so a test never reads or clobbers a
+ * developer's real data/cache.json.
+ */
+async function seedScratchCache() {
+  const { SOURCES } = await import(new URL("../app/source-meta.js", import.meta.url));
+  const now = new Date().toISOString();
+  const sourceInfo = {};
+  for (const [name, reg] of Object.entries(SOURCES)) {
+    sourceInfo[name] = {
+      country: reg.country,
+      tier: reg.tier,
+      fetchedAt: now,
+      publishedAt: now,
+      error: null,
+    };
+  }
+  const dataDir = join(tmpdir(), `charge-map-contract-${process.pid}-${Date.now()}`);
+  await mkdir(dataDir, { recursive: true });
+  const cacheFile = join(dataDir, "cache.json");
+  await writeFile(
+    cacheFile,
+    JSON.stringify({
+      fetchedAt: Date.now(),
+      chargers: [{ id: "contract-1", country: "DE", max_kw: 300, status: "available" }],
+      retained: {},
+      sourceInfo,
+    }),
+  );
+  return { dataDir, cacheFile };
+}
 
 // The fields the front end reads off /api/status. Both deployment shapes must
 // carry these. (The Node shape carries a strict superset — version/commit/
@@ -87,10 +127,23 @@ function checkStatus(status, label) {
   }
 }
 
-// --- Live Node shape -------------------------------------------------------
+// --- Node shape (served from a seeded cache — no network) -------------------
+//
+// The server is started against a scratch cache built from the SOURCES registry
+// (see seedScratchCache). It loads that cache at boot, before listen(), so
+// /api/status is populated on the first request. This exercises the exact same
+// request path and response shape as a real deploy, but is hermetic: it cannot
+// hang on a slow or blocked upstream and it never touches a real data/cache.json.
+// (The boot-time background refresh may run in the background and fail on a
+// network-less runner; that is irrelevant to the contract and the process is
+// killed immediately after.)
 test("node /api/status satisfies the shared contract", async () => {
+  const { dataDir, cacheFile } = await seedScratchCache();
   const port = 8671;
-  const proc = spawn("node", ["app/server.js"], { cwd: root, env: { ...process.env, PORT: String(port) } });
+  const proc = spawn("node", ["app/server.js"], {
+    cwd: root,
+    env: { ...process.env, PORT: String(port), CHARGEMAP_DATA_DIR: dataDir, CHARGEMAP_CACHE_FILE: cacheFile },
+  });
   let started = false;
   try {
     await waitUntil(async () => {
@@ -99,14 +152,15 @@ test("node /api/status satisfies the shared contract", async () => {
       const j = await r.json().catch(() => null);
       started = true;
       return j && j.sources && Object.keys(j.sources).length > 0;
-    }, 30000, 500);
+    }, 15000, 250);
     assert.ok(started, "node server did not serve /api/status within timeout");
     const status = await (await fetch(`http://127.0.0.1:${port}/api/status`)).json();
     checkStatus(status, "node");
   } finally {
     proc.kill("SIGTERM");
+    await rm(dataDir, { recursive: true, force: true }).catch(() => {});
   }
-}, { timeout: 45000 });
+}, { timeout: 20000 });
 
 // --- Documented Go shape (fixture) ----------------------------------------
 test("documented Go /api/status shape satisfies the shared contract", async () => {
