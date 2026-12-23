@@ -206,7 +206,7 @@ export const SOURCES = {
   "gb-osprey": {
     country: "GB",
     countryLabel: "United Kingdom (Osprey)",
-    publisher: "Osprey Charging, via their open-data API",
+    publisher: "Osprey Charging",
     source: "Osprey Charging charge points (apigw.ospreycharging.co.uk, OCPI 2.2.1, Bearer auth)",
     url: "https://apigw.ospreycharging.co.uk/portal/backend/opendata/ocpi221/locations",
     format: "OCPI",
