@@ -37,6 +37,26 @@ label (`gb:eco:evyve:<loc.id>`), so the fleet can never collide with IONITY.
   Nothing breaks while the placeholder sits in `.env`.
 - IONITY token control call → 200, 94 locations (still IONITY-scoped).
 
+## Token supplied → rejected (2026-12-23, follow-up)
+
+A token was provided by the user and placed in `.env` under the `evyve`
+entry (67 chars). It is rejected by the API:
+
+- `Authorization: Token …` → HTTP 401, `status_code 2002 "Invalid
+  authorization token"`
+- `Authorization: Bearer …` and the bare token → also 401
+- Control: the IONITY token, same request shape → 200, 94 locations — so
+  the endpoint and the provider's auth format are correct; the value
+  itself is not accepted.
+
+The provider needs **no adjustment** — the token is either truncated/
+mistyped, a different kind of credential (Eco-Movement account token vs
+the per-CPO PCPR token, or a token for another Eco-Movement API), or
+revoked. **Action:** have the token re-issued/confirmed as the PCPR
+locations token for the evyve fleet (same shape as the IONITY one);
+then swap the value in `GB_ECO_MOVEMENT_TOKENS` (`.env`) and restart —
+no code change.
+
 ## Adding the token (maintainer, ~1 minute)
 
 1. Paste the evyve PCPR token into `.env`, replacing
