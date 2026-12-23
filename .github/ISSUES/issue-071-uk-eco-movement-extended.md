@@ -1,7 +1,7 @@
 # issue-071 — evyve via the Eco-Movement PCPR (same provider as IONITY UK)
 
 - **Date:** 2026-12-23
-- **Status:** WIRING DONE — awaiting the real token (one JSON entry, no code)
+- **Status:** DONE — live-verified. The re-issued token works: **8 evyve chargers ≥300 kW** (300 kW CCS2) join IONITY on the same Eco-Movement row; GB is 283
 - **Type:** data (UK, Eco-Movement PCPR fleet)
 - **Part of:** 0.7.3 (PR #59)
 
@@ -37,7 +37,7 @@ label (`gb:eco:evyve:<loc.id>`), so the fleet can never collide with IONITY.
   Nothing breaks while the placeholder sits in `.env`.
 - IONITY token control call → 200, 94 locations (still IONITY-scoped).
 
-## Token supplied → rejected (2026-12-23, follow-up)
+## Token round 1 → rejected (2026-12-23, superseded)
 
 A token was provided by the user and placed in `.env` under the `evyve`
 entry (67 chars). It is rejected by the API:
@@ -79,3 +79,19 @@ no code change.
   feed is DC-heavy, so expect dozens of chargers in the map.
 - The data-sources row stays "United Kingdom (Eco-Movement)" — more fleets
   arriving via the same provider just grow that row.
+
+## Resolution (2026-12-23)
+
+A re-issued token was placed in `.env` (under the existing `evyve` entry)
+and the `gb-eco-movement` source re-pulled:
+
+- **323 locations** fetched via the token list (94 IONITY + 229 evyve)
+- IONITY unchanged: 88 chargers ≥300 kW
+- **evyve: 229 locations → 8 pass the DC ≥300 kW rule** (all 300 kW CCS2,
+  e.g. Snipe, Sutton-in-Ashfield). The rest of the evyve fleet is AC
+  (22 kW Type 2 etc.) and correctly stays out of the map.
+- CPO key `evyve` (first word of the feed's operator string) — the branded
+  row + favicon wired earlier render exactly as prepared; the data-sources
+  row stays "United Kingdom (Eco-Movement)" (the fleet grows that row).
+- GB total: 275 → **283** (88 IONITY + 8 evyve + 127 MFG + 40 Fastned + 20 Be.EV);
+  dataset 10,978.
