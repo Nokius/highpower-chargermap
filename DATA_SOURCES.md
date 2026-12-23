@@ -140,7 +140,13 @@ keyless open data (the second GB feed, MFG EV Power, is keyless too).
   (`dataset.gov.md`, CKAN, 1,237 datasets, keyless) is the cleanest negative: a
   full-catalog scan finds **zero** charging datasets — no national register, no
   municipal layers; the energy datasets are macro statistics (electricity
-  volumes/tariffs, no locations). All three documented in the "not covered" table.
+  volumes/tariffs, no locations). **Monaco** (`data.gouvernement.mc`, 672 datasets) is
+  the inverse case: it *does* have a live EVzen charging-station feed (every 5 min,
+  per-socket type/status/voltage/amperage/address — an ideal schema) but it is
+  flagged `Restreint` behind the platform SSO (verified: the same export endpoint
+  serves an open dataset and 500s on this one), so it needs an account/access
+  agreement rather than being scrapable; no AFIR obligation applies (non-EU). All
+  four documented in the "not covered" table.
 - 2026-12-23: **Spain live** (issue-099) — the MITECO RIPREE national register
   (datos.gob.es dataset e05068001) is keyless and complete: one POST to
   `energia.serviciosmin.gob.es/Ripree/ExportarInstalaciones/GenerarExcel`
