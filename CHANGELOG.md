@@ -1,6 +1,51 @@
 # Changelog
 ## [Unreleased]
 
+### 🇳🇴 Norway — NOBIL national register live as the first (and owner) NO provider (issue-074)
+- New provider `app/providers/no-nobil.js`: NOBIL is the Norwegian national
+  charging register, operated by **Enova SF** (the state's green-transition
+  company) and licensed **CC BY 4.0** — the /sources row credits it. The feed
+  is a **POST-only, whole-country dump** (`datadump.php`,
+  `apikey&countrycode=NOR&fromdate&format=json`); the key (requested at
+  info.nobil.no/api, issued Mon/Wed/Fri) goes in `NO_NOBIL_API_KEY` — env
+  only, never the repo. Since **Oct 2025 the feed is Norwegian-only**
+  (DK/FI/IS dropped), so one key unlocks all of NO.
+- **~600 chargers ≥300 kW are live** from the first (partial) pull: 603 kept
+  after the coordinate backstop, max 1.0 MW — Circle 123, Evinity 113,
+  Uno-X 83, Shell Recharge 59, IONITY 36, Kople 26, … (the full 51 MB dump
+  will be higher; the provider validates completeness and falls back to
+  date-chunked dumps when a body arrives truncated, and skips a throttled
+  window rather than failing the run).
+- Records are typed attributes (per-connector type + "400 kW DC" strings,
+  decimal commas, occasionally comma-decimals in the longitude) — the mapper
+  pairs each connector's type with its power, keeps the strongest DC one per
+  station, and drops unusable coordinates. A Norway plausibility box is added
+  (issue-019 class), so a corrupt point can't zoom the map to the edge of
+  the earth.
+- Wired as NO's owner: merge.js ownership + provider registry, a new
+  `sync-no` compose service / Helm `sync.countries` entry, the sources page,
+  the tagline (15 EU + UK + **Norway** + Türkiye), and `npm test` (the new
+  `test/nobil-mapping.test.mjs` pins the mapping without the live key).
+- **CPO branding:** logos added for Kople, Uno-X, FastCharge, EMES, Posten
+  and Asko; official display names for the rest (Eviny, Stella, Avinor,
+  Oslo Kommune, Current — badge where no favicon is published). Existing logos
+  already cover Circle K, Shell Recharge, IONITY, Fastned (now a six-country
+  CPO), St1, Porsche, Tesla and Mer. **Evinity (113) and Kople (26)** join the
+  Top-20 list as two of the largest fast-charging networks in Europe now
+  served.
+
+### 🇬🇧 United Kingdom — five sources now feed the map (issues 066–073)
+- Issue-066 (IONITY via the Eco-Movement PCPR, one token per operator) is
+  detailed below; the follow-ups each added one source, all pulled once a
+  day and merged under the same GB ownership:
+  - **MFG EV Power** (issue-067) — 127 chargers ≥300 kW, keyless open OCPI.
+  - **Fastned UK** (issue-069) — 40 chargers; one CPO with the NL fleet.
+  - **Be.EV** (issue-070) — 20 chargers via Fuuse's open-data proxy.
+  - **evyve** (issue-071) — 8 chargers via its own PCPR token on the same
+    provider as IONITY.
+  - **Osprey Charging** (issue-073) — 55 chargers, its own API (HTTP Basic).
+  GB total: 338 chargers ≥300 kW; the /sources page lists every source.
+
 ### 🇬🇧 United Kingdom — IONITY live via the Eco-Movement PCPR, one token per operator (issue-066)
 - New provider `app/providers/gb-eco-movement.js`: the UK's charge point
   register as operated by Eco-Movement (`open-chargepoints.com`, OCPI 2.2),

@@ -2165,7 +2165,62 @@
    "file": "logos/osprey.png",
    "confidence": "high",
    "note": "UK CPO (ospreycharging.co.uk), own OCPI 2.2.1 open-data API on apigw.ospreycharging.co.uk with Bearer-token auth issued against a username/password (issue-073); logo is the site's favicon."
+  },
+  "eviny": {
+   "display": "Eviny",
+   "domain": "eviny.com",
+   "confidence": "medium",
+   "note": "NO CPO (NOBIL register, issue-074); the largest Norwegian DC presence in the register"
+  },
+  "uno-x": {
+   "display": "Uno-X",
+   "domain": "uno-x.no",
+   "confidence": "high",
+   "file": "logos/uno-x.png",
+   "note": "Uno-X Mobility Norge AS — major Norwegian fuel and fast-charging operator (NOBIL, issue-074)"
+  },
+  "kople": {
+   "display": "Kople",
+   "domain": "kople.no",
+   "confidence": "medium",
+   "file": "logos/kople.png",
+   "note": "Kople AS (NOBIL, issue-074)"
+  },
+  "fastcharge": {
+   "display": "FastCharge",
+   "domain": "fastcharge.no",
+   "confidence": "medium",
+   "file": "logos/fastcharge.png",
+   "note": "Fastcharge (NOBIL, issue-074)"
+  },
+  "emes": {
+   "display": "EMES",
+   "domain": "emes.no",
+   "confidence": "medium",
+   "file": "logos/emes.png",
+   "note": "EMES (Electrified Mobility Energy Systems) — Norwegian CPO (NOBIL, issue-074)"
+  },
+  "posten": {
+   "display": "Posten",
+   "domain": "posten.no",
+   "confidence": "medium",
+   "file": "logos/posten.png",
+   "note": "Posten Bring AS — the Norwegian postal service, runs a small EVSE fleet (NOBIL, issue-074)"
+  },
+  "stella": {
+   "display": "Stella",
+   "domain": "stellaenergy.no",
+   "confidence": "low",
+   "note": "Stella Energy Norway AS — energy services group (NOBIL, issue-074)"
+  },
+  "asko": {
+   "display": "Asko",
+   "domain": "asko.no",
+   "confidence": "low",
+   "file": "logos/asko.png",
+   "note": "multiple ASKO AS regional energy companies (Oslofjord, Oppland, Agder…) (NOBIL, issue-074)"
   }
+
  },
  "5sarj": {
   "display": "5 Şarj",

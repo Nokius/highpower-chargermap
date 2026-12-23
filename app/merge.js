@@ -56,6 +56,7 @@ import { load as loadMFG } from "./providers/gb-mfg.js";
 import { load as loadFastnedUK } from "./providers/gb-fastned.js";
 import { load as loadBeEV } from "./providers/gb-be-ev.js";
 import { load as loadOspreyUK } from "./providers/gb-osprey.js";
+import { load as loadNoNobil } from "./providers/no-nobil.js";
 import { sourceForProvider, tierForProvider } from "./source-meta.js";
 
 /**
@@ -117,6 +118,10 @@ const EUROPE_BOX = {
   // GB: Great Britain (Shetland ~60.8N, Scilly Isles ~49.9N) + Northern
   // Ireland, generous to hold the isles, tight enough to drop a corrupt point.
   GB: [49.9, 60.9, -8.6, 1.8],
+  // NO: measured extent of the NOBIL register (mainland: Lindesnes 58.0N
+  // to Nordkapp 71.0N, 4.9E to 31.1E) with a margin. No Svalbard/Jan Mayen
+  // charging points are in the feed; the box still holds the full country.
+  NO: [57.4, 71.7, 4.2, 31.8],
 };
 
 /** True if a charger's coordinates are plausible for its country (no box -> no opinion). */
@@ -214,6 +219,7 @@ export const OWNERSHIP = {
   AT: "at-ladestellen",
   TR: "tr-epdk",
   GB: "gb-eco-movement",
+  NO: "no-nobil",
   // DK: "dk-..." — du-portal feed is SSO-gated (401 anonymously), see API_KEYS.md
 };
 
@@ -239,6 +245,7 @@ export const PROVIDERS = {
   "gb-fastned": { load: loadFastnedUK, countries: ["GB"] },
   "gb-be-ev": { load: loadBeEV, countries: ["GB"] },
   "gb-osprey": { load: loadOspreyUK, countries: ["GB"] },
+  "no-nobil": { load: loadNoNobil, countries: ["NO"] },
 };
 
 /**

@@ -1,6 +1,11 @@
 // Auto-generated: Europe’s largest fast-charging CPOs by EVSE count (>=100 kW),
 // most first — the CPO filter list shows these at the top as the "Top 20".
 // Source of truth: tools/cpo-top20.json (ChargeViz treemap, 23 European
-// countries as of 5 Dec 2026); this file lists the entries actually present
-// in the dataset (InstaVolt is not in it); "Powerdot" is keyed "power" and "Eviny" is keyed "bilkraft" by the first-word normaliser, and "Iberdrola | bp pulse" is keyed "charging" (the operator string the PT Mobi.e register uses for it — the 1 MW Emaús/Lisboa Norte site); the bare "iberdrola" PT operator is AC-only / ≤180 kW and below the 300 kW threshold.
-window.CPO_TOP20 = ["tesla","enbw","power","ionity","bp","allego","electra","shell","circle","totalenergies","e.on","izivia","fastned","bilkraft","ewe","atlante","mer","plenitude","lidl","charging","recharge"];
+// countries as of 5 Dec 2026; the NOBIL networks eviny + kople added
+// 2026-12-23, issue-074); this file lists the entries actually present in the
+// dataset (InstaVolt is not in it). "Powerdot" is keyed "power" and "Eviny" is
+// keyed "bilkraft" by the first-word normaliser, and "Iberdrola | bp pulse" is
+// keyed "charging" (the operator string the PT Mobi.e register uses for it —
+// the 1 MW Emaús/Lisboa Norte site); the bare "iberdrola" PT operator is
+// AC-only / ≤180 kW and below the 300 kW threshold.
+window.CPO_TOP20 = ["tesla","enbw","power","ionity","bp","allego","electra","shell","circle","totalenergies","e.on","izivia","fastned","bilkraft","ewe","atlante","mer","plenitude","lidl","charging","recharge","eviny","kople"];

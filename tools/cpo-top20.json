@@ -1,4 +1,5 @@
-[  "tesla",
+[
+  "tesla",
   "enbw",
   "power",
   "ionity",
@@ -19,5 +20,7 @@
   "plenitude",
   "lidl",
   "charging",
-  "recharge"
+  "recharge",
+  "eviny",
+  "kople"
 ]

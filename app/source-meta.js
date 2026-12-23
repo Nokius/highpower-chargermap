@@ -213,6 +213,16 @@ export const SOURCES = {
     desc: "Osprey Charging's own OCPI 2.2.1 open-data API (ospreycharging.co.uk), token-gated — a Bearer token issued against a username/password (issue-073). Pulled once a day.",
     tier: "daily",
   },
+  "no-nobil": {
+    country: "NO",
+    countryLabel: "Norway (NOBIL)",
+    publisher: "Enova SF — NOBIL national charging register (CC BY 4.0)",
+    source: "NOBIL charging stations (nobil.no, datadump API, API key)",
+    url: "https://info.nobil.no/api",
+    format: "JSON",
+    desc: "NOBIL is the Norwegian national register (operated by Enova SF, the state's green-transition company); key requested via info.nobil.no/api (issue-074). Full-country dump once a day; NOBIL dropped DK/FI/IS from the feed in Oct 2025, so it is Norwegian stations only.",
+    tier: "daily",
+  },
 };
 
 /** Provider name -> its source info (or null if unknown). */

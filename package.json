@@ -1,12 +1,12 @@
 {
   "name": "highpower-chargemap",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Map of high-power (>=300 kW DC) EV chargers in Europe, built from national open-data registers",
   "type": "module",
   "main": "app/server.js",
   "scripts": {
     "start": "node app/server.js",
-    "test": "node --test test/status-contract.mjs test/unique-ids.test.mjs test/gb-mapping.test.mjs"
+    "test": "node --test test/status-contract.mjs test/unique-ids.test.mjs test/gb-mapping.test.mjs test/nobil-mapping.test.mjs"
   },
   "engines": {
     "node": ">=22"

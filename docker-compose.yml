@@ -225,6 +225,23 @@ services:
       - redis
     restart: unless-stopped
 
+  # Norway (NO) — NOBIL national charging register (Enova SF). API-key gated;
+  # the key is requested at info.nobil.no/api (sent Mon/Wed/Fri) and passed as
+  # NO_NOBIL_API_KEY, interpolated from the local .env (git-ignored) or your
+  # shell — never hardcoded (AGENTS.md). With nothing set, NO contributes 0
+  # markers until a key is provided (see API_KEYS.md).
+  sync-no:
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: sync-no
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "NO"
+      REDIS_URL: "redis://redis:6379"
+      NO_NOBIL_API_KEY: "${NO_NOBIL_API_KEY:-}"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
   # Add more countries (DK, …) the same way once a provider is wired.
 
   # -------------------------------------------------
