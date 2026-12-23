@@ -1,6 +1,6 @@
 /**
- * United Kingdom provider — source: Eco-Movement Public Charge Point Register
- * (PCPR) feeds, OCPI 2.2 outbound.
+ * United Kingdom provider (primary) — source: Eco-Movement Public Charge
+ * Point Register (PCPR) feeds, OCPI 2.2 outbound.
  *
  *   Base: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/
  *   Auth: Authorization: Token <…>   (issued via a handshake with
@@ -11,18 +11,18 @@
  * CPO the token was issued to (verified 2026-12-23: the IONITY token's
  * x-total-count is 94, every one IONITY). There is no known single token for
  * the whole national register. So the provider takes a SET of labeled tokens
- * (one per CPO) and merges their fleets into the GB slice.
+ * (one per CPO) and merges their fleets into the GB slice. MFG EV Power is a
+ * separate, keyless feed with its own provider (gb-mfg, issue-067) — it is
+ * not one of these fleets.
  *
- * The PCPR feed is UK-only OCPI 2.2: locations[] each carry
- * operator/suboperator, coordinates (string lat/lon), country (ISO3 "GBR"),
- * and evses[] with status + connectors[] (standard, max_electric_power W,
- * max_voltage, max_amperage). The mapping mirrors app/providers/ndw-ocpi.js.
+ * The mapping (OCPI 2.2 location → our charger shape) lives in ../ocpi-map.js
+ * and is shared with the MFG provider so the two feeds can't drift apart.
  *
  * Cadence: the docs recommend one full pull per day → daily tier.
  *
  * Tokens (AGENTS.md: environment only, never the repo):
  *   - GB_ECO_MOVEMENT_TOKENS  — JSON list of {label, token}, one per CPO:
- *       {"label":"IONITY","token":"…"}, {"label":"Shell Recharge","token":"…"}
+ *       [{"label":"IONITY","token":"…"},{"label":"Shell Recharge","token":"…"}]
  *   - GB_ECO_MOVEMENT_TOKEN   — a single token (label "pcpr"); accepted for
  *     backward compatibility and combined with the list if both are set.
  * A single bad token is logged and skipped (its CPO contributes nothing)
@@ -37,6 +37,7 @@
  */
 
 import { fetchWithRetry } from "../httputil.js";
+import { toCharger as mapOcpiLocation } from "../ocpi-map.js";
 
 const BASE =
   process.env.GB_ECO_MOVEMENT_BASE_URL ||
@@ -47,71 +48,9 @@ const FETCH_TIMEOUT_MS = 120_000;
 // Cap on total pages so a misbehaving feed can't loop forever.
 const MAX_PAGES = 1000;
 
-// Above this a value is a data error, not real power. Real-world maximums are
-// < 1 MW even for heavy trucks.
-const MAX_PLAUSIBLE_KW = 3000;
-
-const OCPI_TO_STATUS = {
-  AVAILABLE: "available",
-  INOPERATIVE: "unavailable",
-  RESERVED: "reserved",
-  UNAVAILABLE: "unavailable",
-  OUTOFORDER: "faulted",
-  PLANNED: "unknown",
-  REMOVED: "unavailable",
-  BLOCKED: "charging",
-  CHARGING: "charging",
-  UNKNOWN: "unknown",
-};
-
-const PLUG_NAMES = {
-  "IEC_62196_T2": "type2",
-  "IEC_62196_T2_COMBO": "ccs2",
-  "IEC_62196_T1": "type1",
-  "IEC_62196_T1_COMBO": "ccs1",
-  "CHADEMO": "chademo",
-  "TESLA_S": "tesla_s",
-  "TESLA_R": "tesla_r",
-  "GB_T1": "gb_t1",
-  "GB_T2": "gb_t2",
-  "GB_T3": "gb_t3",
-  "GB_T4": "gb_t4",
-  "GB_T5": "gb_t5",
-  "GB_T6": "gb_t6",
-  "GB_T7": "gb_t7",
-  "GB_T8": "gb_t8",
-  "GB_T9": "gb_t9",
-  "GB_T10": "gb_t10",
-};
-
-function statusFromOcpi(s) {
-  return OCPI_TO_STATUS[s] || "unknown";
-}
-
-function bestStatusFor(statuses) {
-  if (statuses.includes("available")) return "available";
-  if (statuses.includes("charging")) return "charging";
-  if (statuses.includes("faulted")) return "faulted";
-  if (statuses.includes("unavailable")) return "unavailable";
-  return statuses[0] || "unknown";
-}
-
-// A location's connector power in kW. Prefer max_electric_power (W); if the
-// feed omits it, derive from max_voltage * max_amperage. Corrupt (> 3000 kW)
-// values read as 0 = unknown.
-function connectorKw(c) {
-  let w = c.max_electric_power ?? c.maxElectricPower;
-  if (w == null && c.max_voltage && c.max_amperage) {
-    w = c.max_voltage * c.max_amperage;
-  }
-  let kw = (w || 0) / 1000;
-  if (kw > MAX_PLAUSIBLE_KW) kw = 0;
-  return kw;
-}
-
 // A short stable slug for the charger id from the token's label ("Shell
 // Recharge" -> "shell-recharge"). Keeps ids unique per CPO fleet.
-function fleetSlug(label) {
+export function fleetSlug(label) {
   const s = String(label || "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -151,55 +90,17 @@ export function readTokens() {
   return out;
 }
 
-// Map one PCPR location object to our charger schema (one per location, the
-// strongest connector's kW). Mirrors ndw-ocpi.js. fleet is {label, slug} and
-// scopes the id; exported so the mapping is pinned by a contract test
-// (test/gb-mapping.test.mjs) without a live token.
+// Map one PCPR location object to our charger schema. `fleet` is {label,
+// slug} and scopes the charger id. Exported so the mapping is pinned by a
+// contract test (test/gb-mapping.test.mjs) without a live token.
 export function toCharger(loc, fleet) {
-  const coords = loc?.coordinates;
-  if (!coords) return null;
-  const lat = Number(coords.latitude);
-  const lon = Number(coords.longitude);
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-  // The PCPR is UK-only, but keep the guard so a stray non-GB record can't
-  // leak into the GB-owned slice (the merge layer enforces ownership anyway).
-  if (loc.country && loc.country !== "GBR") return null;
-
-  const evses = loc.evses || [];
-  if (!evses.length) return null;
-
-  const connectors = new Set();
-  let best = 0;
-  const statuses = [];
-  for (const ev of evses) {
-    statuses.push(statusFromOcpi(ev.status));
-    for (const c of ev.connectors || []) {
-      const kw = connectorKw(c);
-      if (kw > best) best = kw;
-      const pl = PLUG_NAMES[c.standard] || (c.standard ? String(c.standard).toLowerCase() : null);
-      if (pl) connectors.add(pl);
-    }
-  }
-
-  const operator =
-    loc.operator?.name || loc.suboperator?.name || loc.operator?.party_id || "unknown";
-  return {
-    id: `gb:eco:${fleet.slug}:${loc.id}`,
-    name: loc.name || String(operator),
-    cpo: operator,
-    address: loc.address || "",
-    postal_code: loc.postal_code != null ? String(loc.postal_code) : "",
-    city: loc.city || "",
+  return mapOcpiLocation(loc, {
     country: "GB",
-    lat,
-    lon,
-    max_kw: best,
-    status: bestStatusFor(statuses),
-    connectors: [...connectors],
-    evse_ids: evses.map((e) => e.uid).filter(Boolean),
+    iso3: "GBR",
+    idPrefix: `gb:eco:${fleet.slug}:`,
     provider: "gb-eco-movement",
     source: `Eco-Movement PCPR, ${fleet.label} fleet (open-chargepoints.com)`,
-  };
+  });
 }
 
 /**
@@ -207,7 +108,7 @@ export function toCharger(loc, fleet) {
  */
 export async function load() {
   // Local/test override: a file:// (or plain path) holds either
-  //   [ { "token": "…", "data": [ …locations… ] }, … ]   (multi-fleet form)
+  //   [ { "token": "…", "label": "…", "data": [ …locations… ] }, … ]   (multi-fleet form)
   // or a raw location array / {data:[…]} envelope (single-fleet form).
   // This exercises the mapping pipeline without a live token.
   if (BASE.startsWith("file://") || !BASE.startsWith("http")) {
@@ -217,8 +118,8 @@ export async function load() {
     const feeds = Array.isArray(parsed)
       ? parsed.every((p) => p && typeof p === "object" && Array.isArray(p.data) && p.token)
         ? parsed
-        : [{ token: "file", data: Array.isArray(parsed) ? parsed : parsed.data || [] }]
-      : [{ token: "file", data: parsed.data || [] }];
+        : [{ token: "file", label: "file", data: Array.isArray(parsed) ? parsed : parsed.data || [] }]
+      : [{ token: "file", label: "file", data: parsed.data || [] }];
     const all = [];
     for (const feed of feeds) {
       const fleet = { label: feed.label || "file", slug: fleetSlug(feed.label || "file") };
@@ -233,7 +134,7 @@ export async function load() {
       "no Eco-Movement PCPR token is configured — set GB_ECO_MOVEMENT_TOKENS " +
         '(a JSON list like [{"label":"IONITY","token":"…"}]) or GB_ECO_MOVEMENT_TOKEN. ' +
         "Tokens are issued per CPO via a handshake with Eco-Movement (see API_KEYS.md); " +
-        "until then the UK contributes no markers.",
+        "until then this source contributes no markers.",
     );
   }
 

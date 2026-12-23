@@ -74,6 +74,10 @@
     {
       "country": "TR",
       "refreshed": "2026-12-22T09:46:31.124Z"
+    },
+    {
+      "country": "GB",
+      "refreshed": "2026-12-23T09:46:31.124Z"
     }
   ],
   "sources": {
@@ -300,6 +304,38 @@
       "fetched": "502",
       "kept": "502",
       "error": ""
+    },
+    "GB": {
+      "provider": "gb-eco-movement",
+      "country": "GB",
+      "publisher": "IONITY GmbH, via the Eco-Movement charge point register",
+      "source": "Public Charge Point Register (open-chargepoints.com), OCPI 2.2",
+      "url": "https://open-chargepoints.com/",
+      "format": "OCPI",
+      "desc": "IONITY's high-power fleet (88 chargers >=300 kW); more UK operators as their data is added (issue-066)",
+      "tier": "daily",
+      "fetchedAt": "2026-12-23T05:20:11.102Z",
+      "publishedAt": "",
+      "fetched": "94",
+      "kept": "88",
+      "error": "",
+      "countryLabel": "United Kingdom"
+    },
+    "gb-mfg": {
+      "provider": "gb-mfg",
+      "country": "GB",
+      "publisher": "MFG EV Power (own open-data publication, no access key)",
+      "source": "MFG charge points (opendata.motorfuelgroup.net, OCPI 2.2)",
+      "url": "https://opendata.motorfuelgroup.net/locations",
+      "format": "OCPI",
+      "desc": "MFG's ~127 UK chargers >=300 kW; a second, keyless source for GB (issue-067)",
+      "tier": "daily",
+      "fetchedAt": "2026-12-23T05:20:14.660Z",
+      "publishedAt": "2026-12-22T19:55:28Z",
+      "fetched": "608",
+      "kept": "127",
+      "error": "",
+      "countryLabel": "United Kingdom (MFG)"
     }
   }
 }

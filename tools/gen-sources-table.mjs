@@ -52,7 +52,7 @@ const rows = Object.entries(SOURCES)
   .sort((a, b) => (COUNTRY[a.country] || a.country).localeCompare(COUNTRY[b.country] || b.country))
   .map(
     (s) => `          <tr>
-            <td>${flag(s.country)} ${esc(COUNTRY[s.country] || s.country)}</td>
+            <td>${flag(s.country)} ${esc(s.countryLabel || COUNTRY[s.country] || s.country)}</td>
             <td>${esc(s.publisher)}</td>
             <td>${esc(s.format)}</td>
             <td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(displayHost(s.url))}</a></td>

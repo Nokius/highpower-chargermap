@@ -2133,6 +2133,12 @@
    "display": "Moya Energia",
    "domain": "moya-energia.pl",
    "confidence": "high"
+  },
+  "mfg": {
+   "display": "MFG EV Power",
+   "domain": "",
+   "confidence": "high",
+   "note": "UK motor-fuel group's EV charging division; keyless OCPI feed at opendata.motorfuelgroup.net (issue-067). No logo file — the initial badge is used."
   }
  },
  "5sarj": {

@@ -23,6 +23,7 @@ window.CPO_LOGOS = {
   "autostrom": { display: "Autostrom", file: "logos/autostrom.png", domain: "autostrom.plus" },
   "atlante": { display: "Atlante", file: "logos/atlante-france.png", domain: "atlante.fr" },
   "mer": { display: "MER", file: "logos/mer.png", domain: "" },
+  "mfg": { display: "MFG EV Power", file: "", domain: "" },
   "omv": { display: "OMV", file: "logos/omv.png", domain: "omv.com" },
   "joya": { display: "JOYA", file: "logos/joya-swisscharge.png", domain: "joya.ch" },
   "e-on": { display: "E.ON Drive", file: "logos/e-on-drive.png", domain: "edri.com" },

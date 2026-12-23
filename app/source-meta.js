@@ -165,11 +165,22 @@ export const SOURCES = {
   },
   "gb-eco-movement": {
     country: "GB",
+    countryLabel: "United Kingdom",
     publisher: "IONITY GmbH, via the Eco-Movement charge point register",
     source: "Eco-Movement PCPR (open-chargepoints.com), OCPI 2.2, per-CPO tokens",
     url: "https://open-chargepoints.com/",
     format: "OCPI",
     desc: "Each token is scoped to one charge-point operator, so UK coverage grows per CPO (IONITY now; ~88 sites ≥300 kW). Full-register token pending (issue-066).",
+    tier: "daily",
+  },
+  "gb-mfg": {
+    country: "GB",
+    countryLabel: "United Kingdom (MFG)",
+    publisher: "MFG EV Power",
+    source: "MFG charge points (opendata.motorfuelgroup.net, OCPI 2.2)",
+    url: "https://opendata.motorfuelgroup.net/locations",
+    format: "OCPI",
+    desc: "MFG's ~127 UK chargers ≥300 kW (300–600 kW CCS2/CHAdeMO); a second, keyless source for GB (issue-067). The feed ignores limit/offset and rate-limits, so it is pulled once a day and backs off on 429.",
     tier: "daily",
   },
 };

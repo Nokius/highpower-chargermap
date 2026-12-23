@@ -52,6 +52,7 @@ import { load as loadMalta } from "./providers/mt-rews.js";
 import { load as loadAustria } from "./providers/at-ladestellen.js";
 import { load as loadTurkey } from "./providers/tr-epdk.js";
 import { load as loadUK } from "./providers/gb-eco-movement.js";
+import { load as loadMFG } from "./providers/gb-mfg.js";
 import { sourceForProvider, tierForProvider } from "./source-meta.js";
 
 /**
@@ -181,7 +182,17 @@ export function ensureUniqueIds(chargers) {
   return chargers;
 }
 
-const OWNERSHIP = {
+/**
+ * One country can have more than one provider — GB does: the Eco-Movement
+ * PCPR (operator fleets, token-gated) and MFG EV Power's keyless open-data
+ * feed (issue-067). OWNERSHIP names the PRIMARY owner per country: it keys
+ * the per-country sync worker (providerForCountry / COUNTRY_TO_PROVIDER),
+ * the per-country Redis hashes in micro-service mode, and the Go API's
+ * country list. Secondary providers join the same country slice in
+ * single-container mode, and in micro-service mode the owner's sync worker
+ * loads every provider registered for its country (see sync-country.js).
+ */
+export const OWNERSHIP = {
   CH: "swiss-ocpi",
   FI: "finland-afir",
   NL: "ndw-ocpi",
@@ -202,7 +213,7 @@ const OWNERSHIP = {
   // DK: "dk-..." — du-portal feed is SSO-gated (401 anonymously), see API_KEYS.md
 };
 
-const PROVIDERS = {
+export const PROVIDERS = {
   "swiss-ocpi": { load: loadSwiss, countries: ["CH"] },
   "finland-afir": { load: loadFinland, countries: ["FI"] },
   "ndw-ocpi": { load: loadNetherlands, countries: ["NL"] },
@@ -220,7 +231,19 @@ const PROVIDERS = {
   "at-ladestellen": { load: loadAustria, countries: ["AT"] },
   "tr-epdk": { load: loadTurkey, countries: ["TR"] },
   "gb-eco-movement": { load: loadUK, countries: ["GB"] },
+  "gb-mfg": { load: loadMFG, countries: ["GB"] },
 };
+
+/**
+ * Every provider name that supplies chargers in a given country (the owner
+ * plus any secondaries, e.g. GB → gb-eco-movement + gb-mfg). The ownership
+ * backstop below admits all of them; the Go API uses this to know a country
+ * can carry several `metadata:sources:*` rows.
+ */
+export function providersForCountry(country) {
+  const cc = String(country || "").toUpperCase();
+  return Object.keys(PROVIDERS).filter((name) => PROVIDERS[name].countries.includes(cc));
+}
 
 export function providerNames() {
   return Object.keys(PROVIDERS);
@@ -542,12 +565,17 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
   // reused this round.
   const kept = chargers.filter((c) => passesDataRule(c));
 
-  // Ownership backstop: in each owned country only the owner's points survive;
-  // foreign points in an owned country are dropped. Then collapse each country's
-  // points to the strongest charger per ~11 m coordinate point.
+  // Ownership backstop: in each owned country only points from that
+  // country's registered providers survive (the owner plus any secondaries —
+  // GB has two, issue-067); a foreign provider's points in an owned country
+  // are dropped. Then collapse each country's points to the strongest charger
+  // per ~11 m coordinate point.
+  const allowedProviders = new Map(
+    Object.keys(OWNERSHIP).map((cc) => [cc, new Set(providersForCountry(cc))]),
+  );
   const owned = kept.filter((c) => {
-    const owner = OWNERSHIP[c.country];
-    return !owner || c.provider === owner;
+    const allowed = allowedProviders.get(c.country);
+    return !allowed || allowed.has(c.provider);
   });
   const chargersOut = ensureUniqueIds(dedupeChargers(owned));
   stats.dcOnly = { before: kept.length, after: chargersOut.length, minKw: MIN_KW };

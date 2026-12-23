@@ -119,20 +119,27 @@ func buildStatusResponse(meta map[string]string, sources map[string]map[string]s
 
 	// Per-source freshness (who publishes, when we last fetched, when the data
 	// was published, tier, counts, and any error) for the data-sources page.
+	// Rows keep their raw redis key suffix as the key: the owner provider uses
+	// the country code ("GB") and a secondary provider of the same country
+	// uses its own name ("gb-mfg", issue-067) — both must reach the client
+	// unchanged (no ToUpper: the client's country/flag lookup upper-cases
+	// itself, and the secondary's name must match the provider string).
+	// The countries list above is built from metadata:refresh, which only ever
+	// holds owner keys, so a country with several sources still lists once.
 	srcOut := map[string]map[string]any{}
-	for cc, m := range sources {
+	for key, m := range sources {
 		if len(m) == 0 {
 			continue
 		}
 		row := make(map[string]any, len(m))
-		for key, val := range m {
-			if val == "" {
-				row[key] = nil // "" means absent/no-error -> null in JSON
+		for k, v := range m {
+			if v == "" {
+				row[k] = nil // "" means absent/no-error -> null in JSON
 			} else {
-				row[key] = val
+				row[k] = v
 			}
 		}
-		srcOut[strings.ToUpper(cc)] = row
+		srcOut[key] = row
 	}
 	if len(srcOut) > 0 {
 		resp["sources"] = srcOut

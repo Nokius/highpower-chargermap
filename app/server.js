@@ -350,6 +350,7 @@ const server = http.createServer(async (req, res) => {
           source: reg.source ?? info.source,
           url: reg.url ?? info.url,
           format: reg.format ?? "",
+          countryLabel: reg.countryLabel ?? "",
         };
       }
       return json(res, 200, {
