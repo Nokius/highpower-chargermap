@@ -48,6 +48,40 @@ const activeCpos = new Set();
  * ------------------------------------------------------------------ */
 const EV_ICON_SVG = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.77,7.23L19.78,7.22L16.06,3.5L15,4.56L17.11,6.67C16.17,7.03 15.5,7.93 15.5,9A2.5,2.5 0 0,0 18,11.5C18.36,11.5 18.69,11.42 19,11.29V18.5A1,1 0 0,1 18,19.5A1,1 0 0,1 17,18.5V14A2,2 0 0,0 15,12H14V5A2,2 0 0,0 12,3H6A2,2 0 0,0 4,5V21H14V13.5H15.5V18.5A2.5,2.5 0 0,0 18,21A2.5,2.5 0 0,0 20.5,18.5V9C20.5,8.31 20.22,7.68 19.77,7.23M18,10A1,1 0 0,1 17,9A1,1 0 0,1 18,8A1,1 0 0,1 19,9A1,1 0 0,1 18,10M8,18V13.5H6L10,6V11H12L8,18Z"/></svg>`;
 
+// A truck pad (HPC at a motorway rest stop / parking garage serving trucks)
+// is signalled in the site *name* by the sources — no feed exposes a vehicle
+// class yet — so truck orientation is detected from the name. Per-language
+// truck vocabulary; word-boundaries keep "transport"/"lkw" from false-matching
+// (issue-095). "lasten"/"lastwagen" are valid German that no live station used
+// on 2026-12-23 but stay so a future feed can surface them. This string is the
+// single source of truth — test/truck-detect.test.mjs reads it back from here.
+const TRUCK_NAME_RE = /\b(truck|lkw|lastbil|lasten|lastwagen|transporter)\b/i;
+
+// Re-derived after every /api/chargers load (initial + the 24 h silent
+// refresh) so the truck pills/chips track the live dataset. Tags each charger
+// c.is_truck and builds per-CPO {truck, total}; a CPO whose truck share is
+// non-trivial carries .oriented so the filter row can chip it.
+const truckStats = {};
+const TRUCK_ORIENTED_MIN_SHARE = 0.25; // >=25% of a CPO's >=300 kW fleet is truck
+const TRUCK_ORIENTED_MIN_COUNT = 2; // and at least two pads (a single 100% CPO is noise)
+function refreshTruckStats() {
+  for (const k of Object.keys(truckStats)) delete truckStats[k];
+  for (const c of allChargers) {
+    c.is_truck = TRUCK_NAME_RE.test(c.name || "");
+    const s = (truckStats[c.cpo] = truckStats[c.cpo] || { truck: 0, total: 0 });
+    s.total++;
+    if (c.is_truck) s.truck++;
+  }
+  for (const k of Object.keys(truckStats)) {
+    const s = truckStats[k];
+    s.oriented = s.truck >= TRUCK_ORIENTED_MIN_COUNT
+      && s.total > 0 && (s.truck / s.total) >= TRUCK_ORIENTED_MIN_SHARE;
+  }
+}
+// Small inlined truck glyph for the CPO filter row (mdi:truck, same pattern
+// as the ev-station icon — inlined, CSP-safe, sized by class). Issue-095.
+const TRUCK_ICON_SVG = `<svg class="truck-icon" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20,8H18V6H2V18H4V21H8V18H10V21H13V18H16L19,21V17.83C18.7,17.89 18.4,17.94 18,18H16V12H20M14,18H13V12H14M11,18H10V12H11M6,18H4V12H6V18M20,10H16V12H20V10Z"/></svg>`;
+
 // Human country names for the badge hover/accessible label. Only the 14
 // dataset countries are listed; any other code falls back to itself.
 // Human country names for the badge hover/accessible label and the #meta
@@ -814,6 +848,7 @@ async function load() {
   ]);
   if (!chargersRes.ok) throw new Error(`GET /api/chargers -> ${chargersRes.status}`);
   allChargers = await chargersRes.json();
+  refreshTruckStats(); // per-charger truck flag + per-CPO truck share (issue-095)
   cpoEffectiveBand.rebuild(); // per-CPO band histogram for the fallback (issue-048)
   
   // Validate that we have chargers with valid coordinates before fitting bounds
@@ -864,6 +899,7 @@ function watchRefresh() {
       for (const m of markers.values()) map.removeLayer(m);
       markers.clear();
       allChargers = d;
+      refreshTruckStats(); // keep the truck pills/chips in sync (issue-095)
       cpoEffectiveBand.rebuild(); // refresh the per-CPO band histogram (issue-048)
       for (const c of allChargers) addMarker(c);
       // Only fit bounds if we have valid chargers with coordinates
@@ -1164,6 +1200,17 @@ function buildCpoFilter() {
       badge.textContent = "top";
       label.append(badge);
     }
+    // Truck-oriented operator chip (issue-095): a truck glyph when a large
+    // share of this CPO's >=300 kW chargers in the dataset are truck pads.
+    // refreshTruckStats() ran before buildCpoFilter(), so the share is current.
+    const tshare = truckStats[cpo];
+    if (tshare && tshare.oriented) {
+      const tb = document.createElement("span");
+      tb.className = "cpo-truck-badge";
+      tb.title = `Truck-oriented: ${tshare.truck} of ${tshare.total} chargers in this dataset are truck pads (site names)`;
+      tb.innerHTML = TRUCK_ICON_SVG;
+      label.append(tb);
+    }
     box.append(label);
     cpoRows.push({ cpo, label, inTop: top.includes(cpo) });
   }
@@ -1443,6 +1490,11 @@ function openCpoDetail(cpo, country) {
     [maxKw ? fmtPower(maxKw) : "—", "strongest"],
   ];
   if (isTop) stats.push(["yes", "top 20 by EVSE count"]);
+  // Truck pads for this operator, counted from site names (issue-095).
+  // Shown for ANY share — "2 of 7" is an honest, useful fact for mixed
+  // fleets; the filter-row chip is what marks the strongly truck-oriented ones.
+  const tshare = truckStats[cpo];
+  if (tshare && tshare.truck > 0) stats.push([`${tshare.truck} truck pad${tshare.truck === 1 ? "" : "s"}`, `of ${tshare.total} in this dataset`]);
   const flagsTitle = countries.join(", ");
   body.innerHTML = `
     <div class="cpd-head">
@@ -1460,7 +1512,8 @@ function openCpoDetail(cpo, country) {
   // powerful charger(s) and ring them. The third card (top-20) is plain info.
   const cls = l === "countries" ? " cpd-stat-flags"
     : l === "in this dataset" ? " cpd-stat-click cpd-stat-count"
-    : l === "strongest" ? " cpd-stat-click cpd-stat-strongest" : "";
+    : l === "strongest" ? " cpd-stat-click cpd-stat-strongest"
+    : l.startsWith("of ") && isTop ? " cpd-stat-wide" : "";
   const attr = cls.includes("cpd-stat-click")
     ? ` data-cpo="${escapeHtml(cpo)}" data-action="${l === "strongest" ? "strongest" : "isolate"}"`
     : "";
@@ -1716,11 +1769,17 @@ function popupHtml(c) {
   const statusClass = "status-" + (c.status ?? "UNKNOWN").toLowerCase();
   const kw = c.max_kw ? fmtPower(c.max_kw) : "power unknown";
   const conn = c.connectors?.length ? ` · ${c.connectors.map(prettyPlug).join(" + ")}` : "";
+  // Truck pads are signalled in the site name (no feed exposes a vehicle
+  // class); the pill makes a truck facility obvious at a glance (issue-095).
+  const truckPill = c.is_truck
+    ? `<div class="popup-truck">${TRUCK_ICON_SVG}<span>truck pad</span></div>`
+    : "";
   return `
     <div class="popup">
       <div class="popup-name">${escapeHtml(c.name)}</div>
       <div class="popup-cpo">${logoHtml(c.cpo, 22)} <span class="cpo-name" data-cpo="${escapeHtml(c.cpo)}" data-country="${escapeHtml(c.country)}" title="Show operator details">${escapeHtml(cpoDisplay(c.cpo))}</span></div>
       <div class="popup-kw">${kw}${conn}</div>
+      ${truckPill}
       <div class="popup-status ${statusClass}">${status}</div>
       ${
         c.access && c.access.public === false

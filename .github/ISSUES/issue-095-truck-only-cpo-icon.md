@@ -1,79 +1,87 @@
-# Issue 095 — Mark truck-only CPOs with a truck icon (enhancement)
+# Issue 095 — Truck orientation: truck pads marked, truck-heavy CPOs chipped
 
-**Status:** OPEN — enhancement (not started)
+**Status:** Phase 1 DONE (2026-12-23) — Phase 2 (walk every CPO/source for
+truck orientation) tracked below, still open
 **Source:** user idea (2026-12-23): "mark some CPO as Truck only by showing a
 mdi:truck, similar to what we do with mdi:ev-station"
 
-## Idea
+## Data basis (checked 2026-12-23, 12,329 chargers)
 
-Some high-power sites are truck pads, and a few operators could be
-truck-focused. Nothing in the UI signals that a marker is a truck pad or an
-operator is truck-only — e.g. the Q8 rows in the filter give no hint that two
-of those seven chargers sit at truck facilities.
-
-## Honest state of the data (checked 2026-12-23)
-
-Searched all 12,329 chargers' names for truck vocabulary (truck / LKW / Lastbil
-/ Lasten / Lastwagen / Transporter). **73 chargers** match, across 15 CPOs. The
-truck signal is **per station** (it's in the site name), not a field the sources
-expose. Shares of each affected CPO's in-dataset fleet:
+The sources flag trucks only in the **site name** ("Milence Truck Charging
+Station …", "AGROLA … LKW", "Vattenfall - Lastbil - …"); no feed exposes a
+vehicle class. **73 chargers** carry truck vocabulary, across 15 CPOs:
 
 | CPO | truck / total | share | country |
 |---|---|---|---|
 | Milence | 12 / 28 | **43 %** | NL |
 | EVN | 12 / 34 | **35 %** | AT |
-| Q8 | 2 / 7 | 29 % | DK |
+| Q8 | 2 / 7 | 29 %* | DK |
 | PowerUp | 2 / 11 | 18 % | CH |
 | Uno-X | 18 / 120 | 15 % | NO |
 | E-Flux | 7 / 83 | 8 % | NL |
 | St1, Neste, TotalEnergies, Vattenfall, … | 1–3 each | ≤ 4 % | — |
 
-So it's a **gradient, not a switch**: **Milence** (a Dutch truck-charging
-specialist) and **EVN** run a large share of truck pads; Uno-X has the most
-truck sites in absolute terms (18) but they're a minority of its big fleet;
-Q8's two "Q8 Truck …" pads are under a third. No CPO is 100 % truck at the
-≥300 kW tier (the only 100 % cases, enerjump/eponet, are single chargers — not
-reliable), and the sources give no vehicle-class field, so "truck-only" can
-only be *inferred* from site names. The right unit is therefore **the share**,
-not a binary flag.
+\* counted under `q8` + `q8h` keys; the issue-093 alias merges them at the
+next sync.
 
-## Proposed design (to refine before implementing, mockup-first)
+## Phase 1 — implemented (2026-12-23, commit on dev)
 
-- **Icon**: `mdi:truck` as an inlined static SVG path (a `TRUCK_ICON_SVG`
-  next to `EV_ICON_SVG` in app.js — same CSP pattern as the ev-station icon,
-  issue-009).
-- **Detection** (data-driven, re-evaluated each sync): a charger is a truck
-  pad when its name matches a per-language truck vocabulary list
-  (en "truck", de "lkw/lasten/lastwagen", dk "lastbil", …). A CPO's truck
-  **share** = truck pads / its in-dataset chargers.
-- **Display rule** (the threshold question): show the truck glyph only where
-  the share is meaningful — candidates: **Milence 43 %**, **EVN 35 %**,
-  **Q8 29 %**. A floor around **≥25 %** flags Milence/EVN/Q8 and excludes the
-  long tail; a CPO could also hand-assert `truck: true` to override.
-  Alternatively, drop the binary and show the **share** where it's non-trivial
-  ("18 of 120 truck pads"), which is honest for mixed fleets like Uno-X.
-- **Where the icon shows**:
-  1. **CPO filter row** — small truck glyph beside the name for truck-heavy
-     operators (styled like the muted "top" chip).
-  2. **CPO detail card** — a "N truck pads" stat cell (honest even for mixed
-     fleets).
-  3. **Map marker / popup** — optional; a truck pad could carry the glyph in
-     its popup line. Keep the discs clean unless the user wants it.
-- **Manifest flag** stays as an override for CPOs the data can't decide.
+Client-side and data-driven — no source/schema change, so every sync keeps
+working and the 24 h silent refresh updates the marks:
 
-## Open questions
+- **Detection**: `TRUCK_NAME_RE` in app.js (`truck|lkw|lastbil|lasten|lastwagen|
+  transporter`, word-boundary, case-insensitive). `refreshTruckStats()` runs
+  after every `/api/chargers` load, tags each charger `is_truck` and builds
+  the per-CPO `{truck, total}` share. **Tested**: `test/truck-detect.test.mjs`
+  reads the *shipped* regex out of app.js and pins the known truck and
+  non-truck names (39 tests pass).
+- **The 73 truck pads**: their map popup shows a neutral `truck pad` pill
+  (inlined `mdi:truck` glyph + label) beside the status pill — verified on a
+  live "Milence Truck Charging Station Saint-Witz".
+- **Truck-oriented CPOs**: a muted truck-glyph chip on the filter row when
+  **≥2 truck pads AND ≥25 %** of the CPO's in-dataset ≥300 kW chargers are
+  truck pads → currently **EVN (12/34)** and **Milence (12/28)**. Hover shows
+  the exact share. Q8 crosses the threshold once the `q8h→q8` alias lands.
+  Deliberately NOT flagged: Uno-X (15 %), E-Flux (8 %), the ≤4 % tail, and
+  the single-charger 100 % cases (enerjump, eponet) — noise.
+- **Detail card**: an "N truck pads (of M in this dataset)" stat for *any*
+  CPO with truck sites — honest for mixed fleets (Uno-X: 18 of 120). For a
+  top-20 CPO the stat spans the grid full-width (avoids a lone 5th cell).
+- **Override**: a CPO can hand-assert `truck: true` in the manifest if the
+  name-derived share understates it.
 
-1. **Binary flag vs share display** — flag CPOs above a threshold (≥25 % →
-   Milence/EVN/Q8) vs show the raw share where it's non-trivial (covers mixed
-   fleets like Uno-X honestly).
-2. **Which CPOs qualify** and at what threshold — the data supports Milence
-   (43 %), EVN (35 %), Q8 (29 %); the rest are under 18 %.
-3. **Which UI surfaces** get the icon (filter row / detail card / popup / discs).
-4. **Name-matching reliability** — the detection rides on site names; a source
-   exposing a real vehicle-class field would make this exact (and is the long-
-   term fix).
+## Phase 2 — open: go through ALL CPOs / sources for truck orientation
 
-## Not done yet
+Name matching finds only truck pads that announce themselves. Remaining work,
+in suggested order:
 
-No code. This is a tracked enhancement; decide the open questions, then
-implement mockup-first per the usual workflow.
+1. **Per-country vocabulary pass** — extend `TRUCK_NAME_RE` where feeds use
+   words the current list misses: BE "vrachtwagen", NL "vrachtwagen" (note
+   "E-Truck" already matches via "truck"), NO "lastbil" alone ("Lading Truck"
+   matches today), AT/DE "Nutzfahrzeug", FI "kuorma-"/"kuorma-auto" (the two
+   Neste pads say "TRUCK" already), PT "caminhão", ES "camión", IT "camion/
+   TIR", PL "ciężarówka", GR "φορτηγώνιο", TR "kamyon". Verify each against
+   the actual station names before adding — the word-boundary keeps
+   "transport"/"transporter" safe either way.
+2. **Location-context pass** (the manual one the user asked to track): motorway
+   rest areas, distribution parks and truck stops that don't tag themselves in
+   the name. Start with the live countries holding the most ≥300 kW chargers
+   (DE 5,748, FR 1,937, NO 811, AT 818, NL 457), because that's where missed
+   truck pads are most numerous.
+3. **Source-level vehicle class** — prefer a feed field over name guessing
+   where one exists: OCPI 2.2 `evse` attributes (`category`, allowed vehicle
+   types), DATEX II equipment/vehicle constraints, AEGI entrance constraints.
+   Where a provider exposes it, map it to `is_truck` in that provider.
+4. **Re-derive the share table** after each new country ships; revisit
+   `TRUCK_ORIENTED_MIN_SHARE` / `TRUCK_ORIENTED_MIN_COUNT` if the picture
+   changes (they're module constants at the top of the detection block).
+
+## Decisions taken (from the original sketch)
+
+- **Share-aware display, not a binary**: chip for the strongly oriented
+  (≥25 %), raw "N of M" stat in the detail card for everyone else.
+- **Surfaces**: filter-row chip + detail-card stat + popup pill. The map discs
+  themselves stay clean (the icon on every truck disc would clutter the
+  overview); the popup pill is where the driver actually needs it.
+- **Icon**: inlined static SVG (`TRUCK_ICON_SVG` next to `EV_ICON_SVG`),
+  same CSP pattern as the ev-station icon (issue-009).

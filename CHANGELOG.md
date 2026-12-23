@@ -1,6 +1,23 @@
 # Changelog
 ## [Unreleased]
 
+### 🚚 Truck orientation: 73 truck pads marked, truck-heavy CPOs chipped (issue-095, phase 1)
+- The sources flag trucks only in the site name, so the client detects truck
+  pads from a per-language name list (truck/LKW/Lastbil/Lasten/Lastwagen/
+  Transporter). 73 of the 12,329 chargers match; the detection is re-run on
+  every data load, so the marks track the live dataset.
+- **Truck pads**: their map popup gets a neutral `truck pad` pill (inlined
+  `mdi:truck` glyph) beside the status pill.
+- **Truck-oriented CPOs**: a truck-glyph chip on the CPO filter row when ≥2
+  of its ≥300 kW chargers are truck pads **and** that's ≥25 % of its
+  fleet — EVN (12/34) and Milence (12/28) qualify today; Q8 joins once the
+  Q8H alias (issue-093) lands. Mixed fleets (Uno-X 18/120, 15 %) get no chip.
+- **CPO detail card**: an "N truck pads (of M)" stat for any CPO with truck
+  sites, so the share stays visible even below the chip threshold.
+- `test/truck-detect.test.mjs` pins the shipped regex against known truck and
+  non-truck names. Phase 2 (per-country vocabulary, location-context pass,
+  feed vehicle-class fields) is tracked in the issue.
+
 ### 🏷️ CPO detail card: one correct website, not a list (issue-094)
 - The operator card previously stacked one link per country for CPOs that run
   different sites per country (Eviny showed DE + NO + DK). It is now
