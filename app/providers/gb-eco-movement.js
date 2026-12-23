@@ -1,26 +1,37 @@
 /**
  * United Kingdom provider — source: Eco-Movement Public Charge Point Register
- * (PCPR), the UK's national access point under the ZEV mandate.
+ * (PCPR) feeds, OCPI 2.2 outbound.
  *
  *   Base: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/
- *   Auth: Authorization: Token <…>   (per-user; issued via a handshake with
+ *   Auth: Authorization: Token <…>   (issued via a handshake with
  *        Eco-Movement — the token printed in their docs is a placeholder).
  *   Endpoints used: GET /locations (bulk, limit/offset pagination).
  *
- * The PCPR is a UK-only OCPI 2.2 outbound feed: locations[] each carry
+ * IMPORTANT — each token is CPO-scoped. The PCPR API serves the fleet of the
+ * CPO the token was issued to (verified 2026-12-23: the IONITY token's
+ * x-total-count is 94, every one IONITY). There is no known single token for
+ * the whole national register. So the provider takes a SET of labeled tokens
+ * (one per CPO) and merges their fleets into the GB slice.
+ *
+ * The PCPR feed is UK-only OCPI 2.2: locations[] each carry
  * operator/suboperator, coordinates (string lat/lon), country (ISO3 "GBR"),
  * and evses[] with status + connectors[] (standard, max_electric_power W,
- * max_voltage, max_amperage). That maps 1:1 onto the NL NDW feed's shape, so
- * the mapping logic here mirrors app/providers/ndw-ocpi.js.
+ * max_voltage, max_amperage). The mapping mirrors app/providers/ndw-ocpi.js.
  *
  * Cadence: the docs recommend one full pull per day → daily tier.
  *
- * Secrets rule (AGENTS.md): the token is read ONLY from the environment
- * (GB_ECO_MOVEMENT_TOKEN, supplied via .env / compose / a k8s Secret) and
- * never hardcoded. Without it this provider logs a clear message and returns
- * an empty list, so the app keeps running on the other countries and GB
- * contributes 0 markers until the token is added — the same graceful pattern
- * as the Austria key.
+ * Tokens (AGENTS.md: environment only, never the repo):
+ *   - GB_ECO_MOVEMENT_TOKENS  — JSON list of {label, token}, one per CPO:
+ *       {"label":"IONITY","token":"…"}, {"label":"Shell Recharge","token":"…"}
+ *   - GB_ECO_MOVEMENT_TOKEN   — a single token (label "pcpr"); accepted for
+ *     backward compatibility and combined with the list if both are set.
+ * A single bad token is logged and skipped (its CPO contributes nothing)
+ * without failing the rest; only if EVERY token fails does the provider
+ * throw, which surfaces on the /sources page.
+ *
+ * Charger ids are `gb:eco:<fleet-slug>:<location.id>` — the location id is
+ * unique within a CPO's feed, so the fleet slug keeps ids unique even if two
+ * CPOs share a location id.
  *
  * Country ownership: GB (see merge.js).
  */
@@ -98,16 +109,53 @@ function connectorKw(c) {
   return kw;
 }
 
-// Charger id: `gb:eco:<location.id>`. The PCPR FAQ states `data.id` is unique
-// per location, so the id alone disambiguates (unlike NDW's per-party ids).
-function chargerId(loc) {
-  return `gb:eco:${loc.id}`;
+// A short stable slug for the charger id from the token's label ("Shell
+// Recharge" -> "shell-recharge"). Keeps ids unique per CPO fleet.
+function fleetSlug(label) {
+  const s = String(label || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return s || "fleet";
+}
+
+// Read the token set from the environment. The JSON list form is the primary
+// one (one labeled token per CPO); a bare GB_ECO_MOVEMENT_TOKEN is accepted
+// and treated as a single "pcpr" fleet (backward compatibility).
+// Returns [{ label, slug, token }].
+export function readTokens() {
+  const out = [];
+  const listRaw = process.env.GB_ECO_MOVEMENT_TOKENS || "";
+  if (listRaw.trim()) {
+    let parsed;
+    try {
+      parsed = JSON.parse(listRaw);
+    } catch {
+      throw new Error("GB_ECO_MOVEMENT_TOKENS is not valid JSON (expected [{\"label\":\"…\",\"token\":\"…\"}])");
+    }
+    if (!Array.isArray(parsed)) throw new Error("GB_ECO_MOVEMENT_TOKENS must be a JSON list");
+    for (const entry of parsed) {
+      const token = typeof entry?.token === "string" ? entry.token.trim() : "";
+      if (!token) continue; // tolerate blank entries
+      const label = typeof entry?.label === "string" && entry.label.trim() ? entry.label.trim() : "pcpr";
+      out.push({ label, slug: fleetSlug(label), token });
+    }
+  }
+  const single = (process.env.GB_ECO_MOVEMENT_TOKEN || "").trim();
+  if (single) {
+    // If the list already contains this exact token, don't fetch it twice.
+    if (!out.some((t) => t.token === single)) {
+      out.push({ label: "pcpr", slug: "pcpr", token: single });
+    }
+  }
+  return out;
 }
 
 // Map one PCPR location object to our charger schema (one per location, the
-// strongest connector's kW). Mirrors ndw-ocpi.js. Exported so the mapping is
-// pinned by a contract test (test/gb-mapping.test.mjs) without a live token.
-export function toCharger(loc) {
+// strongest connector's kW). Mirrors ndw-ocpi.js. fleet is {label, slug} and
+// scopes the id; exported so the mapping is pinned by a contract test
+// (test/gb-mapping.test.mjs) without a live token.
+export function toCharger(loc, fleet) {
   const coords = loc?.coordinates;
   if (!coords) return null;
   const lat = Number(coords.latitude);
@@ -136,7 +184,7 @@ export function toCharger(loc) {
   const operator =
     loc.operator?.name || loc.suboperator?.name || loc.operator?.party_id || "unknown";
   return {
-    id: chargerId(loc),
+    id: `gb:eco:${fleet.slug}:${loc.id}`,
     name: loc.name || String(operator),
     cpo: operator,
     address: loc.address || "",
@@ -150,68 +198,90 @@ export function toCharger(loc) {
     connectors: [...connectors],
     evse_ids: evses.map((e) => e.uid).filter(Boolean),
     provider: "gb-eco-movement",
-    source: "Eco-Movement PCPR (open-chargepoints.com)",
+    source: `Eco-Movement PCPR, ${fleet.label} fleet (open-chargepoints.com)`,
   };
 }
 
 /**
- * @param {Object} opts
- * @param {Object} opts.retained  unused; the snapshot is complete per fetch
  * @returns {Promise<{chargers: Array, retained: Object, publishedAt?: string}>}
  */
 export async function load() {
-  const token = process.env.GB_ECO_MOVEMENT_TOKEN || "";
-
-  // Local/test override: a file:// (or plain path) holds either a raw array of
-  // locations or the {data:[…]} envelope, so the mapping pipeline can be
-  // exercised without a live token.
+  // Local/test override: a file:// (or plain path) holds either
+  //   [ { "token": "…", "data": [ …locations… ] }, … ]   (multi-fleet form)
+  // or a raw location array / {data:[…]} envelope (single-fleet form).
+  // This exercises the mapping pipeline without a live token.
   if (BASE.startsWith("file://") || !BASE.startsWith("http")) {
     const { readFile } = await import("node:fs/promises");
     const raw = await readFile(new URL(BASE));
     const parsed = JSON.parse(raw.toString("utf8"));
-    const locations = Array.isArray(parsed) ? parsed : parsed.data || [];
-    if (!Array.isArray(locations)) throw new Error("unexpected GB PCPR payload");
-    return { chargers: locations.map(toCharger).filter(Boolean), retained: {} };
+    const feeds = Array.isArray(parsed)
+      ? parsed.every((p) => p && typeof p === "object" && Array.isArray(p.data) && p.token)
+        ? parsed
+        : [{ token: "file", data: Array.isArray(parsed) ? parsed : parsed.data || [] }]
+      : [{ token: "file", data: parsed.data || [] }];
+    const all = [];
+    for (const feed of feeds) {
+      const fleet = { label: feed.label || "file", slug: fleetSlug(feed.label || "file") };
+      all.push(...(feed.data || []).map((loc) => toCharger(loc, fleet)).filter(Boolean));
+    }
+    return { chargers: all, retained: {} };
   }
 
-  // No token: the API is token-gated, so we cannot call it. Throw a clear,
-  // actionable error (mirroring at-ladestellen) so the sources page shows
-  // "token required" rather than a misleading "0 chargers". The merge layer
-  // serves the other countries normally; GB simply contributes nothing until
-  // a token is supplied (see API_KEYS.md).
-  if (!token) {
+  const tokens = readTokens();
+  if (!tokens.length) {
     throw new Error(
-      "GB_ECO_MOVEMENT_TOKEN env var is not set — the Eco-Movement PCPR API is token-gated " +
-        "(Authorization: Token …). Obtain a token via a handshake with Eco-Movement (see API_KEYS.md); " +
+      "no Eco-Movement PCPR token is configured — set GB_ECO_MOVEMENT_TOKENS " +
+        '(a JSON list like [{"label":"IONITY","token":"…"}]) or GB_ECO_MOVEMENT_TOKEN. ' +
+        "Tokens are issued per CPO via a handshake with Eco-Movement (see API_KEYS.md); " +
         "until then the UK contributes no markers.",
     );
   }
 
-  // Fetch every page of /locations with the token.
+  // Pull each token's fleet. A single bad token is logged and skipped so the
+  // other CPOs still contribute; only a total failure throws (and that
+  // surfaces on the /sources page).
   const locations = [];
-  for (let offset = 0, page = 0; page < MAX_PAGES; offset += PAGE_SIZE, page++) {
-    const url = `${BASE}/locations?limit=${PAGE_SIZE}&offset=${offset}`;
-    const res = await fetchWithRetry(
-      url,
-      {
-        headers: {
-          accept: "application/json",
-          "user-agent": "charge-map/0.1",
-          authorization: `Token ${token}`,
-        },
-        timeoutMs: FETCH_TIMEOUT_MS,
-        onRetry: (s, w) => console.log(`gb-eco-movement: retry after ${s} in ${w} ms`),
-      },
+  const failed = [];
+  for (const fleet of tokens) {
+    try {
+      let offset = 0;
+      for (let page = 0; page < MAX_PAGES; page++) {
+        const url = `${BASE}/locations?limit=${PAGE_SIZE}&offset=${offset}`;
+        const res = await fetchWithRetry(
+          url,
+          {
+            headers: {
+              accept: "application/json",
+              "user-agent": "charge-map/0.1",
+              authorization: `Token ${fleet.token}`,
+            },
+            timeoutMs: FETCH_TIMEOUT_MS,
+            onRetry: (s, w) => console.log(`gb-eco-movement (${fleet.label}): retry after ${s} in ${w} ms`),
+          },
+        );
+        if (!res.ok) throw new Error(`GET /locations -> ${res.status}`);
+        const body = await res.json();
+        const data = Array.isArray(body?.data) ? body.data : [];
+        locations.push(...data.map((loc) => ({ loc, fleet })));
+        if (data.length < PAGE_SIZE) break; // last page
+        offset += PAGE_SIZE;
+      }
+    } catch (err) {
+      console.error(`gb-eco-movement: token for ${fleet.label} failed: ${err.message} — skipping this fleet, the others still run`);
+      failed.push(`${fleet.label}: ${err.message}`);
+    }
+  }
+
+  if (!locations.length) {
+    throw new Error(
+      "every Eco-Movement PCPR token failed — " +
+        failed.map((f) => f).join(" | ") +
+        ". Check the tokens in GB_ECO_MOVEMENT_TOKENS (see API_KEYS.md).",
     );
-    if (!res.ok) throw new Error(`GET ${url} -> ${res.status}`);
-    const body = await res.json();
-    const data = Array.isArray(body?.data) ? body.data : [];
-    locations.push(...data);
-    if (data.length < PAGE_SIZE) break; // last page
   }
 
   return {
-    chargers: locations.map(toCharger).filter(Boolean),
+    chargers: locations.map(({ loc, fleet }) => toCharger(loc, fleet)).filter(Boolean),
     retained: {},
     publishedAt: null, // the PCPR bulk pull carries no per-record publication stamp
   };

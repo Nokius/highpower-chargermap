@@ -200,10 +200,14 @@ services:
       - redis
     restart: unless-stopped
 
-  # UK (GB) — Eco-Movement PCPR. The API is token-gated; the token is
-  # interpolated from the local .env (git-ignored) or your shell, never
-  # hardcoded (AGENTS.md). Leave it unset and GB contributes 0 markers until
-  # a token is provided (see API_KEYS.md).
+  # UK (GB) — Eco-Movement PCPR. The API is token-gated and each token is
+  # scoped to ONE charge-point operator, so the value is a JSON list of
+  # {label, token} pairs, one per CPO (add fleets as tokens arrive):
+  #   [{"label":"IONITY","token":"…"},{"label":"Shell Recharge","token":"…"}]
+  # It is interpolated from the local .env (git-ignored) or your shell, never
+  # hardcoded (AGENTS.md). A single fleet can also be passed as bare
+  # GB_ECO_MOVEMENT_TOKEN; with nothing set GB contributes 0 markers until a
+  # token is provided (see API_KEYS.md).
   sync-gb:
     image: ghcr.io/nokius/highpower-chargemap:latest
     container_name: sync-gb
@@ -211,6 +215,7 @@ services:
     environment:
       COUNTRY: "GB"
       REDIS_URL: "redis://redis:6379"
+      GB_ECO_MOVEMENT_TOKENS: '${GB_ECO_MOVEMENT_TOKENS:-}'
       GB_ECO_MOVEMENT_TOKEN: "${GB_ECO_MOVEMENT_TOKEN:-}"
     depends_on:
       - redis

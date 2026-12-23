@@ -9,8 +9,12 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { toCharger } from "../app/providers/gb-eco-movement.js";
+import { toCharger, readTokens } from "../app/providers/gb-eco-movement.js";
 import { passesDataRule } from "../app/merge.js";
+
+// The provider is multi-token: one labeled token per CPO fleet. The mapping
+// takes the fleet it belongs to (scopes the charger id).
+const IONITY_FLEET = { label: "IONITY", slug: "ionity" };
 
 // A representative slice of the PCPR /locations payload (OCPI 2.2).
 const SAMPLE = [
@@ -80,8 +84,8 @@ const SAMPLE = [
 ];
 
 test("toCharger maps a location to the app's charger schema (NDW shape)", () => {
-  const c = toCharger(SAMPLE[0]);
-  assert.equal(c.id, "gb:eco:L1");
+  const c = toCharger(SAMPLE[0], IONITY_FLEET);
+  assert.equal(c.id, "gb:eco:ionity:L1"); // fleet-scoped id
   assert.equal(c.country, "GB");
   assert.equal(c.cpo, "IONITY");
   assert.equal(c.max_kw, 315); // strongest connector (CCS2 315 kW)
@@ -95,19 +99,41 @@ test("toCharger maps a location to the app's charger schema (NDW shape)", () => 
 });
 
 test("a missing max_electric_power is derived from voltage * amperage", () => {
-  const c = toCharger(SAMPLE[1]);
+  const c = toCharger(SAMPLE[1], IONITY_FLEET);
   assert.equal(c.max_kw, 400); // 1000V * 400A = 400 000 W
 });
 
 test("a non-GB record is dropped by the country guard", () => {
-  assert.equal(toCharger(SAMPLE[3]), null);
+  assert.equal(toCharger(SAMPLE[3], IONITY_FLEET), null);
 });
 
 test("only the DC-capable, >=300 kW sites survive the data rule", () => {
-  const mapped = SAMPLE.map(toCharger).filter(Boolean);
+  const mapped = SAMPLE.map((loc) => toCharger(loc, IONITY_FLEET)).filter(Boolean);
   const kept = mapped.filter(passesDataRule);
   assert.deepEqual(
     kept.map((c) => c.id).sort(),
-    ["gb:eco:L1", "gb:eco:L3"], // L4 (AC-only) is excluded
+    ["gb:eco:ionity:L1", "gb:eco:ionity:L3"], // L4 (AC-only) is excluded
   );
+});
+
+test("readTokens parses the JSON token list, dedups the bare token, and tolerates blanks", () => {
+  process.env.GB_ECO_MOVEMENT_TOKENS =
+    '[{"label":"IONITY","token":"tok-1"},{"token":"tok-2"},{"label":"Shell Recharge","token":"tok-3"},{"label":"Empty","token":"  "}]';
+  process.env.GB_ECO_MOVEMENT_TOKEN = "tok-1";
+  const t = readTokens();
+  // blank token dropped; the bare token equals IONITY's, so it is not added twice
+  assert.deepEqual(t.map((x) => x.label), ["IONITY", "pcpr", "Shell Recharge"]);
+  assert.deepEqual(t.map((x) => x.slug), ["ionity", "pcpr", "shell-recharge"]);
+
+  // A distinct bare token is added as its own "pcpr" fleet.
+  process.env.GB_ECO_MOVEMENT_TOKEN = "tok-4";
+  assert.deepEqual(readTokens().map((x) => x.label), ["IONITY", "pcpr", "Shell Recharge", "pcpr"]);
+
+  // Only the bare token (the pre-multi-token form) still works.
+  delete process.env.GB_ECO_MOVEMENT_TOKENS;
+  assert.deepEqual(readTokens(), [{ label: "pcpr", slug: "pcpr", token: "tok-4" }]);
+
+  // Neither set -> empty list (the provider then throws the actionable error).
+  delete process.env.GB_ECO_MOVEMENT_TOKEN;
+  assert.deepEqual(readTokens(), []);
 });

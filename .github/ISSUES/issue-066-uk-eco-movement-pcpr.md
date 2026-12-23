@@ -1,9 +1,11 @@
 # Issue 066 — Integrate the UK (GB) from the Eco-Movement PCPR API
 
 **Area:** Data source — United Kingdom
-**Status:** WIRED & TESTED — only a token from Eco-Movement is outstanding (see
-"The one blocker"). The provider and all plumbing are complete and green;
-GB contributes 0 markers until the token is supplied, then it lights up.
+**Status:** DONE — token received & live-verified (IONITY fleet in, 88
+markers ≥300 kW). Key discovery: **each token is scoped to one CPO**, so the
+provider is multi-token (`GB_ECO_MOVEMENT_TOKENS` list, one per operator) and
+UK coverage grows per token. Full-UK coverage = more CPO tokens (or a
+full-register token), no code change needed.
 **Requested by:** user (explicit, 2026-12-23)
 **Docs:** https://developers.eco-movement.com/v2.2/docs/eco-movement-pcpr-api-user-guide
 
@@ -63,16 +65,30 @@ Eco-Movement (support@eco-movement.com / your representative). There is no
 keyless route (verified: no-auth → 403; doc token → 401 on both hosts).
 
 Per our repo rule (issue-065), once obtained the token lives in `.env`
-(`/ a k8s Secret) as e.g. `GB_ECO_MOVEMENT_TOKEN` — **never** in the repo.
+(or a k8s Secret) — **never** in the repo.
+
+**Update after the token arrived (2026-12-23):** the API is not just
+token-gated, it is **CPO-scoped** — the token serves *the operator it was
+issued to*. Verified live: the IONITY token's `x-total-count` is 94 and every
+location is IONITY (`IONITY GmbH`). So one token ≠ the whole national
+register; the UK grows per token. The provider was refactored accordingly
+(see Plan).
 
 ## Plan
 
 Done (wired & tested, 2026-12-23):
 - [x] `app/providers/gb-eco-movement.js` — PCPR base URL, `Authorization:
-      Token` from `GB_ECO_MOVEMENT_TOKEN`, `limit`/`offset` pagination, OCPI →
-      charger mapping (mirrors `ndw-ocpi.js`), `country: "GB"`, daily tier.
-      No token → the provider throws a clear "token required" message, which
-      surfaces on the /sources page; GB is simply 0 until the token is added.
+      Token` auth, `limit`/`offset` pagination, OCPI → charger mapping
+      (mirrors `ndw-ocpi.js`), `country: "GB"`, daily tier. **Multi-token:**
+      reads `GB_ECO_MOVEMENT_TOKENS` (a JSON list of `{label, token}`, one per
+      CPO fleet) or a single `GB_ECO_MOVEMENT_TOKEN`; pulls each fleet,
+      logs-and-skips a bad token without failing the rest, and throws the
+      clear "no token / all tokens failed" message only when it truly has
+      nothing. No token at all → the error surfaces on the /sources page.
+- [x] `test/gb-mapping.test.mjs` — pins the location → charger mapping
+      (schema, fleet-scoped id, voltage×amperage fallback, GBR guard,
+      DC≥300 rule) **and** the token-list parsing (labels, slugs, dedup of the
+      bare token, blank-tolerance) so the multi-token config is caught in CI.
 - [x] `app/merge.js` — `PROVIDERS`/`OWNERSHIP` + a generous `GB` plausibility
       box (isles + N. Ireland) so a corrupt point can't blow the fitBounds.
 - [x] `app/source-meta.js` entry (publisher, PCPR URL, OCPI format, daily tier).
@@ -81,28 +97,41 @@ Done (wired & tested, 2026-12-23):
 - [x] Helm `sync.countries: GB` + a compose `sync-gb` service; the token is
       passed via env (`.env` / a k8s Secret), never a file in the repo.
 - [x] Docs — README, DATA_SOURCES.md (country table + decision log),
-      API_KEYS.md (token table + how to supply it), research file.
-- [x] `test/gb-mapping.test.mjs` — pins the location → charger mapping
-      (schema, voltage×amperage fallback, GBR guard, DC≥300 rule) so a future
-      PCPR shape change is caught in CI without a token.
-- [x] Verified end-to-end: `npm test` 9/9; full server boots with GB
-      registered (17 providers, 10,692 chargers), GB = 0 until a token is set,
-      the other 15 countries unaffected, /api/status lists the GB source row.
+      API_KEYS.md (token table + how to supply it, per-CPO semantics), research
+      file, and the /sources data page (GB row + an honest "the UK row is
+      partial by design" note + a UK-coverage technical bullet).
+- [x] Verified end-to-end: `npm test` 10/10; full server boots with GB
+      registered (17 providers), the other 15 countries unaffected,
+      /api/status lists the GB source row.
 
-Remaining (**only you can do this**, then a final live check):
-- [ ] **You:** get a real token from Eco-Movement (`support@eco-movement.com`
-      / your representative — the docs' token is a placeholder) and drop it in
-      the local `.env` as `GB_ECO_MOVEMENT_TOKEN=…` (git-ignored).
-- [ ] I: verify live — boot with the token and confirm GB chargers render on
-      the map, the CPO/operator names read right, the DC≥300 kW filter and
-      unique-ids backstop hold, and /sources shows GB with a real fetched count.
-- [ ] I: bump the version, add the CHANGELOG entry, fold the live numbers into
-      this issue + DATA_SOURCES.md.
+Done after the token arrived (live-verified, 2026-12-23):
+- [x] Token supplied by the user → registered in the git-ignored `.env` as
+      `GB_ECO_MOVEMENT_TOKENS=[{"label":"IONITY","token":…}]`.
+- [x] Live pull: 94 locations, all IONITY → 88 pass DC≥300 + plausibility →
+      **88 IONITY markers** on the map (400 kW sites in London, Bristol,
+      Bournemouth, …). Fleet-scoped ids (`gb:eco:ionity:<id>`) confirm unique.
+- [x] Data page adjusted: the /sources table now names IONITY and the
+      per-operator token model, so the UK row doesn't overclaim full coverage.
+
+Remaining (optional, no code change):
+- [ ] **You:** more CPO tokens (Shell Recharge, Fastned, …) — add each as
+      `[{"label":"…","token":…}]` in `.env` / the k8s Secret; the map picks
+      them up on the next sync. Or a single full-register token if
+      Eco-Movement can issue one.
+- [ ] I: bump the version, add the CHANGELOG entry, fold the live numbers
+      into DATA_SOURCES.md (in progress).
 
 ## Decisions
 
-- auth: **token** (`Authorization: Token …`), from Eco-Movement handshake —
-  supplied via `GB_ECO_MOVEMENT_TOKEN` env, not the repo.
+- auth: **per-CPO tokens** (`Authorization: Token …`), one labeled token per
+  operator in `GB_ECO_MOVEMENT_TOKENS` (a bare `GB_ECO_MOVEMENT_TOKEN` still
+  works for a single fleet). Verified: each token is scoped to its CPO, so
+  there is no single-token full-UK path — coverage grows per token.
 - tier: **daily** (docs recommend one full pull/day; no realtime receiver).
-- id scheme: `gb:eco:<location.id>` (location id is unique per the FAQ).
+- id scheme: `gb:eco:<cpo-slug>:<location.id>` — fleet-scoped, so two CPOs
+  sharing a location id can't overwrite each other (the merge-layer
+  `ensureUniqueIds` remains as the provider-agnostic backstop).
+- partial-token policy: one bad token is logged and skipped; the provider
+  throws only when **no** token yields a location (so /sources shows a real
+  error instead of a misleading "0 markers").
 - base URL: **PCPR** `open-chargepoints.com` (the UK register the user linked).

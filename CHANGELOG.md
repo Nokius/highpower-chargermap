@@ -1,6 +1,31 @@
 # Changelog
 ## [Unreleased]
 
+### 🇬🇧 United Kingdom — IONITY live via the Eco-Movement PCPR, one token per operator (issue-066)
+- New provider `app/providers/gb-eco-movement.js`: the UK's charge point
+  register as operated by Eco-Movement (`open-chargepoints.com`, OCPI 2.2),
+  bulk-pulled once a day and mapped 1:1 onto the NL feed's shape. The API is
+  **token-gated and each token is scoped to one charge-point operator**
+  (verified live: the IONITY token serves exactly IONITY's 94 sites), so the
+  provider is **multi-token**: `GB_ECO_MOVEMENT_TOKENS` is a JSON list of
+  `{label, token}` pairs — add a CPO by adding its token, no code change.
+  A single `GB_ECO_MOVEMENT_TOKEN` still works for one fleet. A bad token is
+  logged and skipped without failing the others.
+- **IONITY is in:** 88 UK sites ≥300 kW (400 kW stations across England) on the
+  map, with live availability. Coverage now grows per operator as more
+  tokens arrive (Shell Recharge, Fastned, …) or a full-register token is
+  obtained.
+- Charger ids are fleet-scoped (`gb:eco:ionity:<location id>`) so two
+  operators sharing a location id can't overwrite each other; the merge-layer
+  `ensureUniqueIds` backstop still covers any other provider.
+- Tokens are supplied by the deployment (`.env` / compose / a k8s Secret) and
+  never committed (AGENTS.md). Until a token is configured, GB contributes 0
+  markers and the other 16 countries run normally.
+- The /sources page now shows what the UK row actually is: IONITY's fleet via
+  the Eco-Movement register, with a note that the UK grows per CPO token.
+- `test/gb-mapping.test.mjs` pins both the OCPI→charger mapping and the
+  token-list parsing, so regressions are caught in CI without a live token.
+
 ### 🔐 No credentials in the repo — the Austria key moves to the environment
 - The repo carried a live `apikey` header value for the Austrian
   ladestellen.at export hard-coded as a fallback in

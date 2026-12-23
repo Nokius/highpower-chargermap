@@ -110,12 +110,16 @@ keyless open data. DK is the one country still blocked behind real auth.
 ## Decision log
 - 2026-12-23: **UK (GB) wired** via the Eco-Movement PCPR (`open-chargepoints.com`,
   the UK's national access point) — OCPI 2.2 `locations`, bulk pull once a day,
-  mapped 1:1 onto the NL feed's shape. The API is token-gated (`Authorization:
-  Token …`); the token in the public docs is a placeholder, so a real one comes
-  from a handshake with Eco-Movement and is supplied via the
-  `GB_ECO_MOVEMENT_TOKEN` env var (`.env` / compose / k8s Secret), never the
-  repo (AGENTS.md). Until a token is set, the provider returns no GB chargers
-  and the rest of the map runs normally. See `API_KEYS.md` and issue-066.
+  mapped 1:1 onto the NL feed's shape. The API is token-gated
+  (`Authorization: Token …`) and **each token is scoped to one charge-point
+  operator**: the IONITY token issued in a handshake serves exactly IONITY's
+  fleet (94 sites, 88 ≥300 kW after our filters — verified live). So the
+  provider takes a **JSON list of labeled tokens** (`GB_ECO_MOVEMENT_TOKENS`,
+  or a single `GB_ECO_MOVEMENT_TOKEN`), one per CPO; coverage grows per token
+  and a bad token is skipped without failing the rest. Charger ids are
+  fleet-scoped (`gb:eco:<cpo-slug>:<location id>`). Tokens are supplied via
+  env (`.env` / compose / k8s Secret), never the repo (AGENTS.md). See
+  `API_KEYS.md` and issue-066.
 - 2026-12-16: **AT unblocked** — the ladestellen.at "Export der Ladepunktdaten"
   (`/api/point-data-export/xlsx`) is the full E-Control register (42,459
   EVSEs); it needs the site's web-app key + its own Referer header (the API

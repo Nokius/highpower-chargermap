@@ -165,11 +165,11 @@ export const SOURCES = {
   },
   "gb-eco-movement": {
     country: "GB",
-    publisher: "Eco-Movement (UK national access point)",
-    source: "Public Charge Point Register (PCPR), OCPI 2.2",
+    publisher: "IONITY GmbH, via the Eco-Movement charge point register — one token per operator; IONITY's fleet is in, more CPOs as their tokens are added",
+    source: "Eco-Movement PCPR (open-chargepoints.com), OCPI 2.2, per-CPO tokens",
     url: "https://open-chargepoints.com/",
     format: "OCPI",
-    desc: "UK public charge point register (token-gated API, bulk pull once a day)",
+    desc: "Each token is scoped to one charge-point operator, so UK coverage grows per CPO (IONITY now; ~88 sites ≥300 kW). Full-register token pending (issue-066).",
     tier: "daily",
   },
 };

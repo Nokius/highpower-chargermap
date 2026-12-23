@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Datenquellen für HighPowerMap - Übersicht der offiziellen nationalen Ladepunkt-Register und EU AFIR-Zugangspunkte für 16 europäische Länder."/
+  <meta name="description" content="Datenquellen für HighPowerMap - Übersicht der offiziellen nationalen Ladepunkt-Register und EU AFIR-Zugangspunkte für 17 europäische Länder."/
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://highpowermap.nokius.net/sources.html">
   <title>Data sources — ChargeMap</title>
@@ -134,10 +134,21 @@
             <td>JSON</td>
             <td><a href="https://www.epdk.gov.tr/Detay/Icerik/1-3428/enerji-donusumuserbest-erisim-platformu--sarj@tr" target="_blank" rel="noopener">epdk.gov.tr</a></td>
           </tr>
+          <tr>
+            <td>🇬🇧 United Kingdom</td>
+            <td>IONITY GmbH, via the Eco-Movement charge point register — one token per operator; IONITY's fleet is in, more CPOs as their tokens are added</td>
+            <td>OCPI</td>
+            <td><a href="https://open-chargepoints.com/" target="_blank" rel="noopener">open-chargepoints.com</a></td>
+          </tr>
         </tbody>
       </table>
         <!-- end generated table -->
 </div>
+      <p class="hint"><strong>The UK row is partial by design.</strong> Eco-Movement's register
+      issues one token per charge-point operator, and each token unlocks only
+      that operator's fleet. IONITY's fleet is currently in (~88 sites ≥300 kW);
+      the other UK CPOs (Shell Recharge, Fastned, …) join as their tokens are
+      obtained — no code change needed, coverage just grows per CPO.</p>
 
       <section id="freshness" class="freshness">
         <h2>Data freshness</h2>
@@ -241,6 +252,7 @@
         <li><strong>Update cycle:</strong> a two-tier schedule — live availability feeds (CH, FI, BE, IE, PT, GR, FR) are refreshed every 6 h, while the large static registers (DE, NL, AT, …) are refreshed once a day. Only the sources whose cadence has elapsed are re-fetched; the rest are served from cache. France is decoupled: its 6 h turn re-pulls only the small status feed (the ~131 MB register is re-streamed at most daily). Per-source times and errors are shown above.</li>
         <li><strong>Availability:</strong> reported by operators (or the CPO's roaming network) and can be delayed. A charger marked "in use" or "unknown" may in fact be free.</li>
         <li><strong>Coverage:</strong> registers only contain points operators have reported; some private or very recent chargers may be missing.</li>
+        <li><strong>UK coverage:</strong> the Eco-Movement PCPR API is token-gated and each token is scoped to one operator's fleet, so the UK grows per CPO rather than all at once. The provider takes a JSON list of <code>{label, token}</code> pairs (<code>GB_ECO_MOVEMENT_TOKENS</code>, supplied by the deployment — never in the repo); adding a CPO means adding its token to that list. Charger ids are fleet-scoped (<code>gb:eco:&lt;cpo&gt;:&lt;location id&gt;</code>) so fleets that share a location id can't overwrite each other.</li>
       </ul>
     
 

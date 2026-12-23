@@ -26,7 +26,7 @@ const { SOURCES } = await import(join(ROOT, "app", "source-meta.js"));
 const COUNTRY = {
   AT: "Austria", BE: "Belgium", CH: "Switzerland", CY: "Cyprus", DE: "Germany",
   DK: "Denmark", EE: "Estonia", ES: "Spain", FI: "Finland", FR: "France",
-  GR: "Greece", HR: "Croatia", HU: "Hungary", IE: "Ireland", IT: "Italy",
+  GR: "Greece", GB: "United Kingdom", HR: "Croatia", HU: "Hungary", IE: "Ireland", IT: "Italy",
   LT: "Lithuania", LU: "Luxembourg", LV: "Latvia", MT: "Malta", NL: "Netherlands",
   NO: "Norway", PL: "Poland", PT: "Portugal", RO: "Romania", SE: "Sweden",
   SI: "Slovenia", SK: "Slovakia", TR: "Türkiye",

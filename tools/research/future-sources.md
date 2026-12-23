@@ -245,10 +245,14 @@ Register (PCPR)** — a documented OCPI 2.2 outbound API:
 | Note | there is a second Eco-Movement **Data API** (`api.eco-movement.com`, multi-country) — we use the UK-specific **PCPR** host instead |
 
 **Status:** provider `app/providers/gb-eco-movement.js` is wired end-to-end
-(merge.js, source-meta, client GB name/tagline, Helm, compose); the token is
-read from `GB_ECO_MOVEMENT_TOKEN` (env / `.env` / k8s Secret — never the
-repo, AGENTS.md). Until a token is supplied the provider logs a clear message
-and GB contributes 0 markers; everything else runs normally. **Remaining:
+(merge.js, source-meta, client GB name/tagline, Helm, compose) and is
+**multi-token**: `GB_ECO_MOVEMENT_TOKENS` is a JSON list of `{label, token}`
+entries — one per charge-point operator (a bare `GB_ECO_MOVEMENT_TOKEN` still
+works for a single fleet). Verified live: each token is scoped to its CPO
+(the IONITY token serves 94 IONITY sites, 88 ≥300 kW → 88 markers). Coverage
+grows per token; a bad token is skipped without failing the rest. Tokens come
+from env (`.env` / compose / k8s Secret — never the repo, AGENTS.md); with
+nothing set GB contributes 0 markers and everything else runs normally. **Remaining:
 the user must obtain a token from Eco-Movement, then drop it in `.env`** —
 verification against the live feed (counts, CPO names, map render) is the
 last step.
