@@ -10,6 +10,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { toCharger, readTokens } from "../app/providers/gb-eco-movement.js";
+import { toCharger as toFastned, readToken as readFastnedToken } from "../app/providers/gb-fastned.js";
 import { passesDataRule } from "../app/merge.js";
 
 // The provider is multi-token: one labeled token per CPO fleet. The mapping
@@ -136,4 +137,46 @@ test("readTokens parses the JSON token list, dedups the bare token, and tolerate
   // Neither set -> empty list (the provider then throws the actionable error).
   delete process.env.GB_ECO_MOVEMENT_TOKEN;
   assert.deepEqual(readTokens(), []);
+});
+
+// ---------------------------------------------------------------------------
+// Fastned UK (issue-069): a third provider for GB, token-gated, so it is
+// pinned against a sample too. The operator string "Fastned UK" first-words
+// to the same `fastned` key as the NL fleet — one operator in the app.
+// ---------------------------------------------------------------------------
+const FASTNED_SAMPLE = [
+  {
+    id: "F1",
+    name: "Fastned M4 J6",
+    city: "Bromley",
+    country: "GBR",
+    coordinates: { latitude: "51.37", longitude: "0.12" },
+    operator: { name: "Fastned UK" },
+    evses: [
+      {
+        uid: "u1",
+        status: "AVAILABLE",
+        connectors: [{ id: "fc1", standard: "IEC_62196_T2_COMBO", max_voltage: 900, max_amperage: 400, max_electric_power: 360000 }],
+      },
+    ],
+  },
+];
+
+test("fastned: toCharger maps a location to the app's charger schema", () => {
+  const c = toFastned(FASTNED_SAMPLE[0]);
+  assert.equal(c.id, "gb:fastned:F1"); // country-scoped id, unique across feeds
+  assert.equal(c.country, "GB");
+  assert.equal(c.cpo, "Fastned UK"); // normalised to `fastned` in merge.js
+  assert.equal(c.max_kw, 360);
+  assert.equal(c.provider, "gb-fastned");
+  assert.ok(passesDataRule(c)); // 360 kW DC passes
+});
+
+test("fastned: readToken reads FASTNED_UK_TOKEN (trimmed, empty when unset)", () => {
+  const prev = process.env.FASTNED_UK_TOKEN;
+  process.env.FASTNED_UK_TOKEN = "  tok-abc  ";
+  assert.equal(readFastnedToken(), "tok-abc");
+  delete process.env.FASTNED_UK_TOKEN;
+  assert.equal(readFastnedToken(), ""); // -> the provider throws the actionable error
+  if (prev !== undefined) process.env.FASTNED_UK_TOKEN = prev;
 });

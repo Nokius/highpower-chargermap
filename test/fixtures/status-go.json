@@ -336,6 +336,22 @@
       "kept": "127",
       "error": "",
       "countryLabel": "United Kingdom (MFG)"
+    },
+    "gb-fastned": {
+      "provider": "gb-fastned",
+      "country": "GB",
+      "publisher": "Fastned UK",
+      "source": "Fastned UK (uk-public.api.fastned.nl, OCPI 2.2, token-gated)",
+      "url": "https://uk-public.api.fastned.nl/uk-public/ocpi/cpo/2.2.1/locations",
+      "format": "OCPI",
+      "desc": "Fastned's own UK API (issue-069); the UK half of the Fastned operator",
+      "tier": "daily",
+      "fetchedAt": null,
+      "publishedAt": null,
+      "fetched": "0",
+      "kept": "0",
+      "error": "no Fastned UK token is configured",
+      "countryLabel": "United Kingdom (Fastned)"
     }
   }
 }

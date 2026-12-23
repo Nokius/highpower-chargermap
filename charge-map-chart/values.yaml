@@ -54,8 +54,9 @@ sync:
     tag: "0.3.2"
   # Extra environment for every sync worker. Leave empty in the repo — fill it
   # in your own overlay. Credentials (e.g. AT_LADESTELLEN_API_KEY, and
-  # GB_ECO_MOVEMENT_TOKENS — a JSON list, one token per UK CPO — for the UK)
-  # belong in a k8s Secret referenced via `envFrom`, not as a literal here
+  # GB_ECO_MOVEMENT_TOKENS — a JSON list, one token per UK CPO — and
+  # FASTNED_UK_TOKEN for Fastned's own UK API — belong in a k8s Secret
+  # referenced via `envFrom`, not as a literal here
   # (AGENTS.md rule).
   env: []
   #   - name: AT_LADESTELLEN_API_KEY
@@ -84,7 +85,7 @@ sync:
     - MT
     - AT
     - TR
-    - GB   # token-gated (Eco-Movement PCPR): the token comes from sync.env/envFrom
+    - GB   # token-gated (Eco-Movement PCPR + Fastned UK): tokens come from sync.env/envFrom
   resources:
     limits:
       cpu: "500m"

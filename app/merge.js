@@ -53,6 +53,7 @@ import { load as loadAustria } from "./providers/at-ladestellen.js";
 import { load as loadTurkey } from "./providers/tr-epdk.js";
 import { load as loadUK } from "./providers/gb-eco-movement.js";
 import { load as loadMFG } from "./providers/gb-mfg.js";
+import { load as loadFastnedUK } from "./providers/gb-fastned.js";
 import { sourceForProvider, tierForProvider } from "./source-meta.js";
 
 /**
@@ -185,7 +186,8 @@ export function ensureUniqueIds(chargers) {
 /**
  * One country can have more than one provider — GB does: the Eco-Movement
  * PCPR (operator fleets, token-gated) and MFG EV Power's keyless open-data
- * feed (issue-067). OWNERSHIP names the PRIMARY owner per country: it keys
+ * feed (issue-067) and Fastned UK's own OCPI API (gb-fastned, issue-069).
+ * OWNERSHIP names the PRIMARY owner per country: it keys
  * the per-country sync worker (providerForCountry / COUNTRY_TO_PROVIDER),
  * the per-country Redis hashes in micro-service mode, and the Go API's
  * country list. Secondary providers join the same country slice in
@@ -232,11 +234,12 @@ export const PROVIDERS = {
   "tr-epdk": { load: loadTurkey, countries: ["TR"] },
   "gb-eco-movement": { load: loadUK, countries: ["GB"] },
   "gb-mfg": { load: loadMFG, countries: ["GB"] },
+  "gb-fastned": { load: loadFastnedUK, countries: ["GB"] },
 };
 
 /**
  * Every provider name that supplies chargers in a given country (the owner
- * plus any secondaries, e.g. GB → gb-eco-movement + gb-mfg). The ownership
+ * plus any secondaries, e.g. GB → gb-eco-movement + gb-mfg + gb-fastned). The ownership
  * backstop below admits all of them; the Go API uses this to know a country
  * can carry several `metadata:sources:*` rows.
  */

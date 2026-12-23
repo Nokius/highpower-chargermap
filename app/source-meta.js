@@ -183,6 +183,16 @@ export const SOURCES = {
     desc: "MFG's ~127 UK chargers ≥300 kW (300–600 kW CCS2/CHAdeMO); a second, keyless source for GB (issue-067). The feed ignores limit/offset and rate-limits, so it is pulled once a day and backs off on 429.",
     tier: "daily",
   },
+  "gb-fastned": {
+    country: "GB",
+    countryLabel: "United Kingdom (Fastned)",
+    publisher: "Fastned UK",
+    source: "Fastned UK (uk-public.api.fastned.nl, OCPI 2.2, token-gated)",
+    url: "https://uk-public.api.fastned.nl/uk-public/ocpi/cpo/2.2.1/locations",
+    format: "OCPI",
+    desc: "Fastned's own UK API — the UK half of the Fastned operator (the NL fleet comes from the NDW register; the two merge into one CPO in the app). Contributes markers only when FASTNED_UK_TOKEN is set (issue-069).",
+    tier: "daily",
+  },
 };
 
 /** Provider name -> its source info (or null if unknown). */

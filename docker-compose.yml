@@ -217,6 +217,9 @@ services:
       REDIS_URL: "redis://redis:6379"
       GB_ECO_MOVEMENT_TOKENS: '${GB_ECO_MOVEMENT_TOKENS:-}'
       GB_ECO_MOVEMENT_TOKEN: "${GB_ECO_MOVEMENT_TOKEN:-}"
+      # Fastned UK's own OCPI API (issue-069); empty = the source contributes
+      # no markers, the other UK sources run normally.
+      FASTNED_UK_TOKEN: "${FASTNED_UK_TOKEN:-}"
     depends_on:
       - redis
     restart: unless-stopped

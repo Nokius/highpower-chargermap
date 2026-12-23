@@ -5,7 +5,7 @@ in Europe on an
 open-source map (Leaflet + OSM tiles), built entirely from **national
 open-data registers** — the repo itself carries no credentials (a
 provider that needs one, like Austria's, reads it from the environment —
-see `API_KEYS.md`). Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT, GB (15 EU + the UK; Austria via the E-Control export on ladestellen.at, the UK via the Eco-Movement PCPR — token-gated, see API_KEYS.md — plus MFG EV Power's keyless open feed, issue-067) plus Türkiye via the EPDK national register API (Türkiye is outside the EU, so it is tracked separately from the EU set). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. One more (DK) is blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
+see `API_KEYS.md`). Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT, GB (15 EU + the UK; Austria via the E-Control export on ladestellen.at, the UK via three feeds — the Eco-Movement PCPR (token per CPO), MFG EV Power's keyless open feed, and Fastned's own token-gated UK API, issue-066/067/069 — see API_KEYS.md) plus Türkiye via the EPDK national register API (Türkiye is outside the EU, so it is tracked separately from the EU set). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. One more (DK) is blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
 
 ## Features
 - Map of DC fast-charging points (AC-only sites are excluded) with popup:
@@ -221,6 +221,7 @@ app/providers/        one module per national source, each: load() -> {chargers}
   at-ladestellen.js  AT   E-Control register XLSX export (built-in ZIP reader)
   gb-eco-movement.js GB  Eco-Movement PCPR OCPI (token per CPO; owner)
   gb-mfg.js          GB  MFG EV Power open OCPI endpoint (keyless; secondary)
+  gb-fastned.js      GB  Fastned UK's own OCPI API (token-gated; one CPO with NL)
 public/               Frontend: index.html, js/app.js (Leaflet), css/
 Dockerfile            node:22-alpine; npm-installs the redis client (sync workers)
 api/                  tiny Go API (distroless) that reads the merged set from Redis
