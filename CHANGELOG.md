@@ -13,6 +13,22 @@
   Eviny stays in the Top 20 under its real key. New `test/cpo-aliases.test.mjs`
   pins the alias so a normaliser refactor can't re-split the brand.
 
+### 🔒 Non-public access flag in the marker popup (issue-076)
+- The NOBIL register carries a typed **`Availability`** attribute per station
+  (`Public` / `By appointment` / `Visitors` / `Employees`) — the provider now
+  reads it and puts a generic `access: {public:false, note}` on chargers that
+  are **not open to the general public**. The marker popup shows an amber
+  **`Access: <note>`** badge for those (95 of the 817 NO stations). The field
+  is provider-agnostic: any other country can set the same shape later and the
+  popup picks it up with no client change.
+- **Fixed a real bug found while wiring this up:** `fetchWithRetry()` only
+  forwarded `headers` to `fetch()`, silently dropping `method` + `body` — so
+  NOBIL's POST (apikey in the body) arrived bodyless and got
+  `401 "Get a valid api-key"`, leaving Norway empty. The helper now forwards
+  both. Pinned by `test/httputil.test.mjs` (local echo server, no network).
+- Sources page: the Norway label drops the "(NOBIL)" suffix (single source)
+  and a note below the table discloses that the register includes non-public
+  locations (fleet, depot, truck chargers) — all of them are shown.
 ### 🇳🇴 Norway — NOBIL national register live as the first (and owner) NO provider (issue-074)
 - New provider `app/providers/no-nobil.js`: NOBIL is the Norwegian national
   charging register, operated by **Enova SF** (the state's green-transition

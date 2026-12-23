@@ -20,14 +20,17 @@ import {
   parsePosition,
   capacityKw,
   plugFromNobil,
+  availability,
 } from "../app/providers/no-nobil.js";
 import { passesDataRule } from "../app/merge.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
 // A minimal in-memory record builder so the tests don't depend on the exact
-// fixture contents for the unit-level checks.
-function record({ id, name, operator, position, connectors }) {
+// fixture contents for the unit-level checks. `availability` (a typed
+// attribute value, e.g. "By appointment") sets the NOBIL access attribute
+// when given.
+function record({ id, name, operator, position, connectors, availability }) {
   const conn = {};
   connectors.forEach((c, i) => {
     conn[String(i + 1)] = {
@@ -36,7 +39,12 @@ function record({ id, name, operator, position, connectors }) {
       a3: c.evse ? { id: 3, trans: "EVSE UID", attrname: "EVSE UID", attrval: c.evse } : undefined,
     };
   });
-  return { csmd: { id, name, Operator: operator, Position: position, International_id: `NOR_${id}`, Zipcode: "0000", City: "OSLO" }, attr: { conn } };
+  const st = {};
+  if (availability) st.avail = { attrname: "Availability", trans: availability };
+  return {
+    csmd: { id, name, Operator: operator, Position: position, International_id: `NOR_${id}`, Zipcode: "0000", City: "OSLO" },
+    attr: { conn, st },
+  };
 }
 
 test("parsePosition handles the decimal-point form", () => {
@@ -117,8 +125,14 @@ test("the shipped NOBIL fixture maps cleanly (DC kept, AC + corrupt dropped)", a
   const stations = JSON.parse(raw).chargerstations;
   const mapped = stations.map(toCharger).filter(Boolean);
   // The fixture is 10 stations; one carries corrupt coordinates and is
-  // dropped, leaving 9 mappable.
+  // dropped, leaving 9 mappable. One of the survivors carries a non-public
+  // Availability value ("Employees" — issue-076) and must surface an access
+  // flag; the public ones must not.
   assert.equal(mapped.length, 9);
+  const flagged = mapped.filter((c) => c.access);
+  assert.equal(flagged.length, 1, "the non-public fixture station is flagged");
+  assert.deepEqual(flagged[0].access, { public: false, note: "Employees" });
+  assert.ok(mapped.every((c) => c.access === undefined || c.access.public === false));
   const passing = mapped.filter(passesDataRule);
   // Exactly the 400 kW CCS/CHAdeMO multi-connector site reaches the map;
   // the 250 kW DC and the AC-only sites sit below the 300 kW rule.
@@ -126,4 +140,19 @@ test("the shipped NOBIL fixture maps cleanly (DC kept, AC + corrupt dropped)", a
   for (const c of passing) {
     assert.ok(c.lat >= 57.4 && c.lat <= 71.7, `lat ${c.lat} is outside the NO plausibility box`);
   }
+});
+
+test("availability: the generic access flag (issue-076)", () => {
+  // Public or no attribute at all -> nothing to flag.
+  assert.equal(availability(record({ id: 1, name: "P", operator: "X", position: "(59,10)", connectors: [{ plug: "CCS", cap: "350 kW DC" }], availability: "Public" })), null);
+  assert.equal(availability(record({ id: 2, name: "P", operator: "X", position: "(59,10)", connectors: [{ plug: "CCS", cap: "350 kW DC" }] })), null);
+  // The four non-public NOBIL values all flag, keeping the register's word.
+  for (const v of ["By appointment", "Visitors", "Employees"]) {
+    const a = availability(record({ id: 3, name: "P", operator: "X", position: "(59,10)", connectors: [{ plug: "CCS", cap: "350 kW DC" }], availability: v }));
+    assert.deepEqual(a, { public: false, note: v });
+  }
+  // toCharger carries the flag onto the charger (and omits it when null).
+  const c = toCharger(record({ id: 4, name: "Depot", operator: "X", position: "(59,10)", connectors: [{ plug: "CCS", cap: "350 kW DC" }], availability: "Employees" }));
+  assert.deepEqual(c.access, { public: false, note: "Employees" });
+  assert.equal(toCharger(record({ id: 5, name: "Public", operator: "X", position: "(59,10)", connectors: [{ plug: "CCS", cap: "350 kW DC" }], availability: "Public" })).access, undefined);
 });

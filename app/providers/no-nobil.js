@@ -78,6 +78,21 @@ export function capacityKw(text) {
   return Number.isFinite(kw) ? kw : 0;
 }
 
+/**
+ * NOBIL "Availability" typed attribute -> our generic access flag (issue-076).
+ * The register values are Public / By appointment / Visitors / Employees.
+ * "Public" (or an absent attribute) means nothing to flag; anything else
+ * becomes { public: false, note } so the client can badge the marker popup.
+ * Providers in other countries can set the same shape directly.
+ */
+export function availability(rec) {
+  const st = rec?.attr?.st;
+  const attr = st ? Object.values(st).find((a) => a?.attrname === "Availability") : null;
+  const v = String(attr?.trans ?? "").trim();
+  if (!v || /^public$/i.test(v)) return null;
+  return { public: false, note: v };
+}
+
 /** NOBIL connector label -> our plug name. */
 export function plugFromNobil(t) {
   const s = String(t || "").toLowerCase();
@@ -131,6 +146,7 @@ export function toCharger(rec) {
   const addressParts = [];
   if (cs.Street) addressParts.push(cs.House_number ? `${cs.Street} ${cs.House_number}` : cs.Street);
   if (cs.Zipcode && cs.City) addressParts.push(`${cs.Zipcode} ${cs.City}`);
+  const access = availability(rec); // null for public / unmarked sites
 
   return {
     id: `no:nobil:${id}`,
@@ -146,6 +162,12 @@ export function toCharger(rec) {
     status: "unknown", // the register has no live availability in this dump
     connectors: [...connectors],
     evse_ids: evseIds,
+    // Not every station is open to the general public (NOBIL's typed
+    // "Availability" attribute: Public / By appointment / Visitors /
+    // Employees). Non-public sites carry a generic `access` flag the client
+    // renders as a badge in the marker popup (issue-076); any future
+    // provider can set the same shape.
+    ...(access ? { access } : {}),
     provider: "no-nobil",
     source: "NOBIL national charging register (Enova)",
     _updated: cs.Updated || null, // internal: chunking fallback reads it; stripped before serving

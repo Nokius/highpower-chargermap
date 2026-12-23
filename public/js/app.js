@@ -1721,6 +1721,11 @@ function popupHtml(c) {
       <div class="popup-cpo">${logoHtml(c.cpo, 22)} <span class="cpo-name" data-cpo="${escapeHtml(c.cpo)}" title="Show operator details">${escapeHtml(cpoDisplay(c.cpo))}</span></div>
       <div class="popup-kw">${kw}${conn}</div>
       <div class="popup-status ${statusClass}">${status}</div>
+      ${
+        c.access && c.access.public === false
+          ? `<div class="popup-access" title="Not open to the general public (publisher's availability data)">Access: ${escapeHtml(c.access.note || "restricted")}</div>`
+          : ""
+      }
       <div class="popup-addr">${escapeHtml([c.address, c.postal_code, c.city, c.country].filter(Boolean).join(", "))}</div>
       ${c.source && !c.is_sample ? `<div class="popup-src">source: ${escapeHtml(c.source)}</div>` : ""}
     </div>`;

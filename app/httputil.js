@@ -6,13 +6,19 @@
  */
 export async function fetchWithRetry(
   url,
-  { headers = {}, timeoutMs = 120_000, tries = 4, baseMs = 2000, onRetry } = {},
+  { headers = {}, method, body, timeoutMs = 120_000, tries = 4, baseMs = 2000, onRetry } = {},
 ) {
   let last;
   for (let i = 0; i < tries; i++) {
     try {
+      // `method`/`body` are forwarded verbatim (undefined → the fetch default,
+      // i.e. GET). NOBIL's datadump needs the apikey in the POST body — before
+      // this, the helper silently dropped them and the request arrived bodyless
+      // (issue-076: the 401 "Get a valid api-key" that kept NO empty).
       const res = await fetch(url, {
         headers,
+        ...(method ? { method } : {}),
+        ...(body != null ? { body } : {}),
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (res.status === 429 || res.status >= 500) {
