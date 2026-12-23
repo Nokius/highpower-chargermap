@@ -23,7 +23,15 @@ spec:
             - containerPort: 8080
           env:
             - name: REDIS_URL
-              value: "redis://{{ include \"charge-map.fullname\" . }}-redis:6379"
+              value: 'redis://{{ include "charge-map.fullname" . }}-redis:6379'
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 30
           resources:
             {{- toYaml .Values.api.resources | nindent 12 }}
 {{- end }}

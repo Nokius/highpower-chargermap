@@ -12,6 +12,15 @@ data:
         root /usr/share/nginx/html;
         index index.html;
 
+        # Security headers on every response, including the proxied /api/* —
+        # keep in sync with the repo root nginx.conf (single-container form).
+        # HSTS is set by the TLS edge (ingress/LB), not this internal listener.
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;
+        add_header X-Content-Type-Options "nosniff" always;
+
         # Proxy all API calls to the Go service
         location /api/ {
             proxy_pass http://{{ include "charge-map.fullname" . }}-api:8080;
