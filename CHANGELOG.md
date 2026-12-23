@@ -18,6 +18,9 @@
   data for (Eviny, InstaVolt, Iberdrola are not in the dataset yet;
   Powerdot is keyed `power` by the first-word normaliser). The block
   header now reads "Top 20 — largest by EVSE count (≥100 kW)".
+- The "powerdot" display name is now capitalised to **"Powerdot"**
+  (it appeared lowercase in the CPO list and detail card). The data key
+  `power` is unchanged.
 
 ### 🇫🇮 K-Auto is now K-Lataus with a real logo (issue-059)
 - The Finnish operator keyed `k` was displayed as "K-Auto" with a blurry
