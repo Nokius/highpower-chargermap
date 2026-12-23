@@ -247,6 +247,21 @@ html, body {
   flex: 0 0 auto;
 }
 
+/* same chip in the CPO detail card title — the card is styled separately, so
+   without its own rule the badge rendered as bare text next to the name
+   ("Shell Recharge top") */
+.cpd-name .cpo-top-badge {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1b6e2c;
+  border: 1px solid #1b6e2c;
+  border-radius: 4px;
+  padding: 1px 5px 0;
+  line-height: 1.4;
+  vertical-align: 2px;
+}
+
 /* master “All” + “Top 20” checkboxes – one sticky row at the top of the list */
 #panel .cpo-card .filter-list .cpo-masters {
   display: flex;
