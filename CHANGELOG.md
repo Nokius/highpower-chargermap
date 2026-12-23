@@ -21,6 +21,9 @@
 - The "powerdot" display name is now capitalised to **"Powerdot"**
   (it appeared lowercase in the CPO list and detail card). The data key
   `power` is unchanged.
+- **"Shell" now displays as "Shell Recharge"** (issue-061) — the key
+  `shell` is the operator Shell Recharge, so the bare brand name was
+  misleading. The separate Finnish "Recharge" CPO is unaffected.
 
 ### 🇫🇮 K-Auto is now K-Lataus with a real logo (issue-059)
 - The Finnish operator keyed `k` was displayed as "K-Auto" with a blurry

@@ -5,7 +5,7 @@
 // `domain` is the operator's site (for the link).
 window.CPO_LOGOS = {
   "enbw": { display: "EnBW", file: "logos/enbw.png", domain: "enbw.com" },
-  "shell": { display: "Shell", file: "logos/shell.png", domain: "shell.com" },
+  "shell": { display: "Shell Recharge", file: "logos/shell.png", domain: "shell.com" },
   "bp": { display: "BP Pulse", file: "logos/bp-pulse.png", domain: "bp.com" },
   "ionity": { display: "IONITY", file: "logos/ionity.png", domain: "ionity.eu" },
   "allego": { display: "Allego", file: "logos/allego.png", domain: "allego.eu" },
