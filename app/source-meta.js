@@ -165,7 +165,7 @@ export const SOURCES = {
   },
   "gb-eco-movement": {
     country: "GB",
-    countryLabel: "United Kingdom",
+    countryLabel: "United Kingdom (Eco-Movement)",
     publisher: "IONITY GmbH, via the Eco-Movement charge point register",
     source: "Eco-Movement PCPR (open-chargepoints.com), OCPI 2.2, per-CPO tokens",
     url: "https://open-chargepoints.com/",
