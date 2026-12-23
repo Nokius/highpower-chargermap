@@ -71,12 +71,12 @@ blanks a country). Sources are URL-overridable via env vars
 from the repo — see the key policy below).
 
 Key policy: **no credential is stored in this repository** (AGENTS.md). The
-two wired countries whose register API uses a key — AT and GB — read
-`AT_LADESTELLEN_API_KEY` and `GB_ECO_MOVEMENT_TOKEN` from the environment
+two wired countries whose register API uses a key — AT and GB (Eco-Movement PCPR) — read
+`AT_LADESTELLEN_API_KEY` and `GB_ECO_MOVEMENT_TOKENS` from the environment
 (`.env` locally / compose, a Secret via Helm `sync.envFrom` in-cluster);
 without one the provider fails and the last good cache is served (GB simply
 contributes 0 markers until its token is supplied). All other sources are
-keyless open data. DK is the one country still blocked behind real auth.
+keyless open data (the second GB feed, MFG EV Power, is keyless too). DK is the one country still blocked behind real auth.
 
 ## Country status
 
@@ -101,13 +101,15 @@ keyless open data. DK is the one country still blocked behind real auth.
 | 🇸🇰 SK | ❌ none | — | no keyless Slovak feed found (nap.si is Slovenia, not Slovakia) | check the Slovak NAP later |
 | 🇪🇸 ES | ⚪ open | RIPREE register (MITECO) via geoportalgasolineras.es | bulk list is keyless (9,829 installations) but per-installation detail calls (~9.8k) are needed for connectors + power → heavy; deferred until a bulk file exists | revisit |
 | 🇨🇿 🇸🇰 🇭🇷 🇷🇴 🇧🇬 | ⚪ open | — | no keyless national feed found (researched 2026-12-16: data.gov.cz down, data.slovensko.sk 502, data.egov.bg 403, no RO/BG register); OSM/Overpass is the only keyless option but power tags are sparse; revisit |
-| 🇬🇧 GB | ✅ live (needs token) | Eco-Movement PCPR (UK national access point) — OCPI 2.2 | `GET https://open-chargepoints.com/api/ocpi/cpo/2.2.1/locations?limit=…&offset=…` with `Authorization: Token …` (from `GB_ECO_MOVEMENT_TOKEN`, never hardcoded). Bulk pull once a day; locations[] carry operator/suboperator, string lat/lon, `country` `GBR`, evses[] with status + connectors[] (`standard`, `max_electric_power` W). Maps 1:1 onto the NL feed | wired (issue-066); contributes 0 markers until a token from Eco-Movement is supplied — the docs' printed token is a placeholder. Then UK DC ≥300 kW appears |
+| 🇬🇧 GB | ✅ live (needs token) | Eco-Movement PCPR (UK national access point) — OCPI 2.2 | `GET https://open-chargepoints.com/api/ocpi/cpo/2.2.1/locations?limit=…&offset=…` with `Authorization: Token …` (from `GB_ECO_MOVEMENT_TOKENS`, never hardcoded). Bulk pull once a day; locations[] carry operator/suboperator, string lat/lon, `country` `GBR`, evses[] with status + connectors[] (`standard`, `max_electric_power` W). Maps 1:1 onto the NL feed | wired (issue-066); the IONITY token is supplied, so 88 UK chargers ≥300 kW are live |
+| 🇬🇧 GB | ✅ live | MFG EV Power — Motor Fuel Group's own open OCPI endpoint (no key) | `GET https://opendata.motorfuelgroup.net/locations` — one page, 608 locations, all operator "MFG EV Power", same OCPI 2.2 shape as the Eco-Movement feed. Aggressive rate limit (observed ~3 req/min): bulk pull once a day | wired (issue-067); 127 UK chargers ≥300 kW (300–600 kW, CCS2 + CHAdeMO) |
 | 🇸🇪 SE | ✅ live | TrafficData.SE – Eco‑Movement DATEX‑II XML | CKAN `package_show` resolves the live `…/api/nap/datexii/locations?token=…` resource (token rotates); coordinates+operator on `egi:energyInfrastructureSite`, machine connector codes (`iec62196T2COMBO`…), power in **watts** | 2026-12-15: 678 sites → **13 DC ≥300 kW** (max 400) |
 | 🇵🇹 PT | ✅ live | Mobi.e MOBI.Data (NAP) — `data.mobie.pt/data/stations.json` | one ~3.8 MB JSON: 9,019 stations / 20,039 sockets, per-socket `kw` + connector (CCS/CHAdeMO/Mennekes) + status; nationwide incl. Azores & Madeira; regenerated daily | 2026-12-16: 3,910 DC sites → **379 DC ≥300 kW** (174 after the coordinate backstop), max 1.0 MW, live status, 14 CPOs (Charging Together 152, Galp 52, EDP 37, Cepsa 27, IONITY 20, …) |
 | 🇬🇷 GR | ✅ live | Μ.Υ.Φ.Α.Η. national e‑mobility register (Ministry of Infrastructure & Transport), CKAN dataset `dimosios-prosvasima-simeia-fortisis` on data.gov.gr | ~29 MB OCPI-style JSON (`Locations[].evses[].connectors[]`, `max_electric_power` in **watts**, `power_type` DC/AC); the resource URL is a time-signed blob behind a 302, re-resolved via CKAN `package_show` each refresh | 2026-12-16: 3,744 locations / 9,140 connectors → **36 DC ≥300 kW** (max 480 kW), live status. A "dynamic every 10 min" resource exists in CKAN but its URL is empty |
 | 🇲🇹 MT | ✅ live (0 ≥300 kW) | REWS "Charge My Ride" national pillar register (rews.org.mt), exported as a Google My Maps KML | 243 placemarks: `Operator`, `Charging Connector Type`, `Maximum Power Output` (kW per CP), `AC/DC`, coordinates — keyless | 2026-12-16: 35 DC pillars (32 with CCS/CHAdeMO), strongest is **60 kW** → **0 kept** (the whole network is below the 300 kW threshold). Wired so MT counts as a verified-live country and starts contributing the day a 300 kW+ pillar is added; a contradictory "250 kW DC over Type 2 plugs" row is dropped |
 
 ## Decision log
+- 2026-12-23: **MFG EV Power wired** (issue-067) as GB's second provider — a keyless open OCPI 2.2 endpoint (`opendata.motorfuelgroup.net/locations`, 608 locations). GB becomes the first two-provider country: the sync worker loads both (owner first), combines and de-duplicates them, and keeps independent freshness rows per provider on the data-sources page ("United Kingdom" + "United Kingdom (MFG)"). Both UK feeds share the single OCPI mapper (`app/ocpi-map.js`). 127 MFG chargers ≥300 kW join the 88 IONITY ones → 215 UK markers.
 - 2026-12-23: **UK (GB) wired** via the Eco-Movement PCPR (`open-chargepoints.com`,
   the UK's national access point) — OCPI 2.2 `locations`, bulk pull once a day,
   mapped 1:1 onto the NL feed's shape. The API is token-gated
