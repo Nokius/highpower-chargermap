@@ -1499,10 +1499,11 @@ function openCpoDetail(cpo, country) {
   const tshare = truckStats[cpo];
   if (tshare && tshare.truck > 0) {
     // Strongly truck-oriented CPOs are presented by what they are — a CPO for
-    // heavy-duty transport — with the raw share demoted to the label line.
-    // Mixed fleets keep the plain count ("18 truck pads / of 120 …").
+    // heavy-duty transport; the raw share lives in the filter-row chip's
+    // tooltip, not here. Mixed fleets keep the plain count ("18 truck pads /
+    // of 120 …").
     stats.push(tshare.oriented
-      ? ["CPO for heavy-duty transport", `${tshare.truck} of ${tshare.total} in this dataset`]
+      ? ["CPO for heavy-duty transport", ""]
       : [`${tshare.truck} truck pad${tshare.truck === 1 ? "" : "s"}`, `of ${tshare.total} in this dataset`]);
   }
   const flagsTitle = countries.join(", ");
@@ -1527,7 +1528,7 @@ function openCpoDetail(cpo, country) {
   const attr = cls.includes("cpd-stat-click")
     ? ` data-cpo="${escapeHtml(cpo)}" data-action="${l === "strongest" ? "strongest" : "isolate"}"`
     : "";
-  return `<div class="cpd-stat${cls}"${attr}><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span><span class="l">${escapeHtml(l)}</span></div>`;
+  return `<div class="cpd-stat${cls}"${attr}><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span>${l ? `<span class="l">${escapeHtml(l)}</span>` : ""}</div>`;
       }).join("")}
     </div>
   `;

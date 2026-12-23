@@ -1,6 +1,12 @@
 # Changelog
 ## [Unreleased]
 
+### 🔗 Milence: dead domain fixed (issue-096)
+- The manifest linked **milence.fr**, which does not resolve. The live site
+  is **milence.com** ("Charging the future of road transport"). The shipped
+  logo matches the live site's favicon, so only the URL changed (manifest +
+  research mirror).
+
 ### 🚚 Truck orientation: 73 truck pads marked, truck-heavy CPOs chipped (issue-095, phase 1)
 - The sources flag trucks only in the site name, so the client detects truck
   pads from a per-language name list (truck/LKW/Lastbil/Lasten/Lastwagen/
@@ -13,8 +19,8 @@
   fleet — EVN (12/34) and Milence (12/28) qualify today; Q8 joins once the
   Q8H alias (issue-093) lands. Mixed fleets (Uno-X 18/120, 15 %) get no chip.
 - **CPO detail card**: a truck-oriented CPO reads "CPO for heavy-duty
-  transport" (the share demoted to the label line, e.g. "12 of 28 in this
-  dataset"); any other CPO with truck sites keeps the plain count ("18 truck
+  transport" — no share in the card (it lives in the filter-row chip's
+  tooltip); any other CPO with truck sites keeps the plain count ("18 truck
   pads / of 120"), so mixed fleets stay honest. Top-20 CPOs span the stat
   full-width.
 - The glyph is the Font Awesome Free `truck` (CC BY 4.0, credited in the

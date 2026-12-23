@@ -47,11 +47,11 @@ working and the 24 h silent refresh updates the marks:
   (8 %), the ≤4 % tail, and the single-charger 100 % cases (enerjump,
   eponet) — noise.
 - **Detail card**: a truck-oriented CPO's stat reads **"CPO for
-  heavy-duty transport"** with the share on the label line ("12 of 28 in
-  this dataset"); any other CPO with truck sites keeps the plain count
-  ("18 truck pads / of 120 in this dataset"), so mixed fleets stay honest.
-  For a top-20 CPO the stat spans the grid full-width (avoids a lone 5th
-  cell).
+  heavy-duty transport"** — with no share in the card (the exact count lives
+  in the filter-row chip's tooltip); any other CPO with truck sites keeps the
+  plain count ("18 truck pads / of 120 in this dataset"), so mixed fleets
+  stay honest. For a top-20 CPO the stat spans the grid full-width (avoids a
+  lone 5th cell).
 - **Override**: a CPO can hand-assert `truck: true` in the manifest if the
   name-derived share understates it.
 
