@@ -175,9 +175,8 @@
         <!-- end generated table -->
 </div>
       <p class="hint">UK: the high-power fleets of IONITY (~88 chargers ≥300 kW), MFG EV Power
-      (~127), Fastned (~40), Be.EV (~20), evyve (~8) and Osprey Charging (~55) — 338 chargers ≥300 kW in total, from the
-      national charge-point register (per operator: IONITY and evyve), MFG's open feed, Fastned's
-      own UK API, Be.EV via the Fuuse open-data proxy and Osprey Charging's own API. More UK operators will be added as their
+      (~127), Fastned (~40), Be.EV (~20), evyve (~8) and Osprey Charging (~55) — 338 chargers ≥300 kW in total,
+      gathered from several official UK sources. More UK operators will be added as their
       data is included.</p>
       <p class="hint">Norway: the national NOBIL register (Enova SF, CC BY 4.0). The register also
       includes non-public locations (fleet, depot and truck chargers) — all of them appear here.</p>
@@ -284,7 +283,7 @@
         <li><strong>Update cycle:</strong> a two-tier schedule — live availability feeds (CH, FI, BE, IE, PT, GR, FR) are refreshed every 6 h, while the large static registers (DE, NL, AT, …) are refreshed once a day. Only the sources whose cadence has elapsed are re-fetched; the rest are served from cache. France is decoupled: its 6 h turn re-pulls only the small status feed (the ~131 MB register is re-streamed at most daily). Per-source times and errors are shown above.</li>
         <li><strong>Availability:</strong> reported by operators (or the CPO's roaming network) and can be delayed. A charger marked "in use" or "unknown" may in fact be free.</li>
         <li><strong>Coverage:</strong> registers only contain points operators have reported; some private or very recent chargers may be missing.</li>
-        <li><strong>UK coverage:</strong> the UK is covered by several sources — the national register read per operator (IONITY and evyve), MFG EV Power's open feed, Fastned's own UK API, Be.EV via the Fuuse open-data proxy, and Osprey Charging's own API — so coverage keeps growing as more UK operators are added.</li>
+        <li><strong>UK coverage:</strong> the UK is covered by several official sources — so coverage keeps growing as more UK operators are added.</li>
       </ul>
     
 
