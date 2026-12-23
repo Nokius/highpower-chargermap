@@ -65,12 +65,13 @@ needs a minimal, honest generalization:
 ## CPO / display
 
 - `cpo` = `mfg` (the first-word normaliser of "MFG EV Power"); the
-  CPO_LOGOS manifest gets a **hand-maintained display entry**
-  `"mfg": { display: "MFG EV Power", domain: "" }` per the issue-022
-  convention (the generator must not drop/rename it — it is curated, not
-  research-derived). No logo file is invented (initial-badge fallback);
-  `domain` stays "" so no row link is fabricated — until a real MFG domain
-  is confirmed.
+  CPO_LOGOS manifest gets a **hand-maintained display entry** per the
+  issue-022 convention (the generator must not drop/rename it — it is
+  curated, not research-derived): `"mfg": { display: "MFG EV Power",
+  file: "logos/mfg.png", domain: "www.motorfuelgroup.com" }`. They offer
+  no logo package, so the favicon from their own site is used (192×192
+  asset downscaled to the 32×32 standard); the domain links the row and
+  detail card to www.motorfuelgroup.com.
 - MFG is not in the Top 20 list (not a top-20 CPO in the research data) —
   no change to `cpo-top20.js`.
 
