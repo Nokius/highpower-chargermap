@@ -79,7 +79,7 @@ window.CPO_LOGOS = {
   },
   "k auto oy": {
     "file": "logos/k-auto-oy.png",
-    "domain": "kauto.fi"
+    "domain": "k-auto.fi"
   },
   "helen oy": {
     "file": "logos/helen-oy.png",

@@ -8,6 +8,13 @@
   original, so it was recolored dark for the white list), and lother
   (lother.de, DE).
 
+### 🇫🇮 K-Auto is now K-Lataus with a real logo (issue-059)
+- The Finnish operator keyed `k` was displayed as "K-Auto" with a blurry
+  red-circle favicon. It now shows its charging brand name **K-Lataus**
+  and the crisp orange "K" mark from the operator's own `k-auto.fi`
+  site (the data key is unchanged; the domain is corrected to
+  `k-auto.fi`).
+
 ### 🏠 "Back" from a spotlight never strands you in an empty view (issue-058)
 - Deselecting every CPO and then tapping one spotlights it; "back" used to
   restore the empty pre-state — a blank map with the list still unchecked

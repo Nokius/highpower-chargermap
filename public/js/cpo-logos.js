@@ -61,7 +61,7 @@ window.CPO_LOGOS = {
   "porsche": { display: "Porsche", file: "logos/porsche.png", domain: "porsche.com" },
   "team": { display: "team energie", file: "", domain: "" },
   "sowatt": { display: "Sowatt", file: "logos/sowatt-solutions.png", domain: "sowatt-solutions.com" },
-  "k": { display: "K-Auto", file: "logos/k-auto-oy.png", domain: "kauto.fi" },
+  "k": { display: "K-Lataus", file: "logos/k-auto-oy.png", domain: "k-auto.fi" },
   "gp": { display: "GP JOULE", file: "logos/gp.png", domain: "gp-joule.com" },
   "milence": { display: "Milence", file: "logos/milence.png", domain: "milence.fr" },
   "en": { display: "Mercedes-Benz (En Yakıt)", file: "logos/en.png", domain: "enyakit.com.tr" },
