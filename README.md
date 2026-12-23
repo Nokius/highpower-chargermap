@@ -95,9 +95,12 @@ ghcr.io/<owner>/highpower-chargemap:vX.Y.Z      # tagged releases
 ```sh
 docker login ghcr.io
 docker pull ghcr.io/<owner>/highpower-chargemap:latest
-docker run -p 8080:8080 ghcr.io/<owner>/highpower-chargemap:latest
+# -e passes the Austria register key (only credential the app can need —
+# see API_KEYS.md; never bake values into images or the repo):
+docker run -p 8080:8080 -e AT_LADESTELLEN_API_KEY=… ghcr.io/<owner>/highpower-chargemap:latest
 ```
-Then open http://localhost:8080.
+Then open http://localhost:8080. Without the key the app still runs — AT
+simply serves its last cached refresh instead of fetching a new one.
 
 Build locally instead:
 ```sh
@@ -136,6 +139,11 @@ docker compose build api
 
 docker compose up -d
 ```
+
+> The one credential the stack can need (Austria's `AT_LADESTELLEN_API_KEY`)
+is interpolated by compose from your local `.env` (git-ignored) — see
+> `API_KEYS.md`. Without it, `sync-at` skips the fetch and Austria serves
+> its last good cache.
 
 * The UI is reachable at <http://localhost>.
 * `/api/chargers` returns the merged charger list (cached in Redis).

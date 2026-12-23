@@ -19,9 +19,13 @@ a fallback credential.
 
 ## Supplying the key (no value ever lands in the repo)
 
-- **Local / single-container / compose** — put `AT_LADESTELLEN_API_KEY=…`
-  in a git-ignored `.env` at the repo root (auto-loaded by `app/env.js`);
-  docker-compose passes it to the `sync-at` worker for the micro-service stack.
+- **Local runs** (`npm start`, dev server) — put `AT_LADESTELLEN_API_KEY=…`
+  in a git-ignored `.env` at the repo root (auto-loaded by `app/env.js`).
+- **Docker Compose** — compose interpolates the variable for the `sync-at`
+  worker from that same local `.env` (or your shell).
+- **Single container** (deployed image) — the container has no `.env`, so
+  pass the key at run time: `docker run -e AT_LADESTELLEN_API_KEY=…` (or
+  `--env-file` pointing at a secret file on the host).
 - **Helm (Kubernetes)** — create a Secret and reference it, e.g.
   `helm upgrade --set-json sync.envFrom='[{"secretRef":"chargemap-at"}]'`,
   or add a single entry under `sync.env`. Do **not** paste the value into
