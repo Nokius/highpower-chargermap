@@ -29,6 +29,16 @@
 - Sources page: the Norway label drops the "(NOBIL)" suffix (single source)
   and a note below the table discloses that the register includes non-public
   locations (fleet, depot, truck chargers) — all of them are shown.
+
+### 🎨 Norwegian CPO logos: Avinor, SG Supercharge, FastCharge (issue 077)
+- Three NO CPOs showed letter badges (or a plain blue dot for FastCharge):
+  **Avinor** (airport charging) now uses the site favicon; **SG Supercharge**
+  (SG Energi's network, previously unlisted in the CPO manifest) gets its
+  lightning-bolt favicon + a real display name; **FastCharge**'s favicon is a
+  blank circle, so its icon is the **chevron from the site wordmark** in the
+  brand blue. All 32×32 PNGs in `public/logos/`, wired into `cpo-logos.js`
+  and pinned in the research manifest (issue-022 convention).
+
 ### 🇳🇴 Norway — NOBIL national register live as the first (and owner) NO provider (issue-074)
 - New provider `app/providers/no-nobil.js`: NOBIL is the Norwegian national
   charging register, operated by **Enova SF** (the state's green-transition

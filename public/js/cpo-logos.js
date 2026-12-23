@@ -485,11 +485,12 @@ window.CPO_LOGOS = {
   "uno-x": { display: "Uno-X", file: "logos/uno-x.png", domain: "uno-x.no" },
   "kople": { display: "Kople", file: "logos/kople.png", domain: "kople.no" },
   "fastcharge": { display: "FastCharge", file: "logos/fastcharge.png", domain: "fastcharge.no" },
+  "supercharge": { display: "SG Supercharge", file: "logos/supercharge.png", domain: "supercharge.no" },
   "emes": { display: "EMES", file: "logos/emes.png", domain: "emes.no" },
   "posten": { display: "Posten", file: "logos/posten.png", domain: "posten.no" },
   "stella": { display: "Stella", file: "", domain: "stellaenergy.no" },
   "asko": { display: "Asko", file: "logos/asko.png", domain: "asko.no" },
-  "avinor": { display: "Avinor", file: "", domain: "avinor.no" },
+  "avinor": { display: "Avinor", file: "logos/avinor.png", domain: "avinor.no" },
   "oslo": { display: "Oslo Kommune", file: "", domain: "oslo.kommune.no" },
   "current": { display: "Current", file: "", domain: "current.no" },
 };

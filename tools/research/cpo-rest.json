@@ -2193,7 +2193,14 @@
    "domain": "fastcharge.no",
    "confidence": "medium",
    "file": "logos/fastcharge.png",
-   "note": "Fastcharge (NOBIL, issue-074)"
+   "note": "Fastcharge (NOBIL, issue-074). Icon: the chevron from the site logo — the favicon is a blank blue circle, so the real mark came from the wordmark (issue-077)."
+  },
+  "supercharge": {
+   "display": "SG Supercharge",
+   "domain": "supercharge.no",
+   "confidence": "medium",
+   "file": "logos/supercharge.png",
+   "note": "Supercharge — SG Energi's fast-charging network (NOBIL, issue-074; the register keys these stations under 'Supercharge'). Icon: the site's lightning-bolt favicon (issue-077)."
   },
   "emes": {
    "display": "EMES",
@@ -2221,6 +2228,13 @@
    "confidence": "low",
    "file": "logos/asko.png",
    "note": "multiple ASKO AS regional energy companies (Oslofjord, Oppland, Agder…) (NOBIL, issue-074)"
+  },
+  "avinor": {
+   "display": "Avinor",
+   "domain": "avinor.no",
+   "confidence": "high",
+   "file": "logos/avinor.png",
+   "note": "Avinor — the Norwegian airport operator; runs charging at Oslo / Sola / Værnes (NOBIL, issue-074). Icon: the site favicon (issue-077)."
   }
 
  },
