@@ -215,12 +215,12 @@ export const SOURCES = {
   },
   "no-nobil": {
     country: "NO",
-    countryLabel: "Norway (NOBIL)",
+    countryLabel: "Norway",
     publisher: "Enova SF — NOBIL national charging register (CC BY 4.0)",
     source: "NOBIL charging stations (nobil.no, datadump API, API key)",
     url: "https://info.nobil.no/api",
     format: "JSON",
-    desc: "NOBIL is the Norwegian national register (operated by Enova SF, the state's green-transition company); key requested via info.nobil.no/api (issue-074). Full-country dump once a day; NOBIL dropped DK/FI/IS from the feed in Oct 2025, so it is Norwegian stations only.",
+    desc: "NOBIL is the Norwegian national register (operated by Enova SF, the state's green-transition company); key requested via info.nobil.no/api (issue-074). Full-country dump once a day; NOBIL dropped DK/FI/IS from the feed in Oct 2025, so it is Norwegian stations only. The register also includes non-public locations (fleet, depot and truck chargers) — all of them appear here.",
     tier: "daily",
   },
 };

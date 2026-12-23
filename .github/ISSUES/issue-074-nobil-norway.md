@@ -58,7 +58,9 @@ stations only — so one key unlocks all of NO.
   lon 4.9–31.1` + margin = `[57.4, 71.7, 4.2, 31.8]`) so a corrupt point can't
   zoom the map to the corner of the earth (issue-019 class).
 - `app/source-meta.js` — the `no-nobil` row (publisher **Enova SF — NOBIL**,
-  CC BY 4.0, daily tier) → the sources table gains 🇳🇴 Norway (NOBIL).
+  CC BY 4.0, daily tier). The country label reads **Norway** (NOT "Norway
+  (NOBIL)") — single-source country, so no source suffix (corrected 2026-12-23,
+  see "Open" below); the source column already names NOBIL.
 - `charge-map-chart/values.yaml` — NO added to `sync.countries`.
 - `docker-compose.yml` — `sync-no` service (`NO_NOBIL_API_KEY` interpolated
   from `.env`; empty → NO contributes 0 markers, everything else runs).
@@ -122,6 +124,20 @@ stations only — so one key unlocks all of NO.
 
 ## Open
 
+- [x] **Country label** — read "Norway (NOBIL)" but NO now has exactly one
+  source, so it should read **Norway** (single-source convention; the source
+  column already says NOBIL). *(user request 2026-12-23; tracked here.)*
+  **Fixed**: `source-meta.js` `no-nobil.countryLabel` → "Norway"; the table
+  regenerated (`🇳🇴 Norway`). The end-user freshness list is unaffected (it
+  shows country + publisher, not `countryLabel`).
+- [x] **Non-public-locations note** — add a Norway note parallel to the UK
+  one: the register also includes locations that are not open to the public
+  (fleet, depot and truck chargers). The NOBIL dump carries no public/private
+  flag, so we **disclose rather than filter**. Wording (option B, user-chosen)
+  sits in a `<p class="hint">` below the sources table (where the UK note
+  lives): *"The register also includes non-public locations (fleet, depot and
+  truck chargers) — all of them appear here."* Plus the same sentence appended
+  to `source-meta.js` `desc` for the API. *(user request 2026-12-23.)*
 - ~~Data-freshness list showed Norway **without its flag**~~ — **fixed**
   (2026-12-23). Cause: the local cache entry had a corrupted
   `country: "\"NO\""` (quoted), and the flag helper only accepted exactly-2-char
