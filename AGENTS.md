@@ -20,6 +20,10 @@
 
 ## Conventions
 
+- **Never integrate a data provider without being explicitly asked** — a
+  country source is a product decision (data volume, refresh cadence,
+  key requirements, licensing). Research/probe freely, but implementation
+  and wiring only on request.
 - Every new data source needs: a provider in `app/providers/`, a mapping in
   `app/merge.js` (`COUNTRY_TO_PROVIDER`) and `app/source-meta.js` (publisher,
   URL, tier), the Go API country list, Helm/compose sync jobs, and docs
