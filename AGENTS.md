@@ -24,6 +24,9 @@
   country source is a product decision (data volume, refresh cadence,
   key requirements, licensing). Research/probe freely, but implementation
   and wiring only on request.
+- **When something is unclear, ask before acting.** A user statement is a
+  fact, not an instruction — don't implement what wasn't requested. When in
+  doubt about scope or intent, one question beats a reverted change.
 - Every new data source needs: a provider in `app/providers/`, a mapping in
   `app/merge.js` (`COUNTRY_TO_PROVIDER`) and `app/source-meta.js` (publisher,
   URL, tier), the Go API country list, Helm/compose sync jobs, and docs
