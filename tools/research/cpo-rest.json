@@ -2136,7 +2136,7 @@
   },
   "mfg": {
    "display": "MFG EV Power",
-   "domain": "",
+   "domain": "www.motorfuelgroup.com",
    "confidence": "high",
    "note": "UK motor-fuel group's EV charging division; keyless OCPI feed at opendata.motorfuelgroup.net (issue-067). No logo file — the initial badge is used."
   }
