@@ -146,6 +146,37 @@ export function dedupeChargers(chargers) {
   return [...byPoint.values()].sort((a, b) => b.max_kw - a.max_kw);
 }
 
+/**
+ * Guarantee every charger carries a UNIQUE id — the invariant the whole
+ * rest of the system relies on: the client keeps its markers in a `Map`
+ * keyed by `id` and the Go API keys the per-country Redis hash on `id`, so
+ * a duplicate id silently overwrites one station with another
+ * (last-write-wins). That is how a Shell station ended up inside the IONITY
+ * filter (issue-064, NL: NDW's loc.id is per-party, not global).
+ * Providers are expected to mint unique ids themselves (e.g. ndw-ocpi uses
+ * `party_id:loc.id`); this is the backstop so a future provider that ships
+ * colliding ids can never again make one CPO render another's stations.
+ * Collisions get a `-2`, `-3`, … suffix (deterministic: input order) and a
+ * warning names the provider so the root cause can be fixed at the source.
+ * @param {Array} chargers
+ * @returns {Array} the same chargers with unique ids (reassigned in place)
+ */
+export function ensureUniqueIds(chargers) {
+  const seen = new Map(); // id -> count
+  const offenders = []; // providers of the chargers that had to be renamed
+  for (const c of chargers) {
+    const n = seen.get(c.id) || 0;
+    seen.set(c.id, n + 1);
+    if (n > 0) { c.id = `${c.id}-${n + 1}`; offenders.push(c.provider); }
+  }
+  if (offenders.length) {
+    const byProv = {};
+    for (const p of offenders) byProv[p] = (byProv[p] || 0) + 1;
+    console.warn(`merge: ${offenders.length} duplicate charger id(s) disambiguated ${JSON.stringify(byProv)} — fix the provider's id generation (issue-064)`);
+  }
+  return chargers;
+}
+
 const OWNERSHIP = {
   CH: "swiss-ocpi",
   FI: "finland-afir",
@@ -512,7 +543,7 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
     const owner = OWNERSHIP[c.country];
     return !owner || c.provider === owner;
   });
-  const chargersOut = dedupeChargers(owned);
+  const chargersOut = ensureUniqueIds(dedupeChargers(owned));
   stats.dcOnly = { before: kept.length, after: chargersOut.length, minKw: MIN_KW };
 
   return {

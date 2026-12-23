@@ -80,6 +80,24 @@ function gunzip(buf) {
 }
 
 /**
+ * Charger id: `nl:ndw:<party_id>:<loc.id>`.
+ *
+ * NDW's `loc.id` is unique **per party** (per operator), not globally: the
+ * feed re-uses small integers inside each operator's own sequence (loc id 19
+ * is IONITY's Apeldoorn-Zuid AND Shell's De Slaag AND a Ubitricity AND a
+ * Velian station). The client keeps markers in a Map keyed by `id` and the
+ * Go API keys the Redis hash on it, so a shared id made one station silently
+ * overwrite the other (last-write-wins) — the IONITY filter then rendered
+ * Shell stations (issue-064). `party_id` is the OCPI party the location
+ * belongs to and is populated for every record; (party_id, loc.id) is
+ * unique across the whole feed.
+ */
+export function ndwChargerId(loc) {
+  const party = loc.party_id || loc.operator?.party_id || loc.suboperator?.party_id || "x";
+  return `nl:ndw:${party}:${loc.id}`;
+}
+
+/**
  * @param {Object} opts
  * @param {Object} opts.retained  unused; the snapshot is complete per fetch
  * @returns {Promise<{chargers: Array, retained: Object}>}
@@ -198,7 +216,7 @@ export async function load() {
 
     const operator = loc.operator?.name || loc.suboperator?.name || loc.party_id || "unknown";
     chargers.push({
-      id: `nl:ndw:${loc.id}`,
+      id: ndwChargerId(loc),
       name: loc.name || String(operator),
       cpo: operator,
       address: loc.address || "",

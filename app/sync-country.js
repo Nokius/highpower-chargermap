@@ -14,7 +14,7 @@
  *   REDIS_URL default redis://localhost:6379
  */
 import { redis } from "./redis-client.js";
-import { providerForCountry, COUNTRY_TO_PROVIDER, passesDataRule, dedupeChargers } from "./merge.js";
+import { providerForCountry, COUNTRY_TO_PROVIDER, passesDataRule, dedupeChargers, ensureUniqueIds } from "./merge.js";
 import { sourceForProvider } from "./source-meta.js";
 
 const COUNTRY = (process.env.COUNTRY || "").toUpperCase();
@@ -65,8 +65,10 @@ if (!provider) {
   // MIN_KW, and a plausible coordinate for this country (issue-019).
   const good = chargers.filter((c) => c.country === COUNTRY && passesDataRule(c));
   // Same de-dupe as merge.js so both modes produce the same map (one marker
-  // per ~11 m point, strongest charger wins).
-  const final = dedupeChargers(good);
+  // per ~11 m point, strongest charger wins), plus the unique-id backstop
+  // (issue-064) so a colliding provider id can never overwrite a station
+  // inside the Redis hash (which is keyed by id).
+  const final = ensureUniqueIds(dedupeChargers(good));
 
   const key = `chargers:${COUNTRY}`;
   await redis.del(key);

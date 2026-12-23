@@ -1,6 +1,21 @@
 # Changelog
 ## [Unreleased]
 
+### 🐛 One CPO no longer renders another's stations — duplicate charger ids fixed (issue-064)
+- The IONITY filter showed two Shell Recharge stations in NL. Root cause: the
+  Dutch NDW feed numbers location ids **per operator**, not globally (id 19 is
+  IONITY's, Shell's, Ubitricity's and Velian's at once — 1,008 such collisions
+  in the raw feed). The map keys its markers by charger id, so a collision made
+  one station silently overwrite the other (last-write-wins) — and two IONITY
+  stations (Apeldoorn-Zuid, Best) were missing from every view.
+- Fixed at the source: the NL charger id is now `nl:ndw:<party_id>:<loc.id>`
+  (the OCPI party + location number, unique across the whole feed).
+- Added a provider-agnostic backstop (`ensureUniqueIds` in the merge layer,
+  both deployment paths): if any provider ever ships colliding ids again, they
+  are disambiguated and a warning names the provider — one CPO can never
+  render another's stations again. A CI test pins the invariant (unique ids in
+  the dataset) and the id scheme.
+
 ### 🔧 Country focus survives the kW slider (issue-063)
 - With a country selected (badge click), moving the band no longer drops the
   country — it now refines the view **within** it (Germany @ 1 MW shows
