@@ -19,7 +19,7 @@
   const fmtAbs = iso => { if(!iso)return "–"; const d=new Date(iso); if(isNaN(d))return "–"; return d.toLocaleDateString('en-US',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'})+' '+d.getUTCHours().toString().padStart(2,'0')+':'+d.getUTCMinutes().toString().padStart(2,'0')+' UTC'; };
   const fmtRel = iso => { if(!iso)return "–"; const s=Math.round((now-new Date(iso).getTime())/1000); if(isNaN(s))return "–"; if(s<60)return s+"s ago"; if(s<3600)return Math.round(s/60)+" min ago"; if(s<86400)return Math.round(s/3600)+" h ago"; return Math.round(s/86400)+" d ago"; };
   const C={AT:"Austria",BE:"Belgium",CH:"Switzerland",CY:"Cyprus",DE:"Germany",DK:"Denmark",EE:"Estonia",ES:"Spain",FI:"Finland",FR:"France",GB:"United Kingdom",GR:"Greece",HR:"Croatia",HU:"Hungary",IE:"Ireland",IT:"Italy",LT:"Lithuania",LU:"Luxembourg",LV:"Latvia",MT:"Malta",NL:"Netherlands",NO:"Norway",PL:"Poland",PT:"Portugal",RO:"Romania",SE:"Sweden",SI:"Slovenia",SK:"Slovakia",TR:"Türkiye"};
-  const flag = cc => cc&&cc.length===2 ? [...cc.toUpperCase()].map(c=>String.fromCodePoint(0x1f1e6+c.charCodeAt(0)-65)).join("") : "";
+  const flag = cc => { const s = String(cc ?? "").trim().replace(/^"|"$/g, ""); return s.length === 2 ? [...s.toUpperCase()].map(c => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65)).join("") : ""; };
   const esc = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const rows = entries.map(s => {
     const tier = tiers[s.tier]||{intervalMs:86400000,label:s.tier};

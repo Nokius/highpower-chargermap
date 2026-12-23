@@ -346,6 +346,10 @@ const server = http.createServer(async (req, res) => {
         const reg = SOURCES[name] || {};
         sources[name] = {
           ...info,
+          // country comes from the registry too: it drives the flag in the
+          // freshness table, and a corrupted cache entry (a quoted "NO")
+          // must not strip the flag while every other field is clean.
+          country: reg.country ?? info.country,
           publisher: reg.publisher ?? info.publisher,
           source: reg.source ?? info.source,
           url: reg.url ?? info.url,

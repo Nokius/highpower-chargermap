@@ -122,6 +122,13 @@ stations only — so one key unlocks all of NO.
 
 ## Open
 
+- ~~Data-freshness list showed Norway **without its flag**~~ — **fixed**
+  (2026-12-23). Cause: the local cache entry had a corrupted
+  `country: "\"NO\""` (quoted), and the flag helper only accepted exactly-2-char
+  codes. Fixed two ways: `/api/status` now takes `country` from the source
+  registry (same way it already takes publisher/url/format), so a corrupted
+  cache entry can't strip the flag, and the freshness table's `flag()` strips
+  stray quotes before checking length. Verified: all 21 rows render flags.
 - **Confirm the full-NO count** on a deploy with a healthy egress (this box
   truncates at ~39 MB; the dump is ~51 MB — the chunk fallback covers the
   gap, a normal connection does not need it). The full dump will also lift
