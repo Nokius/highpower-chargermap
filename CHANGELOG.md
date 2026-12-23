@@ -1,6 +1,13 @@
 # Changelog
 ## [Unreleased]
 
+### 🇸🇪 Sweden flagged as test data on the sources page (issue-097)
+- The Sweden feed is labelled by Trafikverket itself as “TEST – Eco-Movement
+  Charging infrastructure data – Static” (a snapshot, no live status). The
+  `/sources` page now says so in a note beside the UK and Norway ones, and
+  the dataset docs mark the feed “live (test data)” instead of a plain live
+  source.
+
 ### 🔗 Milence: dead domain fixed (issue-096)
 - The manifest linked **milence.fr**, which does not resolve. The live site
   is **milence.com** ("Charging the future of road transport"). The shipped

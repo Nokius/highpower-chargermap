@@ -115,7 +115,7 @@ export const SOURCES = {
     source: "Public charging infrastructure (DATEX II, AFIR)",
     url: "https://trafficdata.se/dataset/public-charging-infrastructure-datex-ii-afir-from-eco-movement",
     format: "DATEX II",
-    desc: "Live resource resolved via the TrafficData.SE catalogue",
+    desc: "Currently TEST data — Trafikverket's catalogue labels the feed 'TEST - Eco-Movement Charging infrastructure data - Static' (a snapshot, no live status). The resource URL is resolved via the TrafficData.SE catalogue.",
     tier: "daily",
   },
   "cy-traffic4cyprus": {
