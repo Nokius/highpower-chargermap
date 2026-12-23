@@ -111,7 +111,7 @@ export const SOURCES = {
   },
   "cy-traffic4cyprus": {
     country: "CY",
-    publisher: "Ministry of Energy (Department of Electrical and Mechanical Services), via the FixCyprus open-data API",
+    publisher: "Ministry of Energy (Department of Electrical and Mechanical Services)",
     source: "Electric-vehicle chargers (DATEX II) — no human dataset page exists; this IS the publication (issue-014)",
     url: "https://fixcyprus.cy/gnosis/open/api/nap/datasets/electric_vehicle_chargers/",
     format: "DATEX II",
