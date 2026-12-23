@@ -31,7 +31,7 @@ The same patterns apply to both `AT_LADESTELLEN_API_KEY` and
   git-ignored `.env` at the repo root (auto-loaded by `app/env.js`), e.g.
   `AT_LADESTELLEN_API_KEY=…`. The UK takes a **JSON list**, one labeled
   token per operator (add CPOs as tokens arrive):
-  `GB_ECO_MOVEMENT_TOKENS='[{"label":"IONITY","token":"…"},{"label":"Shell Recharge","token":"…"}]'`
+  `GB_ECO_MOVEMENT_TOKENS='[{"label":"IONITY","token":"…"},{"label":"evyve","token":"…"},{"label":"Shell Recharge","token":"…"}]'`
   — a bare `GB_ECO_MOVEMENT_TOKEN=…` still works for a single fleet.
 - **Docker Compose** — compose interpolates the variable for the relevant
   `sync-*` worker from that same local `.env` (or your shell).

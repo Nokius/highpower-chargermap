@@ -8,6 +8,7 @@ window.CPO_LOGOS = {
   "shell": { display: "Shell Recharge", file: "logos/shell.png", domain: "shell.com" },
   "bp": { display: "BP Pulse", file: "logos/bp-pulse.png", domain: "bp.com" },
   "ionity": { display: "IONITY", file: "logos/ionity.png", domain: "ionity.eu" },
+  "evyve": { display: "evyve", file: "logos/evyve.png", domain: "evyve.co.uk" },
   "allego": { display: "Allego", file: "logos/allego.png", domain: "allego.eu" },
   "ewe": { display: "EWE Go", file: "logos/ewe.png", domain: "ewe.de" },
   "electra": { display: "Electra", file: "logos/electra.png", domain: "go-electra.com" },

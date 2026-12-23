@@ -1500,6 +1500,13 @@
    "note": "UK CPO (be-ev.co.uk), keyless OCPI feed via the Fuuse open-data proxy (issue-070). Dotted brand name -> CPO key be.ev; logo is the site's favicon.",
    "keys": ["be.ev", "be-ev"]
   },
+  "evyve": {
+   "display": "evyve",
+   "domain": "evyve.co.uk",
+   "file": "logos/evyve.png",
+   "confidence": "high",
+   "note": "UK CPO (evyve.co.uk), fleet served via the Eco-Movement PCPR like IONITY (CPO-scoped token, same gb-eco-movement provider); logo is the site's favicon."
+  },
   "ekleo": {
    "display": "Ekleo",
    "domain": "",
