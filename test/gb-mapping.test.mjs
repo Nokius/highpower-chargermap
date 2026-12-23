@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 import { toCharger, readTokens } from "../app/providers/gb-eco-movement.js";
 import { toCharger as toFastned, readAuth as readFastnedAuth } from "../app/providers/gb-fastned.js";
 import { toCharger as toBeEV } from "../app/providers/gb-be-ev.js";
+import { toCharger as toOsprey, extractToken as extractOspreyToken } from "../app/providers/gb-osprey.js";
 import { passesDataRule } from "../app/merge.js";
 
 // The provider is multi-token: one labeled token per CPO fleet. The mapping
@@ -249,4 +250,44 @@ test("be-ev: only the DC >=300 kW sites survive (AC-only + non-GB dropped)", () 
     kept.map((c) => c.id),
     ["gb:beev:84669bd4-80dc-4e7e-9d67-d2102a667145"], // the 3-phase AC site + the IRL site are excluded
   );
+});
+
+// ---------------------------------------------------------------------------
+// Osprey Charging (issue-073): a fifth provider for GB — its own OCPI 2.2.1
+// open-data API behind Bearer-token auth (issued against a username/password).
+// Same OCPI 2.2 envelope, so it reuses the shared mapper.
+// ---------------------------------------------------------------------------
+const OSPREY_SAMPLE = {
+  id: "loc-42",
+  name: "Osprey Rapid — Test Site",
+  city: "London",
+  country: "GBR",
+  coordinates: { latitude: "51.5074", longitude: "-0.1278" },
+  operator: { name: "Osprey Charging" },
+  last_updated: "2026-12-22T09:00:00Z",
+  evses: [
+    { uid: "e1", status: "AVAILABLE", connectors: [{ id: "c1", standard: "IEC_62196_T2_COMBO", max_voltage: 500, max_amperage: 500, max_electric_power: 300000 }] },
+  ],
+};
+
+test("osprey: toCharger maps a location to the app's charger schema", () => {
+  const c = toOsprey(OSPREY_SAMPLE);
+  assert.equal(c.id, "gb:osprey:loc-42"); // country-scoped
+  assert.equal(c.country, "GB");
+  assert.equal(c.cpo, "Osprey Charging"); // first-words to the `osprey` key
+  assert.equal(c.max_kw, 300);
+  assert.ok(c.connectors.includes("ccs2"));
+  assert.equal(c.provider, "gb-osprey");
+  assert.ok(passesDataRule(c));
+});
+
+test("osprey: extractToken finds the token in the common login-response shapes", () => {
+  assert.equal(extractOspreyToken({ access_token: "abc123" }), "abc123");
+  assert.equal(extractOspreyToken({ token: "tok-1" }), "tok-1");
+  assert.equal(extractOspreyToken({ data: { token: "nested" } }), "nested");
+  // A string body is treated as a raw (already-trimmed) token: load()
+  // JSON-parses the response first, so a JSON-object body never reaches
+  // extractToken still as a string.
+  assert.equal(extractOspreyToken("  raw  "), "raw");
+  assert.equal(extractOspreyToken({}), "");
 });

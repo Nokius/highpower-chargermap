@@ -368,6 +368,22 @@
       "kept": "20",
       "error": "",
       "countryLabel": "United Kingdom (Be.EV)"
+    },
+    "gb-osprey": {
+      "provider": "gb-osprey",
+      "country": "GB",
+      "publisher": "Osprey Charging, via their open-data API",
+      "source": "Osprey Charging charge points (apigw.ospreycharging.co.uk, OCPI 2.2.1, Bearer auth)",
+      "url": "https://apigw.ospreycharging.co.uk/portal/backend/opendata/ocpi221/locations",
+      "format": "OCPI",
+      "desc": "Osprey Charging's own OCPI 2.2.1 open-data API (issue-073); token-gated, Bearer token against a username/password",
+      "tier": "daily",
+      "fetchedAt": null,
+      "publishedAt": null,
+      "fetched": "0",
+      "kept": "0",
+      "error": "no Osprey Charging credentials are configured",
+      "countryLabel": "United Kingdom (Osprey)"
     }
   }
 }

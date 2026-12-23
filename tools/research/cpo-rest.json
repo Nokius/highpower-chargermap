@@ -1498,7 +1498,10 @@
    "file": "logos/be-ev.png",
    "confidence": "high",
    "note": "UK CPO (be-ev.co.uk), keyless OCPI feed via the Fuuse open-data proxy (issue-070). Dotted brand name -> CPO key be.ev; logo is the site's favicon.",
-   "keys": ["be.ev", "be-ev"]
+   "keys": [
+    "be.ev",
+    "be-ev"
+   ]
   },
   "evyve": {
    "display": "evyve",
@@ -2155,6 +2158,13 @@
    "file": "logos/mfg.png",
    "confidence": "high",
    "note": "UK motor-fuel group's EV charging division; keyless OCPI feed at opendata.motorfuelgroup.net (issue-067). No logo file — the initial badge is used."
+  },
+  "osprey": {
+   "display": "Osprey Charging",
+   "domain": "ospreycharging.co.uk",
+   "file": "logos/osprey.png",
+   "confidence": "high",
+   "note": "UK CPO (ospreycharging.co.uk), own OCPI 2.2.1 open-data API on apigw.ospreycharging.co.uk with Bearer-token auth issued against a username/password (issue-073); logo is the site's favicon."
   }
  },
  "5sarj": {

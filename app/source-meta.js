@@ -203,6 +203,16 @@ export const SOURCES = {
     desc: "Be.EV's network (be-ev.co.uk), keyless via Fuuse. Mostly AC; the ~20 DC ≥300 kW sites (300 kW CCS2/CHAdeMO) are what the map shows. Pulled once a day — the proxy rate-limits hard (issue-070).",
     tier: "daily",
   },
+  "gb-osprey": {
+    country: "GB",
+    countryLabel: "United Kingdom (Osprey)",
+    publisher: "Osprey Charging, via their open-data API",
+    source: "Osprey Charging charge points (apigw.ospreycharging.co.uk, OCPI 2.2.1, Bearer auth)",
+    url: "https://apigw.ospreycharging.co.uk/portal/backend/opendata/ocpi221/locations",
+    format: "OCPI",
+    desc: "Osprey Charging's own OCPI 2.2.1 open-data API (ospreycharging.co.uk), token-gated — a Bearer token issued against a username/password (issue-073). Pulled once a day.",
+    tier: "daily",
+  },
 };
 
 /** Provider name -> its source info (or null if unknown). */
