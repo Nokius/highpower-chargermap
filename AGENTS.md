@@ -18,6 +18,24 @@
    (`.github/workflows/build-image.yml`) builds and pushes the GHCR images
    (node app + `-api` Go image) tagged by the git tag.
 
+## Secrets (hard rule)
+
+- **Never put secrets in the repo.** A secret is anything that authenticates
+  you: API keys/tokens passed in headers (e.g. `apikey`, `Authorization`,
+  `Bearer`), passwords, client secrets, connection strings with credentials,
+  private keys/certificates. Never commit one — not as a default, fallback
+  or "public" value, not in code, docs, examples, env files, compose/Helm
+  files or test fixtures. If the feed genuinely needs a credential, the
+  provider reads it from an environment variable and fails gracefully when
+  it is unset (stale-cache path); the deployment provides the value (compose
+  passthrough / Helm value backed by a k8s Secret), never the repo.
+- CI may reference secrets only via the `secrets` context (`${{ secrets.* }}`),
+  which is what the workflows already do.
+- If a secret is ever committed by accident: fix the leak first (rotate/
+  revoke with the issuer where possible, purge from history with
+  `git filter-repo`, force-push), and only then continue — and note it in
+  the issue tracker.
+
 ## Conventions
 
 - **Never integrate a data provider without being explicitly asked** — a

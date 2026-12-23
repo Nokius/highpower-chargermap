@@ -52,6 +52,16 @@ sync:
   image:
     repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap"
     tag: "0.3.2"
+  # Extra environment for every sync worker. Leave empty in the repo — fill it
+  # in your own overlay. Credentials (e.g. AT_LADESTELLEN_API_KEY) belong in a
+  # k8s Secret referenced via `envFrom`, not as a literal here (AGENTS.md rule).
+  env: []
+  #   - name: AT_LADESTELLEN_API_KEY
+  #     valueFrom:
+  #       secretKeyRef: { name: chargemap-at-key, key: apikey }
+  # Reference whole Secret/ConfigMap objects (recommended for credentials):
+  envFrom: []
+  #   - secretRef: chargemap-sync-secrets
   # List every country you want a sync job for (one owner each; the full
   # list of supported country codes is in app/merge.js COUNTRY_TO_PROVIDER).
   # The job will be created once per country, each running `run-sync.sh`.

@@ -181,6 +181,10 @@ services:
     environment:
       COUNTRY: "AT"
       REDIS_URL: "redis://redis:6379"
+      # Credential for the ladestellen.at export. Compose interpolates it from
+      # the local .env (git-ignored) or your shell — never hardcoded here.
+      # Leave unset and AT serves its last good cache instead of fetching.
+      AT_LADESTELLEN_API_KEY: "${AT_LADESTELLEN_API_KEY:-}"
     depends_on:
       - redis
     restart: unless-stopped

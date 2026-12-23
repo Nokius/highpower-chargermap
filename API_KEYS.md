@@ -1,30 +1,35 @@
 # API keys / tokens — what unlocks the remaining countries
 
-The app is **fully functional without any key you register**: 14 countries run
-on keyless open data (CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT)
-and AT uses the public web-app key that ladestellen.at ships in its own JS
-bundle (no account needed — a self-registered key can be substituted). No key
-is read at runtime that requires a signup.
+The app runs on **keyless open data** for 15 countries (CH, FI, NL, BE, IE,
+FR, PL, LT, DE, SE, CY, PT, GR, MT, and AT). Every credential is read from
+the **environment, never from the repo** (see the secrets rule in
+`AGENTS.md`): a key is supplied by the deployment (`.env` for local /
+compose, a k8s Secret via Helm `sync.envFrom`, or CI secrets) and the code
+only ever sees the variable name. If a required key is absent, that provider
+fails cleanly and the last good cache is served — the app never hard-codes
+a fallback credential.
 
-One country is **blocked** because its only public feed answers `401` to
-anonymous clients. Once a token is available, a provider is added and wired
-into the ownership map — the ownership rules then guarantee no duplicate
-points.
-
-| Country | What unlocks it | Where to get it | Env var (when wired) | Notes |
+| Country | What it needs | Where to get it | Env var | If unset |
 |---|---|---|---|---|
-| 🇩🇰 Denmark | Transport Agency SSO/OAuth token | du-portal (`distribution.dataudveksler.app.vd.dk`), client `adeba8df-…`; the data endpoint `nap-dk.eco-movement.com/datex2/v1/locations` needs the resulting bearer | `DK_DISTRIBUTION_TOKEN` | The "public overview" the portal advertises is not actually public — metadata is, the data is not |
+| 🇦🇹 Austria | `apikey` header for the ladestellen.at XLSX export (origin-gated; also sends `Referer: https://www.ladestellen.at/`) | the key the site's own front-end uses, or your own from `admin.ladestellen.at` | `AT_LADESTELLEN_API_KEY` | AT serves its last good cache |
+| 🇩🇰 Denmark | Transport Agency SSO/OAuth bearer | du-portal (`distribution.dataudveksler.app.vd.dk`), client `adeba8df-…`; the data endpoint `nap-dk.eco-movement.com/datex2/v1/locations` needs the resulting bearer | `DK_DISTRIBUTION_TOKEN` | — (not wired yet) |
 
-## Optional key (already live without one)
+> The DK "public overview" the portal advertises is not actually public —
+> the metadata is, the data is not.
 
-- **AT (Austria)** — the E-Control register export at `www.ladestellen.at/api/point-data-export/xlsx`
-  is called with the `apikey` header. The app ships the *public* key the
-  ladestellen.at front-end uses (embedded in its JS bundle); the API is
-  origin-gated, so the request also sends `Referer: https://www.ladestellen.at/`.
-  Registering at `admin.ladestellen.at` gives you your own key — put it in
-  `AT_LADESTELLEN_API_KEY` to use it instead. Nothing breaks if the public
-  key is ever revoked: the provider then fails and the last good cache is
-  served (the normal fallback).
+## Supplying the key (no value ever lands in the repo)
+
+- **Local / single-container / compose** — put `AT_LADESTELLEN_API_KEY=…`
+  in a git-ignored `.env` at the repo root (auto-loaded by `app/env.js`);
+  docker-compose passes it to the `sync-at` worker for the micro-service stack.
+- **Helm (Kubernetes)** — create a Secret and reference it, e.g.
+  `helm upgrade --set-json sync.envFrom='[{"secretRef":"chargemap-at"}]'`,
+  or add a single entry under `sync.env`. Do **not** paste the value into
+  `values.yaml`.
+- **CI** — reference it from the `secrets` context only.
+
+## Deliberately not using keys for (already live, keyless)
+
 
 ## Deliberately not using keys for (already live, keyless)
 

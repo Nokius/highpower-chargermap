@@ -13,6 +13,7 @@
  *   COUNTRY   ISO-2 country code (CH, FI, NL, …) or a provider name
  *   REDIS_URL default redis://localhost:6379
  */
+import "./env.js"; // local .env (git-ignored) — must precede provider imports
 import { redis } from "./redis-client.js";
 import { providerForCountry, COUNTRY_TO_PROVIDER, passesDataRule, dedupeChargers, ensureUniqueIds } from "./merge.js";
 import { sourceForProvider } from "./source-meta.js";

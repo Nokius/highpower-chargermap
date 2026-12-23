@@ -66,12 +66,16 @@ blanks a country). Sources are URL-overridable via env vars
 `PL_EIPA_BASE_URL`, `LT_VIALIETUVA_BASE_URL`, `DE_BNETZA_PAGE_URL`,
 `DE_BNETZA_CSV_URL`, `SE_TRAFFICDATA_CKAN_URL`, `CY_TRAFFIC4CYPRUS_URL`,
 `PT_MOBIE_STATIONS_URL`, `GR_YPFAHI_CKAN_URL`, `MT_REWS_KML_URL`,
-`AT_LADESTELLEN_BASE_URL`, `AT_LADESTELLEN_API_KEY`) for mirrors/tests.
+`AT_LADESTELLEN_BASE_URL`) for mirrors/tests; the one credential,
+`AT_LADESTELLEN_API_KEY`, is read from the environment the same way (never
+from the repo — see the key policy below).
 
-Key policy: **no API keys anywhere in the running app**. The one country whose
-register API uses a key (AT) uses the *public* key that the site ships in its
-own web bundle; a registered key can be substituted via `AT_LADESTELLEN_API_KEY`
-(`API_KEYS.md`). DK is the only country still blocked behind real auth.
+Key policy: **no credential is stored in this repository** (AGENTS.md). The
+one wired country whose register API uses a key (AT) reads `AT_LADESTELLEN_API_KEY`
+from the environment — `.env` locally / compose, a Secret via Helm
+`sync.envFrom` in-cluster; without it the provider fails and the last good
+cache is served. All other sources are keyless open data. DK is the only
+country still blocked behind real auth.
 
 ## Country status
 
@@ -87,7 +91,7 @@ own web bundle; a registered key can be substituted via `AT_LADESTELLEN_API_KEY`
 | 🇵🇱 PL | ✅ live | UDT EIPA register (eipa.udt.gov.pl, SPA) | index page embeds the full `pools` JSON array (coordinates, `power_range` kW, numeric connector codes 29=CCS2/30=CCS1/11=CHADEMO); targets enriched via `/ajax/pool_html/{id}` (operator, title, address, per-point kW) + `/ajax/status` (live point states). All endpoints need `X-Requested-With: XMLHttpRequest` | 2026-12-15: ~6k pools → **212 DC ≥300 kW** (GreenWay 65, ANWIM 36, ORLEN 24, IONITY 18, …), max 1.2 MW, ~190 with live availability; enrichment ≈3 s at concurrency 6, degrades gracefully per pool | 
 | 🇱🇹 LT | ✅ live | data.gov.lt dataset 1854 → ev.vialietuva.lt | DATEX2 XML: `…/publicdata/EnergyInfrastructureTablePublication` (~23 MB: site → station (operator, lat/lon) → refillPoint → connector `connectorType` + `maxPowerAtSocket` kW) + `…/EnergyInfrastructureStatusPublication` (~3.4 MB: `isAvailable` + per-point status, keyed by station id + 1-based `connectorIndex`) | 2026-12-15: 3,712 stations / 47,642 connectors (CCS (Combo 2) / CHAdeMO / Type 2) → **85 DC ≥300 kW** (EV Infrastruktūra 23, Elektrum 12, Ignitis 10, Eldrive 10, Enefit 9, …), max 500 kW, live status. No site names/addresses in the feed — markers named after the CPO |
 | 🇨🇾 CY | ✅ live | Traffic4Cyprus – EV chargers XML (DATEX II, `ei:chargingPoint`) | `https://fixcyprus.cy/gnosis/open/api/nap/datasets/electric_vehicle_chargers/` (plain `<latitude>`, power in kW, `ei:powerType` dc/ac) | 2026-12-15: 171 points → 1 DC ≥300 kW (small island register; DC fast charging is rare) |
-| 🇦🇹 AT | ✅ live | E-Control Ladesäulenregister — "Export der Ladepunktdaten" of ladestellen.at | `GET /api/point-data-export/xlsx` with the public web-app `apikey` header + the site's own `Referer` (the register API is origin-gated; the key ships in the site's JS bundle, like SE's public token — a registered key can replace it via `AT_LADESTELLEN_API_KEY`). ~4 MB XLSX = ZIP(sheet XML), one row per EVSE (42,459): Station, EVSE_ID, Operator, Capacity kWh, Connectors, lat/lon, city, OCPI-ish Status. Parsed by a minimal built-in ZIP reader (no npm deps). DC spelled `CCCS2` / `IEC_62196_T2_COMBO` / `CHADEMO` | 2026-12-16: 12,513 DC EVSEs → **3,677 DC ≥300 kW** (799 after the coordinate backstop), max 1.2 MW, live status (3,046 available). Replaces the blocked `nap-at.eco-movement.com` 401 path |
+| 🇦🇹 AT | ✅ live | E-Control Ladesäulenregister — "Export der Ladepunktdaten" of ladestellen.at | `GET /api/point-data-export/xlsx` with the `apikey` header (value supplied via the `AT_LADESTELLEN_API_KEY` env var — never hardcoded, AGENTS.md) + the site's own `Referer` (the register API is origin-gated). ~4 MB XLSX = ZIP(sheet XML), one row per EVSE (42,459): Station, EVSE_ID, Operator, Capacity kWh, Connectors, lat/lon, city, OCPI-ish Status. Parsed by a minimal built-in ZIP reader (no npm deps). DC spelled `CCCS2` / `IEC_62196_T2_COMBO` / `CHADEMO` | 2026-12-16: 12,513 DC EVSEs → **3,677 DC ≥300 kW** (799 after the coordinate backstop), max 1.2 MW, live status (3,046 available). Replaces the blocked `nap-at.eco-movement.com` 401 path |
 | 🇩🇰 DK | 🟡 blocked | du-portal (Eco-Movement) DATEX II | metadata is public (`businessservice.dataudveksler.app.vd.dk/api/dataset/1170`) but the data endpoint `nap-dk.eco-movement.com/datex2/v1/locations` returns **401** — SSO/OAuth required | no provider yet — the "public overview" the portal advertises needs a token (`API_KEYS.md`) |
 | 🇭🇺 HU | ❌ empty | napportal.kozut.hu (Angular, config in `assets/app-config.json`) | `https://napportal.kozut.hu/napp-portal-proxy/api/Map/GetFillingStations` — works but returns `[]` (likely geo-fenced/behind the map's own params) | revisit later |
 | 🇬🇷 GR | ❌ none | data.nap.gov.gr (CKAN) | no EV register present — only road weather/toll/MSS datasets | check the Hellenic Electricity / EVSE operators later |
@@ -104,11 +108,12 @@ own web bundle; a registered key can be substituted via `AT_LADESTELLEN_API_KEY`
 ## Decision log
 - 2026-12-16: **AT unblocked** — the ladestellen.at "Export der Ladepunktdaten"
   (`/api/point-data-export/xlsx`) is the full E-Control register (42,459
-  EVSEs) and needs only the public web-app key that ships in the site's own
-  JS bundle + its own Referer header (same class as SE's public resource
-  token — no account). Adds 3,677 DC ≥300 kW sites (799 after de-dup).
-  The XLSX is parsed with a minimal built-in ZIP reader to keep zero npm
-  deps. The Eco-Movement 401 path for AT is no longer needed.
+  EVSEs); it needs the site's web-app key + its own Referer header (the API
+  is origin-gated). The key is supplied via the `AT_LADESTELLEN_API_KEY`
+  env var — never hardcoded in the repo (AGENTS.md secrets rule). Adds 3,677
+  DC ≥300 kW sites (799 after de-dup). The XLSX is parsed with a minimal
+  built-in ZIP reader to keep zero npm deps. The Eco-Movement 401 path for
+  AT is no longer needed.
 - 2026-12-16: **PT, GR, MT added** (official open-data registers, keyless).
   Malta keeps 0 markers by design: its whole network is ≤60 kW DC, so no
   site can qualify for the ≥300 kW dataset — the source is still wired and

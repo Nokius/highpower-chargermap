@@ -3,3 +3,7 @@ data/cache.json
 *.log
 .DS_Store
 test-results/
+# Local secrets (API keys/tokens) — never committed (AGENTS.md secrets rule).
+# Provide real values in a local .env (compose reads it); it stays out of git.
+.env
+.env.*

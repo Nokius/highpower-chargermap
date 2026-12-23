@@ -31,6 +31,13 @@ spec:
                   value: "{{ $country }}"
                 - name: REDIS_URL
                   value: "redis://{{ include \"charge-map.fullname\" $ }}-redis:6379"
+              {{- with $.Values.sync.env }}
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with $.Values.sync.envFrom }}
+              envFrom:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
               resources:
                 {{- toYaml $.Values.sync.resources | nindent 16 }}
 {{- end }}

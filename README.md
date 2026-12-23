@@ -3,7 +3,9 @@
 Map of **high-power DC EV chargers (dataset ≥300 kW, default view ≥400 kW)**
 in Europe on an
 open-source map (Leaflet + OSM tiles), built entirely from **national
-open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT (15 EU countries; Austria via the public E-Control export on ladestellen.at) plus Türkiye via the EPDK national register API (Türkiye is outside the EU, so it is tracked separately from the EU set). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. One more (DK) is blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
+open-data registers** — the repo itself carries no credentials (a
+provider that needs one, like Austria's, reads it from the environment —
+see `API_KEYS.md`). Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT (15 EU countries; Austria via the E-Control export on ladestellen.at) plus Türkiye via the EPDK national register API (Türkiye is outside the EU, so it is tracked separately from the EU set). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. One more (DK) is blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
 
 ## Features
 - Map of DC fast-charging points (AC-only sites are excluded) with popup:
@@ -32,9 +34,11 @@ open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE
   registered locations (OCPI static profile)
 - Footer badge: updated / updating… / cached / sample
 
-Every source is **keyless open data** published by the national access points
+Every source is **open data** published by the national access points
 mandated under the EU AFIR regulation (or the national e-mobility platforms
-where those exist). The full per-country list, verified endpoints and what
+where those exist). None of the credentials is stored in this repository:
+they are read from the environment by the providers that need them. The full
+per-country list, verified endpoints and what
 is still missing lives in [`DATA_SOURCES.md`](DATA_SOURCES.md); the in-app
 **Data sources** page (linked from the header) shows the same to end users.
 

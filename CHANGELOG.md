@@ -1,6 +1,30 @@
 # Changelog
 ## [Unreleased]
 
+### 🔐 No credentials in the repo — the Austria key moves to the environment
+- The repo carried a live `apikey` header value for the Austrian
+  ladestellen.at export hard-coded as a fallback in
+  `app/providers/at-ladestellen.js`. Per the repo's secrets rule it is now
+  read **only** from the `AT_LADESTELLEN_API_KEY` environment variable and
+  never from source: the provider resolves it lazily at fetch time and, when
+  it's unset, fails cleanly so the merge layer serves the last good AT cache.
+- The value is supplied by the deployment, not committed: a git-ignored
+  `.env` for local / single-container / compose runs (auto-loaded by the new
+  `app/env.js`, which never overrides vars the deployment set), docker-compose
+  passing it to the `sync-at` worker, and Helm `sync.env` / `sync.envFrom`
+  (backed by a k8s Secret) for the micro-service stack. `.env` is added to
+  `.gitignore`.
+- A new **secrets** rule in `AGENTS.md` makes this permanent: keys, tokens,
+  passwords and similar are never committed — code, docs, examples, env or
+  compose/Helm files included — and CI references secrets only via the
+  `secrets` context.
+- Docs corrected (`README.md`, `API_KEYS.md`, `DATA_SOURCES.md`): AT is no
+  longer described as keyless, and the keyless-claims no longer imply a
+  credential ships in the repo. The already-published value remains in past
+  git history (see the issue note); rotation / history scrubbing is a
+  separate, deliberate decision — the practical mitigation is to register
+  your own key at `admin.ladestellen.at` and point the env var at it.
+
 ### 🐛 One CPO no longer renders another's stations — duplicate charger ids fixed (issue-064)
 - The IONITY filter showed two Shell Recharge stations in NL. Root cause: the
   Dutch NDW feed numbers location ids **per operator**, not globally (id 19 is
