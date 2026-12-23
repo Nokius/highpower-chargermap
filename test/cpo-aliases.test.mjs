@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 
 // Kept in lockstep with merge.js (which keeps its copy closure-local).
 const OWNERSHIP_KEYS = ["CH", "FI", "NL", "BE", "DK", "IE", "FR", "PL", "LT", "DE", "SE", "CY", "PT", "GR", "MT", "AT", "TR", "GB", "NO"];
-const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny" };
+const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8" };
 const normalizeCPO = (cpo) => {
   if (!cpo) return cpo;
   let parts = cpo.toLowerCase().split(/\s+/);
@@ -29,6 +29,7 @@ test("alias table maps pre-rebrand / sub-brand keys to the canonical CPO", () =>
   assert.equal(CPO_ALIASES.bilkraft, "eviny"); // DE "Bilkraft" = Eviny (issue-075)
   assert.equal(CPO_ALIASES.edri, "e.on"); // issue-021
   assert.equal(CPO_ALIASES.vincharge, "eliso"); // issue-054
+  assert.equal(CPO_ALIASES.q8h, "q8"); // DK NAP "Q8H" = Q8 (issue-093)
 });
 
 test("the DE register's 'Bilkraft …' operator folds into the eviny key", () => {

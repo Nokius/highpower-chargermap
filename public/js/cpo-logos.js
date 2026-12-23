@@ -484,6 +484,8 @@ window.CPO_LOGOS = {
   "eviny": { display: "Eviny", file: "logos/bilkraft.png", domain: "eviny.de", domains: { "DE": "eviny.de", "NO": "hurtiglading.eviny.no", "DK": "eviny.dk" } },
   "clever": { display: "Clever", file: "logos/clever.png", domain: "clever.dk" },
   "spirii": { display: "Spirii", file: "logos/spirii.png", domain: "spirii.com" },
+  "q8": { display: "Q8", file: "logos/q8.png", domain: "q8.dk" },
+  "q8h": { display: "Q8", file: "logos/q8.png", domain: "q8.dk" }, // the register spells one DK truck station "Q8H" — same company, dual key (issue-093)
   "uno-x": { display: "Uno-X", file: "logos/uno-x.png", domain: "uno-x.no" },
   "kople": { display: "Kople", file: "logos/kople.png", domain: "kople.no" },
   "fastcharge": { display: "FastCharge", file: "logos/fastcharge.png", domain: "fastcharge.no" },

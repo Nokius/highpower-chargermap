@@ -1,6 +1,14 @@
 # Changelog
 ## [Unreleased]
 
+### 🇩🇰 Denmark: Q8 logo + Q8H alias (issue-093)
+- The Q8 rows in the CPO filter get the Q8 wordmark favicon from q8.dk
+  (32×32 PNG).
+- The Danish NAP spells one truck station "Q8H" — that's Q8 Danmark A/S, so
+  a `q8h → q8` alias folds both keys into one row from the next sync on
+  (same mechanism as bilkraft→eviny, issue-075). The manifest keeps a `q8h`
+  entry so a stale cache still resolves to the logo in the meantime.
+
 ### 🇩🇰 Denmark: CPO branding for Eviny, Spirii and Clever (issue-092)
 - **Eviny** now links to **eviny.dk** for its Danish stations (the detail
   card already shows one website per country — DE/NO gained a third, DK);

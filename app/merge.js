@@ -317,7 +317,11 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
   //   "Bilkraft" while NOBIL (NO) says "Eviny" — one company, two first words
   //   (issue-075). DE keeps its own website (eviny.de) and NO links to
   //   hurtiglading.eviny.no; the manifest carries both via `domains`.
-  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny" };
+  // q8h: the Danish NAP spells one truck station "Q8H" where its siblings
+  //   say "Q8" — same company (Q8 Danmark A/S), one first-word drift
+  //   (issue-093). The manifest keeps a `q8h` entry so a stale pre-alias
+  //   cache still resolves to a logo.
+  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8" };
 
   // Helper to normalise CPO names: case‑insensitive, strip trailing country/region tokens.
   const normalizeCPO = (cpo) => {

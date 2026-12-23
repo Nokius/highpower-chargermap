@@ -2253,6 +2253,20 @@
    "domain": "spirii.com",
    "confidence": "high",
    "note": "DK >=300 kW fleet in the Eco-Movement Danish NAP (27 sites); website spirii.com (site's 256px app icon) — issue-092"
+  },
+  "q8": {
+   "display": "Q8",
+   "file": "logos/q8.png",
+   "domain": "q8.dk",
+   "confidence": "high",
+   "note": "DK trucks/fast-chargers in the Eco-Movement Danish NAP (7 sites >=300 kW, incl. one the register spells 'Q8H'); website q8.dk, favicon as the 32x32 logo — issue-093"
+  },
+  "q8h": {
+   "display": "Q8",
+   "file": "logos/q8.png",
+   "domain": "q8.dk",
+   "confidence": "high",
+   "note": "dual key: the register spells the Horsens truck station 'Q8H' — same company as q8 (issue-093)"
   }
  },
  "5sarj": {
