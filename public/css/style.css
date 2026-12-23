@@ -194,7 +194,7 @@ html, body {
   padding: 0 2px;
 }
 
-/* section headers inside the CPO list (“Top 20 — brand awareness” /
+/* section headers inside the CPO list (“Top 20 — largest by EVSE count” /
    “Other operators”) — the two blocks read as distinct lists */
 #panel .cpo-card .filter-list .cpo-section-head {
   font-size: 9px;

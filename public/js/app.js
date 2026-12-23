@@ -925,7 +925,7 @@ function setStatusBadge(status) {
 function buildCpoFilter() {
   const cposRaw = [...new Set(allChargers.map((c) => c.cpo))];
   cposRaw.forEach((cpo) => activeCpos.add(cpo));
-  // Order: the most recognised CPOs in the EV-driver community first (top20,
+  // Order: the largest fast-charging CPOs by EVSE count first (top20,
   // in rank order), then the rest alphabetically.
   const top = (window.CPO_TOP20 || []).filter((k) => cposRaw.includes(k));
   const restKeys = cposRaw.filter((k) => !top.includes(k)).sort();
@@ -934,7 +934,7 @@ function buildCpoFilter() {
   box.innerHTML = "";
 
   // Select-all / deselect-all control above the list, plus a "Top 20" group
-  // box so the brand-awareness set can be toggled as one.
+  // box so the largest-by-EVSEs set can be toggled as one.
   const all = document.createElement("label");
   all.className = "cpo-all";
   const allCb = document.createElement("input");
@@ -1094,7 +1094,7 @@ function buildCpoFilter() {
     if (cpo === top[0] && !topStarted) {
       topHead = document.createElement("div");
       topHead.className = "cpo-section-head";
-      topHead.textContent = "Top 20 — brand awareness";
+      topHead.textContent = "Top 20 — largest by EVSE count (≥100 kW)";
       box.append(topHead);
       topStarted = true;
     }
@@ -1410,14 +1410,14 @@ function openCpoDetail(cpo) {
   const countries = [...new Set(mine.map((c) => c.country))].sort();
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw || 0), 0);
   const body = el("cpo-detail-body");
-  // The top-20 row only appears for top-20 brands (showing "no" is noise);
+  // The top-20 row only appears for the top-20 operators (showing "no" is noise);
   // countries appear once — as flags in the stats grid, codes in the tooltip.
   const stats = [
     [mine.length + " charger" + (mine.length === 1 ? "" : "s"), "in this dataset"],
     [countries.length ? countries.map(flagOf).join(" ") : "—", "countries"],
     [maxKw ? fmtPower(maxKw) : "—", "strongest"],
   ];
-  if (isTop) stats.push(["yes", "top-20 brand"]);
+  if (isTop) stats.push(["yes", "top 20 by EVSE count"]);
   const flagsTitle = countries.join(", ");
   body.innerHTML = `
     <div class="cpd-head">

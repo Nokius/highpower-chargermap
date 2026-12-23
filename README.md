@@ -11,7 +11,7 @@ open-data registers** — no API keys needed. Currently live: CH, FI, NL, BE, IE
   own icon** (favicon, or a coloured initial-letter badge where none is
   available) so CPOs are recognisable directly on the map.
 - Filter by CPO (checkboxes with the operator's logo and official brand name;
-  the 20 best-known CPOs form their own “Top 20 — brand awareness” block
+  Europe’s largest fast-charging CPOs by EVSE count form their own “Top 20 — largest by EVSE count (≥100 kW)” block
   above the alphabetical “Other operators” list, with a master **deselect-all**
   box) and
   minimum power (slider, 300–1200 kW, default 400 — values ≥1000 kW are shown
