@@ -78,9 +78,12 @@ function refreshTruckStats() {
       && s.total > 0 && (s.truck / s.total) >= TRUCK_ORIENTED_MIN_SHARE;
   }
 }
-// Small inlined truck glyph for the CPO filter row (mdi:truck, same pattern
-// as the ev-station icon — inlined, CSP-safe, sized by class). Issue-095.
-const TRUCK_ICON_SVG = `<svg class="truck-icon" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20,8H18V6H2V18H4V21H8V18H10V21H13V18H16L19,21V17.83C18.7,17.89 18.4,17.94 18,18H16V12H20M14,18H13V12H14M11,18H10V12H11M6,18H4V12H6V18M20,10H16V12H20V10Z"/></svg>`;
+// Small inlined truck glyph for the CPO filter row (Font Awesome Free
+// "truck", CC BY 4.0 — see README Attribution; the MDI truck we first tried
+// is a stroke icon that fills in as a black blob at 13 px, so the FA variant,
+// whose cab/wheels stay legible, is the one we ship). Same pattern as the
+// ev-station icon: inlined, CSP-safe, sized by class. Issue-095.
+const TRUCK_ICON_SVG = `<svg class="truck-icon" viewBox="0 0 640 512" width="15" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M624 352h-16V243.9c0-12.7-5.1-24.9-14.1-33.9L494 110.1c-9-9-21.2-14.1-33.9-14.1H416V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48v320c0 26.5 21.5 48 48 48h16c0 53 43 96 96 96s96-43 96-96h128c0 53 43 96 96 96s96-43 96-96h48c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16zM160 464c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm320 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm80-208H416V144h44.1l99.9 99.9V256z"/></svg>`;
 
 // Human country names for the badge hover/accessible label. Only the 14
 // dataset countries are listed; any other code falls back to itself.
@@ -1207,7 +1210,7 @@ function buildCpoFilter() {
     if (tshare && tshare.oriented) {
       const tb = document.createElement("span");
       tb.className = "cpo-truck-badge";
-      tb.title = `Truck-oriented: ${tshare.truck} of ${tshare.total} chargers in this dataset are truck pads (site names)`;
+      tb.title = `CPO for heavy-duty transport — ${tshare.truck} of ${tshare.total} chargers in this dataset are truck pads (site names)`;
       tb.innerHTML = TRUCK_ICON_SVG;
       label.append(tb);
     }
@@ -1494,7 +1497,14 @@ function openCpoDetail(cpo, country) {
   // Shown for ANY share — "2 of 7" is an honest, useful fact for mixed
   // fleets; the filter-row chip is what marks the strongly truck-oriented ones.
   const tshare = truckStats[cpo];
-  if (tshare && tshare.truck > 0) stats.push([`${tshare.truck} truck pad${tshare.truck === 1 ? "" : "s"}`, `of ${tshare.total} in this dataset`]);
+  if (tshare && tshare.truck > 0) {
+    // Strongly truck-oriented CPOs are presented by what they are — a CPO for
+    // heavy-duty transport — with the raw share demoted to the label line.
+    // Mixed fleets keep the plain count ("18 truck pads / of 120 …").
+    stats.push(tshare.oriented
+      ? ["CPO for heavy-duty transport", `${tshare.truck} of ${tshare.total} in this dataset`]
+      : [`${tshare.truck} truck pad${tshare.truck === 1 ? "" : "s"}`, `of ${tshare.total} in this dataset`]);
+  }
   const flagsTitle = countries.join(", ");
   body.innerHTML = `
     <div class="cpd-head">

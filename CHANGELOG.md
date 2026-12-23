@@ -7,13 +7,20 @@
   Transporter). 73 of the 12,329 chargers match; the detection is re-run on
   every data load, so the marks track the live dataset.
 - **Truck pads**: their map popup gets a neutral `truck pad` pill (inlined
-  `mdi:truck` glyph) beside the status pill.
+  Font Awesome `truck` glyph) beside the status pill.
 - **Truck-oriented CPOs**: a truck-glyph chip on the CPO filter row when ≥2
   of its ≥300 kW chargers are truck pads **and** that's ≥25 % of its
   fleet — EVN (12/34) and Milence (12/28) qualify today; Q8 joins once the
   Q8H alias (issue-093) lands. Mixed fleets (Uno-X 18/120, 15 %) get no chip.
-- **CPO detail card**: an "N truck pads (of M)" stat for any CPO with truck
-  sites, so the share stays visible even below the chip threshold.
+- **CPO detail card**: a truck-oriented CPO reads "CPO for heavy-duty
+  transport" (the share demoted to the label line, e.g. "12 of 28 in this
+  dataset"); any other CPO with truck sites keeps the plain count ("18 truck
+  pads / of 120"), so mixed fleets stay honest. Top-20 CPOs span the stat
+  full-width.
+- The glyph is the Font Awesome Free `truck` (CC BY 4.0, credited in the
+  README): the first attempt used mdi:truck, a stroke icon that fills in as an
+  unreadable black blob at 13 px — the FA variant keeps the cab and wheels
+  legible.
 - `test/truck-detect.test.mjs` pins the shipped regex against known truck and
   non-truck names. Phase 2 (per-country vocabulary, location-context pass,
   feed vehicle-class fields) is tracked in the issue.

@@ -257,4 +257,5 @@ for the current per-country status. Sources are overridable via env vars
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
 - Charger data © the respective national data owners (see DATA_SOURCES.md);
   each marker shows its source in the popup
+- Truck glyph: Font Awesome Free icon `truck`, [CC BY 4.0](https://fontawesome.com/license/free) (c) Fonticons, Inc.
 - This software: MIT (see `LICENSE`, `DISCLAIMER.md`)

@@ -893,7 +893,7 @@ a.badge:hover {
   background: #e9ecef;
   color: #495057;
 }
-.popup-truck .truck-icon { width: 13px; height: 13px; }
+.popup-truck .truck-icon { width: 15px; height: 12px; }
 
 .popup-status {
   display: inline-block;

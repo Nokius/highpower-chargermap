@@ -36,17 +36,22 @@ working and the 24 h silent refresh updates the marks:
   reads the *shipped* regex out of app.js and pins the known truck and
   non-truck names (39 tests pass).
 - **The 73 truck pads**: their map popup shows a neutral `truck pad` pill
-  (inlined `mdi:truck` glyph + label) beside the status pill — verified on a
+  (inlined truck glyph + label) beside the status pill — verified on a
   live "Milence Truck Charging Station Saint-Witz".
-- **Truck-oriented CPOs**: a muted truck-glyph chip on the filter row when
+- **Truck-oriented CPOs**: a truck-glyph chip on the filter row when
   **≥2 truck pads AND ≥25 %** of the CPO's in-dataset ≥300 kW chargers are
-  truck pads → currently **EVN (12/34)** and **Milence (12/28)**. Hover shows
-  the exact share. Q8 crosses the threshold once the `q8h→q8` alias lands.
-  Deliberately NOT flagged: Uno-X (15 %), E-Flux (8 %), the ≤4 % tail, and
-  the single-charger 100 % cases (enerjump, eponet) — noise.
-- **Detail card**: an "N truck pads (of M in this dataset)" stat for *any*
-  CPO with truck sites — honest for mixed fleets (Uno-X: 18 of 120). For a
-  top-20 CPO the stat spans the grid full-width (avoids a lone 5th cell).
+  truck pads → currently **EVN (12/34)** and **Milence (12/28)**. The chip's
+  tooltip reads "CPO for heavy-duty transport — 12 of 34 chargers in this
+  dataset are truck pads (site names)". Q8 crosses the threshold once the
+  `q8h→q8` alias lands. Deliberately NOT flagged: Uno-X (15 %), E-Flux
+  (8 %), the ≤4 % tail, and the single-charger 100 % cases (enerjump,
+  eponet) — noise.
+- **Detail card**: a truck-oriented CPO's stat reads **"CPO for
+  heavy-duty transport"** with the share on the label line ("12 of 28 in
+  this dataset"); any other CPO with truck sites keeps the plain count
+  ("18 truck pads / of 120 in this dataset"), so mixed fleets stay honest.
+  For a top-20 CPO the stat spans the grid full-width (avoids a lone 5th
+  cell).
 - **Override**: a CPO can hand-assert `truck: true` in the manifest if the
   name-derived share understates it.
 
@@ -84,4 +89,8 @@ in suggested order:
   themselves stay clean (the icon on every truck disc would clutter the
   overview); the popup pill is where the driver actually needs it.
 - **Icon**: inlined static SVG (`TRUCK_ICON_SVG` next to `EV_ICON_SVG`),
-  same CSP pattern as the ev-station icon (issue-009).
+  same CSP pattern as the ev-station icon (issue-009). The original
+  mdi:truck is a *stroke* icon — filled, it collapses into a black blob at
+  13 px — so the shipped glyph is the Font Awesome Free `truck` (CC BY 4.0,
+  credited in the README) instead; its cab and wheels stay legible at small
+  sizes.
