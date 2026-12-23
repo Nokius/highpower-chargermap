@@ -190,7 +190,7 @@ export const SOURCES = {
     source: "Fastned UK (uk-public.api.fastned.nl, OCPI 2.2, token-gated)",
     url: "https://uk-public.api.fastned.nl/uk-public/ocpi/cpo/2.2.1/locations",
     format: "OCPI",
-    desc: "Fastned's own UK API — the UK half of the Fastned operator (the NL fleet comes from the NDW register; the two merge into one CPO in the app). Contributes markers only when FASTNED_UK_TOKEN is set (issue-069).",
+    desc: "Fastned's own UK API (custom-header auth, header name + value issued by Fastned) — the UK half of the Fastned operator (the NL fleet comes from the NDW register; the two merge into one CPO in the app). Contributes markers only when GB_FASTNED_HEADER_KEY/GB_FASTNED_HEADER_VALUE are set (issue-069).",
     tier: "daily",
   },
 };

@@ -10,7 +10,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { toCharger, readTokens } from "../app/providers/gb-eco-movement.js";
-import { toCharger as toFastned, readToken as readFastnedToken } from "../app/providers/gb-fastned.js";
+import { toCharger as toFastned, readAuth as readFastnedAuth } from "../app/providers/gb-fastned.js";
 import { passesDataRule } from "../app/merge.js";
 
 // The provider is multi-token: one labeled token per CPO fleet. The mapping
@@ -172,11 +172,16 @@ test("fastned: toCharger maps a location to the app's charger schema", () => {
   assert.ok(passesDataRule(c)); // 360 kW DC passes
 });
 
-test("fastned: readToken reads FASTNED_UK_TOKEN (trimmed, empty when unset)", () => {
-  const prev = process.env.FASTNED_UK_TOKEN;
-  process.env.FASTNED_UK_TOKEN = "  tok-abc  ";
-  assert.equal(readFastnedToken(), "tok-abc");
-  delete process.env.FASTNED_UK_TOKEN;
-  assert.equal(readFastnedToken(), ""); // -> the provider throws the actionable error
-  if (prev !== undefined) process.env.FASTNED_UK_TOKEN = prev;
+test("fastned: readAuth reads the header key + value pair (trimmed, empty when unset)", () => {
+  const prevK = process.env.GB_FASTNED_HEADER_KEY;
+  const prevV = process.env.GB_FASTNED_HEADER_VALUE;
+  process.env.GB_FASTNED_HEADER_KEY = "  X-API-Key  ";
+  process.env.GB_FASTNED_HEADER_VALUE = "  secret-abc  ";
+  assert.deepEqual(readFastnedAuth(), { key: "X-API-Key", value: "secret-abc" });
+  delete process.env.GB_FASTNED_HEADER_KEY;
+  delete process.env.GB_FASTNED_HEADER_VALUE;
+  // Either half missing -> the provider throws the actionable error.
+  assert.deepEqual(readFastnedAuth(), { key: "", value: "" });
+  if (prevK !== undefined) process.env.GB_FASTNED_HEADER_KEY = prevK;
+  if (prevV !== undefined) process.env.GB_FASTNED_HEADER_VALUE = prevV;
 });

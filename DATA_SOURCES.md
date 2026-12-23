@@ -73,7 +73,7 @@ from the repo — see the key policy below).
 Key policy: **no credential is stored in this repository** (AGENTS.md). The
 two wired countries whose register API uses a key — AT, and GB (two token-gated
 sources: the Eco-Movement PCPR and Fastned's own UK API) — read
-`AT_LADESTELLEN_API_KEY`, `GB_ECO_MOVEMENT_TOKENS` and `FASTNED_UK_TOKEN`
+`AT_LADESTELLEN_API_KEY`, `GB_ECO_MOVEMENT_TOKENS` and `GB_FASTNED_HEADER_KEY`/`GB_FASTNED_HEADER_VALUE`
 from the environment
 (`.env` locally / compose, a Secret via Helm `sync.envFrom` in-cluster);
 without one the provider fails and the last good cache is served (GB simply
@@ -105,7 +105,7 @@ keyless open data (the second GB feed, MFG EV Power, is keyless too). DK is the 
 | 🇨🇿 🇸🇰 🇭🇷 🇷🇴 🇧🇬 | ⚪ open | — | no keyless national feed found (researched 2026-12-16: data.gov.cz down, data.slovensko.sk 502, data.egov.bg 403, no RO/BG register); OSM/Overpass is the only keyless option but power tags are sparse; revisit |
 | 🇬🇧 GB | ✅ live (needs token) | Eco-Movement PCPR (UK national access point) — OCPI 2.2 | `GET https://open-chargepoints.com/api/ocpi/cpo/2.2.1/locations?limit=…&offset=…` with `Authorization: Token …` (from `GB_ECO_MOVEMENT_TOKENS`, never hardcoded). Bulk pull once a day; locations[] carry operator/suboperator, string lat/lon, `country` `GBR`, evses[] with status + connectors[] (`standard`, `max_electric_power` W). Maps 1:1 onto the NL feed | wired (issue-066); the IONITY token is supplied, so 88 UK chargers ≥300 kW are live |
 | 🇬🇧 GB | ✅ live | MFG EV Power — Motor Fuel Group's own open OCPI endpoint (no key) | `GET https://opendata.motorfuelgroup.net/locations` — one page, 608 locations, all operator "MFG EV Power", same OCPI 2.2 shape as the Eco-Movement feed. Aggressive rate limit (observed ~3 req/min): bulk pull once a day | wired (issue-067); 127 UK chargers ≥300 kW (300–600 kW, CCS2 + CHAdeMO) |
-| 🇬🇧 GB | 🟡 token pending | Fastned's own UK API (token-gated) | `GET https://uk-public.api.fastned.nl/uk-public/ocpi/cpo/2.2.1/locations?limit=…&offset=…` with `Authorization: Bearer …` (`FASTNED_UK_TOKEN`, never hardcoded); `/tariffs` available but not needed for the map | wired (issue-069) but dormant until the token is supplied; feeds the **UK half of the existing "Fastned" CPO** (the NL fleet comes from NDW — the two must stay one operator in the app)
+| 🇬🇧 GB | 🟡 credentials pending | Fastned's own UK API (custom-header auth) | `GET https://uk-public.api.fastned.nl/uk-public/ocpi/cpo/2.2.1/locations?limit=…&offset=…` with the auth header Fastned issued (`GB_FASTNED_HEADER_KEY`/`GB_FASTNED_HEADER_VALUE`, never hardcoded); `/tariffs` available but not needed for the map | wired (issue-069) but dormant until the header pair is supplied; feeds the **UK half of the existing "Fastned" CPO** (the NL fleet comes from NDW — the two must stay one operator in the app)
 | 🇸🇪 SE | ✅ live | TrafficData.SE – Eco‑Movement DATEX‑II XML | CKAN `package_show` resolves the live `…/api/nap/datexii/locations?token=…` resource (token rotates); coordinates+operator on `egi:energyInfrastructureSite`, machine connector codes (`iec62196T2COMBO`…), power in **watts** | 2026-12-15: 678 sites → **13 DC ≥300 kW** (max 400) |
 | 🇵🇹 PT | ✅ live | Mobi.e MOBI.Data (NAP) — `data.mobie.pt/data/stations.json` | one ~3.8 MB JSON: 9,019 stations / 20,039 sockets, per-socket `kw` + connector (CCS/CHAdeMO/Mennekes) + status; nationwide incl. Azores & Madeira; regenerated daily | 2026-12-16: 3,910 DC sites → **379 DC ≥300 kW** (174 after the coordinate backstop), max 1.0 MW, live status, 14 CPOs (Charging Together 152, Galp 52, EDP 37, Cepsa 27, IONITY 20, …) |
 | 🇬🇷 GR | ✅ live | Μ.Υ.Φ.Α.Η. national e‑mobility register (Ministry of Infrastructure & Transport), CKAN dataset `dimosios-prosvasima-simeia-fortisis` on data.gov.gr | ~29 MB OCPI-style JSON (`Locations[].evses[].connectors[]`, `max_electric_power` in **watts**, `power_type` DC/AC); the resource URL is a time-signed blob behind a 302, re-resolved via CKAN `package_show` each refresh | 2026-12-16: 3,744 locations / 9,140 connectors → **36 DC ≥300 kW** (max 480 kW), live status. A "dynamic every 10 min" resource exists in CKAN but its URL is empty |
@@ -114,7 +114,7 @@ keyless open data (the second GB feed, MFG EV Power, is keyless too). DK is the 
 ## Decision log
 - 2026-12-23: **Fastned UK wired** (issue-069) as GB's third provider — Fastned's own
   token-gated OCPI 2.2 API (`uk-public.api.fastned.nl`, Bearer token). It is
-  dormant until `FASTNED_UK_TOKEN` is supplied, and when it is, it feeds the
+  dormant until the `GB_FASTNED_HEADER_KEY`/`GB_FASTNED_HEADER_VALUE` pair is supplied, and when it is, it feeds the
   **UK half of the existing "Fastned" CPO** (NL half = NDW register) — the
   first-word normaliser keeps both halves as one operator. No token: zero
   markers, other UK sources unaffected (verified).

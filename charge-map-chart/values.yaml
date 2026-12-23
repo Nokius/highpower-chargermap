@@ -55,7 +55,8 @@ sync:
   # Extra environment for every sync worker. Leave empty in the repo — fill it
   # in your own overlay. Credentials (e.g. AT_LADESTELLEN_API_KEY, and
   # GB_ECO_MOVEMENT_TOKENS — a JSON list, one token per UK CPO — and
-  # FASTNED_UK_TOKEN for Fastned's own UK API — belong in a k8s Secret
+  # GB_FASTNED_HEADER_KEY / GB_FASTNED_HEADER_VALUE (the auth header pair
+  # Fastned issued) — belong in a k8s Secret
   # referenced via `envFrom`, not as a literal here
   # (AGENTS.md rule).
   env: []

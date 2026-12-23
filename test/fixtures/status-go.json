@@ -350,7 +350,7 @@
       "publishedAt": null,
       "fetched": "0",
       "kept": "0",
-      "error": "no Fastned UK token is configured",
+      "error": "no Fastned UK credentials are configured",
       "countryLabel": "United Kingdom (Fastned)"
     }
   }
