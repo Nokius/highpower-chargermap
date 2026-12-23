@@ -66,7 +66,7 @@ window.CPO_LOGOS = {
   "sowatt": { display: "Sowatt", file: "logos/sowatt-solutions.png", domain: "sowatt-solutions.com" },
   "k": { display: "K-Lataus", file: "logos/k-auto-oy.png", domain: "k-auto.fi" },
   "gp": { display: "GP JOULE", file: "logos/gp.png", domain: "gp-joule.com" },
-  "milence": { display: "Milence", file: "logos/milence.png", domain: "milence.fr" },
+  "milence": { display: "Milence", file: "logos/milence.png", domain: "milence.com" }, // milence.fr is dead; the live site is milence.com ("Charging the future of road transport")
   "en": { display: "Mercedes-Benz (En Yakıt)", file: "logos/en.png", domain: "enyakit.com.tr" },
   "cepsa": { display: "Cepsa", file: "logos/cepsa.png", domain: "cepsa.com" },
   "recharge": { display: "Recharge", file: "logos/recharge.png", domain: "rechargeinfra.com" },

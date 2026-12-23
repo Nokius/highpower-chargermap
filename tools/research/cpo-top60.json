@@ -312,9 +312,10 @@
   },
   "milence": {
    "display": "Milence",
-   "domain": "milence.fr",
+   "domain": "milence.com",
    "confidence": "high",
-   "file": "logos/milence.png"
+   "file": "logos/milence.png",
+   "note": "live site is milence.com (truck-focused, 'Charging the future of road transport'); the research's milence.fr does not resolve"
   },
   "cepsa": {
    "display": "Cepsa",
