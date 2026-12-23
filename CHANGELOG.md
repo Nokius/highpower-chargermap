@@ -1,6 +1,18 @@
 # Changelog
 ## [Unreleased]
 
+### 🔗 Eviny: one CPO across DE and NO (issue-075)
+- The filter showed **two "Eviny" rows**: the DE register spells the company
+  by its pre-rebrand name "**Bilkraft**" (which had the icon + eviny.de),
+  while NOBIL (NO) says "**Eviny**" (letter badge, wrong website). They are
+  one company, so `CPO_ALIASES` now folds `bilkraft → eviny` (the same
+  mechanism as E.ON/EDRI and Eliso/VINCharge): **one row, 194 chargers
+  (113 NO + 81 DE)**, the German icon on both, and the detail card links to
+  both websites — **🇳🇴 hurtiglading.eviny.no** and **🇩🇪 eviny.de**
+  (per-country `domains` in the CPO manifest; largest fleet first).
+  Eviny stays in the Top 20 under its real key. New `test/cpo-aliases.test.mjs`
+  pins the alias so a normaliser refactor can't re-split the brand.
+
 ### 🇳🇴 Norway — NOBIL national register live as the first (and owner) NO provider (issue-074)
 - New provider `app/providers/no-nobil.js`: NOBIL is the Norwegian national
   charging register, operated by **Enova SF** (the state's green-transition

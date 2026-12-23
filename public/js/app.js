@@ -1383,11 +1383,15 @@ function applyFilters() {
 let strongestFocus = null;
 
 // The operator's website (from the CPO_LOGOS manifest), https-qualified.
-function cpoSite(cpo) {
+// `country` selects a per-country site when the manifest carries a `domains`
+// map (Eviny: eviny.de / hurtiglading.eviny.no, issue-075); the plain `domain`
+// is the fallback. A detail dialog opened from a specific charger passes that
+// charger's country, so one CPO can link to a different site per country.
+function cpoSite(cpo, country) {
   const key = String(cpo ?? "").toLowerCase();
-  const entry = (window.CPO_LOGOS || {})[key] || (window.CPO_LOGOS || {})[key.split(/\s+/)[0]];
-  if (!entry?.domain) return "";
-  return "https://" + entry.domain;
+  const entry = (window.CPO_LOGOS || {})[key] || (window.CPO_LOGOS || {})[key.split(/\s+/)[0]] || {};
+  const d = (country && entry.domains && entry.domains[country]) || entry.domain || "";
+  return d ? "https://" + d : "";
 }
 
 // In-app CPO detail view: clicking a CPO name (filter list or map popup)
@@ -1408,11 +1412,27 @@ function openCpoDetail(cpo) {
   const entry = (window.CPO_LOGOS || {})[key] || (window.CPO_LOGOS || {})[key.split(/\s+/)[0]] || {};
   const display = cpoDisplay(cpo);
   const isTop = (window.CPO_TOP20 || []).includes(key);
-  const site = cpoSite(cpo);
   // Footprint: everything this operator contributes to the current dataset.
   const mine = allChargers.filter((c) => c.cpo === cpo);
-  const countries = [...new Set(mine.map((c) => c.country))].sort();
+  const countBy = {};
+  for (const c of mine) countBy[c.country] = (countBy[c.country] || 0) + 1;
+  const countries = Object.keys(countBy).sort();
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw || 0), 0);
+  // Website links (issue-075): when the manifest carries per-country domains
+  // (Eviny: eviny.de / hurtiglading.eviny.no) and the CPO spans countries in
+  // this dataset, show one link per country — largest fleet first — so both
+  // halves of the operator are reachable from the card. CPOs with a single
+  // plain `domain` keep the one-line link as before.
+  const sites = [];
+  for (const cc of countries.slice().sort((a, b) => countBy[b] - countBy[a])) {
+    const d = cpoSite(cpo, cc).replace(/^https:\/\//, "");
+    if (d && !sites.some((s) => s.d === d)) sites.push({ d, cc });
+  }
+  const sitesHtml = sites.length === 1
+    ? `<a class="cpd-site" href="https://${sites[0].d}" target="_blank" rel="noopener">${escapeHtml(sites[0].d)} &nearr;</a>`
+    : sites.length > 1
+      ? `<div class="cpd-sites">${sites.map((s) => `<a class="cpd-site" href="https://${s.d}" target="_blank" rel="noopener">${flagOf(s.cc)} ${escapeHtml(s.d)} &nearr;</a>`).join("")}</div>`
+      : "";
   const body = el("cpo-detail-body");
   // The top-20 row only appears for the top-20 operators (showing "no" is noise);
   // countries appear once — as flags in the stats grid, codes in the tooltip.
@@ -1432,7 +1452,7 @@ function openCpoDetail(cpo) {
       </div>
       <button class="cpd-close" type="button" aria-label="Close">&times;</button>
     </div>
-    ${site ? `<a class="cpd-site" href="${site}" target="_blank" rel="noopener">${escapeHtml(site.replace(/^https:\/\//, ""))} &nearr;</a>` : ""}
+    ${sitesHtml}
     <div class="cpd-stats">
       ${stats.map(([v, l]) => {
   // The "strongest" card is a second action: jump to this operator's most

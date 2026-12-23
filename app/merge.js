@@ -307,7 +307,11 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
   // vincharge: the BNetzA register lists "VINCharge 1/2/3 GmbH" as separate
   //   operators — sub-brands of eliso GmbH (issue-054), so they collapse into
   //   the existing "eliso" CPO (which already covers eliso GmbH et al.).
-  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso" };
+  // bilkraft: the DE register still spells Eviny by its pre-rebrand name
+  //   "Bilkraft" while NOBIL (NO) says "Eviny" — one company, two first words
+  //   (issue-075). DE keeps its own website (eviny.de) and NO links to
+  //   hurtiglading.eviny.no; the manifest carries both via `domains`.
+  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny" };
 
   // Helper to normalise CPO names: case‑insensitive, strip trailing country/region tokens.
   const normalizeCPO = (cpo) => {

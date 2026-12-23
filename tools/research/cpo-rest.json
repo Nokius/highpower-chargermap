@@ -2168,9 +2168,11 @@
   },
   "eviny": {
    "display": "Eviny",
-   "domain": "eviny.com",
-   "confidence": "medium",
-   "note": "NO CPO (NOBIL register, issue-074); the largest Norwegian DC presence in the register"
+   "file": "logos/bilkraft.png",
+   "domain": "eviny.de",
+   "domains": { "DE": "eviny.de", "NO": "hurtiglading.eviny.no" },
+   "confidence": "high",
+   "note": "one company in two registers: the DE feed spells it 'Bilkraft' (aliased to eviny, issue-075) and NOBIL (NO) 'Eviny'. Per-country websites: eviny.de / hurtiglading.eviny.no — the manifest `domains` map lists both in the detail card. Icon: the German mark (both parts share it)."
   },
   "uno-x": {
    "display": "Uno-X",

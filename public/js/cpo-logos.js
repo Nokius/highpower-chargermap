@@ -34,7 +34,7 @@ window.CPO_LOGOS = {
   "jet": { display: "Jet", file: "logos/jet.png", domain: "jet.de" },
   "circle": { display: "Circle K", file: "logos/circle-k.png", domain: "circlek.com" },
   "e-flux": { display: "E-Flux", file: "logos/e-flux-by-road.png", domain: "road.be" },
-  "bilkraft": { display: "Eviny", file: "logos/bilkraft.png", domain: "eviny.de" },
+  "bilkraft": { display: "Eviny", file: "logos/bilkraft.png", domain: "eviny.de" }, // alias: the DE register's pre-rebrand name; the dataset keys these as "eviny" (issue-075) — kept only so a stale pre-alias cache still resolves
   "plug": { display: "Plug", file: "logos/plug-inn-fast-charge.png", domain: "" },
   "jolt": { display: "Jolt Energy", file: "logos/jolt-energy.png", domain: "jolt.energy" },
   "numbat": { display: "Numbat", file: "", domain: "" },
@@ -481,7 +481,7 @@ window.CPO_LOGOS = {
   "b.": { display: "B. Widmann", file: "", domain: "" },
   "hs-c.": { display: "HS-C. Hempelmann", file: "", domain: "" },
   // -- Norway (NOBIL register, issue-074) --
-  "eviny": { display: "Eviny", file: "", domain: "eviny.com" },
+  "eviny": { display: "Eviny", file: "logos/bilkraft.png", domain: "eviny.de", domains: { "DE": "eviny.de", "NO": "hurtiglading.eviny.no" } },
   "uno-x": { display: "Uno-X", file: "logos/uno-x.png", domain: "uno-x.no" },
   "kople": { display: "Kople", file: "logos/kople.png", domain: "kople.no" },
   "fastcharge": { display: "FastCharge", file: "logos/fastcharge.png", domain: "fastcharge.no" },

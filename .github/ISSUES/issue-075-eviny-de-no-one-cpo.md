@@ -1,6 +1,6 @@
 # Issue 075 — Eviny: DE and NO should read as one CPO (icon + per-country website)
 
-Status: **OPEN** · Severity: CPO identity · Reported 2026-12-23 (user) · Milestone: 0.7.3
+Status: **FIXED** · Severity: CPO identity · Reported 2026-12-23 (user) · Milestone: 0.7.3
 
 ## What the user sees
 
@@ -57,3 +57,35 @@ NOBIL's starts with "Eviny" — same company, rebranded.
   `no:nobil:…`).
 - The NOBIL CPO list is unaffected for everyone else — only the `bilkraft`
   key disappears from the dataset (folded into `eviny`).
+
+## Shipped
+
+- **`app/merge.js`** — `CPO_ALIASES` gains `bilkraft: "eviny"` (the same
+  alias mechanism as `edri → e.on`, `vincharge → eliso`). The DE register's
+  pre-rebrand spelling folds into the `eviny` key at merge time: one row in
+  the filter (**194 chargers: 113 NO + 81 DE**), one identity. Charger ids
+  and per-country counts are untouched.
+- **`public/js/cpo-logos.js`** — the `eviny` entry now carries the German
+  mark (`logos/bilkraft.png`, the same file the DE entry used) plus
+  `domains: { DE: "eviny.de", NO: "hurtiglading.eviny.no" }`. The `bilkraft`
+  entry is kept, pointing at the same file, purely as a fallback for a stale
+  pre-alias cache.
+- **`public/js/app.js`** — `cpoSite(cpo, country)` resolves a per-country
+  domain when the manifest carries a `domains` map (plain `domain` stays the
+  fallback, so no other CPO changes). The detail card shows **one link per
+  country, largest fleet first** (🇳🇴 hurtiglading.eviny.no, 🇩🇪 eviny.de)
+  when a CPO spans countries with distinct sites; single-site CPOs keep the
+  one-line link. `public/css/style.css` gains `.cpd-sites` for the two-link
+  row.
+- **Top 20** — the seed's `bilkraft` is replaced by `eviny` (and the
+  generator's explanatory note updated); `cpo-top20.js` regenerated.
+- **`tools/research/cpo-rest.json`** — the `eviny` research entry carries the
+  file + both domains + a note, so a future generator run reuses them.
+- **`test/cpo-aliases.test.mjs`** (new, in the npm test suite) pins the alias
+  table and the Bilkraft→eviny fold so a normaliser refactor can't re-split
+  the company.
+
+Verified in a real browser: one "Eviny" row with the German icon; the detail
+card shows 194 chargers, flags 🇩🇪 🇳🇴, and both links
+(`hurtiglading.eviny.no`, `eviny.de`); Fastned/Circle cards unaffected
+(single link each); no page errors.
