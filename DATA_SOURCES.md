@@ -104,7 +104,10 @@ keyless open data (the second GB feed, MFG EV Power, is keyless too).
 | 🇸🇮 SI | ❌ none | nap.si (NAP, Realis CMS — **Slovenia**) | energy-infrastructure datasets (Prometej IDACS, DATEX II) have no public download endpoint; the promet.si feed is geo-restricted | check their data portal later |
 | 🇸🇰 SK | ❌ none | — | no keyless Slovak feed found (nap.si is Slovenia, not Slovakia) | check the Slovak NAP later |
 | 🇪🇸 ES | ✅ live | MITECO RIPREE national register (datos.gob.es dataset e05068001) | `POST https://energia.serviciosmin.gob.es/Ripree/ExportarInstalaciones/GenerarExcel` body `{"model":null,"soloConsolidado":true}` — one ~46 MB UTF-16LE semicolon CSV, one row per charging point, keyless, irregular batch (daily tier) | 2026-12-23: 43,824 rows → 12,239 sites → **238 DC ≥300 kW** (202 after the coordinate backstop), max **1.0 MW**, no live status (static register → `unknown`). Coordinates arrive Excel-escaped (`="38.346"`), power is `350,00 kW` (comma decimal); a per-field CSV parser handles the mixed quoted/unquoted format |
-| 🇨🇿 🇸🇰 🇭🇷 🇷🇴 🇧🇬 | ⚪ open | — | no keyless national feed found (researched 2026-12-16: data.gov.cz down, data.slovensko.sk 502, data.egov.bg 403, no RO/BG register); OSM/Overpass is the only keyless option but power tags are sparse; revisit |
+| 🇨🇿 🇸🇰 🇷🇴 🇧🇬 | ⚪ open | — | no keyless national feed found (researched 2026-12-16: data.gov.cz down, data.slovensko.sk 502, data.egov.bg 403, no RO/BG register); OSM/Overpass is the only keyless option but power tags are sparse; revisit |
+| 🇭🇷 HR | ❌ none | data.gov.hr (`/ckan/`, CKAN 2.9, keyless, 3,982 datasets) | only **one** charging dataset — Zagreb city's "Geoportal električne punionice" (40 chargers, no power field, no operator; 9 DC-capable). All other platforms checked (geoportal.dgu.hr / dgu.hr / oss.uredjenazemlja.hr) are geodetic/land-cadastre, no EV data. No national register (HPE/HEP doesn't publish one openly); research 2026-12-23, not integrated |
+| 🇺🇦 UA | ❌ none | data.gov.ua (CKAN, keyless API, 37,052 datasets) | **no national register** — charging is published as ~33 municipal feeds (one per `міська рада`, skewed to Chernivtsi oblast towns). 3 delimiters (`,`/`;`/JSON), ~5 schemas, several ".xlsx" that are actually JSON; big metros missing/WAF-blocked. Merged ≈ 150 sites, power fields empty for ~99% (one 350 kW + a few ≤120 kW); a shared `CATUTTC` code is the only clean join key. Pre-national coverage — documented, not integrated (researched 2026-12-23) |
+| 🇲🇩 MD | ❌ none | dataset.gov.md (CKAN, keyless API, 1,237 datasets) | full-catalog scan: **zero** EV-charging datasets — no national register, no municipal layers (unlike UA/HR); the ~14 energy datasets are macro statistics (electricity volumes/tariffs, no locations). ANRE/IP CNED publish building/industry energy-audit registries only. Not integrated (researched 2026-12-23) |
 | 🇬🇧 GB | ✅ live (needs token) | Eco-Movement PCPR (UK national access point) — OCPI 2.2 | `GET https://open-chargepoints.com/api/ocpi/cpo/2.2.1/locations?limit=…&offset=…` with `Authorization: Token …` (from `GB_ECO_MOVEMENT_TOKENS`, never hardcoded). Bulk pull once a day; locations[] carry operator/suboperator, string lat/lon, `country` `GBR`, evses[] with status + connectors[] (`standard`, `max_electric_power` W). Maps 1:1 onto the NL feed | wired (issue-066); one token per CPO, and three are live now — IONITY, evyve (issue-071) and Shell Recharge (issue-089) — together **149 UK chargers ≥300 kW** |
 | 🇬🇧 GB | ✅ live | MFG EV Power — Motor Fuel Group's own open OCPI endpoint (no key) | `GET https://opendata.motorfuelgroup.net/locations` — one page, 608 locations, all operator "MFG EV Power", same OCPI 2.2 shape as the Eco-Movement feed. Aggressive rate limit (observed ~3 req/min): bulk pull once a day | wired (issue-067); 127 UK chargers ≥300 kW (300–600 kW, CCS2 + CHAdeMO) |
 | 🇬🇧 GB | ✅ live | Fastned's own UK API (custom-header auth) | `GET https://uk-public.api.fastned.nl/uk-public/ocpi/cpo/2.2.1/locations?limit=…&offset=…` with the auth header Fastned issued (`GB_FASTNED_HEADER_KEY`/`GB_FASTNED_HEADER_VALUE`, never hardcoded); `/tariffs` available but not needed for the map | live (issue-069): 49 locations → 40 chargers ≥300 kW (400 kW CCS2/CHAdeMO, all-UK incl. Scotland); feeds the **UK half of the existing "Fastned" CPO** (the NL fleet comes from NDW — the two must stay one operator in the app)
@@ -118,6 +121,26 @@ keyless open data (the second GB feed, MFG EV Power, is keyless too).
 | 🇳🇴 NO | ✅ live (needs key) | NOBIL national charging register (operated by Enova SF, the state's green-transition company; CC BY 4.0) | `POST https://www.nobil.no/api/server/datadump.php` form `apikey=…&countrycode=NOR&fromdate=YYYY-MM-DD&format=json` — one full-country dump (the key is supplied via `NO_NOBIL_API_KEY`, never hardcoded). Typed-attribute records: `csmd` (id, name, `Position "(lat,lon)"`, `Operator`, `International_id`) + `attr.conn.<n>` per connector (type + `Charging capacity` e.g. "400 kW DC"). Norwegian-only (NOBIL dropped DK/FI/IS in Oct 2025) | live (issue-074): the real pull returned the full dump — 51 MB in one response (this box's egress truncates bodies at ~39 MB; the completeness guard + date-chunk fallback in the provider cover that). The 3,326 complete stations read from the partial body give **603 stations ≥300 kW** (after the coordinate backstop), max **1.0 MW** (Circle 123, Evinity 113, Uno-X 83, Shell Recharge 59, IONITY 36) — the full-NO count will be higher once it runs on a healthy connection |
 
 ## Decision log
+- 2026-12-23: **HR + UA investigated — not integrated.** Both countries' open-data
+  portals were checked for EV-charging data. **Croatia** (`data.gov.hr`, CKAN, the
+  real catalog at `/ckan/`, 3,982 datasets) has exactly one charging dataset —
+  Zagreb city's 40-charger "Geoportal električne punionice" (no power column, no
+  operator); the other three platforms offered (`geoportal.dgu.hr`, `dgu.hr`,
+  `oss.uredjenazemlja.hr`) are geodetic / land-cadastre systems with no EV data.
+  **Ukraine** (`data.gov.ua`, CKAN, 37,052 datasets, fully open API) has *no*
+  national register — charging is published as ~33 separate municipal feeds (one
+  per `міська рада`, skewed to Chernivtsi-oblast towns) across 3 delimiters and
+  ~5 schemas, several ".xlsx" that are actually JSON; the big metros are absent or
+  WAF-blocked. Merging all feeds yields ≈150 sparse sites with power fields empty
+  for ~99% (one 350 kW, a few ≤120 kW). Both are *pre-national* coverage — a country
+  a few years before it grows a real register (cf. Spain before RIPREE) — so neither
+  meets the one-clean-register-per-country bar. Documented in the "not covered"
+  table; a shared `CATUTTC` address code would be the join key if a national feed
+  ever appears. No provider, no merge change, no coverage-string change. **Moldova**
+  (`dataset.gov.md`, CKAN, 1,237 datasets, keyless) is the cleanest negative: a
+  full-catalog scan finds **zero** charging datasets — no national register, no
+  municipal layers; the energy datasets are macro statistics (electricity
+  volumes/tariffs, no locations). All three documented in the "not covered" table.
 - 2026-12-23: **Spain live** (issue-099) — the MITECO RIPREE national register
   (datos.gob.es dataset e05068001) is keyless and complete: one POST to
   `energia.serviciosmin.gob.es/Ripree/ExportarInstalaciones/GenerarExcel`
