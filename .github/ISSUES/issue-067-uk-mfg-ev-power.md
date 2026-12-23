@@ -76,24 +76,24 @@ needs a minimal, honest generalization:
 
 ## Tasks
 
-- [ ] `app/providers/gb-mfg.js` (single GET, 429-aware, mapping reused,
+- [x] `app/providers/gb-mfg.js` (single GET, 429-aware, mapping reused,
       `gb:mfg:<id>` ids, `file://` override for the test)
-- [ ] `merge.js`: secondary-provider ownership (backstop + doc)
-- [ ] `app/source-meta.js`: `gb-mfg` row (daily tier)
-- [ ] `app/sync-country.js`: multi-provider per-country write
+- [x] `merge.js`: secondary-provider ownership (backstop + doc)
+- [x] `app/source-meta.js`: `gb-mfg` row (daily tier)
+- [x] `app/sync-country.js`: multi-provider per-country write
       (`chargers:GB` + `metadata:sources:GB:mfg`)
-- [ ] `api/main.go` + `api/status_test.go`: country list ignores suffixed
+- [x] `api/main.go` + `api/status_test.go`: country list ignores suffixed
       metadata keys; sources keep both rows (case preserved so the client
       can name them)
-- [ ] Client: `sources-freshness.js` names "United Kingdom (MFG)"; /sources
+- [x] Client: `sources-freshness.js` names "United Kingdom (MFG)"; /sources
       page: generated table + UK hint/bullet updated for IONITY + MFG
-- [ ] `tools/gen-sources-table.mjs`: MFG link = the feed URL
-- [ ] compose `sync-gb` + Helm cronjob: worker covers both providers
-- [ ] Docs: DATA_SOURCES.md (row + decision log), API_KEYS.md (MFG keyless),
+- [x] `tools/gen-sources-table.mjs`: MFG link = the feed URL
+- [x] compose `sync-gb` + Helm cronjob: worker covers both providers
+- [x] Docs: DATA_SOURCES.md (row + decision log), API_KEYS.md (MFG keyless),
       README country line, research file
-- [ ] `test/gb-mapping.test.mjs` (or a sibling): MFG mapping pinned in CI
+- [x] `test/gb-mapping.test.mjs` (or a sibling): MFG mapping pinned in CI
       (file:// sample, no network)
-- [ ] Full regression: `npm test`, `go test ./...`, live boot, /sources render
+- [x] Full regression: `npm test`, `go test ./...`, live boot, /sources render
 
 ## Counts to verify after merge
 
