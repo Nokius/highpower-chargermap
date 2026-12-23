@@ -83,6 +83,32 @@ html, body {
   color: var(--text);
 }
 
+/* ===== Donate button (issue-090) — inlined Liberapay mark, header right edge =====
+   Inlined markup (not the widget script): a plain link to liberapay.com, so no
+   third-party JS runs and the CSP is unchanged. Colours are Liberapay's brand
+   yellow + near-black for contrast on both light and dark header backgrounds. */
+#app header .donate {
+  flex: 0 0 auto;
+  margin-left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  background: #f6c915;
+  color: #1a171b;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .12s ease;
+}
+#app header .donate:hover { background: #fbce1a; }
+#app header .donate:focus-visible { outline: 2px solid #f6c915; outline-offset: 2px; }
+#app header .donate svg { display: block; flex: 0 0 auto; }
+
 /* ===== SKELETON LOADING STATE (P1) ===== */
 #app header .meta .skel {
   display: inline-block;
@@ -1031,6 +1057,11 @@ a.badge:hover {
   #app header .brand { gap: 0; min-width: 0; }
   #app header h1 { font-size: 13px; overflow-wrap: anywhere; }
   #app header .meta { flex: 1; min-width: 0; justify-content: flex-end; height: 28px; }
+  /* Compact donate button on phones: the header already holds brand + the
+     mobile-only Filters toggle + the pill, so the CTA goes icon-forward and
+     smaller to keep the toggle→pill gap from collapsing (issue-090). */
+  #app header .donate { height: 26px; padding: 0 9px 0 8px; font-size: 11px; gap: 4px; margin-left: 4px; }
+  #app header .donate svg { height: 13px; width: 13px; }
   #app header .meta .of { display: none; } /* keep "2910 of 10646 stations" on one line */
   #app header .meta .skel.w2 { display: none; }
 }
