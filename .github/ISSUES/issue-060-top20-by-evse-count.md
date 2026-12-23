@@ -24,15 +24,16 @@ InstaVolt, Atlante, Mer, Plenitude, Lidl, Iberdrola, Recharge
 (\* bp pulse includes Aral pulse — our `bp` key covers it).
 
 The generator's top20 emit keeps the curated order and only drops keys
-absent from the dataset, so `public/js/cpo-top20.js` now lists the **20
-of the 22** entries we actually have chargers for (only InstaVolt and
-Iberdrola are not in our data — the file's header says so, and the source
-list is kept complete so they reappear automatically if a provider adds
-them). Two source names map to different data keys (the first-word
-normaliser): Powerdot is keyed `power`, and Eviny is keyed `bilkraft`
-(its BNetzA-registered legal name — the 81 "Eviny"-branded German
-stations are filed under Bilkraft in the Ladesäulenregister). The
-top-20 list uses those keys, not the display names.
+absent from the dataset, so `public/js/cpo-top20.js` now lists the **21
+of the 22** entries we actually have chargers for (only InstaVolt is not
+in our data — it is a UK operator and we cover no UK countries; the file
+header says so, and the source list is kept complete so it reappears
+automatically if a provider adds it). Several source names map to
+different data keys (the first-word normaliser): Powerdot is keyed
+`power`, Eviny is keyed `bilkraft` (its BNetzA-registered legal name),
+and "Iberdrola | bp pulse" is keyed `charging` (the operator string the
+PT Mobi.e register uses for it — issue-062). The top-20 list uses those
+keys, not the display names.
 
 ## User-facing text changes
 
@@ -67,4 +68,4 @@ names and logos (not a displayed ranking) and need no change.
   data, but because its German stations are registered under the legal
   name "Bilkraft" in the BNetzA register, so they normalise to the
   `bilkraft` key (already displayed "Eviny"). The list now keys it
-  `bilkraft`; only InstaVolt and Iberdrola are genuinely absent. Why Iberdrola specifically is absent is investigated in issue-062 (it exists in PT, but only as sub-300 kW / AC-only stations — the Top 20 lists operators by our ≥300 kW DC data).
+  `bilkraft`; "Iberdrola | bp pulse" is keyed `charging` (issue-062); only InstaVolt is genuinely absent.
