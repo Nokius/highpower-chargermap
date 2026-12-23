@@ -102,6 +102,7 @@ keyless open data (the second GB feed, MFG EV Power, is keyless too).
 | 🇬🇷 GR | ❌ none | data.nap.gov.gr (CKAN) | no EV register present — only road weather/toll/MSS datasets | check the Hellenic Electricity / EVSE operators later |
 | 🇮🇹 IT | ❌ blocked | piattaformaunicanazionale.it (GSE PUN, React) | `/chargers` is the SPA route; data API not exposed to anonymous clients | revisit: look for the PUN data portal (open data) |
 | 🇸🇮 SI | ❌ none | nap.si (NAP, Realis CMS — **Slovenia**) | energy-infrastructure datasets (Prometej IDACS, DATEX II) have no public download endpoint; the promet.si feed is geo-restricted | check their data portal later |
+| 🇱🇻 LV | ⏳ gated | transportdata.gov.lv — Latvian NAP "Transports. Mobilitāte" (VSIA "Latvijas Valsts ceļi") | a national register **does exist** (the AFIR Article 20 NAP): dataset 65 "Elektroauto uzlādes infrastruktūra", DATEX II v3 `EnergyInfrastructureTablePublication`, `refillPoint` → `maxPowerAtSocket` (watts) + OpenLR lat/lon, CC Zero, "Pastāvīgi" (continuously) updated. The full live file (`NPP_DK_65.xml`, last modified 2026-09-11) sits behind the NAP SSO login (`sso.transportdata.gov.lv`); only an 8 KB sample is public (and it's a generic Oslo example, not real LV points). The MVT map layer isn't anonymously readable. Same DATEX v3 shape as the LT/BE/DK/SE feeds — a **strong integration candidate** once access is granted; request access from lvceli@lvceli.lv (researched 2026-12-23) |
 | 🇸🇰 SK | ❌ none | — | no keyless Slovak feed found (nap.si is Slovenia, not Slovakia) | check the Slovak NAP later |
 | 🇪🇸 ES | ✅ live | MITECO RIPREE national register (datos.gob.es dataset e05068001) | `POST https://energia.serviciosmin.gob.es/Ripree/ExportarInstalaciones/GenerarExcel` body `{"model":null,"soloConsolidado":true}` — one ~46 MB UTF-16LE semicolon CSV, one row per charging point, keyless, irregular batch (daily tier) | 2026-12-23: 43,824 rows → 12,239 sites → **238 DC ≥300 kW** (202 after the coordinate backstop), max **1.0 MW**, no live status (static register → `unknown`). Coordinates arrive Excel-escaped (`="38.346"`), power is `350,00 kW` (comma decimal); a per-field CSV parser handles the mixed quoted/unquoted format |
 | 🇨🇿 🇸🇰 🇷🇴 🇧🇬 | ⚪ open | — | no keyless national feed found (researched 2026-12-16: data.gov.cz down, data.slovensko.sk 502, data.egov.bg 403, no RO/BG register); OSM/Overpass is the only keyless option but power tags are sparse; revisit |
@@ -122,6 +123,17 @@ keyless open data (the second GB feed, MFG EV Power, is keyless too).
 | 🇳🇴 NO | ✅ live (needs key) | NOBIL national charging register (operated by Enova SF, the state's green-transition company; CC BY 4.0) | `POST https://www.nobil.no/api/server/datadump.php` form `apikey=…&countrycode=NOR&fromdate=YYYY-MM-DD&format=json` — one full-country dump (the key is supplied via `NO_NOBIL_API_KEY`, never hardcoded). Typed-attribute records: `csmd` (id, name, `Position "(lat,lon)"`, `Operator`, `International_id`) + `attr.conn.<n>` per connector (type + `Charging capacity` e.g. "400 kW DC"). Norwegian-only (NOBIL dropped DK/FI/IS in Oct 2025) | live (issue-074): the real pull returned the full dump — 51 MB in one response (this box's egress truncates bodies at ~39 MB; the completeness guard + date-chunk fallback in the provider cover that). The 3,326 complete stations read from the partial body give **603 stations ≥300 kW** (after the coordinate backstop), max **1.0 MW** (Circle 123, Evinity 113, Uno-X 83, Shell Recharge 59, IONITY 36) — the full-NO count will be higher once it runs on a healthy connection |
 
 ## Decision log
+- 2026-12-23: **LV investigated — a real AFIR register, but login-gated.** Unlike the
+  four dead-ends above, Latvia *does* have a national access point
+  (transportdata.gov.lv, "Transports. Mobilitāte", run by VSIA "Latvijas Valsts
+  ceļi"): dataset 65 "Elektroauto uzlādes infrastruktūra", a DATEX II v3
+  `EnergyInfrastructureTablePublication` — the same format already parsed for
+  LT/BE/DK/SE — with `refillPoint` → `maxPowerAtSocket` (watts) + OpenLR
+  coordinates, CC Zero, updated continuously. But the full live file is behind the
+  NAP SSO login; only an 8 KB sample is public (and it's a generic Oslo example),
+  and the map's MVT layer isn't anonymously readable. So it's a **strong
+  integration candidate once access is granted** (one email to lvceli@lvceli.lv,
+  then a DATEX v3 provider like the others) — recorded as gated, not integrated.
 - 2026-12-23: **HR + UA investigated — not integrated.** Both countries' open-data
   portals were checked for EV-charging data. **Croatia** (`data.gov.hr`, CKAN, the
   real catalog at `/ckan/`, 3,982 datasets) has exactly one charging dataset —
