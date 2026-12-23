@@ -15,10 +15,9 @@ with no live status, not the published national register data.
 
 - **`/sources` page** (end-user, static hint below the live table, same style
   as the UK and Norway notes): "Sweden: what we currently have is **test
-  data**. Trafikverket's own catalogue labels the feed 'TEST – Eco-Movement
-  Charging infrastructure data – Static': a snapshot with no live status.
-  Only the chargers ≥300 kW (~16) make it onto the map — the full Swedish
-  picture will appear once the register's real data feed is published."
+  data**. Trafikverket's catalogue labels as “TEST – Eco-Movement Charging
+  infrastructure data – Static”: a snapshot with no live status. Only the
+  chargers ≥300 kW (~16) make it onto the map."
   (The hint sits after `<!-- end generated table -->`, so the table
   generator can't clobber it.)
 - **`app/source-meta.js`**: the SE `desc` (API metadata, previously said
