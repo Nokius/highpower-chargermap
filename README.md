@@ -1,4 +1,4 @@
-# HighPowerMap
+# HighPowerChargerMap
 
 Map of **high-power DC EV chargers (dataset ≥300 kW, default view ≥400 kW)**
 in Europe on an

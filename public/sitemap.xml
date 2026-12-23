@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://highpowermap.github.io/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <loc>https://hpcm.nokius.net/</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://highpowermap.github.io/sources.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <loc>https://hpcm.nokius.net/sources.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://highpowermap.github.io/impressum.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <loc>https://hpcm.nokius.net/impressum.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://highpowermap.github.io/datenschutz.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <loc>https://hpcm.nokius.net/datenschutz.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://highpowermap.github.io/disclaimer.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <loc>https://hpcm.nokius.net/disclaimer.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

@@ -144,11 +144,11 @@ ingress:
   className: ""
   annotations: {}
   hosts:
-    - host: chargemap.example.com
+    - host: hpcm.example.com
       paths:
         - path: /
           pathType: Prefix
-  tls: []   # e.g. - secretName: chargemap-tls, hosts: [chargemap.example.com]
+  tls: []   # e.g. - secretName: chargemap-tls, hosts: [hpcm.example.com]
 
 # ----------------------------------------------------------------------
 # Common labels / selectors (you can override if you need a different naming)

@@ -1,5 +1,5 @@
-# robots.txt for HighPowerMap
-# https://highpowermap.github.io/
+# robots.txt for HighPowerChargerMap
+# https://hpcm.nokius.net/
 
 User-agent: *
 Allow: /
@@ -21,4 +21,4 @@ Allow: /favicons/
 Disallow: /api/
 
 # Sitemap location
-Sitemap: https://highpowermap.github.io/sitemap.xml
+Sitemap: https://hpcm.nokius.net/sitemap.xml
