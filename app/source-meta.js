@@ -193,6 +193,16 @@ export const SOURCES = {
     desc: "Fastned's own UK API (custom-header auth, header name + value issued by Fastned) — the UK half of the Fastned operator (the NL fleet comes from the NDW register; the two merge into one CPO in the app). Contributes markers only when GB_FASTNED_HEADER_KEY/GB_FASTNED_HEADER_VALUE are set (issue-069).",
     tier: "daily",
   },
+  "gb-be-ev": {
+    country: "GB",
+    countryLabel: "United Kingdom (Be.EV)",
+    publisher: "Be.EV, via the Fuuse open-data proxy",
+    source: "Be.EV charge points (api.fuuse.io/opendata, OCPI 2.2)",
+    url: "https://api.fuuse.io/opendata/b1a1caa4-44f8-44b7-8147-17288e5164d4/location",
+    format: "OCPI",
+    desc: "Be.EV's network (be-ev.co.uk), keyless via Fuuse. Mostly AC; the ~20 DC ≥300 kW sites (300 kW CCS2/CHAdeMO) are what the map shows. Pulled once a day — the proxy rate-limits hard (issue-070).",
+    tier: "daily",
+  },
 };
 
 /** Provider name -> its source info (or null if unknown). */

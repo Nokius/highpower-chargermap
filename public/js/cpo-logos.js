@@ -379,6 +379,8 @@ window.CPO_LOGOS = {
   "electricite": { display: "Electricité", file: "", domain: "" },
   "e-leclerc": { display: "E.Leclerc", file: "logos/e-leclerc.png", domain: "e.leclerc" },
   "e.leclerc": { display: "E.Leclerc", file: "logos/e-leclerc.png", domain: "e.leclerc" },
+  "be-ev": { display: "Be.EV", file: "logos/be-ev.png", domain: "be-ev.co.uk" },
+  "be.ev": { display: "Be.EV", file: "logos/be-ev.png", domain: "be-ev.co.uk" },
   "ekleo": { display: "Ekleo", file: "", domain: "" },
   "easycharge": { display: "EasyCharge", file: "logos/easycharge.png", domain: "" },
   "eoliberty": { display: "EoLiberty", file: "", domain: "" },

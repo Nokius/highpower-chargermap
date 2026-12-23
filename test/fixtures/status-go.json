@@ -352,6 +352,22 @@
       "kept": "0",
       "error": "no Fastned UK credentials are configured",
       "countryLabel": "United Kingdom (Fastned)"
+    },
+    "gb-be-ev": {
+      "provider": "gb-be-ev",
+      "country": "GB",
+      "publisher": "Be.EV, via the Fuuse open-data proxy",
+      "source": "Be.EV charge points (api.fuuse.io/opendata, OCPI 2.2)",
+      "url": "https://api.fuuse.io/opendata/b1a1caa4-44f8-44b7-8147-17288e5164d4/location",
+      "format": "OCPI",
+      "desc": "Be.EV's network, keyless via Fuuse (issue-070); mostly AC, ~20 DC >=300 kW",
+      "tier": "daily",
+      "fetchedAt": "2026-12-23T11:30:00.000Z",
+      "publishedAt": "2026-12-23T11:14:49Z",
+      "fetched": "627",
+      "kept": "20",
+      "error": "",
+      "countryLabel": "United Kingdom (Be.EV)"
     }
   }
 }

@@ -1492,6 +1492,14 @@
    "domain": "e.leclerc",
    "confidence": "high"
   },
+  "be.ev": {
+   "display": "Be.EV",
+   "domain": "be-ev.co.uk",
+   "file": "logos/be-ev.png",
+   "confidence": "high",
+   "note": "UK CPO (be-ev.co.uk), keyless OCPI feed via the Fuuse open-data proxy (issue-070). Dotted brand name -> CPO key be.ev; logo is the site's favicon.",
+   "keys": ["be.ev", "be-ev"]
+  },
   "ekleo": {
    "display": "Ekleo",
    "domain": "",

@@ -11,6 +11,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { toCharger, readTokens } from "../app/providers/gb-eco-movement.js";
 import { toCharger as toFastned, readAuth as readFastnedAuth } from "../app/providers/gb-fastned.js";
+import { toCharger as toBeEV } from "../app/providers/gb-be-ev.js";
 import { passesDataRule } from "../app/merge.js";
 
 // The provider is multi-token: one labeled token per CPO fleet. The mapping
@@ -184,4 +185,68 @@ test("fastned: readAuth reads the header key + value pair (trimmed, empty when u
   assert.deepEqual(readFastnedAuth(), { key: "", value: "" });
   if (prevK !== undefined) process.env.GB_FASTNED_HEADER_KEY = prevK;
   if (prevV !== undefined) process.env.GB_FASTNED_HEADER_VALUE = prevV;
+});
+
+// ---------------------------------------------------------------------------
+// Be.EV (issue-070): a fourth provider for GB, keyless via the Fuuse
+// open-data proxy. Same OCPI 2.2 envelope, so it reuses the shared mapper.
+// The operator "Be.EV" is a dotted brand -> first-words to the key `be.ev`.
+// Be.EV is mostly AC; only DC >=300 kW sites survive the data rule.
+// ---------------------------------------------------------------------------
+const BEEV_SAMPLE = [
+  // A real DC site from the feed (Asda Express, Manchester, UUID id).
+  {
+    id: "84669bd4-80dc-4e7e-9d67-d2102a667145",
+    name: "Asda Express Toller Lane",
+    city: "Manchester",
+    postal_code: "M19 5BA",
+    country: "GBR",
+    coordinates: { latitude: "53.4614", longitude: "-2.2247" },
+    operator: { name: "Be.EV" },
+    evses: [
+      { uid: "a1", status: "AVAILABLE", connectors: [{ id: "c1", standard: "IEC_62196_T2_COMBO", max_voltage: 500, max_amperage: 600, max_electric_power: 300000 }] },
+      { uid: "a2", status: "AVAILABLE", connectors: [{ id: "c2", standard: "CHADEMO", max_voltage: 500, max_amperage: 600, max_electric_power: 300000 }] },
+    ],
+  },
+  // A real AC-only site (3-phase type2) — maps fine but must be dropped by the DC>=300 rule.
+  {
+    id: "178112",
+    name: "CMMC MRI",
+    city: "Manchester",
+    country: "GBR",
+    coordinates: { latitude: "53.4614", longitude: "-2.2247" },
+    operator: { name: "Be.EV" },
+    evses: [{ uid: "b1", status: "INOPERATIVE", connectors: [{ id: "c3", standard: "IEC_62196_T2", max_voltage: 415, max_amperage: 4, max_electric_power: 3000 }] }],
+  },
+  // A stray non-GB record — must be excluded by the GBR guard.
+  {
+    id: "999999",
+    name: "Stray IE",
+    city: "Dublin",
+    country: "IRL",
+    coordinates: { latitude: "53.34", longitude: "-6.25" },
+    operator: { name: "Be.EV" },
+    evses: [{ uid: "d1", status: "AVAILABLE", connectors: [{ id: "c4", standard: "IEC_62196_T2_COMBO", max_electric_power: 300000 }] }],
+  },
+];
+
+test("be-ev: toCharger maps a location to the app's charger schema", () => {
+  const c = toBeEV(BEEV_SAMPLE[0]);
+  assert.equal(c.id, "gb:beev:84669bd4-80dc-4e7e-9d67-d2102a667145"); // country-scoped, UUID id kept
+  assert.equal(c.country, "GB");
+  assert.equal(c.cpo, "Be.EV"); // first-words to the `be.ev` key in merge.js
+  assert.equal(c.max_kw, 300);
+  assert.ok(c.connectors.includes("ccs2"));
+  assert.ok(c.connectors.includes("chademo"));
+  assert.equal(c.provider, "gb-be-ev");
+  assert.ok(passesDataRule(c)); // 300 kW DC passes
+});
+
+test("be-ev: only the DC >=300 kW sites survive (AC-only + non-GB dropped)", () => {
+  const mapped = BEEV_SAMPLE.map((loc) => toBeEV(loc)).filter(Boolean);
+  const kept = mapped.filter(passesDataRule);
+  assert.deepEqual(
+    kept.map((c) => c.id),
+    ["gb:beev:84669bd4-80dc-4e7e-9d67-d2102a667145"], // the 3-phase AC site + the IRL site are excluded
+  );
 });
