@@ -1,6 +1,6 @@
 # Issue 098 — Belgium: switch to the official Eco-Movement NAP (transportdata.be)
 
-**Status:** DATA SWITCH DONE (2026-12-23) · **BE CPO logos** tracked as follow-up
+**Status:** FIXED (2026-12-23) — data switch + all resolvable BE CPO logos
 **Source:** user request — "compare the data with the endpoint documented at
 developers.eco-movement.com/v5/docs/belgium-datex-ii; I can add the token."
 
@@ -43,24 +43,34 @@ transportdata.be — static sites + each EVSE's live status + ad-hoc price,
   708 with live status, max 1.5 MW. BE went **33 → 709**; dataset 12,329 →
   13,005. Only `be-eco-nap` re-fetched; every other source reused.
 
-## Follow-up (open) — BE CPO logos
+## Follow-up (DONE) — BE CPO logos
 
-The NAP surfaces Belgian operators that the manifest has no logo for. The ones
-a user will actually notice (by ≥300 kW marker count):
+The NAP surfaces Belgian operators that the manifest had no logo for. All are
+now resolved — each favicon taken from the operator's own site, rasterised
+32×32, added to the manifest (and mirrored in `tools/research/cpo-rest.json`):
 
-| CPO key | raw operator name | markers |
-|---|---|---|
-| sparki | Sparki | 102 |
-| mobilityplus | MobilityPlus (HyperFast) | 68 |
-| gabriels | Gabriels EV | 25 |
-| dats | DATS 24 | 23 |
-| novoeco | NovoEco (BayWa) | 7 |
-| g&v | G&V (Esso Marke, trucks) | 6 |
-| + blink, easy, castle, pmo, plugincompany, deconinck, powerdot | (≤6 each) | 43 |
+| CPO key | Display name | Site | Mark |
+|---|---|---|---|
+| sparki | Sparki | sparki.be | red 4-point star |
+| mobilityplus | MobilityPlus | mobilityplus.be | blue dot cluster |
+| g&v | G&V | g-v.be | green G&V wordmark (dual key `g&v`/`g-v`) |
+| easy | EasyCharger | easycharger.be | green/yellow roundel |
+| gabriels | Gabriëls | gabriels.be | green fuel-pump |
+| dats | DATS 24 | dats24.be | green/blue DATS 24 tile |
+| novoeco | NovoEco | novoeco.be | BayWa r.e. squares (novoeco.be resolves there) |
+| blink | Blink Charging | blinkcharging.com | "blink" wordmark |
+| plugincompany | Plugin | plugin.be | green plug (plugincompany.be is parked) |
+| deconinck | Deconinck | deconinck.be | dark wordmark |
+| powerdot | Powerdot | powerdot.eu | "pd" mark (asset pre-existed; key added) |
 
-Each needs a 32×32 PNG in `public/logos/` + a manifest entry (hand-mirrored in
-`tools/research/cpo-rest.json` per issue-022, not re-generated). Tracked here;
-to be done when logo research is batched.
+Letter badges remain for **Castle Energy** and **PMO** — both are one-off /
+no-resolvable sites (castleenergy.be is down; PMO is a single unnamed station),
+so a letter badge is the honest fallback. The manifest's pre-existing `power`
+key (19 chargers, PT/FR/PL retail — E.Leclerc, Decathlon…) was left untouched:
+it is unrelated to Belgian Powerdot.
+
+Note: the existing `easycharge` manifest entry (orange mark, no domain) is a
+different company — the BE `easy` key got its own `logos/easy-energy-elec.png`.
 
 ## Deployment
 

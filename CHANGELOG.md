@@ -19,8 +19,11 @@
   zero while the token is absent. The merge layer also prunes `sourceInfo`
   entries for providers that no longer exist in the registry, so a source
   rename leaves no ghost row on the data-sources page.
-- New BE CPOs surfaced by the register that still lack a logo: **Sparki,
-  MobilityPlus, G&B (gabriels), DATS, NovoEco, G&V** (+7 smaller).
+- All the BE CPOs the register surfaced that had no logo are now branded from
+  their own sites' favicons (32×32): **Sparki, MobilityPlus, G&V, EasyCharger,
+  Gabriëls, DATS 24, NovoEco, Blink, Plugin, Deconinck, Powerdot** — G&V uses a
+  dual manifest key (`g&v` raw / `g-v` normalised). Only one-off CPOs with no
+  resolvable site (Castle Energy, PMO) keep a letter badge.
 
 ### 🇸🇪 Sweden flagged as test data on the sources page (issue-097)
 - The Sweden feed is labelled by Trafikverket itself as “TEST – Eco-Movement

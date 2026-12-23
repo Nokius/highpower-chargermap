@@ -497,4 +497,21 @@ window.CPO_LOGOS = {
   "avinor": { display: "Avinor", file: "logos/avinor.png", domain: "avinor.no" },
   "oslo": { display: "Oslo Kommune", file: "", domain: "oslo.kommune.no" },
   "current": { display: "Current", file: "", domain: "current.no" },
+  // --- Belgium — Eco-Movement Belgian NAP (issue-098) ---
+  // The register surfaces Belgian CPOs the manifest had no logo for. The
+  // favicons below are each operator's own site favicon (rasterised 32x32).
+  // G&V needs two keys: "g&v" is the raw dataset key (logo/site lookup),
+  // "g-v" is the normalised key cpoDisplay() looks up (& -> -).
+  "easy": { display: "EasyCharger", file: "logos/easy-energy-elec.png", domain: "easycharger.be" },
+  "sparki": { display: "Sparki", file: "logos/sparki.png", domain: "sparki.be" },
+  "g&v": { display: "G&V", file: "logos/g-v.png", domain: "g-v.be" },
+  "g-v": { display: "G&V", file: "logos/g-v.png", domain: "g-v.be" },
+  "mobilityplus": { display: "MobilityPlus", file: "logos/mobilityplus.png", domain: "mobilityplus.be" },
+  "gabriels": { display: "Gabriëls", file: "logos/gabriels.png", domain: "gabriels.be" },
+  "dats": { display: "DATS 24", file: "logos/dats-24.png", domain: "dats24.be" },
+  "novoeco": { display: "NovoEco", file: "logos/novoeco.png", domain: "novoeco.be" },
+  "blink": { display: "Blink Charging", file: "logos/blink.png", domain: "blinkcharging.com" },
+  "plugincompany": { display: "Plugin", file: "logos/plugin.png", domain: "plugin.be" },
+  "deconinck": { display: "Deconinck", file: "logos/deconinck-mobility.png", domain: "deconinck.be" },
+  "powerdot": { display: "Powerdot", file: "logos/powerdot.png", domain: "powerdot.eu" },
 };

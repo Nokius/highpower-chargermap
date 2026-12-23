@@ -2267,6 +2267,90 @@
    "domain": "q8.dk",
    "confidence": "high",
    "note": "dual key: the register spells the Horsens truck station 'Q8H' — same company as q8 (issue-093)"
+  },
+  "easy": {
+   "display": "EasyCharger",
+   "file": "logos/easy-energy-elec.png",
+   "domain": "easycharger.be",
+   "confidence": "high",
+   "note": "BE (issue-098): Easy Energy Elec / EasyCharger, site easycharger.be"
+  },
+  "sparki": {
+   "display": "Sparki",
+   "file": "logos/sparki.png",
+   "domain": "sparki.be",
+   "confidence": "high",
+   "note": "BE (issue-098): Belgian energy supplier, site sparki.be"
+  },
+  "g&v": {
+   "display": "G&V",
+   "file": "logos/g-v.png",
+   "domain": "g-v.be",
+   "confidence": "high",
+   "note": "BE (issue-098): G&V Energy Group (g-v.be). Dual-key: raw key g&v + normalised g-v (cpoDisplay maps & -> -)"
+  },
+  "g-v": {
+   "display": "G&V",
+   "file": "logos/g-v.png",
+   "domain": "g-v.be",
+   "confidence": "high",
+   "note": "BE (issue-098): normalised lookup key for G&V (see g&v)"
+  },
+  "mobilityplus": {
+   "display": "MobilityPlus",
+   "file": "logos/mobilityplus.png",
+   "domain": "mobilityplus.be",
+   "confidence": "high",
+   "note": "BE (issue-098): site mobilityplus.be (no <link rel=icon> in head; used the /favicon.ico fallback)"
+  },
+  "gabriels": {
+   "display": "Gabriëls",
+   "file": "logos/gabriels.png",
+   "domain": "gabriels.be",
+   "confidence": "high",
+   "note": "BE (issue-098): Gabriëls EV / Madic Benelux, site gabriels.be"
+  },
+  "dats": {
+   "display": "DATS 24",
+   "file": "logos/dats-24.png",
+   "domain": "dats24.be",
+   "confidence": "high",
+   "note": "BE (issue-098): DATS 24 fuel+charging, site dats24.be"
+  },
+  "novoeco": {
+   "display": "NovoEco",
+   "file": "logos/novoeco.png",
+   "domain": "novoeco.be",
+   "confidence": "medium",
+   "note": "BE (issue-098): novoeco | recharge (BayWa) — novoeco.be resolves to BayWa r.e.; used the BayWa mark"
+  },
+  "blink": {
+   "display": "Blink Charging",
+   "file": "logos/blink.png",
+   "domain": "blinkcharging.com",
+   "confidence": "high",
+   "note": "BE (issue-098): Blink Charging"
+  },
+  "plugincompany": {
+   "display": "Plugin",
+   "file": "logos/plugin.png",
+   "domain": "plugin.be",
+   "confidence": "medium",
+   "note": "BE (issue-098): Plugin / PluginCompany — plugincompany.be is parked; used plugin.be (same brand)"
+  },
+  "deconinck": {
+   "display": "Deconinck",
+   "file": "logos/deconinck-mobility.png",
+   "domain": "deconinck.be",
+   "confidence": "high",
+   "note": "BE (issue-098): Deconinck Mobility, site deconinck.be"
+  },
+  "powerdot": {
+   "display": "Powerdot",
+   "file": "logos/powerdot.png",
+   "domain": "powerdot.eu",
+   "confidence": "high",
+   "note": "BE (issue-098): Powerdot — logo asset pre-existed (also keyed under the unrelated PT power key); added the powerdot key"
   }
  },
  "5sarj": {
