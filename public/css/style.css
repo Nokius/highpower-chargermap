@@ -1124,6 +1124,12 @@ body.panel-collapsed #panel-toggle .chev { transform: rotate(180deg); }
     overflow-y: auto;
     border-right: none;
     border-top: 1px solid var(--border);
+    /* The desktop padding/gap (14px / 18px) is ~32px of dead space in a
+       250px-tall phone panel — it pushes the first operator rows below the
+       fold and makes the panel read as empty. Tighten to a lean 8px (issue-100).
+       Desktop keeps the roomier 14px/18px. */
+    padding: 6px;
+    gap: 6px;
   }
   #panel-toggle { display: inline-flex; }
   body.panel-collapsed #main #panel { display: none; }
@@ -1156,10 +1162,47 @@ body.panel-collapsed #panel-toggle .chev { transform: rotate(180deg); }
      search input must be >=16px (iOS auto-zooms any focused input smaller
      than 16px). The name button stretches to the full row height so its own
      box — not just the 17px text — is the detail tap target; the rest of the
-     row still toggles the checkbox. */
-  #panel .cpo-card .filter-list label { min-height: 44px; padding-top: 0; padding-bottom: 0; }
+     row still toggles the checkbox. Scoped to operator rows (label[data-cpo])
+     only: the "All"/"Top 20" chips in .cpo-masters are small 10px toggles and
+     must NOT be forced to 44px, or the card's chrome pushes the first operator
+     row below the fold and the panel reads as empty (issue-100). */
+  #panel .cpo-card .filter-list label[data-cpo] { min-height: 44px; padding-top: 0; padding-bottom: 0; }
   #panel .cpo-card .filter-list .cpo-name-btn { align-self: stretch; display: flex; align-items: center; }
-  #panel .cpo-card .cpo-search-input { font-size: 16px; min-height: 44px; padding: 10px 12px; }
+
+  /* Compact the CPO card's chrome on phones so the first operator rows sit
+     within reach of the fold without scrolling (issue-100). The masters
+     toggle row and section label shrink to single-line tight bands; the card
+     heading drops a point. Desktop sizing is untouched. */
+  #panel .cpo-card h2 { font-size: 13px; margin-bottom: 4px; }
+  #panel .cpo-card { padding: 8px 10px; }
+  #panel .cpo-card .cpo-masters { padding: 1px 0 3px; margin: 0 -2px 0; gap: 10px; }
+  #panel .cpo-card .cpo-masters label { font-size: 11px; padding: 2px 5px; }
+  #panel .cpo-card .cpo-section-head { font-size: 9px; padding: 4px 0 2px; margin: -2px 0 0; }
+  #panel .cpo-card .cpo-search-input { font-size: 16px; min-height: 40px; padding: 8px 12px; }
+
+  /* Power card: on a 664px-tall phone the card is a big 80px block in a ~250px
+     panel, so it alone eats a third of the panel and pushes every operator row
+     out of sight. Shrink its mobile footprint (tighter padding/track/label gap)
+     while keeping the M2-2 look — the bands, thumb and labels all stay; only
+     the surrounding air gets smaller. Desktop keeps the 24px track (issue-100). */
+  #panel .power-card { padding: 8px 10px; }
+  #panel .power-card h2 { font-size: 12px; margin-bottom: 4px; }
+  #panel .power-card .track { height: 20px; margin-top: 5px; }
+  #panel .power-card .bar-labels { top: 15px; height: 9px; }
+  #kw-slider { height: 20px; }
+
+  /* Scroll affordance: the operator list is the long part and overflows the
+     short mobile panel. A soft fade at the list's bottom edge signals "more
+     below, swipe to scroll" so the panel doesn't look truncated (issue-100).
+     Purely decorative; it does not change the layout budget. */
+  #panel .cpo-card .filter-list { position: relative; }
+  #panel .cpo-card .filter-list::after {
+    content: "";
+    position: sticky; bottom: 0; display: block;
+    height: 24px; margin-top: -24px;
+    background: linear-gradient(to bottom, rgba(233,236,239,0), #e9ecef);
+    pointer-events: none;
+  }
 
   /* Footer legal links (Impressum/Datenschutz) are 11px on desktop; on
      phones a finger taps them, so bump to 13px for a more comfortable
