@@ -15,6 +15,7 @@
  *   SE -> se-trafficdata (TrafficData.SE CKAN -> Eco-Movement DATEX-II XML)
  *   CY -> cy-traffic4cyprus (fixcyprus.cy DATEX-II XML)
  *   PT -> pt-mobie    (MOBI.Data national access point)
+ *   ES -> es-ripree   (MITECO RIPREE national register, datos.gob.es, keyless daily export)
  *   GR -> gr-ypfahi   (Μ.Υ.Φ.Α.Η., data.gov.gr)
  *   MT -> mt-rews     (REWS “Charge My Ride” register)
  *   AT -> at-ladestellen (E-Control Ladesäulenregister export)
@@ -49,6 +50,7 @@ import { load as loadGermany } from "./providers/de-bundesnetz.js";
 import { load as loadSweden } from "./providers/se-trafficdata.js";
 import { load as loadCyprus } from "./providers/cy-traffic4cyprus.js";
 import { load as loadPortugal } from "./providers/pt-mobie.js";
+import { load as loadSpain } from "./providers/es-ripree.js";
 import { load as loadGreece } from "./providers/gr-ypfahi.js";
 import { load as loadMalta } from "./providers/mt-rews.js";
 import { load as loadAustria } from "./providers/at-ladestellen.js";
@@ -116,6 +118,9 @@ const EUROPE_BOX = {
   DK: [54.7, 57.9, 7.8, 15.4],
   CY: [34.3, 35.9, 31.8, 34.8],
   PT: [32.4, 42.3, -31.6, -6.1], // mainland + Azores + Madeira
+  // ES: mainland (36–43.8N, -9.3E..4.3E) + Balearics (lon to 4.3E) + Canaries
+  // (27.7–28.5N, -18E..-13.4E). Generous to hold the isles, like the PT box.
+  ES: [27.4, 43.9, -18.4, 4.6], // mainland + Balearics + Canaries
   GR: [34.7, 42.0, 19.1, 27.6], // + Ionian/Aegean islands
   MT: [35.7, 36.1, 14.0, 14.7],
   AT: [46.2, 49.2, 9.1, 17.4],
@@ -220,6 +225,7 @@ export const OWNERSHIP = {
   SE: "se-trafficdata",
   CY: "cy-traffic4cyprus",
   PT: "pt-mobie",
+  ES: "es-ripree", // MITECO RIPREE national register (datos.gob.es, keyless daily export)
   GR: "gr-ypfahi",
   MT: "mt-rews",
   AT: "at-ladestellen",
@@ -242,6 +248,7 @@ export const PROVIDERS = {
   "se-trafficdata": { load: loadSweden, countries: ["SE"] },
   "cy-traffic4cyprus": { load: loadCyprus, countries: ["CY"] },
   "pt-mobie": { load: loadPortugal, countries: ["PT"] },
+  "es-ripree": { load: loadSpain, countries: ["ES"] },
   "gr-ypfahi": { load: loadGreece, countries: ["GR"] },
   "mt-rews": { load: loadMalta, countries: ["MT"] },
   "at-ladestellen": { load: loadAustria, countries: ["AT"] },
@@ -327,13 +334,19 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
   //   say "Q8" — same company (Q8 Danmark A/S), one first-word drift
   //   (issue-093). The manifest keeps a `q8h` entry so a stale pre-alias
   //   cache still resolves to a logo.
-  //   power: the PT/FR/PL registers spell the operator "Power Dot" (a space),
+  // power: the PT/FR/PL registers spell the operator "Power Dot" (a space),
   //   whose first word is "power"; the Belgian NAP spells it "Powerdot" (no
   //   space) -> key "powerdot". Same company (issue-098) — fold "power" into
   //   "powerdot" so one filter row covers all its stations. Cannot catch the
   //   distinct powercharge/powergo/powerpal/powerup keys (different first
   //   words). The manifest keeps a `power` entry for stale pre-alias caches.
-  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot" };
+  //   iberdrola: the ES RIPREE register spells IBERDROLA's retail charging as
+  //   "IBERDROLA CLIENTES" (key "iberdrola"); its BP-Pulse arm is the "CHARGING
+  //   TOGETHER" operator (key "charging"), already branded "IBERDROLA | BP
+  //   PULSE". One company (issue-099) — fold iberdrola into charging so the
+  //   filter shows one row with one logo/site link. Cannot catch the distinct
+  //   iberdrola-prefixed keys of other operators.
+  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging" };
 
   // Helper to normalise CPO names: case‑insensitive, strip trailing country/region tokens.
   const normalizeCPO = (cpo) => {

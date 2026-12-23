@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 
 // Kept in lockstep with merge.js (which keeps its copy closure-local).
 const OWNERSHIP_KEYS = ["CH", "FI", "NL", "BE", "DK", "IE", "FR", "PL", "LT", "DE", "SE", "CY", "PT", "GR", "MT", "AT", "TR", "GB", "NO"];
-const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot" };
+const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging" };
 const normalizeCPO = (cpo) => {
   if (!cpo) return cpo;
   let parts = cpo.toLowerCase().split(/\s+/);
@@ -31,6 +31,17 @@ test("alias table maps pre-rebrand / sub-brand keys to the canonical CPO", () =>
   assert.equal(CPO_ALIASES.vincharge, "eliso"); // issue-054
   assert.equal(CPO_ALIASES.q8h, "q8"); // DK NAP "Q8H" = Q8 (issue-093)
   assert.equal(CPO_ALIASES.power, "powerdot"); // "Power Dot" (PT/FR/PL) = Powerdot (BE) (issue-098)
+  assert.equal(CPO_ALIASES.iberdrola, "charging"); // "IBERDROLA CLIENTES" (ES) = IBERDROLA BP Pulse (issue-099)
+});
+
+test("the ES register's IBERDROLA CLIENTES operator folds into the charging key", () => {
+  // The ES RIPREE register spells IBERDROLA's retail charging "IBERDROLA
+  // CLIENTES" (first word "iberdrola"); its BP-Pulse arm is the "CHARGING
+  // TOGETHER" operator (first word "charging"). One company (issue-099):
+  // the iberdrola alias collapses them onto the branded "charging" key so the
+  // filter shows one row with one logo/site link.
+  assert.equal(normalizeCPO("IBERDROLA CLIENTES S.A.U"), "charging");
+  assert.equal(normalizeCPO("CHARGING TOGETHER SL"), "charging");
 });
 
 test("the 'Power Dot' (space) operator folds into the powerdot key", () => {

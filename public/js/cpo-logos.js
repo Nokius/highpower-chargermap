@@ -514,4 +514,14 @@ window.CPO_LOGOS = {
   "plugincompany": { display: "Plugin", file: "logos/plugin.png", domain: "plugin.be" },
   "deconinck": { display: "Deconinck", file: "logos/deconinck-mobility.png", domain: "deconinck.be" },
   "powerdot": { display: "Powerdot", file: "logos/powerdot.png", domain: "powerdot.eu" },
+  // --- Spain — MITECO RIPREE national register (issue-099) ---
+  // The register surfaces Spanish CPOs the manifest had no branding for.
+  // endesa + repsol carry their own site favicons (rasterised 32x32); wenea's
+  // domain does not resolve (NXDOMAIN) so it keeps a letter badge. IBERDROLA
+  // CLIENTES (key iberdrola) is folded into the existing "charging" entry
+  // (= IBERDROLA | BP PULSE) via the CPO_ALIASES table in merge.js, so it
+  // needs no entry here.
+  "endesa": { display: "Endesa", file: "logos/endesa.png", domain: "endesa.com" },
+  "wenea": { display: "Wenea", file: "", domain: "" },
+  "repsol": { display: "Repsol", file: "logos/repsol.png", domain: "repsol.com" },
 };

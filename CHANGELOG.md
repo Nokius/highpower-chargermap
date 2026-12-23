@@ -1,6 +1,45 @@
 # Changelog
 ## [Unreleased]
 
+### 🇪🇸 Spain — MITECO RIPREE national register live, keyless (issue-099)
+- Spain joins the map from the **MITECO RIPREE national register**
+  (datos.gob.es dataset e05068001) — a new `es-ripree` provider that POSTs
+  once to the MITECO export endpoint and receives the **whole register in one
+  ~46 MB UTF-16LE bulk CSV** (one row per charging point, 43,800 rows /
+  12,200 sites). **Keyless** — no account, no token — so it sits in the
+  **daily tier** (the register is a batch export, and its `ESTATUS` field is a
+  static "OPERATIVO" flag, not live availability; markers show the neutral
+  `unknown` state, never a false green).
+- The export format needed a bespoke parser: coordinates arrive
+  Excel-formula-escaped (`="38.3466000"`), power is `350,00 kW` (comma
+  decimal + unit), and the file mixes genuinely-quoted fields with unquoted
+  fields that contain literal quotes. A whole-stream quote toggle swallowed
+  line breaks (only ~7,961 of 43,824 rows parsed); the fix is a per-field
+  (RFC 4180) parser that treats a field as quoted only when it *starts* with
+  `"`. All 43,824 rows now parse.
+- Result: 5,421 DC sites → **238 DC ≥300 kW** (202 after the coordinate
+  backstop), max **1.0 MW**, incl. **3 Canary sites** (the plausibility box
+  spans mainland + Balearics + Canaries, like the PT box holds the Azores).
+  Top operators: CHARGING TOGETHER (IBERDROLA) 46, IONITY 43, IBERDROLA 22,
+  ENDESA 22, Wenea 15, Zunder 12, Repsol 5.
+- **Operator identity:** the register spells IBERDROLA's retail fleet
+  "IBERDROLA CLIENTES" (key `iberdrola`) and its BP-Pulse arm "CHARGING
+  TOGETHER" (key `charging`) — one company. `iberdrola` is folded into the
+  already-branded `charging` entry ("IBERDROLA | BP PULSE") via
+  `CPO_ALIASES`, so the filter shows one row with one logo/site link. "(ZUNDER)
+  …" is unwrapped in the provider so it lands on the existing `zunder` key.
+- **CPO branding** for the new Spanish operators: Endesa (wordmark, rendered
+  to the 32×32 standard) and Repsol (site favicon) get logos + their real
+  domains; Wenea keeps a letter badge (its domain is NXDOMAIN, so no logo or
+  link is guessed). IONITY / Zunder / Fastned / Cepsa already had logos.
+- Coverage prose bumped for the new EU member: **15→16 EU, 19→20 countries**
+  (tagline, /sources lead, app.js comment, README) — guarded by the
+  coverage-strings test; the "Not live yet" list drops from 12 to 11 EU
+  countries.
+- Deploy wiring: `ES` added to the Helm `countries` list (daily cadence) and
+  a `sync-es` service to docker-compose. Keyless — **nothing to add to the
+  deploy Secret**.
+
 ### 🇧🇪 Belgium now runs on the official Eco-Movement NAP — 33 → 709 chargers (issue-098)
 - Belgium's source is now the **Eco-Movement Belgian NAP**
   (`nap-be.eco-movement.com`, DATEX II v3, AFIR Energy Infrastructure profile)

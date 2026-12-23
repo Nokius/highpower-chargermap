@@ -60,6 +60,9 @@ The same patterns apply to both `AT_LADESTELLEN_API_KEY` and
   so it is re-resolved every refresh. No account. (live)
 - **CY** — Traffic4Cyprus XML, public. (live)
 - **PT** — Mobi.e MOBI.Data (NAP) `stations.json`, public. (live)
+- **ES** — MITECO RIPREE national register on datos.gob.es; a keyless POST
+  export returns the whole register as one bulk CSV (power + connector
+  included). No account, no key. (live, daily tier — issue-099)
 - **GR** — Μ.Υ.Φ.Α.Η. register on data.gov.gr; the CKAN resource URL is a
   time-signed blob, re-resolved each refresh. No account. (live)
 - **MT** — REWS "Charge My Ride" register (Google My Maps KML), public. (live;

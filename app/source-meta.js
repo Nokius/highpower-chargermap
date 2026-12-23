@@ -136,6 +136,15 @@ export const SOURCES = {
     desc: "All public charging stations, live socket status",
     tier: "live",
   },
+  "es-ripree": {
+    country: "ES",
+    publisher: "MITECO (Ministerio para la Transición Ecológica)",
+    source: "RIPREE national register (datos.gob.es)",
+    url: "https://datos.gob.es/es/catalogo/e05068001-puntos-de-recarga-de-vehiculos-electricos",
+    format: "CSV",
+    desc: "Full national register of all charging points (daily batch export, no live status)",
+    tier: "daily",
+  },
   "gr-ypfahi": {
     country: "GR",
     publisher: "Ministry of Infrastructure & Transport (Greece)",

@@ -85,15 +85,13 @@ function refreshTruckStats() {
 // ev-station icon: inlined, CSP-safe, sized by class. Issue-095.
 const TRUCK_ICON_SVG = `<svg class="truck-icon" viewBox="0 0 640 512" width="15" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M624 352h-16V243.9c0-12.7-5.1-24.9-14.1-33.9L494 110.1c-9-9-21.2-14.1-33.9-14.1H416V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48v320c0 26.5 21.5 48 48 48h16c0 53 43 96 96 96s96-43 96-96h128c0 53 43 96 96 96s96-43 96-96h48c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16zM160 464c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm320 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm80-208H416V144h44.1l99.9 99.9V256z"/></svg>`;
 
-// Human country names for the badge hover/accessible label. Only the 14
-// dataset countries are listed; any other code falls back to itself.
 // Human country names for the badge hover/accessible label and the #meta
 // line (setMeta -> scopeLabel -> countryName). Only the live dataset
-// countries are listed (15 EU + Switzerland, UK, Norway + Türkiye = 19);
+// countries are listed (16 EU + Switzerland, UK, Norway + Türkiye = 20);
 // keep in sync when adding a country (issue-087). Any other code falls back
 // to itself.
 const COUNTRY_NAMES = {
-  AT: "Austria", BE: "Belgium", CH: "Switzerland", CY: "Cyprus", DE: "Germany",
+  AT: "Austria", BE: "Belgium", CH: "Switzerland", CY: "Cyprus", DE: "Germany", ES: "Spain",
   DK: "Denmark",
   FI: "Finland", FR: "France", GB: "United Kingdom", GR: "Greece", IE: "Ireland",
   LT: "Lithuania", NL: "Netherlands", NO: "Norway", PL: "Poland", PT: "Portugal",

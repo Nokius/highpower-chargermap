@@ -84,6 +84,7 @@ sync:
     - SE
     - CY
     - PT
+    - ES   # MITECO RIPREE (datos.gob.es) — keyless, daily tier
     - GR
     - MT
     - AT

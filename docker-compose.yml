@@ -152,6 +152,17 @@ services:
       - redis
     restart: unless-stopped
 
+  sync-es:
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: sync-es
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "ES"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
   sync-gr:
     image: ghcr.io/nokius/highpower-chargemap:latest
     container_name: sync-gr

@@ -1,6 +1,6 @@
 # Data-source publication cadence — investigation (2026-12-21)
 
-Method: for each of the 16 sources I probed the live feed for its own
+Method: for each of the 17 sources I probed the live feed for its own
 freshness signal — in-data publication timestamp (`publicationTime`,
 `modifiedAt`, `generatedAt`, `last_updated`), catalogue modification
 stamp, or HTTP `Last-Modified`. Not the app's polling rate (6 h / 24 h),
@@ -15,6 +15,7 @@ but **how often the publisher actually refreshes the data**.
 | FI | Digitraffic AFIR | live | **Near real-time** | `modifiedAt` = minutes before fetch |
 | CH | BFE / swisstopo | live | **Two feeds:** statuses live; locations **~2 mo old** | status `last_updated` today; locations `last_updated` 2026-10-30 |
 | PT | Mobi.e | live | **~daily** (per-station, variable) | `generatedAt` hours before fetch; rows span last 24 h |
+| ES | MITECO (RIPREE) | daily | **Irregular batch ("IRREG")** — register export, row stamps span months | `FECHA DE ULTIMA MODIFICACION` spans 2024-03 → 2025-10; one bulk CSV, no live status |
 | IE | TII | live | **Daily-ish** (OCPI snapshot) | no per-record stamp; full daily snapshot |
 | NL | NDW | daily | **Daily** | file `Last-Modified` = same day |
 | AT | E-Control / ladestellen.at | daily | **Daily** (register export) | XLSX republished ~daily |
