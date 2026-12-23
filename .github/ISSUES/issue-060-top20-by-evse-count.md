@@ -67,4 +67,4 @@ names and logos (not a displayed ranking) and need no change.
   data, but because its German stations are registered under the legal
   name "Bilkraft" in the BNetzA register, so they normalise to the
   `bilkraft` key (already displayed "Eviny"). The list now keys it
-  `bilkraft`; only InstaVolt and Iberdrola are genuinely absent.
+  `bilkraft`; only InstaVolt and Iberdrola are genuinely absent. Why Iberdrola specifically is absent is investigated in issue-062 (it exists in PT, but only as sub-300 kW / AC-only stations — the Top 20 lists operators by our ≥300 kW DC data).
