@@ -6,7 +6,7 @@
  *   CH -> swiss-ocpi    (ich-tanke-strom.ch, official BFE/swisstopo platform)
  *   FI -> finland-afir  (Digitraffic AFIR national access point)
  *   NL -> ndw-ocpi      (opendata.ndw.nu, Rijkswaterstaat)
- *   BE -> be-roadio     (transportdata.be, Belgian NAP)
+ *   BE -> be-eco-nap    (transportdata.be NAP, Eco-Movement DATEX II v3)
  *   IE -> ie-tii        (TII national OCPI service, data.gov.ie)
  *   FR -> fr-irve       (Base nationale des IRVE, data.gouv.fr)
  *   PL -> pl-eipa       (UDT EIPA register, eipa.udt.gov.pl)
@@ -39,7 +39,7 @@
 import { load as loadSwiss } from "./providers/swiss-ocpi.js";
 import { load as loadFinland } from "./providers/finland-afir.js";
 import { load as loadNetherlands } from "./providers/ndw-ocpi.js";
-import { load as loadBelgium } from "./providers/be-roadio.js";
+import { load as loadBelgium } from "./providers/be-eco-nap.js";
 import { load as loadDenmark } from "./providers/dk-danish-nap.js";
 import { load as loadIreland } from "./providers/ie-tii.js";
 import { load as loadFrance } from "./providers/fr-irve.js";
@@ -210,7 +210,7 @@ export const OWNERSHIP = {
   CH: "swiss-ocpi",
   FI: "finland-afir",
   NL: "ndw-ocpi",
-  BE: "be-roadio",
+  BE: "be-eco-nap", // Eco-Movement Belgian NAP (Bearer token; the AFIR Article 20 register, replaces the road.io OCPI snapshot)
   DK: "dk-danish-nap", // Eco-Movement Danish NAP (Bearer token; unblocks the old SSO-gated du-portal path)
   IE: "ie-tii",
   FR: "fr-irve",
@@ -232,7 +232,7 @@ export const PROVIDERS = {
   "swiss-ocpi": { load: loadSwiss, countries: ["CH"] },
   "finland-afir": { load: loadFinland, countries: ["FI"] },
   "ndw-ocpi": { load: loadNetherlands, countries: ["NL"] },
-  "be-roadio": { load: loadBelgium, countries: ["BE"] },
+  "be-eco-nap": { load: loadBelgium, countries: ["BE"] },
   "dk-danish-nap": { load: loadDenmark, countries: ["DK"] },
   "ie-tii": { load: loadIreland, countries: ["IE"] },
   "fr-irve": { load: loadFrance, countries: ["FR"] },
@@ -303,7 +303,13 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
   const stats = {};
   // Carry the previous run's per-source freshness in so `isDue` can compare
   // against the last time each source was actually fetched (not this run).
+  // Drop entries for providers that no longer exist in the registry (a rename /
+  // replacement, e.g. be-roadio -> be-eco-nap): the old key would otherwise
+  // survive in the cache and surface as a ghost row on the sources page.
   const sourceInfo = { ...(prevSourceInfo || {}) };
+  for (const k of Object.keys(sourceInfo)) {
+    if (!PROVIDERS[k]) delete sourceInfo[k];
+  }
 
   // Some operator names in the raw feeds are brand aliases of another CPO we
   // already track — map them to the canonical key so one company shows up once

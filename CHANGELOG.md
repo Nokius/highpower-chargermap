@@ -1,6 +1,27 @@
 # Changelog
 ## [Unreleased]
 
+### 🇧🇪 Belgium now runs on the official Eco-Movement NAP — 33 → 709 chargers (issue-098)
+- Belgium's source is now the **Eco-Movement Belgian NAP**
+  (`nap-be.eco-movement.com`, DATEX II v3, AFIR Energy Infrastructure profile)
+  — the AFIR Article 20 register published for transportdata.be. One Bearer
+  token (`BE_ECO_MOVEMENT_TOKEN`) unlocks the whole register: static sites +
+  each EVSE's live status and ad-hoc price, 1,000-site pages (the provider
+  follows the `Link: rel="next"` header — a single call returns only page 1).
+- It replaces the keyless road.io OCPI snapshot, which carried mostly AC
+  workplace chargers (33 DC ≥300 kW sites). The AFIR register has the
+  rapid-charge CPOs in it: **709 DC ≥300 kW sites** now map (Electra 136,
+  Sparki 102, MobilityPlus 68, Allego 64, Fastned 62, Q8 53, Spirii 42,
+  IONITY 30, …), max **1.5 MW**, 708 with live status. Dataset total
+  12,329 → 13,005.
+- A missing/placeholder token is treated as a *failure* (last-good data kept
+  and the error surfaced on the sources page), so Belgium can never blank to
+  zero while the token is absent. The merge layer also prunes `sourceInfo`
+  entries for providers that no longer exist in the registry, so a source
+  rename leaves no ghost row on the data-sources page.
+- New BE CPOs surfaced by the register that still lack a logo: **Sparki,
+  MobilityPlus, G&B (gabriels), DATS, NovoEco, G&V** (+7 smaller).
+
 ### 🇸🇪 Sweden flagged as test data on the sources page (issue-097)
 - The Sweden feed is labelled by Trafikverket itself as “TEST – Eco-Movement
   Charging infrastructure data – Static” (a snapshot, no live status). The

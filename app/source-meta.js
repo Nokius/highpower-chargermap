@@ -46,13 +46,13 @@ export const SOURCES = {
     desc: "Charging point locations (OCPI snapshot with status), ~90k sites",
     tier: "daily",
   },
-  "be-roadio": {
+  "be-eco-nap": {
     country: "BE",
-    publisher: "road.io (Belgian AFIR access point)",
-    source: "Road Public Charging Network",
-    url: "https://transportdata.be/dataset/road-public-charging-network",
-    format: "OCPI",
-    desc: "OCPI snapshot with live status via the Belgian NAP",
+    publisher: "Eco-Movement (Belgian AFIR access point, transportdata.be)",
+    source: "Belgium DATEX II API",
+    url: "https://developers.eco-movement.com/v5/docs/belgium-datex-ii",
+    format: "DATEX II",
+    desc: "The Belgian AFIR register via the Eco-Movement NAP: static infrastructure plus each EVSE's live status and ad-hoc price (DATEX II v3, AFIR Energy Infrastructure profile), 1,000-site pages, CC BY 4.0",
     tier: "live",
   },
   "dk-danish-nap": {

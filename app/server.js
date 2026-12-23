@@ -9,7 +9,7 @@ import { AppError, ProviderError, RateLimitError } from './errors.js';
  *   - swiss-ocpi    CH  ich-tanke-strom.ch (BFE/swisstopo)
  *   - finland-afir  FI  Digitraffic AFIR national access point
  *   - ndw-ocpi      NL  opendata.ndw.nu (Rijkswaterstaat/NDW)
- *   - be-roadio     BE  transportdata.be (Belgian NAP)
+ *   - be-eco-nap    BE  Eco-Movement Belgian NAP (nap-be.eco-movement.com)
  *   - ie-tii        IE  TII national OCPI service (data.gov.ie)
  *
  * The combined set is cached in memory + on disk (data/cache.json) with a

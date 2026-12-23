@@ -21,9 +21,11 @@ hard-codes a fallback credential.
 | 🇦🇹 Austria | `apikey` header for the ladestellen.at XLSX export (origin-gated; also sends `Referer: https://www.ladestellen.at/`) | the key the site's own front-end uses, or your own from `admin.ladestellen.at` | `AT_LADESTELLEN_API_KEY` | AT serves its last good cache |
 | 🇳🇴 Norway | an **API key** (sent as the `apikey` request parameter) for the NOBIL national register datadump (`www.nobil.no/api/server/datadump.php`, form POST, `countrycode=NOR&format=json`). NOBIL is operated by Enova SF; the data is CC BY 4.0 (credited on the /sources page). Since Oct 2025 the feed is Norwegian-only (DK/FI/IS dropped), so one key unlocks all of NO (issue-074). | request a key at `info.nobil.no/api` (issued Mon/Wed/Fri) | `NO_NOBIL_API_KEY` | NO contributes no markers; the other countries run normally |
 | 🇩🇰 Denmark | `Authorization: Bearer <token>` for the Eco-Movement **Danish NAP** (`nap-dk.eco-movement.com`, DATEX II v3, AFIR Energy Infrastructure profile). One token unlocks the **whole Danish register** — static sites plus each EVSE's live status and ad-hoc price, paginated in 1,000-site pages (follow the `Link: rel="next"` header). This is the direct token for the endpoint the SSO-gated du-portal used to front, so no OAuth dance is needed (issue-089-era). Free, issued on request. | email Eco-Movement (`support@eco-movement.com`) for a Danish NAP token | `DK_ECO_MOVEMENT_TOKEN` (also accepts `DK_DANISH_NAP_TOKEN`) | DK contributes no markers; the other countries run normally (last good cache served) |
+| 🇧🇪 Belgium | `Authorization: Bearer <token>` for the Eco-Movement **Belgian NAP** (`nap-be.eco-movement.com`, DATEX II v3, AFIR Energy Infrastructure profile — the AFIR Article 20 register published for transportdata.be). One token unlocks the **whole Belgian register** — static sites plus each EVSE's live status and ad-hoc price, paginated in 1,000-site pages (follow the `Link: rel="next"` header; a single call returns only page 1). Free, issued on request; data CC BY 4.0. Replaces the old keyless road.io OCPI snapshot, which carried only the AC workplace chargers. | email Eco-Movement (`support@eco-movement.com`) for a Belgian NAP token | `BE_ECO_MOVEMENT_TOKEN` (also accepts `BE_NAP_TOKEN`) | BE serves its last good cache (the sources page shows the missing-token error) |
 
-> DK is now live via the direct Eco-Movement token above — the SSO-gated
-> du-portal route is no longer needed (the token reaches the same endpoint).
+> DK and BE are both live via the direct Eco-Movement NAP tokens above — the
+> SSO-gated du-portal route and the keyless road.io OCPI snapshot are no longer
+> needed (the tokens reach the same / better endpoints).
 
 ## Supplying the key (no value ever lands in the repo)
 

@@ -10,7 +10,7 @@ but **how often the publisher actually refreshes the data**.
 
 | CC | Publisher | Tier (our poll) | Actual publisher cadence | Evidence |
 |----|-----------|-----------------|--------------------------|----------|
-| BE | road.io | live (6 h) | **Continuous** (~real-time) | `locations.json` `Last-Modified` was 4 s before fetch |
+| BE | Eco-Movement (Belgian NAP) | live (6 h) | **Continuous** (live EVSE status per page, DATEX II) | AFIR NAP — same family as the Danish NAP; per-EVSE live status | 
 | SE | Trafikverket / Eco-Movement | daily | **Continuous** (DATEX II stream) | `publicationTime` = seconds before fetch |
 | FI | Digitraffic AFIR | live | **Near real-time** | `modifiedAt` = minutes before fetch |
 | CH | BFE / swisstopo | live | **Two feeds:** statuses live; locations **~2 mo old** | status `last_updated` today; locations `last_updated` 2026-10-30 |

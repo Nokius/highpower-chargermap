@@ -5,7 +5,7 @@ in Europe on an
 open-source map (Leaflet + OSM tiles), built entirely from **national
 open-data registers** — the repo itself carries no credentials (a
 provider that needs one, like Austria's, reads it from the environment —
-see `API_KEYS.md`). Currently live: CH, FI, NL, BE, DK, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT, GB, NO, TR (15 EU + Switzerland, Denmark, the UK, Norway + Türkiye; Austria via the E-Control export on ladestellen.at, Denmark via the Eco-Movement Danish NAP (one Bearer token, DATEX II — it unblocks the former SSO-gated du-portal path), the UK via five feeds — the Eco-Movement PCPR (token per CPO: IONITY + evyve), MFG EV Power's keyless open feed, Fastned's own API (custom-header auth), Be.EV via the Fuuse open-data proxy, and Osprey Charging's own API (Bearer token against a username/password, pending credentials), issue-066/067/069/070/071/073 — and Norway via the NOBIL national register operated by Enova SF (API key, issue-074) — see API_KEYS.md) plus Türkiye via the EPDK national register API (Türkiye is outside the EU, so it is tracked separately from the EU set). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
+see `API_KEYS.md`). Currently live: CH, FI, NL, BE, DK, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT, GB, NO, TR (15 EU + Switzerland, Denmark, the UK, Norway + Türkiye; Austria via the E-Control export on ladestellen.at, Denmark via the Eco-Movement Danish NAP (one Bearer token, DATEX II — it unblocks the former SSO-gated du-portal path), Belgium via the Eco-Movement Belgian NAP (one Bearer token, DATEX II — the AFIR Article 20 register, replacing the keyless road.io OCPI snapshot), the UK via five feeds — the Eco-Movement PCPR (token per CPO: IONITY + evyve), MFG EV Power's keyless open feed, Fastned's own API (custom-header auth), Be.EV via the Fuuse open-data proxy, and Osprey Charging's own API (Bearer token against a username/password, pending credentials), issue-066/067/069/070/071/073 — and Norway via the NOBIL national register operated by Enova SF (API key, issue-074) — see API_KEYS.md) plus Türkiye via the EPDK national register API (Türkiye is outside the EU, so it is tracked separately from the EU set). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
 
 ## Features
 - Map of DC fast-charging points (AC-only sites are excluded) with popup:
@@ -207,7 +207,7 @@ app/providers/        one module per national source, each: load() -> {chargers}
   swiss-ocpi.js      CH  ich-tanke-strom.ch (BFE) OCPI, live status
   finland-afir.js    FI  Digitraffic AFIR national access point
   ndw-ocpi.js        NL  opendata.ndw.nu (Rijkswaterstaat) OCPI snapshot
-  be-roadio.js       BE  transportdata.be (Belgian NAP) OCPI snapshot
+  be-eco-nap.js      BE  Eco-Movement Belgian NAP (nap-be.eco-movement.com) DATEX II v3, Bearer token
   ie-tii.js          IE  TII national OCPI service (data.gov.ie)
   fr-irve.js         FR  Base nationale des IRVE (two streamed CSVs)
   pl-eipa.js         PL  UDT EIPA register
