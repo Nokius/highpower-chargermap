@@ -102,7 +102,7 @@ export const SOURCES = {
   },
   "se-trafficdata": {
     country: "SE",
-    publisher: "Trafikverket, via TrafficData.SE (Eco-Movement)",
+    publisher: "Trafikverket",
     source: "Public charging infrastructure (DATEX II, AFIR)",
     url: "https://trafficdata.se/dataset/public-charging-infrastructure-datex-ii-afir-from-eco-movement",
     format: "DATEX II",
