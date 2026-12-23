@@ -2357,13 +2357,14 @@
    "domain": "endesa.com",
    "file": "logos/endesa.png",
    "confidence": "high",
-   "note": "ES (issue-099): Endesa — ENDESA X WAY; site endesa.com. Logo: the site endesa_logo.svg wordmark rasterised to 32x32."
+   "note": "ES (issue-099): Endesa - ENDESA X WAY; site endesa.com. Logo: the site favicon.ico (16x16, upscaled to 32x32)."
   },
   "wenea": {
    "display": "Wenea",
-   "domain": "",
-   "confidence": "medium",
-   "note": "ES (issue-099): Wenea (Wenea Services Spain, S.L.). No logo: none of weneya.com/.es/.io/.energy resolves (NXDOMAIN) from the build host; the dataset key is the first word \"Wenea Services\"."
+   "domain": "wenea.com",
+   "file": "logos/wenea.png",
+   "confidence": "high",
+   "note": "ES (issue-099): Wenea (Wenea Services Spain, S.L.), site wenea.com. Logo: the site W favicon (32x32). The earlier NXDOMAIN reading was a typo (weneya)."
   },
   "repsol": {
    "display": "Repsol",
@@ -2371,6 +2372,13 @@
    "file": "logos/repsol.png",
    "confidence": "high",
    "note": "ES (issue-099): Repsol Soluciones Energéticas; site repsol.com (favicon 96x96 PNG resized to 32x32)."
+  },
+  "remo": {
+   "display": "Remo",
+   "domain": "me-remo.com",
+   "file": "logos/remo.png",
+   "confidence": "high",
+   "note": "ES (issue-099): Remo (Remo Sustainable Mobility, Mota-Engil); site me-remo.com. Logo: the site favicon (32x32)."
   }
  },
  "5sarj": {

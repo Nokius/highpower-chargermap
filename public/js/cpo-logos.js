@@ -45,7 +45,7 @@ window.CPO_LOGOS = {
   "stadtwerke": { display: "Stadtwerke", file: "", domain: "" },
   "energie": { display: "Energie Südbayern", file: "logos/energie.png", domain: "esb.de" },
   "neste": { display: "Neste", file: "logos/neste-my-uusiutuva-lataus.png", domain: "neste.com" },
-  "charging": { display: "IBERDROLA | BP PULSE", file: "logos/charging.png", domain: "iberdrola-bppulse.es" },
+  "charging": { display: "IBERDROLA | BP PULSE", file: "logos/charging.png", domain: "iberdrola-bppulse.es", domains: { "ES": "iberdrola-bppulse.es", "PT": "iberdrola-bppulse.pt" } }, // one CPO, two countries: ES (RIPREE) + PT (Mobi.e) — per-country site (issue-099)
   "dogus": { display: "Doğuş", file: "logos/dogus.png", domain: "powersarj.com" },
   "plugit": { display: "PlugIt", file: "logos/plugit-finland-oy.png", domain: "plugit.fi" },
   "chargepoint": { display: "ChargePoint", file: "logos/chargepoint.png", domain: "chargepoint.com" },
@@ -516,12 +516,13 @@ window.CPO_LOGOS = {
   "powerdot": { display: "Powerdot", file: "logos/powerdot.png", domain: "powerdot.eu" },
   // --- Spain — MITECO RIPREE national register (issue-099) ---
   // The register surfaces Spanish CPOs the manifest had no branding for.
-  // endesa + repsol carry their own site favicons (rasterised 32x32); wenea's
-  // domain does not resolve (NXDOMAIN) so it keeps a letter badge. IBERDROLA
-  // CLIENTES (key iberdrola) is folded into the existing "charging" entry
-  // (= IBERDROLA | BP PULSE) via the CPO_ALIASES table in merge.js, so it
-  // needs no entry here.
+  // Endesa, Wenea, Repsol and Remo carry their own site favicons (rasterised
+  // 32x32), each linked to its real domain. IBERDROLA CLIENTES (key iberdrola)
+  // is folded into the existing "charging" entry (= IBERDROLA | BP PULSE) via
+  // the CPO_ALIASES table in merge.js, so it needs no entry here; CHARG-ELECTRA
+  // SPAIN SL is likewise aliased to the existing "electra" entry.
   "endesa": { display: "Endesa", file: "logos/endesa.png", domain: "endesa.com" },
-  "wenea": { display: "Wenea", file: "", domain: "" },
+  "wenea": { display: "Wenea", file: "logos/wenea.png", domain: "wenea.com" },
   "repsol": { display: "Repsol", file: "logos/repsol.png", domain: "repsol.com" },
+  "remo": { display: "Remo", file: "logos/remo.png", domain: "me-remo.com" },
 };

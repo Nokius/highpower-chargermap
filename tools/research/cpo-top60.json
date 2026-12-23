@@ -200,6 +200,10 @@
   "charging": {
    "display": "IBERDROLA | BP PULSE",
    "domain": "iberdrola-bppulse.es",
+   "domains": {
+    "ES": "iberdrola-bppulse.es",
+    "PT": "iberdrola-bppulse.pt"
+   },
    "confidence": "high",
    "note": "Iberdrola Bp Pulse, Portugal (operating name \"Charging Together\", chargingtogether.pt → iberdrola-bppulse.pt) — distinct brand row from \"BP Pulse\" (DE/FR/NL/AT)",
    "file": "logos/charging.png"

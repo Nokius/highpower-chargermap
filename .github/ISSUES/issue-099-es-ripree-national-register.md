@@ -55,11 +55,15 @@ hadn't been found.
   in the provider (`stripParens`) so it lands on the existing `zunder` key
   instead of a stray `(zunder)`.
 - **CPO branding** for the new Spanish operators (manifest + 32×32 logos):
-  **Endesa** (the site `endesa_logo.svg` wordmark, rasterised to the 32×32
-  standard) and **Repsol** (site favicon, 96→32) get logos + their real
-  domains (`endesa.com`, `repsol.com`). **Wenea** keeps a letter badge — none
-  of its candidate domains resolve (NXDOMAIN), so no logo or link is guessed
-  (issue-094: a correct link or none). IONITY / Zunder / Fastned / Cepsa /
+  **Endesa** (site favicon), **Wenea** (its "W" mark, from wenea.com),
+  **Repsol** (site favicon) and **Remo** (site favicon) get logos + their real
+  domains (`endesa.com`, `wenea.com`, `repsol.com`, `me-remo.com`). The
+  register's "CHARG-ELECTRA SPAIN SL" is the Electra brand, so a
+  `charg-electra → electra` alias folds it onto the existing Electra row
+  (logo + go-electra.com). "IBERDROLA | BP PULSE" is one CPO across ES
+  (RIPREE) and PT (Mobi.e) — it carries a per-country `domains` map so the
+  detail card links `iberdrola-bppulse.es` or `iberdrola-bppulse.pt` by the
+  charger's country (the Eviny pattern). IONITY / Zunder / Fastned / Cepsa /
   Charging Together already had logos.
 - **Docs + wiring:** `OWNERSHIP`/`PROVIDERS`/`EUROPE_BOX` in merge.js,
   `es-ripree` in source-meta.js (daily tier), ES in the Go API country set is

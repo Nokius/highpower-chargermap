@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 
 // Kept in lockstep with merge.js (which keeps its copy closure-local).
 const OWNERSHIP_KEYS = ["CH", "FI", "NL", "BE", "DK", "IE", "FR", "PL", "LT", "DE", "SE", "CY", "PT", "GR", "MT", "AT", "TR", "GB", "NO"];
-const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging" };
+const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging", "charg-electra": "electra" };
 const normalizeCPO = (cpo) => {
   if (!cpo) return cpo;
   let parts = cpo.toLowerCase().split(/\s+/);
@@ -42,6 +42,15 @@ test("the ES register's IBERDROLA CLIENTES operator folds into the charging key"
   // filter shows one row with one logo/site link.
   assert.equal(normalizeCPO("IBERDROLA CLIENTES S.A.U"), "charging");
   assert.equal(normalizeCPO("CHARGING TOGETHER SL"), "charging");
+});
+
+test("the ES register's CHARG-ELECTRA operator folds into the electra key", () => {
+  // The ES RIPREE register spells the Electra brand "CHARG-ELECTRA SPAIN SL";
+  // the first-word chop keeps the hyphenated "charg-electra", which the
+  // manifest's "electra" entry never matches. The alias lands both on the one
+  // branded "electra" row (logo + go-electra.com). One company (issue-099).
+  assert.equal(normalizeCPO("CHARG-ELECTRA SPAIN SL"), "electra");
+  assert.equal(normalizeCPO("Electra"), "electra");
 });
 
 test("the 'Power Dot' (space) operator folds into the powerdot key", () => {

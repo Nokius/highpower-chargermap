@@ -28,10 +28,15 @@
   already-branded `charging` entry ("IBERDROLA | BP PULSE") via
   `CPO_ALIASES`, so the filter shows one row with one logo/site link. "(ZUNDER)
   …" is unwrapped in the provider so it lands on the existing `zunder` key.
-- **CPO branding** for the new Spanish operators: Endesa (wordmark, rendered
-  to the 32×32 standard) and Repsol (site favicon) get logos + their real
-  domains; Wenea keeps a letter badge (its domain is NXDOMAIN, so no logo or
-  link is guessed). IONITY / Zunder / Fastned / Cepsa already had logos.
+- **CPO branding** for the new Spanish operators: Endesa (site favicon),
+  Wenea (its "W" mark), Repsol (favicon) and Remo (favicon) get logos + their
+  real domains (endesa.com, wenea.com, repsol.com, me-remo.com). The register's
+  "CHARG-ELECTRA SPAIN SL" is the Electra brand — a `charg-electra → electra`
+  alias folds it onto the existing Electra row (logo + go-electra.com).
+  "IBERDROLA | BP PULSE" is one CPO across ES (RIPREE) and PT (Mobi.e) — its
+  site is per-country (`iberdrola-bppulse.es` / `iberdrola-bppulse.pt`), resolved
+  from the charger's country in the detail card (the Eviny pattern). IONITY /
+  Zunder / Fastned / Cepsa already had logos.
 - Coverage prose bumped for the new EU member: **15→16 EU, 19→20 countries**
   (tagline, /sources lead, app.js comment, README) — guarded by the
   coverage-strings test; the "Not live yet" list drops from 12 to 11 EU

@@ -346,7 +346,12 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
   //   PULSE". One company (issue-099) — fold iberdrola into charging so the
   //   filter shows one row with one logo/site link. Cannot catch the distinct
   //   iberdrola-prefixed keys of other operators.
-  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging" };
+  // "charg-electra": the ES register spells the Electra brand "CHARG-ELECTRA
+  //   SPAIN SL" — the first-word chop keeps the hyphenated "charg-electra",
+  //   which the electra manifest entry (key "electra") never matches. Alias it
+  //   to "electra" so the merged dataset only ever carries the "electra" key
+  //   and the filter shows one row with the logo + go-electra.com (issue-099).
+  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging", "charg-electra": "electra" };
 
   // Helper to normalise CPO names: case‑insensitive, strip trailing country/region tokens.
   const normalizeCPO = (cpo) => {

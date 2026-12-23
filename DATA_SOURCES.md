@@ -142,9 +142,13 @@ keyless open data (the second GB feed, MFG EV Power, is keyless too).
   "IBERDROLA CLIENTES" (key `iberdrola`) and its BP-Pulse arm "CHARGING
   TOGETHER" (key `charging`) — one company, so `iberdrola` is folded into the
   branded `charging` entry via `CPO_ALIASES`; "(ZUNDER)…" is unwrapped in the
-  provider so it lands on the existing `zunder` key. New logos added for
-  Endesa (wordmark SVG) and Repsol (favicon); Wenea keeps a letter badge
-  (its domain is NXDOMAIN). Dataset 13,005 → **~13,207**; ES is the 16th EU
+  provider so it lands on the existing `zunder` key; the register's
+  "CHARG-ELECTRA SPAIN SL" is aliased to the existing Electra brand
+  (`charg-electra → electra`). Logos added for Endesa (site favicon), Wenea
+  (its "W" mark), Repsol (favicon) and Remo (favicon), each with its real
+  domain; "IBERDROLA | BP PULSE" carries a per-country `domains` map
+  (.es / .pt) since it spans ES and PT. Dataset 13,005 → **~13,207**; ES is
+  the 16th EU
   country (the tagline/count prose was bumped 15→16 EU, 19→20 total, guarded
   by the coverage-strings test).
 - 2026-12-23: **Denmark live** (issue-091) — the token was supplied and the
