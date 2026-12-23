@@ -196,7 +196,7 @@ export const SOURCES = {
   "gb-be-ev": {
     country: "GB",
     countryLabel: "United Kingdom (Be.EV)",
-    publisher: "Be.EV, via the Fuuse open-data proxy",
+    publisher: "Be.EV",
     source: "Be.EV charge points (api.fuuse.io/opendata, OCPI 2.2)",
     url: "https://api.fuuse.io/opendata/b1a1caa4-44f8-44b7-8147-17288e5164d4/location",
     format: "OCPI",
