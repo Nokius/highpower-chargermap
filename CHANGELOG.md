@@ -1,6 +1,15 @@
 # Changelog
 ## [Unreleased]
 
+### 🔧 Country focus survives the kW slider (issue-063)
+- With a country selected (badge click), moving the band no longer drops the
+  country — it now refines the view **within** it (Germany @ 1 MW shows
+  Germany's 1 MW chargers, chip "← Germany · All countries" and list intact)
+  instead of falling back to all countries. The same rule CPO focus already
+  had (issue-043); only "back", a badge re-click, another country, or a CPO
+  box edit ends the country scope. Verified: 1,445 @ 400 kW → **4** @ 1 MW
+  (Germany only, was 14 = all countries); full 041–058 regression green.
+
 ### 🖼️ Logos added for izivia, nanuq, lother (issue-056)
 - Three CPOs fell back to the generic initial badge. Each now has its
   official 32×32 mark, sourced from the company's own site: izivia

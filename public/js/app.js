@@ -1306,8 +1306,12 @@ const endMapFocus = (e) => {
     }
     return;
   }
-  // Country focus: any list/slider input simply ends it (the user's own
-  // filters define the normal ladder view from now on).
+  // Country focus: CPO box edits end it (the user's own filters define
+  // the normal ladder view from now on) — EXCEPT the slider: moving the
+  // band is a refinement WITHIN the country (issue-063), the same way it
+  // refines a CPO focus (issue-043). Only "back", a badge re-click or
+  // another country ends the scope.
+  if (viewEngine.activeType === "country" && e.type === "input") return;
   viewEngine.active = null;
   viewEngine.activeType = null;
   viewEngine.fallbackEntryBand = null;

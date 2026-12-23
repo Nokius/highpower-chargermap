@@ -1,7 +1,7 @@
 # Issue 063 — Sliding the kW slider drops the country focus and shows all countries
 
 **Area:** Map view engine (country focus × power slider)
-**Status:** OPEN (investigated; fix pending a scope decision — see "Open question")
+**Status:** FIXED (option 1 — slider keeps the scope; box edits still exit it)
 **Reported by:** user (2026-12-23)
 
 ## Bug
@@ -67,7 +67,21 @@ the correct meta count — no filter logic to change.
   box edits do under a country scope is the real design question the
   slider-only fix sidesteps.
 
-## Open question (needs user decision before implementing)
+## Resolution (user: option 1 for now)
+
+`endMapFocus()` now returns early when `activeType === "country"` and the
+event is a slider `input` — the same rule CPO focus already had
+(issue-043). The country scope now survives the slider: the band is a
+refinement **within** the country (Germany @ 1 MW = its 4 chargers,
+chip "← Germany · All countries" stays up). CPO box edits (All / Top 20 /
+rows) still exit a country focus, as does "back", a badge re-click or
+another country. The full "box edits refine within the scope" model
+(option 2) is a possible follow-up once the user has checked option 1.
+
+Verified (Playwright): badge → 1,445 @ 400 kW; slide to 1 MW → **4**
+(Germany only), focus + chip kept; back to 400 kW → 1,445; "All" box
+edit still exits; badge re-click + "back" still land on the all-countries
+overview. Full 041–058 regression: zero FAILs.
 
 1. **Slider only** — slider moves keep the country scope (the reported
    fix); CPO box edits still exit it. Smallest change, matches the
