@@ -200,6 +200,22 @@ services:
       - redis
     restart: unless-stopped
 
+  # UK (GB) — Eco-Movement PCPR. The API is token-gated; the token is
+  # interpolated from the local .env (git-ignored) or your shell, never
+  # hardcoded (AGENTS.md). Leave it unset and GB contributes 0 markers until
+  # a token is provided (see API_KEYS.md).
+  sync-gb:
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: sync-gb
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "GB"
+      REDIS_URL: "redis://redis:6379"
+      GB_ECO_MOVEMENT_TOKEN: "${GB_ECO_MOVEMENT_TOKEN:-}"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
   # Add more countries (DK, …) the same way once a provider is wired.
 
   # -------------------------------------------------

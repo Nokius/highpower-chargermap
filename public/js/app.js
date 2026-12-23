@@ -52,7 +52,7 @@ const EV_ICON_SVG = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17"
 // dataset countries are listed; any other code falls back to itself.
 const COUNTRY_NAMES = {
   AT: "Austria", BE: "Belgium", CH: "Switzerland", CY: "Cyprus", DE: "Germany",
-  FI: "Finland", FR: "France", GR: "Greece", IE: "Ireland",
+  FI: "Finland", FR: "France", GB: "United Kingdom", GR: "Greece", IE: "Ireland",
   LT: "Lithuania", NL: "Netherlands", PL: "Poland", PT: "Portugal",
   SE: "Sweden", TR: "T\u00fcrkiye",
 };

@@ -6,7 +6,7 @@
   "main": "app/server.js",
   "scripts": {
     "start": "node app/server.js",
-    "test": "node --test test/status-contract.mjs test/unique-ids.test.mjs"
+    "test": "node --test test/status-contract.mjs test/unique-ids.test.mjs test/gb-mapping.test.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -1,0 +1,113 @@
+/**
+ * GB PCPR mapping contract test (issue-066).
+ *
+ * The Eco-Movement PCPR API is token-gated, so the live feed can't be fetched
+ * in CI. This test pins the location→charger mapping against a representative
+ * OCPI 2.2 sample, so a future change in the PCPR response shape (or in our
+ * mapping) is caught here rather than silently producing 0 (or wrong) UK
+ * markers once a real token is supplied.
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { toCharger } from "../app/providers/gb-eco-movement.js";
+import { passesDataRule } from "../app/merge.js";
+
+// A representative slice of the PCPR /locations payload (OCPI 2.2).
+const SAMPLE = [
+  // Full-featured DC site: two EVSEs, CCS2 315 kW + AC type2 7.4 kW.
+  {
+    id: "L1",
+    name: "IONITY M6",
+    address: "Some Rd",
+    city: "Bromley",
+    postal_code: "BR1",
+    country: "GBR",
+    coordinates: { latitude: "51.39", longitude: "0.02" },
+    operator: { party_id: "ION", name: "IONITY" },
+    evses: [
+      {
+        uid: "0001",
+        status: "AVAILABLE",
+        connectors: [
+          { id: "c1", standard: "IEC_62196_T2_COMBO", max_voltage: 900, max_amperage: 350, max_electric_power: 315000 },
+        ],
+      },
+      {
+        uid: "0002",
+        status: "AVAILABLE",
+        connectors: [{ id: "c2", standard: "IEC_62196_T2", max_electric_power: 7400 }],
+      },
+    ],
+  },
+  // Power field omitted — must be derived from max_voltage * max_amperage.
+  {
+    id: "L3",
+    name: "Truck HPC",
+    city: "Leeds",
+    country: "GBR",
+    coordinates: { latitude: "53.8", longitude: "-1.55" },
+    operator: { name: "Shell Recharge" },
+    evses: [
+      {
+        uid: "0009",
+        status: "CHARGING",
+        connectors: [{ id: "ca", standard: "IEC_62196_T2_COMBO", max_voltage: 1000, max_amperage: 400 }],
+      },
+    ],
+  },
+  // AC-only site — maps fine but must be dropped by the DC≥300 rule.
+  {
+    id: "L4",
+    name: "AC only",
+    city: "London",
+    country: "GBR",
+    coordinates: { latitude: "51.5", longitude: "0.1" },
+    operator: { name: "Shell Recharge" },
+    evses: [{ uid: "0011", status: "AVAILABLE", connectors: [{ id: "cc", standard: "IEC_62196_T2", max_electric_power: 22000 }] }],
+  },
+  // A stray non-GB record — must be excluded by the GBR guard.
+  {
+    id: "L5",
+    name: "Stray DE",
+    city: "Berlin",
+    country: "DEU",
+    coordinates: { latitude: "52.5", longitude: "13.4" },
+    operator: { name: "X" },
+    evses: [
+      { uid: "0012", status: "AVAILABLE", connectors: [{ id: "cd", standard: "IEC_62196_T2_COMBO", max_electric_power: 350000 }] },
+    ],
+  },
+];
+
+test("toCharger maps a location to the app's charger schema (NDW shape)", () => {
+  const c = toCharger(SAMPLE[0]);
+  assert.equal(c.id, "gb:eco:L1");
+  assert.equal(c.country, "GB");
+  assert.equal(c.cpo, "IONITY");
+  assert.equal(c.max_kw, 315); // strongest connector (CCS2 315 kW)
+  assert.ok(c.connectors.includes("ccs2"));
+  assert.equal(c.status, "available");
+  // The exact field set the merge layer + client rely on.
+  for (const k of ["id", "name", "cpo", "address", "postal_code", "city", "country", "lat", "lon", "max_kw", "status", "connectors", "evse_ids", "provider", "source"]) {
+    assert.ok(k in c, `missing field: ${k}`);
+  }
+  assert.equal(typeof c.lat, "number"); // string lat/lon coerced to number
+});
+
+test("a missing max_electric_power is derived from voltage * amperage", () => {
+  const c = toCharger(SAMPLE[1]);
+  assert.equal(c.max_kw, 400); // 1000V * 400A = 400 000 W
+});
+
+test("a non-GB record is dropped by the country guard", () => {
+  assert.equal(toCharger(SAMPLE[3]), null);
+});
+
+test("only the DC-capable, >=300 kW sites survive the data rule", () => {
+  const mapped = SAMPLE.map(toCharger).filter(Boolean);
+  const kept = mapped.filter(passesDataRule);
+  assert.deepEqual(
+    kept.map((c) => c.id).sort(),
+    ["gb:eco:L1", "gb:eco:L3"], // L4 (AC-only) is excluded
+  );
+});

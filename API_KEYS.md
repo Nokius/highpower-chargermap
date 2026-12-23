@@ -1,16 +1,18 @@
 # API keys / tokens — what unlocks the remaining countries
 
-The app runs on **keyless open data** for 15 countries (CH, FI, NL, BE, IE,
-FR, PL, LT, DE, SE, CY, PT, GR, MT, and AT). Every credential is read from
-the **environment, never from the repo** (see the secrets rule in
+The app runs on **open-data registers** for 16 countries (CH, FI, NL, BE, IE,
+FR, PL, LT, DE, SE, CY, PT, GR, MT, AT, GB). Two of those (AT and GB) use an
+API that needs a credential; every credential is read from the
+**environment, never from the repo** (see the secrets rule in
 `AGENTS.md`): a key is supplied by the deployment (`.env` for local /
 compose, a k8s Secret via Helm `sync.envFrom`, or CI secrets) and the code
-only ever sees the variable name. If a required key is absent, that provider
-fails cleanly and the last good cache is served — the app never hard-codes
-a fallback credential.
+only ever sees the variable name. If a required credential is absent, that
+provider fails cleanly and the last good cache is served — the app never
+hard-codes a fallback credential.
 
 | Country | What it needs | Where to get it | Env var | If unset |
 |---|---|---|---|---|
+| 🇬🇧 United Kingdom | `Authorization: Token …` for the Eco-Movement PCPR (`open-chargepoints.com`, OCPI 2.2, bulk `/locations` once a day). The token in the public docs is a placeholder — a real one is issued via a handshake. | contact Eco-Movement (`support@eco-movement.com` / your representative) for a token | `GB_ECO_MOVEMENT_TOKEN` | GB contributes 0 markers; the rest run normally |
 | 🇦🇹 Austria | `apikey` header for the ladestellen.at XLSX export (origin-gated; also sends `Referer: https://www.ladestellen.at/`) | the key the site's own front-end uses, or your own from `admin.ladestellen.at` | `AT_LADESTELLEN_API_KEY` | AT serves its last good cache |
 | 🇩🇰 Denmark | Transport Agency SSO/OAuth bearer | du-portal (`distribution.dataudveksler.app.vd.dk`), client `adeba8df-…`; the data endpoint `nap-dk.eco-movement.com/datex2/v1/locations` needs the resulting bearer | `DK_DISTRIBUTION_TOKEN` | — (not wired yet) |
 
@@ -19,21 +21,22 @@ a fallback credential.
 
 ## Supplying the key (no value ever lands in the repo)
 
-- **Local runs** (`npm start`, dev server) — put `AT_LADESTELLEN_API_KEY=…`
-  in a git-ignored `.env` at the repo root (auto-loaded by `app/env.js`).
-- **Docker Compose** — compose interpolates the variable for the `sync-at`
-  worker from that same local `.env` (or your shell).
+The same patterns apply to both `AT_LADESTELLEN_API_KEY` and
+`GB_ECO_MOVEMENT_TOKEN` (and future `…_TOKEN`/`…_API_KEY` vars):
+
+- **Local runs** (`npm start`, dev server) — put the variable in a
+  git-ignored `.env` at the repo root (auto-loaded by `app/env.js`), e.g.
+  `AT_LADESTELLEN_API_KEY=…` and/or `GB_ECO_MOVEMENT_TOKEN=…`.
+- **Docker Compose** — compose interpolates the variable for the relevant
+  `sync-*` worker from that same local `.env` (or your shell).
 - **Single container** (deployed image) — the container has no `.env`, so
-  pass the key at run time: `docker run -e AT_LADESTELLEN_API_KEY=…` (or
-  `--env-file` pointing at a secret file on the host).
+  pass it at run time: `docker run -e AT_LADESTELLEN_API_KEY=… -e
+  GB_ECO_MOVEMENT_TOKEN=…` (or `--env-file` pointing at a secret file).
 - **Helm (Kubernetes)** — create a Secret and reference it, e.g.
-  `helm upgrade --set-json sync.envFrom='[{"secretRef":"chargemap-at"}]'`,
-  or add a single entry under `sync.env`. Do **not** paste the value into
+  `helm upgrade --set-json sync.envFrom='[{"secretRef":"chargemap-secrets"}]'`,
+  or add entries under `sync.env`. Do **not** paste values into
   `values.yaml`.
 - **CI** — reference it from the `secrets` context only.
-
-## Deliberately not using keys for (already live, keyless)
-
 
 ## Deliberately not using keys for (already live, keyless)
 

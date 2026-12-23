@@ -53,8 +53,9 @@ sync:
     repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap"
     tag: "0.3.2"
   # Extra environment for every sync worker. Leave empty in the repo — fill it
-  # in your own overlay. Credentials (e.g. AT_LADESTELLEN_API_KEY) belong in a
-  # k8s Secret referenced via `envFrom`, not as a literal here (AGENTS.md rule).
+  # in your own overlay. Credentials (e.g. AT_LADESTELLEN_API_KEY, and
+  # GB_ECO_MOVEMENT_TOKEN for the UK) belong in a k8s Secret referenced via
+  # `envFrom`, not as a literal here (AGENTS.md rule).
   env: []
   #   - name: AT_LADESTELLEN_API_KEY
   #     valueFrom:
@@ -82,6 +83,7 @@ sync:
     - MT
     - AT
     - TR
+    - GB   # token-gated (Eco-Movement PCPR): the token comes from sync.env/envFrom
   resources:
     limits:
       cpu: "500m"

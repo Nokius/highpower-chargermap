@@ -5,7 +5,7 @@ in Europe on an
 open-source map (Leaflet + OSM tiles), built entirely from **national
 open-data registers** — the repo itself carries no credentials (a
 provider that needs one, like Austria's, reads it from the environment —
-see `API_KEYS.md`). Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT (15 EU countries; Austria via the E-Control export on ladestellen.at) plus Türkiye via the EPDK national register API (Türkiye is outside the EU, so it is tracked separately from the EU set). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. One more (DK) is blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
+see `API_KEYS.md`). Currently live: CH, FI, NL, BE, IE, FR, PL, LT, DE, SE, CY, PT, GR, MT, AT, GB (15 EU + the UK; Austria via the E-Control export on ladestellen.at, the UK via the Eco-Movement PCPR — token-gated, see API_KEYS.md) plus Türkiye via the EPDK national register API (Türkiye is outside the EU, so it is tracked separately from the EU set). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. One more (DK) is blocked behind an auth token — see `API_KEYS.md`. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
 
 ## Features
 - Map of DC fast-charging points (AC-only sites are excluded) with popup:

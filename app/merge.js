@@ -51,6 +51,7 @@ import { load as loadGreece } from "./providers/gr-ypfahi.js";
 import { load as loadMalta } from "./providers/mt-rews.js";
 import { load as loadAustria } from "./providers/at-ladestellen.js";
 import { load as loadTurkey } from "./providers/tr-epdk.js";
+import { load as loadUK } from "./providers/gb-eco-movement.js";
 import { sourceForProvider, tierForProvider } from "./source-meta.js";
 
 /**
@@ -109,6 +110,9 @@ const EUROPE_BOX = {
   MT: [35.7, 36.1, 14.0, 14.7],
   AT: [46.2, 49.2, 9.1, 17.4],
   TR: [35.7, 42.3, 25.4, 45.1],
+  // GB: Great Britain (Shetland ~60.8N, Scilly Isles ~49.9N) + Northern
+  // Ireland, generous to hold the isles, tight enough to drop a corrupt point.
+  GB: [49.9, 60.9, -8.6, 1.8],
 };
 
 /** True if a charger's coordinates are plausible for its country (no box -> no opinion). */
@@ -194,6 +198,7 @@ const OWNERSHIP = {
   MT: "mt-rews",
   AT: "at-ladestellen",
   TR: "tr-epdk",
+  GB: "gb-eco-movement",
   // DK: "dk-..." — du-portal feed is SSO-gated (401 anonymously), see API_KEYS.md
 };
 
@@ -214,6 +219,7 @@ const PROVIDERS = {
   "mt-rews": { load: loadMalta, countries: ["MT"] },
   "at-ladestellen": { load: loadAustria, countries: ["AT"] },
   "tr-epdk": { load: loadTurkey, countries: ["TR"] },
+  "gb-eco-movement": { load: loadUK, countries: ["GB"] },
 };
 
 export function providerNames() {

@@ -163,6 +163,15 @@ export const SOURCES = {
     desc: "National register: 17,000+ stations, per-socket power and type",
     tier: "daily",
   },
+  "gb-eco-movement": {
+    country: "GB",
+    publisher: "Eco-Movement (UK national access point)",
+    source: "Public Charge Point Register (PCPR), OCPI 2.2",
+    url: "https://open-chargepoints.com/",
+    format: "OCPI",
+    desc: "UK public charge point register (token-gated API, bulk pull once a day)",
+    tier: "daily",
+  },
 };
 
 /** Provider name -> its source info (or null if unknown). */

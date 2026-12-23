@@ -229,44 +229,33 @@ sequential pages.
   AFIR charging publication (if any) would be elsewhere (e.g. the Ministry of
   Transport) — not surfaced on the portal.
 
-## UK (GB) — data is legally required but the endpoint is in flux
+## UK (GB) — ✅ found: the Eco-Movement PCPR (wired, awaiting a token — issue-066)
 
-**The good news:** the **Public Charge Point Regulations 2023** (in force
-2023-11-24, enforced by OPSS on behalf of OZEV) **legally mandate** that CPOs
-hold charge-point data via **OCPI** and that "certain data must be made
-public". So a national dataset genuinely exists — it's just not sitting at an
-easily-reachable bulk URL right now.
-- Guidance page: https://www.gov.uk/guidance/regulations-public-charge-points
-- The intended public source is the **National Charge Point Registry (NCPR)**:
-  "A real-time view of Publicly Accessible PiV Charge Points within the UK …
-  updated daily" (owner: Office for Low Emission Vehicles / OZEV).
+**Update 2026-12-23:** the endpoint question is answered. The UK's national
+access point is operated by **Eco-Movement** as the **Public Charge Point
+Register (PCPR)** — a documented OCPI 2.2 outbound API:
 
-**The problem (as of 2026-12-16):** the documented endpoint has **moved / been
-relocated** and none of the old hosts are reachable from this server:
-| Host | Status |
+| | |
 |---|---|
-| `chargepoints.dft.gov.uk/api/help` (the `taxonomy_url` in CKAN metadata) | **dead — no DNS** |
-| `data.gov.uk/dataset/e41d8155-...` (NCPR landing) | **404** |
-| `olev.gov.uk` / `ozev.gov.uk` | **no DNS** (OLEV→OZEV rebrand dropped the domains) |
-| `api.dft.gov.uk` | resolves, no chargepoint routes |
-| `data.dft.gov.uk` (new DFT open-data portal) | resolves, **404 on `/`** — content not served from here |
-- CKAN (`ckan.publishing.service.gov.uk`) still lists `national-charge-point-registry`
-  (id `1ce239a6-d720-4305-ab52-17793fedfac3`) but with an **empty resources
-  array** and the stale dead `taxonomy_url`.
+| Base URL | `https://open-chargepoints.com/api/ocpi/cpo/2.2.1/` |
+| Auth | `Authorization: Token …` on every request. The token printed in the public docs is a **placeholder** (rejected); a real one is issued only via a handshake: “contact your Eco-Movement representative” (support@eco-movement.com) |
+| Endpoints | `locations` (bulk, `limit`≤1000 + `offset`, plus `date_from`/`date_to`), `statuses` (real-time EVSE), `tariffs` |
+| Cadence | docs recommend one full pull per day → **daily tier** |
+| Schema | standard OCPI 2.2: `locations[] { id, name, address, city, postal_code, country: "GBR", coordinates {lat,lon} (strings), operator {party_id,name}, suboperator, evses[] { uid, evse_id, status, connectors[] { id, standard, max_voltage, max_amperage, max_electric_power (W) } } }` — maps 1:1 onto the NL NDW feed; `data.id` is unique per location |
+| Note | there is a second Eco-Movement **Data API** (`api.eco-movement.com`, multi-country) — we use the UK-specific **PCPR** host instead |
 
-**Working alternatives (fragments, not national):** local-authority open-data
-portals have live charge-point datasets (Leicester, Oxford, London, Chelmsford,
-Perth & Kinross, Causeway Coast…), several served as **ArcGIS/Open Data** layers
-(CSV/GeoJSON/Parquet). These could seed a **partial GB** feed but are per-council,
-uneven in fields (many lack max-power), and not the clean single national source.
+**Status:** provider `app/providers/gb-eco-movement.js` is wired end-to-end
+(merge.js, source-meta, client GB name/tagline, Helm, compose); the token is
+read from `GB_ECO_MOVEMENT_TOKEN` (env / `.env` / k8s Secret — never the
+repo, AGENTS.md). Until a token is supplied the provider logs a clear message
+and GB contributes 0 markers; everything else runs normally. **Remaining:
+the user must obtain a token from Eco-Movement, then drop it in `.env`** —
+verification against the live feed (counts, CPO names, map render) is the
+last step.
 
-**Verdict / to-do for a GB provider:** locate the **current NCPR endpoint**
-(likely behind the new `data.dft.gov.uk` portal, which I couldn't get to serve
-content from this server) — or ask OZEV for the post-migration bulk URL. Once
-found, check the fields: it must carry per-connector **max power** and **DC
-connector type** to satisfy our ≥300 kW filter (the NCPR historically carries
-max output per connector, so it should qualify). `planning.data.gov.uk` is a
-red herring (113 planning datasets, zero charger data).
+_History (2026-12-16, superseded):_ the old NCPR
+(chargepoints.dft.gov.uk) was dead and the endpoint looked “in flux” — the
+PCPR above is where the national data now lives.
 
 ## Iceland (IS) — checked 2026-12: no machine-readable source exists
 
