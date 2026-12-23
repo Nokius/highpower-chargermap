@@ -18,11 +18,12 @@
  *   GR -> gr-ypfahi   (Μ.Υ.Φ.Α.Η., data.gov.gr)
  *   MT -> mt-rews     (REWS “Charge My Ride” register)
  *   AT -> at-ladestellen (E-Control Ladesäulenregister export)
+ *   DK -> dk-danish-nap  (Eco-Movement Danish NAP, DATEX II v3, Bearer token — see API_KEYS.md)
  *   TR -> tr-epdk     (EPDK national register, keyless API gateway)
  *
- * Not yet covered (see API_KEYS.md / DATA_SOURCES.md): DK (SSO-gated),
- * SI/SK/HU/LU/RO/HR/BG (no keyless feed found), NO/IT (data exists but not
- * yet machine-readable — see tools/research/future-sources.md).
+ * Not yet covered (see API_KEYS.md / DATA_SOURCES.md): EE, LV, SI, SK, HU, LU,
+ * RO, HR, BG (no keyless feed found yet), IT (data exists but not yet
+ * machine-readable — see tools/research/future-sources.md).
  *
  * Rules:
  *  - a provider may only contribute points in the countries it owns;
@@ -39,6 +40,7 @@ import { load as loadSwiss } from "./providers/swiss-ocpi.js";
 import { load as loadFinland } from "./providers/finland-afir.js";
 import { load as loadNetherlands } from "./providers/ndw-ocpi.js";
 import { load as loadBelgium } from "./providers/be-roadio.js";
+import { load as loadDenmark } from "./providers/dk-danish-nap.js";
 import { load as loadIreland } from "./providers/ie-tii.js";
 import { load as loadFrance } from "./providers/fr-irve.js";
 import { load as loadPoland } from "./providers/pl-eipa.js";
@@ -206,6 +208,7 @@ export const OWNERSHIP = {
   FI: "finland-afir",
   NL: "ndw-ocpi",
   BE: "be-roadio",
+  DK: "dk-danish-nap", // Eco-Movement Danish NAP (Bearer token; unblocks the old SSO-gated du-portal path)
   IE: "ie-tii",
   FR: "fr-irve",
   PL: "pl-eipa",
@@ -220,7 +223,6 @@ export const OWNERSHIP = {
   TR: "tr-epdk",
   GB: "gb-eco-movement",
   NO: "no-nobil",
-  // DK: "dk-..." — du-portal feed is SSO-gated (401 anonymously), see API_KEYS.md
 };
 
 export const PROVIDERS = {
@@ -228,6 +230,7 @@ export const PROVIDERS = {
   "finland-afir": { load: loadFinland, countries: ["FI"] },
   "ndw-ocpi": { load: loadNetherlands, countries: ["NL"] },
   "be-roadio": { load: loadBelgium, countries: ["BE"] },
+  "dk-danish-nap": { load: loadDenmark, countries: ["DK"] },
   "ie-tii": { load: loadIreland, countries: ["IE"] },
   "fr-irve": { load: loadFrance, countries: ["FR"] },
   "pl-eipa": { load: loadPoland, countries: ["PL"] },

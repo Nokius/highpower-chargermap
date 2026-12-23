@@ -52,11 +52,12 @@ const EV_ICON_SVG = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17"
 // dataset countries are listed; any other code falls back to itself.
 // Human country names for the badge hover/accessible label and the #meta
 // line (setMeta -> scopeLabel -> countryName). Only the live dataset
-// countries are listed (14 EU + Switzerland, UK, Norway + Türkiye = 18);
+// countries are listed (15 EU + Switzerland, UK, Norway + Türkiye = 19);
 // keep in sync when adding a country (issue-087). Any other code falls back
 // to itself.
 const COUNTRY_NAMES = {
   AT: "Austria", BE: "Belgium", CH: "Switzerland", CY: "Cyprus", DE: "Germany",
+  DK: "Denmark",
   FI: "Finland", FR: "France", GB: "United Kingdom", GR: "Greece", IE: "Ireland",
   LT: "Lithuania", NL: "Netherlands", NO: "Norway", PL: "Poland", PT: "Portugal",
   SE: "Sweden", TR: "T\u00fcrkiye",

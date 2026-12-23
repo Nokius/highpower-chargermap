@@ -1,8 +1,9 @@
 # API keys / tokens — what unlocks the remaining countries
 
-The app runs on **open-data registers** for 17 countries (CH, FI, NL, BE, IE,
-FR, PL, LT, DE, SE, CY, PT, GR, MT, AT, GB, NO). Three of those (AT, GB, NO)
-use an API that needs a credential; every credential is read from the
+The app runs on **open-data registers** for 18 countries (CH, FI, NL, BE, DK, IE,
+FR, PL, LT, DE, SE, CY, PT, GR, MT, AT, GB, NO) plus Türkiye via the EPDK register.
+Four of those (AT, DK, GB, NO) use an API that needs a credential; every
+credential is read from the
 **environment, never from the repo** (see the secrets rule in
 `AGENTS.md`): a key is supplied by the deployment (`.env` for local /
 compose, a k8s Secret via Helm `sync.envFrom`, or CI secrets) and the code
@@ -19,10 +20,10 @@ hard-codes a fallback credential.
 | 🇬🇧 United Kingdom (Osprey) | the issued **username + password** (both secret, never the repo) — sent as HTTP Basic on Osprey's own OCPI 2.2.1 API. The gateway is two-tiered: the base URL `…/portal/backend/opendata/ocpi221` accepts the pair and serves the whole dataset as a bulk export; only the `/locations` sub-path wants a Bearer token (not needed — the base URL is the data path). Exactly the CPO's documented curl: `curl …/ocpi221 -u user:pass` (issue-073). | Osprey Charging (the pair is held by the maintainer; supplied out-of-band) | `GB_OSPREY_USERNAME` + `GB_OSPREY_PASSWORD` (`GB_OSPREY_TOKEN` / `GB_OSPREY_TOKEN_URL` exist as the Bearer alternative, currently unused) | the source contributes no markers and the /sources row says exactly what to set; the other UK sources run normal |
 | 🇦🇹 Austria | `apikey` header for the ladestellen.at XLSX export (origin-gated; also sends `Referer: https://www.ladestellen.at/`) | the key the site's own front-end uses, or your own from `admin.ladestellen.at` | `AT_LADESTELLEN_API_KEY` | AT serves its last good cache |
 | 🇳🇴 Norway | an **API key** (sent as the `apikey` request parameter) for the NOBIL national register datadump (`www.nobil.no/api/server/datadump.php`, form POST, `countrycode=NOR&format=json`). NOBIL is operated by Enova SF; the data is CC BY 4.0 (credited on the /sources page). Since Oct 2025 the feed is Norwegian-only (DK/FI/IS dropped), so one key unlocks all of NO (issue-074). | request a key at `info.nobil.no/api` (issued Mon/Wed/Fri) | `NO_NOBIL_API_KEY` | NO contributes no markers; the other countries run normally |
-| 🇩🇰 Denmark | Transport Agency SSO/OAuth bearer | du-portal (`distribution.dataudveksler.app.vd.dk`), client `adeba8df-…`; the data endpoint `nap-dk.eco-movement.com/datex2/v1/locations` needs the resulting bearer | `DK_DISTRIBUTION_TOKEN` | — (not wired yet) |
+| 🇩🇰 Denmark | `Authorization: Bearer <token>` for the Eco-Movement **Danish NAP** (`nap-dk.eco-movement.com`, DATEX II v3, AFIR Energy Infrastructure profile). One token unlocks the **whole Danish register** — static sites plus each EVSE's live status and ad-hoc price, paginated in 1,000-site pages (follow the `Link: rel="next"` header). This is the direct token for the endpoint the SSO-gated du-portal used to front, so no OAuth dance is needed (issue-089-era). Free, issued on request. | email Eco-Movement (`support@eco-movement.com`) for a Danish NAP token | `DK_ECO_MOVEMENT_TOKEN` (also accepts `DK_DANISH_NAP_TOKEN`) | DK contributes no markers; the other countries run normally (last good cache served) |
 
-> The DK "public overview" the portal advertises is not actually public —
-> the metadata is, the data is not.
+> DK is now live via the direct Eco-Movement token above — the SSO-gated
+> du-portal route is no longer needed (the token reaches the same endpoint).
 
 ## Supplying the key (no value ever lands in the repo)
 

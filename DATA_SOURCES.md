@@ -44,6 +44,7 @@ merge.js  (ownership + de-dup backstop + per-provider fallback)
  ├─ finland-afir   FI   Digitraffic AFIR national access point
  ├─ ndw-ocpi       NL   opendata.ndw.nu (Rijkswaterstaat) OCPI snapshot
  ├─ be-roadio      BE   transportdata.be (Belgian NAP) OCPI snapshot
+ ├─ dk-danish-nap  DK   Eco-Movement Danish NAP (nap-dk.eco-movement.com) DATEX II v3, Bearer token
  ├─ ie-tii         IE   TII national OCPI service (data.gov.ie)
  ├─ fr-irve        FR   Base nationale des IRVE (data.gouv.fr) two CSVs
  ├─ pl-eipa        PL   UDT EIPA register (eipa.udt.gov.pl)
@@ -78,7 +79,7 @@ from the environment
 (`.env` locally / compose, a Secret via Helm `sync.envFrom` in-cluster);
 without one the provider fails and the last good cache is served (GB simply
 contributes 0 markers until its token is supplied). All other sources are
-keyless open data (the second GB feed, MFG EV Power, is keyless too). DK is the one country still blocked behind real auth.
+keyless open data (the second GB feed, MFG EV Power, is keyless too).
 
 ## Country status
 
@@ -95,7 +96,7 @@ keyless open data (the second GB feed, MFG EV Power, is keyless too). DK is the 
 | 🇱🇹 LT | ✅ live | data.gov.lt dataset 1854 → ev.vialietuva.lt | DATEX2 XML: `…/publicdata/EnergyInfrastructureTablePublication` (~23 MB: site → station (operator, lat/lon) → refillPoint → connector `connectorType` + `maxPowerAtSocket` kW) + `…/EnergyInfrastructureStatusPublication` (~3.4 MB: `isAvailable` + per-point status, keyed by station id + 1-based `connectorIndex`) | 2026-12-15: 3,712 stations / 47,642 connectors (CCS (Combo 2) / CHAdeMO / Type 2) → **85 DC ≥300 kW** (EV Infrastruktūra 23, Elektrum 12, Ignitis 10, Eldrive 10, Enefit 9, …), max 500 kW, live status. No site names/addresses in the feed — markers named after the CPO |
 | 🇨🇾 CY | ✅ live | Traffic4Cyprus – EV chargers XML (DATEX II, `ei:chargingPoint`) | `https://fixcyprus.cy/gnosis/open/api/nap/datasets/electric_vehicle_chargers/` (plain `<latitude>`, power in kW, `ei:powerType` dc/ac) | 2026-12-15: 171 points → 1 DC ≥300 kW (small island register; DC fast charging is rare) |
 | 🇦🇹 AT | ✅ live | E-Control Ladesäulenregister — "Export der Ladepunktdaten" of ladestellen.at | `GET /api/point-data-export/xlsx` with the `apikey` header (value supplied via the `AT_LADESTELLEN_API_KEY` env var — never hardcoded, AGENTS.md) + the site's own `Referer` (the register API is origin-gated). ~4 MB XLSX = ZIP(sheet XML), one row per EVSE (42,459): Station, EVSE_ID, Operator, Capacity kWh, Connectors, lat/lon, city, OCPI-ish Status. Parsed by a minimal built-in ZIP reader (no npm deps). DC spelled `CCCS2` / `IEC_62196_T2_COMBO` / `CHADEMO` | 2026-12-16: 12,513 DC EVSEs → **3,677 DC ≥300 kW** (799 after the coordinate backstop), max 1.2 MW, live status (3,046 available). Replaces the blocked `nap-at.eco-movement.com` 401 path |
-| 🇩🇰 DK | 🟡 blocked | du-portal (Eco-Movement) DATEX II | metadata is public (`businessservice.dataudveksler.app.vd.dk/api/dataset/1170`) but the data endpoint `nap-dk.eco-movement.com/datex2/v1/locations` returns **401** — SSO/OAuth required | no provider yet — the "public overview" the portal advertises needs a token (`API_KEYS.md`) |
+| 🇩🇰 DK | ✅ live (needs token) | Eco-Movement Danish NAP (direct token, replaces the SSO-gated du-portal path) | `GET https://nap-dk.eco-movement.com/datex2/v1/locations?limit=1000&offset=…` with `Authorization: Bearer …` (`DK_ECO_MOVEMENT_TOKEN`, never hardcoded). DATEX II v3, AFIR Energy Infrastructure profile: one page = up to 1,000 sites, two aligned publications (static `aegiEnergyInfrastructureTablePublication` + live `aegiEnergyInfrastructureStatusPublication`) matched by `idG`. Follow the `Link: <url>; rel="next"` header (or step `?offset=` by 1000) — a single call returns only page 1 and looks complete | wired (token from Eco-Movement): first pull pending the token in `.env`; expected all of DK's DC ≥300 kW chargers with live status |
 | 🇭🇺 HU | ❌ empty | napportal.kozut.hu (Angular, config in `assets/app-config.json`) | `https://napportal.kozut.hu/napp-portal-proxy/api/Map/GetFillingStations` — works but returns `[]` (likely geo-fenced/behind the map's own params) | revisit later |
 | 🇬🇷 GR | ❌ none | data.nap.gov.gr (CKAN) | no EV register present — only road weather/toll/MSS datasets | check the Hellenic Electricity / EVSE operators later |
 | 🇮🇹 IT | ❌ blocked | piattaformaunicanazionale.it (GSE PUN, React) | `/chargers` is the SPA route; data API not exposed to anonymous clients | revisit: look for the PUN data portal (open data) |
@@ -116,6 +117,16 @@ keyless open data (the second GB feed, MFG EV Power, is keyless too). DK is the 
 | 🇳🇴 NO | ✅ live (needs key) | NOBIL national charging register (operated by Enova SF, the state's green-transition company; CC BY 4.0) | `POST https://www.nobil.no/api/server/datadump.php` form `apikey=…&countrycode=NOR&fromdate=YYYY-MM-DD&format=json` — one full-country dump (the key is supplied via `NO_NOBIL_API_KEY`, never hardcoded). Typed-attribute records: `csmd` (id, name, `Position "(lat,lon)"`, `Operator`, `International_id`) + `attr.conn.<n>` per connector (type + `Charging capacity` e.g. "400 kW DC"). Norwegian-only (NOBIL dropped DK/FI/IS in Oct 2025) | live (issue-074): the real pull returned the full dump — 51 MB in one response (this box's egress truncates bodies at ~39 MB; the completeness guard + date-chunk fallback in the provider cover that). The 3,326 complete stations read from the partial body give **603 stations ≥300 kW** (after the coordinate backstop), max **1.0 MW** (Circle 123, Evinity 113, Uno-X 83, Shell Recharge 59, IONITY 36) — the full-NO count will be higher once it runs on a healthy connection |
 
 ## Decision log
+- 2026-12-24: **Denmark wired** via the Eco-Movement Danish NAP — the direct
+  Bearer token for `nap-dk.eco-movement.com/datex2/v1/locations` (DATEX II
+  v3, AFIR Energy Infrastructure profile) unlocks the whole Danish register,
+  replacing the SSO-gated du-portal path that had kept DK blocked. One
+  token, whole country, static + live status in one paginated feed
+  (1,000-site pages, `Link: rel="next"`); live tier (6-hourly). Env var
+  `DK_ECO_MOVEMENT_TOKEN` (env only, never the repo). The provider keeps the
+  AEGI leaf field names in one map and, on a first pull that parses sites
+  but maps 0 chargers, logs a sample raw site so the mapping is corrected in
+  seconds rather than guessed.
 - 2026-12-23: **Fastned UK wired** (issue-069) as GB's third provider — Fastned's own
   token-gated OCPI 2.2 API (`uk-public.api.fastned.nl`, Bearer token). It is
   dormant until the `GB_FASTNED_HEADER_KEY`/`GB_FASTNED_HEADER_VALUE` pair is supplied, and when it is, it feeds the
@@ -212,10 +223,9 @@ keyless open data (the second GB feed, MFG EV Power, is keyless too). DK is the 
     NAP — sources.html fixed.
 
 ## Open
-- [ ] DK: wire a provider — the du-portal/`nap-dk.eco-movement.com` feed
-      returns 401 anonymously; needs the SSO/OAuth token (`API_KEYS.md`).
-      (AT used the same Eco-Movement host; it now uses the keyless
-      ladestellen.at E-Control export instead.)
+- [x] DK: wired — the Eco-Movement Danish NAP token (env var
+      `DK_ECO_MOVEMENT_TOKEN`) unlocks the full register directly; the
+      SSO/OAuth du-portal route is no longer needed.
 - [ ] SI (Slovenia): the official B2B DATEX II feed (`b2b.nap.si/data/…`) is
       Basic-auth gated (free credentials from NCUP); the open-data portal
       (podatki.gov.si) is 407 from some networks. No keyless endpoint.

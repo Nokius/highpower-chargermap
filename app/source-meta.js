@@ -55,6 +55,15 @@ export const SOURCES = {
     desc: "OCPI snapshot with live status via the Belgian NAP",
     tier: "live",
   },
+  "dk-danish-nap": {
+    country: "DK",
+    publisher: "Eco-Movement (Danish NAP)",
+    source: "Danish national access point (Dataudveksler), served by Eco-Movement",
+    url: "https://nap-dk.eco-movement.com/datex2/v1/locations",
+    format: "DATEX II",
+    desc: "One Bearer token (free, on request) unlocks the whole Danish register — static sites plus each EVSE's live status and ad-hoc price, paginated in 1,000-site pages (issue: Danish NAP token). Replaces the old SSO-gated du-portal path.",
+    tier: "live",
+  },
   "ie-tii": {
     country: "IE",
     publisher: "Transport Infrastructure Ireland (TII)",

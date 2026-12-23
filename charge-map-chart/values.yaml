@@ -45,6 +45,7 @@ sync:
     - CH
     - FI
     - BE
+    - DK   # Eco-Movement Danish NAP — serves live EVSE status, so 6-hourly
     - IE
     - PT
     - GR   # live status overlay (issue-015)
@@ -53,7 +54,8 @@ sync:
     repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap"
     tag: "0.3.3"
   # Extra environment for every sync worker. Leave empty in the repo — fill it
-  # in your own overlay. Credentials (e.g. AT_LADESTELLEN_API_KEY, and
+  # in your own overlay. Credentials (e.g. AT_LADESTELLEN_API_KEY, NO_NOBIL_API_KEY,
+  # DK_ECO_MOVEMENT_TOKEN (the Danish NAP Bearer token), and
   # GB_ECO_MOVEMENT_TOKENS — a JSON list, one token per UK CPO — and
   # GB_FASTNED_HEADER_KEY / GB_FASTNED_HEADER_VALUE (the auth header pair
   # Fastned issued) — belong in a k8s Secret
@@ -88,6 +90,7 @@ sync:
     - TR
     - GB   # token-gated (Eco-Movement PCPR + Fastned UK): tokens come from sync.env/envFrom
     - NO   # NOBIL (Enova) — key-gated (NO_NOBIL_API_KEY via sync.env/envFrom)
+    - DK   # Eco-Movement Danish NAP — token-gated (DK_ECO_MOVEMENT_TOKEN via sync.env/envFrom)
   resources:
     limits:
       cpu: "500m"

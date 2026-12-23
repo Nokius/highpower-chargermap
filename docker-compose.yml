@@ -242,7 +242,25 @@ services:
       - redis
     restart: unless-stopped
 
-  # Add more countries (DK, …) the same way once a provider is wired.
+  # Denmark (DK) — Eco-Movement Danish NAP (nap-dk.eco-movement.com, DATEX II
+  # v3). One Bearer token (DK_ECO_MOVEMENT_TOKEN) unlocks the WHOLE register —
+  # static sites + live EVSE status, paginated — and replaces the old SSO-gated
+  # du-portal path. Interpolated from the local .env (git-ignored) or your
+  # shell, never hardcoded (AGENTS.md). With nothing set, DK contributes 0
+  # markers (see API_KEYS.md).
+  sync-dk:
+    image: ghcr.io/nokius/highpower-chargemap:latest
+    container_name: sync-dk
+    command: ["/run-sync.sh"]
+    environment:
+      COUNTRY: "DK"
+      REDIS_URL: "redis://redis:6379"
+      DK_ECO_MOVEMENT_TOKEN: "${DK_ECO_MOVEMENT_TOKEN:-}"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  # Add more countries (EE, LV, …) the same way once a provider is wired.
 
   # -------------------------------------------------
   # API – tiny Go server that reads from Redis.
