@@ -2,5 +2,6 @@
 // most first — the CPO filter list shows these at the top as the "Top 20".
 // Source of truth: tools/cpo-top20.json (ChargeViz treemap, 23 European
 // countries as of 5 Dec 2026); this file lists the entries actually present
-// in the dataset (Powerdot, Eviny, InstaVolt and Iberdrola are not in it).
-window.CPO_TOP20 = ["tesla","enbw","ionity","bp","allego","electra","shell","circle","totalenergies","e.on","izivia","fastned","ewe","atlante","mer","plenitude","lidl","recharge"];
+// in the dataset (Eviny, InstaVolt and Iberdrola are not in it). "Powerdot"
+// is keyed "power" by the first-word normaliser.
+window.CPO_TOP20 = ["tesla","enbw","power","ionity","bp","allego","electra","shell","circle","totalenergies","e.on","izivia","fastned","ewe","atlante","mer","plenitude","lidl","recharge"];

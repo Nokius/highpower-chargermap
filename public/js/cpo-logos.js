@@ -78,7 +78,7 @@ window.CPO_LOGOS = {
   "trugo": { display: "Trugo", file: "logos/trugo.png", domain: "trugo.com.tr" },
   "greenman": { display: "Greenman", file: "", domain: "" },
   "mvv": { display: "MVV", file: "logos/mvv.png", domain: "mvv.de" },
-  "power": { display: "powerdot", file: "logos/powerdot.png", domain: "powerdot.eu" },
+  "power": { display: "Powerdot", file: "logos/powerdot.png", domain: "powerdot.eu" },
   "tanx": { display: "Tanx", file: "logos/tanx.png", domain: "" },
   "nxt50five": { display: "NXT50five", file: "logos/nxt50five.png", domain: "" },
   "green": { display: "Green", file: "", domain: "" },

@@ -24,11 +24,12 @@ InstaVolt, Atlante, Mer, Plenitude, Lidl, Iberdrola, Recharge
 (\* bp pulse includes Aral pulse — our `bp` key covers it).
 
 The generator's top20 emit keeps the curated order and only drops keys
-absent from the dataset, so `public/js/cpo-top20.js` now lists the **18
-of the 22** entries we actually have chargers for (Powerdot, Eviny,
-InstaVolt and Iberdrola are not in our data — the file's header says so,
-and the source list is kept complete so those four reappear automatically
-if a provider adds them).
+absent from the dataset, so `public/js/cpo-top20.js` now lists the **19
+of the 22** entries we actually have chargers for (Eviny, InstaVolt and
+Iberdrola are not in our data — the file's header says so, and the source
+list is kept complete so those reappear automatically if a provider adds
+them). Note: Powerdot is keyed `power` in the data (the first-word
+normaliser), so the top-20 list uses the `power` key, not `powerdot`.
 
 ## User-facing text changes
 
@@ -49,8 +50,11 @@ names and logos (not a displayed ranking) and need no change.
 
 ## Verification
 
-- The Top 20 block now shows the 18 present operators in the source's
-  order (Tesla first, EnBW second, …, Recharge last of the block).
-- Checking "Top 20" focuses exactly those 18 (back chip "← Top 20 ·
-  all operators"); the full regression 041–059 passes, zero console
-  errors.
+- The Top 20 block now shows the 19 present operators in the source's
+  order (Tesla, EnBW, Powerdot, …, Recharge last of the block).
+- Checking "Top 20" focuses exactly those 19 (back chip "← Top 20 ·
+  all operators"); the full regression passes, zero console errors.
+- Follow-up: the first pass used the display name "powerdot" as the data
+  key; the actual key is `power` (first word of "Powerdot"), so Powerdot
+  was silently dropped from the served list. Fixed by keying it `power`
+  and capitalising the display name to "Powerdot".

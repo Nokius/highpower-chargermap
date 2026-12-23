@@ -12,11 +12,12 @@
 - The "Top 20" block used to be a hand-picked "brand awareness" ordering.
   It is now driven by **Europe's largest fast-charging CPOs by EVSE count
   (≥100 kW)** from the ChargeViz treemap (23 European countries): Tesla,
-  EnBW, IONITY, BP Pulse, Allego, Electra, Shell Recharge, Circle K,
-  TotalEnergies, E.ON, Izivia, Fastned, EWE Go, Atlante, Mer, Plenitude,
-  Lidl, Recharge — the 18 of the 22 ranked operators we have data for
-  (Powerdot, Eviny, InstaVolt, Iberdrola are not in the dataset yet).
-  The block header now reads "Top 20 — largest by EVSE count (≥100 kW)".
+  EnBW, **Powerdot**, IONITY, BP Pulse, Allego, Electra, Shell Recharge,
+  Circle K, TotalEnergies, E.ON, Izivia, Fastned, EWE Go, Atlante, Mer,
+  Plenitude, Lidl, Recharge — the 19 of the 22 ranked operators we have
+  data for (Eviny, InstaVolt, Iberdrola are not in the dataset yet;
+  Powerdot is keyed `power` by the first-word normaliser). The block
+  header now reads "Top 20 — largest by EVSE count (≥100 kW)".
 
 ### 🇫🇮 K-Auto is now K-Lataus with a real logo (issue-059)
 - The Finnish operator keyed `k` was displayed as "K-Auto" with a blurry
