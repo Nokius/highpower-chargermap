@@ -994,15 +994,6 @@ a.badge:hover {
 }
 .cpd-site:hover { text-decoration: underline; }
 
-/* A CPO that spans countries with distinct sites (Eviny DE/NO, issue-075)
-   shows one link per country; keep them on a wrapping row. */
-.cpd-sites {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  margin: 14px 0 4px;
-}
-
 .cpd-stats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

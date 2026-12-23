@@ -1413,7 +1413,7 @@ function flagOf(cc) {
   return cc.split("").map((c) => String.fromCodePoint(127397 + c.charCodeAt(0))).join("");
 }
 
-function openCpoDetail(cpo) {
+function openCpoDetail(cpo, country) {
   const key = String(cpo ?? "").toLowerCase();
   const entry = (window.CPO_LOGOS || {})[key] || (window.CPO_LOGOS || {})[key.split(/\s+/)[0]] || {};
   const display = cpoDisplay(cpo);
@@ -1424,21 +1424,16 @@ function openCpoDetail(cpo) {
   for (const c of mine) countBy[c.country] = (countBy[c.country] || 0) + 1;
   const countries = Object.keys(countBy).sort();
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw || 0), 0);
-  // Website links (issue-075): when the manifest carries per-country domains
-  // (Eviny: eviny.de / hurtiglading.eviny.no) and the CPO spans countries in
-  // this dataset, show one link per country — largest fleet first — so both
-  // halves of the operator are reachable from the card. CPOs with a single
-  // plain `domain` keep the one-line link as before.
-  const sites = [];
-  for (const cc of countries.slice().sort((a, b) => countBy[b] - countBy[a])) {
-    const d = cpoSite(cpo, cc).replace(/^https:\/\//, "");
-    if (d && !sites.some((s) => s.d === d)) sites.push({ d, cc });
-  }
-  const sitesHtml = sites.length === 1
-    ? `<a class="cpd-site" href="https://${sites[0].d}" target="_blank" rel="noopener">${escapeHtml(sites[0].d)} &nearr;</a>`
-    : sites.length > 1
-      ? `<div class="cpd-sites">${sites.map((s) => `<a class="cpd-site" href="https://${s.d}" target="_blank" rel="noopener">${flagOf(s.cc)} ${escapeHtml(s.d)} &nearr;</a>`).join("")}</div>`
-      : "";
+  // ONE website link, never a list (issue-094). Opened from a charger's
+  // map popup we know that charger's country, so a CPO that runs different
+  // sites per country (Eviny: eviny.de / hurtiglading.eviny.no / eviny.dk)
+  // links the one the user is looking at; opened from the filter list there
+  // is no single country, so the manifest's main `domain` is shown.
+  // cpoSite resolves per-country `domains` first, then falls back to `domain`.
+  const site = cpoSite(cpo, country);
+  const sitesHtml = site
+    ? `<a class="cpd-site" href="${site}" target="_blank" rel="noopener">${escapeHtml(site.replace(/^https:\/\//, ""))} &nearr;</a>`
+    : "";
   const body = el("cpo-detail-body");
   // The top-20 row only appears for the top-20 operators (showing "no" is noise);
   // countries appear once — as flags in the stats grid, codes in the tooltip.
@@ -1669,7 +1664,7 @@ function showStrongest(cpo) {
 // outside the app's static tree). The filter list uses direct buttons.
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-cpo].cpo-name");
-  if (t) openCpoDetail(t.dataset.cpo);
+  if (t) openCpoDetail(t.dataset.cpo, t.dataset.country);
   // Stat cards in the CPO detail panel: "N chargers" focuses the CPO (the
   // slider keeps its current band), "strongest" jumps to the CPO's most
   // powerful charger(s) and points the slider at that kW.
@@ -1724,7 +1719,7 @@ function popupHtml(c) {
   return `
     <div class="popup">
       <div class="popup-name">${escapeHtml(c.name)}</div>
-      <div class="popup-cpo">${logoHtml(c.cpo, 22)} <span class="cpo-name" data-cpo="${escapeHtml(c.cpo)}" title="Show operator details">${escapeHtml(cpoDisplay(c.cpo))}</span></div>
+      <div class="popup-cpo">${logoHtml(c.cpo, 22)} <span class="cpo-name" data-cpo="${escapeHtml(c.cpo)}" data-country="${escapeHtml(c.country)}" title="Show operator details">${escapeHtml(cpoDisplay(c.cpo))}</span></div>
       <div class="popup-kw">${kw}${conn}</div>
       <div class="popup-status ${statusClass}">${status}</div>
       ${

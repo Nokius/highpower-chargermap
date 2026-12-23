@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### 🏷️ CPO detail card: one correct website, not a list (issue-094)
+- The operator card previously stacked one link per country for CPOs that run
+  different sites per country (Eviny showed DE + NO + DK). It is now
+  country-aware: opened from a charger's map popup it links **that** country's
+  site (a Danish Eviny charger → eviny.dk, a Norwegian one →
+  hurtiglading.eviny.no); opened from the CPO filter list (the whole operator)
+  it links the operator's main site (eviny.de). Always one link.
+- The per-country link row (`.cpd-sites`) is removed; the popup's operator
+  name carries the charger's country so the card can resolve it.
+
 ### 🇩🇰 Denmark: Q8 logo + Q8H alias (issue-093)
 - The Q8 rows in the CPO filter get the Q8 wordmark favicon from q8.dk
   (32×32 PNG).
@@ -10,9 +20,10 @@
   entry so a stale cache still resolves to the logo in the meantime.
 
 ### 🇩🇰 Denmark: CPO branding for Eviny, Spirii and Clever (issue-092)
-- **Eviny** now links to **eviny.dk** for its Danish stations (the detail
-  card already shows one website per country — DE/NO gained a third, DK);
-  the logo stays the shared company mark.
+- **Eviny** now links to **eviny.dk** for its Danish stations (the manifest
+  gained a per-country `domains` entry for DK); the logo stays the shared
+  company mark. (The detail card's one-link-per-country display was later
+  simplified to a single correct link — see issue-094.)
 - **Spirii** (27 chargers ≥300 kW) and **Clever** (212 — Denmark's largest
   high-power fleet) get manifest entries with their site favicons as 32×32
   logos (Spirii's 256 px app icon, Clever's vector favicon rasterised) and
