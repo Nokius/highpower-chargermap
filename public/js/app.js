@@ -50,10 +50,14 @@ const EV_ICON_SVG = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17"
 
 // Human country names for the badge hover/accessible label. Only the 14
 // dataset countries are listed; any other code falls back to itself.
+// Human country names for the badge hover/accessible label and the #meta
+// line (setMeta -> scopeLabel -> countryName). Only the live dataset
+// countries are listed (15 EU + UK + Norway + Türkiye); any other code falls
+// back to itself.
 const COUNTRY_NAMES = {
   AT: "Austria", BE: "Belgium", CH: "Switzerland", CY: "Cyprus", DE: "Germany",
   FI: "Finland", FR: "France", GB: "United Kingdom", GR: "Greece", IE: "Ireland",
-  LT: "Lithuania", NL: "Netherlands", PL: "Poland", PT: "Portugal",
+  LT: "Lithuania", NL: "Netherlands", NO: "Norway", PL: "Poland", PT: "Portugal",
   SE: "Sweden", TR: "T\u00fcrkiye",
 };
 
@@ -83,7 +87,7 @@ const viewEngine = {
   // ISO-3166 alpha-2 → emoji flag (regional indicator pair, U+1F1E6 for
   // "A" … U+1F1EB for "Z"). Null for anything that isn't exactly two A–Z
   // letters (malformed feed data) — the badge then shows the code text, and
-  // the "??" placeholder can never break the badge. All 14 dataset countries
+  // the "??" placeholder can never break the badge. All 18 dataset countries
   // are valid. Emoji are plain text: the OS emoji font colors them, so there
   // is no image, no webfont and no CSP impact.
   flag(cc) {
