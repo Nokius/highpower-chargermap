@@ -235,7 +235,7 @@ console.log(`wrote public/js/cpo-logos.js with ${sortedKeys.length} keyed entrie
 // Keep the curated order from tools/cpo-top20.json; only drop keys that are
 // not present in the dataset. Never re-sort, so a re-run reproduces the list.
 const rank = top20.filter((k) => counts[k] > 0);
-const top20Js = `// Auto-generated: Europe\u2019s largest fast-charging CPOs by EVSE count (>=100 kW),\n// most first — the CPO filter list shows these at the top as the "Top 20".\n// Source of truth: tools/cpo-top20.json (ChargeViz treemap, 23 European\n// countries as of 5 Dec 2026); this file lists the entries actually present\n// in the dataset (Eviny, InstaVolt and Iberdrola are not in it); "Powerdot" is keyed "power" by the first-word normaliser.\nwindow.CPO_TOP20 = ${JSON.stringify(rank)};\n`;
+const top20Js = `// Auto-generated: Europe\u2019s largest fast-charging CPOs by EVSE count (>=100 kW),\n// most first — the CPO filter list shows these at the top as the "Top 20".\n// Source of truth: tools/cpo-top20.json (ChargeViz treemap, 23 European\n// countries as of 5 Dec 2026); this file lists the entries actually present\n// in the dataset (InstaVolt and Iberdrola are not in it); "Powerdot" is keyed "power" and "Eviny" is keyed "bilkraft" (its BNetzA-registered legal name) by the first-word normaliser.\nwindow.CPO_TOP20 = ${JSON.stringify(rank)};\n`;
 writeFileSync(`${ROOT}/public/js/cpo-top20.js`, top20Js);
 console.log(`wrote public/js/cpo-top20.js with ${rank.length} entries`);
 

@@ -24,12 +24,15 @@ InstaVolt, Atlante, Mer, Plenitude, Lidl, Iberdrola, Recharge
 (\* bp pulse includes Aral pulse — our `bp` key covers it).
 
 The generator's top20 emit keeps the curated order and only drops keys
-absent from the dataset, so `public/js/cpo-top20.js` now lists the **19
-of the 22** entries we actually have chargers for (Eviny, InstaVolt and
+absent from the dataset, so `public/js/cpo-top20.js` now lists the **20
+of the 22** entries we actually have chargers for (only InstaVolt and
 Iberdrola are not in our data — the file's header says so, and the source
-list is kept complete so those reappear automatically if a provider adds
-them). Note: Powerdot is keyed `power` in the data (the first-word
-normaliser), so the top-20 list uses the `power` key, not `powerdot`.
+list is kept complete so they reappear automatically if a provider adds
+them). Two source names map to different data keys (the first-word
+normaliser): Powerdot is keyed `power`, and Eviny is keyed `bilkraft`
+(its BNetzA-registered legal name — the 81 "Eviny"-branded German
+stations are filed under Bilkraft in the Ladesäulenregister). The
+top-20 list uses those keys, not the display names.
 
 ## User-facing text changes
 
@@ -50,11 +53,18 @@ names and logos (not a displayed ranking) and need no change.
 
 ## Verification
 
-- The Top 20 block now shows the 19 present operators in the source's
-  order (Tesla, EnBW, Powerdot, …, Recharge last of the block).
-- Checking "Top 20" focuses exactly those 19 (back chip "← Top 20 ·
-  all operators"); the full regression passes, zero console errors.
-- Follow-up: the first pass used the display name "powerdot" as the data
-  key; the actual key is `power` (first word of "Powerdot"), so Powerdot
-  was silently dropped from the served list. Fixed by keying it `power`
-  and capitalising the display name to "Powerdot".
+- The Top 20 block now shows the 20 present operators in the source's
+  order (Tesla, EnBW, Powerdot, …, Eviny at #14, …, Recharge last of the
+  block).
+- Checking "Top 20" focuses exactly those 20 (back chip "← Top 20 ·
+  all operators"); Eviny's row spotlights its 81 German stations.
+  The full regression passes, zero console errors.
+- Follow-up 1: the first pass used the display name "powerdot" as the
+  data key; the actual key is `power` (first word of "Powerdot"), so
+  Powerdot was silently dropped. Fixed by keying it `power` and
+  capitalising the display name to "Powerdot".
+- Follow-up 2: Eviny was likewise dropped — **not** because we lack its
+  data, but because its German stations are registered under the legal
+  name "Bilkraft" in the BNetzA register, so they normalise to the
+  `bilkraft` key (already displayed "Eviny"). The list now keys it
+  `bilkraft`; only InstaVolt and Iberdrola are genuinely absent.
