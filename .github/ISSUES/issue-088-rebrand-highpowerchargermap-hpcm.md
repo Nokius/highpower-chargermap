@@ -38,10 +38,10 @@ related metadata consistent.
 - **The GitHub repo name** `Nokius/highpower-chargemap` — same reason; a
   rename there would break existing links/clones until redirects settle.
 - **`package.json` `name`** — npm-style internal name; not user-visible.
-- **The operator's email address** in impressum (`highpowermap [ät]
-  nokius.net`) — that is a mail account, not the product URL; changing it
-  risks a dead mailbox. Left as-is (flagged here in case the user wants the
-  mailbox renamed too).
+- (Initially left as-is:) the operator's email in impressum. **Resolved the
+  same day per the user:** the impressum contact is now
+  `highpowerchargermap [ät] nokius.net` (all three references on the page).
+  Operator task: make sure the mailbox exists / forwards from the old one.
 - **Issue-020's archived German email** — a historical report already sent.
 - The `GB_OSPREY_USERNAME=[REDACTED:GB_OSPREY_USERNAME]` in `.env` — a
   credential (git-ignored, already the new spelling), untouched.
