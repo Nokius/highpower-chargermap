@@ -1,6 +1,36 @@
 # Changelog
 ## [Unreleased]
 
+### 🏷️ Rebrand: HighPowerChargerMap + hpcm.nokius.net (issue-088)
+- The product is now **HighPowerChargerMap** (was HighPowerMap) and lives at
+  **hpcm.nokius.net** (was highpowermap.nokius.net). The rename is applied
+  consistently across all user-facing SEO/branding: page titles (incl. the
+  three German static pages that still read "ChargeMap"), the header `<h1>`,
+  Open Graph / Twitter cards, JSON-LD, and canonical URLs on all five pages.
+  `robots.txt` and `sitemap.xml` also move off the stale `highpowermap.github.io`
+  domain. **Not** renamed (tied to the GitHub repo / would break existing
+  links): the GHCR image path, the repo name, and the operator's email.
+  Post-merge, point DNS/ingress at the new host and 301-redirect the old
+  domain.
+
+### ✍️ Sources-page copy: plainer for end users + now self-tracking (issues 078–087)
+- The `#meta` line shows **“Norway”**, not the ISO code (the `COUNTRY_NAMES`
+  map predated the NO rollout).
+- The `/sources` page drops feed-mechanics jargon an end user doesn't need:
+  no publisher cell names a proxy/API anymore (Be.EV, Eco-Movement, Cyprus,
+  Osprey, Sweden), the UK hint and the “UK coverage” note say simply
+  “several official UK sources”, and the Norway hint drops the CC BY 4.0
+  line (that stays in the developer docs). All fixed at the source of truth
+  (`source-meta.js`) with the table regenerated, so they survive regeneration.
+- The `/sources` intro is a fuller paragraph: 18 countries (14 EU +
+  Switzerland, UK, Norway, Türkiye), what a marker is (an EVSE), the 300 kW–
+  1 MW threshold, the two-tier refresh, and — as the UK equivalent of AFIR —
+  the **Public Chargepoint Regulation (PCPR)** register.
+- The country count is fixed to **14 EU + Switzerland** (not “15 EU”) in the
+  tagline, README and a code comment — and a new **`coverage-strings` test**
+  re-derives the set from `source-meta.js` and fails if any hand-written
+  coverage string drifts when a country is added.
+
 ### 🔗 Eviny: one CPO across DE and NO (issue-075)
 - The filter showed **two "Eviny" rows**: the DE register spells the company
   by its pre-rebrand name "**Bilkraft**" (which had the icon + eviny.de),
