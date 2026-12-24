@@ -13,8 +13,9 @@ Reference source list: `/tmp/zapmap-cpos-2026-7.md`
 ## Legend
 
 - **Contacted?** — did we ask that CPO (directly, or via a data aggregator like
-  the Eco-Movement PCPR) for their data? `yes` / `no` / `TBC` (to confirm).
-- **Reply** — what they answered / what we received (token, key, refusal, …).
+  the Eco-Movement PCPR) for their data? `yes` / `no`.
+- **Reply** — what they answered / what we received: `access granted` /
+  `pending` / `—` (not contacted).
 - **Integrated (UK)?** — do we publish that CPO's **UK** chargers from a UK
   source? `yes (N)` / `no`. Note: several brands appear in our data *from other
   countries* (see Notes) but that is **not** UK coverage.
@@ -23,29 +24,31 @@ Reference source list: `/tmp/zapmap-cpos-2026-7.md`
 
 | CPO (Zapmap name) | Our key | Contacted? | Reply | Integrated (UK)? | Notes |
 |---|---|---|---|---|---|
-| EV Power (mfg) | `mfg` | yes | TBC | **yes (127)** | own MFG API key (`gb-mfg`) |
-| IONITY | `ionity` | yes | TBC | **yes (88)** | Eco-Movement PCPR token |
-| Shell Recharge | `shell` | yes | TBC | **yes (53)** | own Shell token (`gb-be-ev`) |
-| Fastned | `fastned` | yes | TBC | **yes (40)** | own Fastned API key (`gb-fastned`) |
-| Osprey | `osprey` | yes | TBC | **yes (55)** | Eco-Movement PCPR token |
-| Be EV | `be.ev` | yes | TBC | **yes (20)** | Eco-Movement PCPR token |
-| Evyve | `evyve` | yes | TBC | **yes (8)** | Eco-Movement PCPR token |
-| Applegreen | `applegreen` | TBC | TBC | no (UK) | 5 present **from IE** (TII), not UK |
-| Arnold Clark Charge | — | TBC | TBC | no | new to the 2026/7 table |
-| bp pulse | `bp` | TBC | TBC | no (UK) | 599 `bp` present **from FR/DE/etc.**, not UK |
-| e-on Drive | `e.on` | TBC | TBC | no (UK) | 106 present **from DE/AT/PL**, not UK |
-| EV on the move | — | TBC | TBC | no | — |
-| evolt Network | — | TBC | TBC | no | new to the 2026/7 table |
-| ezo | — | TBC | TBC | no | — |
-| Gridserve Electric Highway | — | TBC | TBC | no | — |
-| InstaVolt | — | TBC | TBC | no | — |
-| LIDL | `lidl` | TBC | TBC | no (UK) | 24 present **from FI/FR**, not UK |
-| Pogo Charge | — | TBC | TBC | no | — |
-| Smart Charge | — | TBC | TBC | no | — |
-| Tesla Supercharger | `tesla` | TBC | TBC | no (UK) | 40 present **from other countries**, not UK |
+| EV Power (mfg) | `mfg` | yes | access granted | **yes (127)** | own MFG API key (`gb-mfg`) |
+| IONITY | `ionity` | yes | access granted | **yes (88)** | Eco-Movement PCPR token |
+| Shell Recharge | `shell` | yes | access granted | **yes (53)** | own Shell token (`gb-be-ev`) |
+| Fastned | `fastned` | yes | access granted | **yes (40)** | own Fastned API key (`gb-fastned`) |
+| Osprey | `osprey` | yes | access granted | **yes (55)** | Eco-Movement PCPR token |
+| Be EV | `be.ev` | yes | access granted | **yes (20)** | Eco-Movement PCPR token |
+| Evyve | `evyve` | yes | access granted | **yes (8)** | Eco-Movement PCPR token |
+| Applegreen | `applegreen` | yes | pending | no (UK) | contacted; awaiting reply. 5 chargers present **from IE** (TII), not UK |
+| Arnold Clark Charge | — | yes | pending | no | contacted; awaiting reply (new to the 2026/7 table) |
+| bp pulse | `bp` | yes | pending | no (UK) | contacted; awaiting reply. 599 `bp` chargers present **from FR/DE/etc.**, not UK |
+| e-on Drive | `e.on` | no | — | no (UK) | not contacted. 106 `e.on` chargers present **from DE/AT/PL**, not UK |
+| EV on the move | — | no | — | no | open, nothing done yet |
+| evolt Network | — | no | — | no | open, nothing done yet (new to the 2026/7 table) |
+| ezo | — | no | — | no | open, nothing done yet |
+| Gridserve Electric Highway | — | yes | pending | no | contacted; awaiting reply |
+| InstaVolt | — | yes | pending | no | contacted; awaiting reply |
+| LIDL | `lidl` | no | — | no (UK) | not contacted. 24 `lidl` chargers present **from FI/FR**, not UK |
+| Pogo Charge | — | no | — | no | open, nothing done yet |
+| Smart Charge | — | no | — | no | open, nothing done yet |
+| Tesla Supercharger | `tesla` | no | — | no (UK) | no contact details available. 40 `tesla` chargers present **from other countries**, not UK |
 
 **Integrated (UK) total:** 7 CPOs / 391 GB chargers.
-**Not yet integrated (UK):** 13 CPOs.
+**Contacted, awaiting reply:** 5 CPOs (Applegreen, Arnold Clark Charge,
+bp pulse, Gridserve, InstaVolt).
+**Not contacted / open:** 8 CPOs.
 
 ## Will NOT integrate (with reasons)
 
@@ -67,5 +70,9 @@ _— to be filled in —_
 
 ## Change log
 
-- 2026-12-24 — created; integration status pre-filled from the live dataset,
-  contacted/reply marked `TBC` pending owner confirmation.
+- 2026-12-24 — created; integration status pre-filled from the live dataset.
+- 2026-12-24 — owner-confirmed outreach status: contacted = Applegreen,
+  Arnold Clark Charge, bp pulse, Gridserve, InstaVolt (all awaiting reply);
+  not contacted = e-on Drive, LIDL, Tesla, EV on the move, evolt, ezo, Pogo,
+  Smart Charge. Reply column for the 7 integrated CPOs set to "access granted"
+  (integration is the reply).
