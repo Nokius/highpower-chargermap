@@ -51,7 +51,7 @@ sync:
     - GR   # live status overlay (issue-015)
     - FR   # live status re-join; the 131 MB register stays on the daily cadence (issue-016)
   image:
-    repository: "{{ .Values.global.registry }}/nokius/highpower-chargermap"
+    repository: "nokius/highpower-chargermap"
     tag: "v0.7.3"
   # Extra environment for every sync worker. Leave empty in the repo — fill it
   # in your own overlay. Credentials (e.g. AT_LADESTELLEN_API_KEY, NO_NOBIL_API_KEY,
@@ -111,7 +111,7 @@ api:
   enabled: true
   replicaCount: 2
   image:
-    repository: "{{ .Values.global.registry }}/nokius/highpower-chargermap-api"
+    repository: "nokius/highpower-chargermap-api"
     tag: "v0.7.3"
   service:
     type: ClusterIP
@@ -134,7 +134,7 @@ frontend:
     # Built by CI: nginx with the static assets baked in from the app image
     # (frontend/Dockerfile, job build-and-push-frontend in
     # .github/workflows/build-image.yml).
-    repository: "{{ .Values.global.registry }}/nokius/highpower-chargermap-frontend"
+    repository: "nokius/highpower-chargermap-frontend"
     tag: "v0.7.3"
   service:
     type: LoadBalancer   # change to ClusterIP if you expose via Ingress
