@@ -158,6 +158,26 @@ ingress:
   tls: []   # e.g. - secretName: chargemap-tls, hosts: [hpcm.example.com]
 
 # ----------------------------------------------------------------------
+# cert-manager (opt-in – set enabled: true to provision a Let's Encrypt
+# certificate in-cluster; see DEPLOY.md "TLS, option B")
+# ----------------------------------------------------------------------
+# When enabled, the chart creates an ACME Issuer (Let's Encrypt, HTTP-01
+# challenge served by your ingress controller) and a Certificate that
+# writes the key pair into the secret named below — the same secret that
+# `ingress.tls.secretName` references. Certs renew automatically (~90-day
+# LE lifetime). Nothing is rendered while enabled: false (the default).
+#
+# Prerequisites: the cert-manager controller installed in the cluster, and
+# DNS for the host pointing at the ingress (the HTTP-01 challenge is
+# served on port 80 by the ingress controller). The private key never
+# leaves the cluster — it exists only in that Secret.
+certManager:
+  enabled: false
+  email: "ops@example.com"     # ACME requires a contact email (renewal notices)
+  ingressClass: "nginx"        # ingress class serving the ACME challenge
+  secretName: "chargemap-tls"  # must equal ingress.tls secretName
+
+# ----------------------------------------------------------------------
 # Common labels / selectors (you can override if you need a different naming)
 # ----------------------------------------------------------------------
 commonLabels: {}

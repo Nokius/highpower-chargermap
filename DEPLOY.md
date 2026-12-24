@@ -63,7 +63,9 @@ point `*.image.tag` at a branch commit SHA tag if CI has pushed one.
 3. **Secrets for the token-gated countries** (see `API_KEYS.md`). Without
    them those countries simply contribute 0 chargers and the rest still
    works — but create them so the data is complete.
-4. (For TLS) a cert manager or a pre-made TLS secret for the ingress.
+4. (For TLS) one of: the cert-manager controller in the cluster (option B,
+   in-cluster Let's Encrypt, recommended) or a pre-made TLS secret (option
+   A, manual cert) — see "TLS, option A / B" below.
 
 ### Create the sync secrets
 
@@ -158,6 +160,84 @@ curl -s  https://hpcm.nokius.net/api/chargers | head -c 200; echo
 
 `/api/status` should list the sources with `fetchedAt` once at least one sync
 job has run; `/api/chargers` should start returning the merged set.
+
+## TLS, option A / B
+
+The chart ships with **no TLS wired in** (`ingress.enabled: false`). Pick
+one of two ways to put a certificate on the ingress at deploy time:
+
+### Option A — manual cert, manual renewal
+
+Request the cert wherever it's convenient (your host, `certbot`, the panel
+you already use) and import it:
+
+```sh
+kubectl create secret tls chargemap-tls \
+  --cert=./hpcm.nokius.net.crt --key=./hpcm.nokius.net.key -n chargemap
+```
+
+…then set `ingress.tls` in your overlay. The private key touches your
+machine for a moment and then lives only in that Secret. You renew it
+yourself (LE certs live ~90 days — an 85-day reminder is the right
+habit).
+
+### Option B — cert-manager in-cluster, automatic renewal
+
+Requires the cert-manager controller installed (e.g.
+`kubectl apply -f https://github.com/cert-manager/cert-manager/releases/latest/download/cert-manager.yaml`)
+and **DNS for the host pointed at the ingress** — Let's Encrypt verifies
+ownership via an HTTP-01 challenge served on port 80 by the ingress
+controller, so anything else answering 80 (like a host-level Apache) must
+be moved out of the way first.
+
+Then the overlay is two additions — enable the cert block and keep the
+secret name consistent:
+
+```yaml
+certManager:
+  enabled: true
+  email: "ops@yourdomain"     # ACME contact (renewal-failure notices)
+  ingressClass: "nginx"
+  secretName: "chargemap-tls"
+ingress:
+  enabled: true
+  className: "nginx"
+  hosts:
+    - host: hpcm.nokius.net
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: chargemap-tls   # same name as certManager.secretName
+      hosts: [hpcm.nokius.net]
+```
+
+`helm install` (or `upgrade`) then provisions an ACME Issuer and a
+Certificate; cert-manager opens the ACME account, answers the challenge
+through the ingress, and the cert lands in the `chargemap-tls` Secret the
+ingress already references. **Renewals are automatic** from that point —
+cert-manager re-runs the whole flow a few days before expiry, so the
+"keep the certificate current" question answers itself.
+
+Verify after ~1 minute:
+
+```sh
+kubectl -n chargemap get certificate          # READY should turn true
+kubectl -n chargemap get secret chargemap-tls # tls.crt / tls.key present
+curl -sI https://hpcm.nokius.net/ | head -3   # 200, valid cert for the host
+```
+
+### What stays private in both options
+
+- The **private key never goes in the repo** — never as a value, example,
+  or fixture (AGENTS.md secrets rule; the gitleaks tripwire in CI would
+  catch it). It exists only in the k8s TLS secret (option A) or is
+  generated inside the cluster (option B).
+- The **certificate** is public by design (browsers verify it), so nothing
+  about the *public* half is sensitive — but we still don't commit it,
+  because it rotates every 90 days and a committed copy would rot.
+- The only deploy-time inputs are the host name, the secret name, and the
+  ACME contact email — all already in the values overlay, all non-secret.
 
 ## First-run notes
 

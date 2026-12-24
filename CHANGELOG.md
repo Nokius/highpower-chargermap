@@ -1,6 +1,18 @@
 # Changelog
 ## [Unreleased]
 
+### 🔐 Helm chart: opt-in cert-manager TLS (Let's Encrypt, auto-renewal)
+- New `certManager` block in the chart (off by default; inert unless enabled):
+  enabling it renders an ACME `Issuer` (Let's Encrypt HTTP-01 via the
+  ingress) plus a `Certificate` that writes the key pair into the same
+  Secret the ingress `tls` block references. Deploy with
+  `certManager.enabled: true` + your contact email + the host, and the
+  certificate is provisioned and **renewed automatically** in-cluster —
+  nothing certificate-shaped is ever committed to the repo (private key
+  stays in the k8s Secret; the public cert is not committed either, since
+  it rotates every 90 days). Option A (manual cert + `kubectl create
+  secret tls`) remains in DEPLOY.md for setups without cert-manager.
+
 ### 🛡️ Public API hardened — rate limiting, timeouts, no more Redis-blocking reads (issue-101 M1/M2/M5/M6/M7)
 - **Rate limiting on `/api`** in both deployment shapes (issue-101 M7):
   nginx now carries two per-IP `limit_req_zone`s (`/api/` 10 r/s,
