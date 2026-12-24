@@ -11,8 +11,16 @@
 # release-specific API service name. The fallback below (host "api")
 # matches the docker-compose service name for local runs.
 ARG BASE_IMAGE=nginx:alpine
+# BuildKit does not expand variables in --from, so the app image is imported
+# through an intermediate stage (FROM with a global-scope ARG) and the static
+# assets are copied from that stage name. Local builds without --build-arg
+# import nginx:alpine as a placeholder (the mkdir keeps the COPY below valid
+# even though the placeholder carries no assets); CI always passes the real
+# app image.
+FROM ${BASE_IMAGE} AS app-base
+RUN mkdir -p /app/public
 FROM nginx:alpine
-COPY --from=$BASE_IMAGE /app/public/ /usr/share/nginx/html/
+COPY --from=app-base /app/public/ /usr/share/nginx/html/
 # The sitemap ships with placeholder lastmod values; a (re)build is a content
 # change for the crawlers' purposes, so stamp today's date in at build time.
 RUN sed -i "s|<lastmod>[^<]*</lastmod>|<lastmod>$(date -u +%Y-%m-%d)</lastmod>|g" /usr/share/nginx/html/sitemap.xml
