@@ -165,7 +165,18 @@ jobs:
         id: base
         run: |
           ref="${REGISTRY}/${GITHUB_REPOSITORY}"
-          echo "image=$(echo "$ref" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+          # The app image was just pushed by the build-and-push job with the
+          # same tag set the metadata step will compute for this job; the
+          # frontend bakes in its first entry (the tag on a tag event, the SHA
+          # on a branch push). The list can't be piped through an expression
+          # filter — steps.meta.outputs.tags | split('\n') | first is rejected
+          # by the workflow parser — so pick the first entry in the shell:
+          # same order as the metadata action emits (tag before sha).
+          case "$GITHUB_REF_TYPE" in
+            tag) tag="$GITHUB_REF_NAME" ;;
+            *)   tag="$GITHUB_SHA" ;;
+          esac
+          echo "image=$(echo "$ref" | tr '[:upper:]' '[:lower:]'):$tag" >> "$GITHUB_OUTPUT"
 
       - name: Extract image metadata
         id: meta
@@ -182,7 +193,7 @@ jobs:
         with:
           context: ./frontend
           build-args: |
-            BASE_IMAGE=${{ steps.base.outputs.image }}:${{ steps.meta.outputs.tags | split('\n') | first }}
+            BASE_IMAGE=${{ steps.base.outputs.image }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
