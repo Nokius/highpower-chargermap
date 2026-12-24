@@ -167,14 +167,15 @@ jobs:
           ref="${REGISTRY}/${GITHUB_REPOSITORY}"
           # The app image was just pushed by the build-and-push job with the
           # same tag set the metadata step will compute for this job; the
-          # frontend bakes in its first entry (the tag on a tag event, the SHA
-          # on a branch push). The list can't be piped through an expression
-          # filter — steps.meta.outputs.tags | split('\n') | first is rejected
-          # by the workflow parser — so pick the first entry in the shell:
-          # same order as the metadata action emits (tag before sha).
+          # frontend bakes in its first entry (the tag on a tag event, the
+          # sha-<short> on a branch push). The list can't be piped through an
+          # expression filter — steps.meta.outputs.tags | split('\n') | first is
+          # rejected by the workflow parser — so reproduce the first entry in
+          # the shell: same order and format as the metadata action emits
+          # (tag before sha, and the sha entry is the short form with a prefix).
           case "$GITHUB_REF_TYPE" in
             tag) tag="$GITHUB_REF_NAME" ;;
-            *)   tag="$GITHUB_SHA" ;;
+            *)   tag="sha-$(git rev-parse --short HEAD)" ;;
           esac
           echo "image=$(echo "$ref" | tr '[:upper:]' '[:lower:]'):$tag" >> "$GITHUB_OUTPUT"
 
