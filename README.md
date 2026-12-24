@@ -1,168 +1,176 @@
 # HighPowerChargerMap
 
-Map of **high-power DC EV chargers (dataset ≥300 kW, default view ≥400 kW)**
-in Europe on an
-open-source map (Leaflet + OSM tiles), built entirely from **national
-open-data registers** — the repo itself carries no credentials (a
-provider that needs one, like Austria's, reads it from the environment —
-see `API_KEYS.md`). Currently live: CH, FI, NL, BE, DK, IE, FR, PL, LT, DE, SE, CY, PT, ES, GR, MT, AT, GB, NO, TR (16 EU + Switzerland, Denmark, the UK, Norway + Türkiye, Austria via the E-Control export on ladestellen.at, Denmark via the Eco-Movement Danish NAP (one Bearer token, DATEX II — it unblocks the former SSO-gated du-portal path), Belgium via the Eco-Movement Belgian NAP (one Bearer token, DATEX II — the AFIR Article 20 register, replacing the keyless road.io OCPI snapshot), Spain via the MITECO RIPREE national register on datos.gob.es (keyless daily batch export, issue-099), the UK via five feeds — the Eco-Movement PCPR (token per CPO: IONITY + evyve), MFG EV Power's keyless open feed, Fastned's own API (custom-header auth), Be.EV via the Fuuse open-data proxy, and Osprey Charging's own API (Bearer token against a username/password, pending credentials), issue-066/067/069/070/071/073 — and Norway via the NOBIL national register operated by Enova SF (API key, issue-074) — see API_KEYS.md) plus Türkiye via the EPDK national register API (Türkiye is outside the EU, so it is tracked separately from the EU set). Malta's register is live but currently holds no ≥300 kW charger (its strongest DC pillar is 60 kW), so it contributes 0 markers for now. More countries are wired in as their national access points are verified (see `DATA_SOURCES.md`).
+[![Liberapay](https://img.shields.io/liberapay/receives/Nokius.svg?logo=liberapay)](https://liberapay.com/Nokius/donate)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Build & push image](https://img.shields.io/github/actions/workflow/status/Nokius/highpower-chargemap/build-image.svg?label=build)](https://github.com/Nokius/highpower-chargemap/actions)
 
-## Features
-- Map of DC fast-charging points (AC-only sites are excluded) with popup:
-  name, CPO, max kW, availability, source. Each marker shows the **operator's
-  own icon** (favicon, or a coloured initial-letter badge where none is
-  available) so CPOs are recognisable directly on the map.
-- Filter by CPO (checkboxes with the operator's logo and official brand name;
-  Europe’s largest fast-charging CPOs by EVSE count form their own “Top 20 — largest by EVSE count (≥100 kW)” block
-  above the alphabetical “Other operators” list, with a master **deselect-all**
-  box) and
-  minimum power (slider, 300–1200 kW, default 400 — values ≥1000 kW are shown
-  as MW; the slider only shows its min/max labels but carries **ticks** so the
-  50 kW steps are visible; the dataset only contains DC chargers with a known
-  power of at least 300 kW, so sliding down only shows genuinely slower DC
-  chargers)
-- Fast: the dataset is refreshed on a **two-tier cadence** — live availability
-  feeds every 6 h, large static registers once a day — cached in memory + on
-  disk; page loads never wait on a network fetch (sample/stale cache is served
-  instantly, the fresh set swaps in as soon as the sync lands). Only sources
-  whose window has elapsed are re-fetched, so the heavy daily feeds are not
-  re-pulled just because a live feed is fresh.
-- Per-source **status & freshness** (who publishes, last fetched, last
-  published, cadence, and any error in red) on the **Data sources** page and
-  at `/api/status`.
-- Live availability where the source provides it (CH, FI, NL, BE, AT, FR, PT, GR); IE, LT and the rest show
-  registered locations (OCPI static profile)
-- Footer badge: updated / updating… / cached / sample
+A map of Europe's **high-power DC fast chargers** (≥ 300 kW; the default view
+shows ≥ 400 kW) on an open-source base map (Leaflet + OpenStreetMap). Every
+charger comes from a **national open-data register** — no scrapers, no
+logins, no paid APIs. No cookies, no tracking, no analytics.
 
-Every source is **open data** published by the national access points
-mandated under the EU AFIR regulation (or the national e-mobility platforms
-where those exist). None of the credentials is stored in this repository:
-they are read from the environment by the providers that need them. The full
-per-country list, verified endpoints and what
-is still missing lives in [`DATA_SOURCES.md`](DATA_SOURCES.md); the in-app
-**Data sources** page (linked from the header) shows the same to end users.
+🌍 **Live site:** [hpcm.nokius.net](https://hpcm.nokius.net)
 
-The combined set is served from a cache bounded by `CACHE_TTL_MS` (env var,
-24 h default) and persisted to `data/cache.json`; a refresh is due as soon as
-**any source** is past its own tier window (live 6 h / daily 24 h) — i.e. the
-live tier can trigger a refresh before the 24 h backstop. Only the due sources
-are re-fetched, the rest are reused from cache. If a fetch fails, the last good
-cache is served (with a warning in the logs, the UI badge, and the data-sources
-page). If there is no cache yet and no live data, the app serves clearly-labelled
-sample markers so the UI is always usable.
+## At a glance
+
+| | |
+|---|---|
+| **Chargers** | ~13 200 high-power DC points |
+| **Countries** | 20 — 16 EU + Switzerland, Norway, the UK, Türkiye |
+| **Live availability** | 8 countries refreshed every 6 h; the rest daily |
+| **Data** | National registers (AFIR access points / national e-mobility platforms) |
+| **Credentials in repo** | None — token-gated sources read the key from the environment |
+| **License** | MIT (software); data © each national source |
+
+## The map
+
+- **Each marker** shows the charger name, operator (CPO), max kW,
+  availability (where the source provides it), and its data source in a
+  popup — with the **operator's own logo** (or a coloured initial-badge
+  where there is none), so CPOs are recognisable at a glance.
+- **Filter by operator** — a searchable list with each CPO's logo and brand
+  name. Europe's largest fast-charging CPOs (by EVSE count) sit in a
+  **"Top 20"** block above the alphabetical "Other operators" list, with a
+  master deselect-all box.
+- **Filter by power** — a slider from 300 to 1200 kW (default 400); values
+  ≥ 1000 kW read as MW. The dataset holds only DC chargers with a known
+  power ≥ 300 kW, so sliding down only reveals genuinely slower DC chargers.
+- **Freshness you can check** — a **Data sources** page (linked in the
+  header) and the `/api/status` endpoint report, per source, who publishes
+  it, when it was last fetched and published, its cadence, and any error in
+  red. A footer badge shows *updated / updating… / cached / sample*.
+- **Fast by design** — the dataset is served from cache, so a page load
+  never waits on a network fetch; the fresh set swaps in as soon as a
+  background sync lands.
+
+## Covered countries
+
+Each country is fed by **one owner source** (no duplicates). "Live" sources
+refresh availability every 6 h; the large static registers refresh daily.
+Full endpoints and notes: [`DATA_SOURCES.md`](DATA_SOURCES.md).
+
+| Country | Source | Format | Refresh |
+|---|---|---|---|
+| 🇦🇹 Austria | E-Control Ladesäulenregister (ladestellen.at) | XLSX | daily |
+| 🇧🇪 Belgium | Eco-Movement Belgian NAP — AFIR Article 20 register | DATEX II | live |
+| 🇨🇭 Switzerland | ich-tanke-strom.ch (BFE / swisstopo) | OCPI | live |
+| 🇨🇾 Cyprus | FixCyprus | DATEX II | daily |
+| 🇩🇪 Germany | Bundesnetzagentur Ladesäulenregister | CSV | daily |
+| 🇩🇰 Denmark | Eco-Movement Danish NAP (Dataudveksler) | DATEX II | live |
+| 🇪🇸 Spain | MITECO RIPREE national register (datos.gob.es) | CSV | daily |
+| 🇫🇮 Finland | AFIR national access point (Digitraffic) | GeoJSON | live |
+| 🇫🇷 France | Base nationale des IRVE | CSV | live |
+| 🇬🇧 United Kingdom | Eco-Movement PCPR (+ MFG, Fastned, Be.EV, Osprey) | OCPI | daily |
+| 🇬🇷 Greece | Μ.Υ.Φ.Α.Η. national e-mobility register | OCPI | live |
+| 🇮🇪 Ireland | National OCPI service (TII, data.gov.ie) | OCPI | live |
+| 🇱🇹 Lithuania | data.gov.lt / ev.vialietuva.lt | DATEX II | daily |
+| 🇲🇹 Malta | REWS "Charge My Ride" register | KML | daily |
+| 🇳🇱 Netherlands | opendata.ndw.nu (Rijkswaterstaat) | OCPI | daily |
+| 🇳🇴 Norway | NOBIL national register (Enova SF) | JSON | daily |
+| 🇵🇱 Poland | UDT EIPA register | HTML | daily |
+| 🇵🇹 Portugal | MOBI.Data (national access point) | JSON | live |
+| 🇸🇪 Sweden | TrafficData.SE → Eco-Movement DATEX II | DATEX II | daily |
+| 🇹🇷 Türkiye | EPDK national register (Şarj@TR) | JSON | daily |
+
+> **Malta** is wired in but its register currently holds no ≥ 300 kW charger
+> (its strongest DC pillar is 60 kW), so it contributes 0 markers for now.
+> **The UK** pulls from five feeds (the Eco-Movement PCPR plus MFG EV Power,
+> Fastned, Be.EV and Osprey Charging) that together cover its CPOs.
+
+## How it works (in a sentence)
+
+A sync worker pulls each country's register on its tier schedule (live = 6 h,
+static = daily), merges and de-duplicates the chargers, caches the result in
+memory + Redis + disk, and serves it through a tiny API. The front end is a
+static page that reads the cache — so the heavy fetching never happens on a
+visitor's request.
+
+- **Two-tier cadence** — live-availability sources refresh every 6 h; large
+  static registers once a day. Only sources past their own window are
+  re-fetched, so a fresh live feed never forces a re-pull of a daily register.
+- **Fail safe** — if a fetch fails, the last good cache is served (with a
+  warning in the logs, the footer badge, and the sources page). With no
+  cache and no live data at all, clearly-labelled **sample** markers keep the
+  UI usable.
+- **Cache** is bounded by `CACHE_TTL_MS` (env, 24 h default) and persisted to
+  `data/cache.json` (git-ignored).
+
+## Quick start
+
+**Run the published image** (built by CI on every push to `main`, pushed to
+the GitHub Container Registry):
+
+```sh
+docker login ghcr.io
+docker pull ghcr.io/nokius/highpower-chargemap:latest
+# -e passes the Austria register key (the one credential the app can need —
+# see API_KEYS.md; never bake values into images or the repo):
+docker run -p 8080:8080 -e AT_LADESTELLEN_API_KEY=… ghcr.io/nokius/highpower-chargemap:latest
+```
+
+Then open <http://localhost:8080>. Without the key the app still runs —
+Austria simply serves its last cached refresh instead of fetching a new one.
+
+**Build locally instead:**
+
+```sh
+docker build -t charge-map .
+docker run -p 8080:8080 charge-map
+# or, for the full micro-service stack:  docker compose up -d
+```
+
+**Run the Node server directly (dev):**
+
+```sh
+node app/server.js     # PORT env var, default 8080
+```
 
 ## Deployment shapes
 
-The same code ships in three shapes that differ in **who serves what** and in
-the **ops levers** available. The sections below each show how to run one;
-this table is the cross-cutting summary (issue-036 / QA M4).
+The same code ships three ways that differ in **who serves what** and which
+**ops levers** are available. The table is the cross-cutting summary; the
+sections below the table show how to run each.
 
-| | **Single container**<br>`Dockerfile` → `node app/server.js` | **Docker Compose**<br>`docker-compose.yml` (Redis + `sync-*` workers + `api` + `frontend`) | **Helm**<br>`charge-map-chart/` (Kubernetes) |
+| | **Single container**<br>`Dockerfile` → `node app/server.js` | **Docker Compose**<br>`docker-compose.yml` | **Helm**<br>`charge-map-chart/` |
 |---|---|---|---|
 | Serves `/` (UI) | the Node server | Nginx (`frontend`) | Nginx (Deployment) |
-| Serves `/api/*` | the Node server | Go API (`api`); Nginx proxies `/api/*` → `api:8080` | Go API (Deployment); Nginx proxies `/api/*` → `api` Service |
-| Runs the sync | in-process, on the Node server's own two-tier schedule | one-shot `sync-<cc>` workers, triggered by a host cron | a CronJob per country |
-| Force-refresh lever | `docker restart <ctr>` (re-runs the in-process sync on next boot) | re-run `docker compose run --rm sync-<cc>` (or let the cron do it) | re-trigger the CronJob (`kubectl create job` from it, or delete the pod) |
+| Serves `/api/*` | the Node server | Go API (`api`); Nginx proxies → `api:8080` | Go API (Deployment); Nginx proxies → `api` Service |
+| Runs the sync | in-process, on the Node server's two-tier schedule | one-shot `sync-<cc>` workers, driven by a host cron | a CronJob per country |
+| Force-refresh lever | `docker restart <ctr>` | re-run `docker compose run --rm sync-<cc>` (or let cron do it) | re-trigger the CronJob (`kubectl create job` from it, or delete the pod) |
 
 Notes that matter when switching shapes:
 
 * **`/api/status` differs by shape.** The Node server returns
-  `{mode, refreshing, fetchedAt, count, stats, sources{name:…}, tiers, version,
-  commit, tag, buildDate, error, providers}`; the Go API returns
-  `{cacheBuiltAt, countries[…], sources{CC:…}, tiers}`. The front end degrades
-  gracefully to whichever it gets (missing fields → "dev" / "sample data"), and
-  the shared subset is pinned by the contract test (see [Testing](#testing)) so
-  neither shape can silently drop a field the UI reads.
-* **The `/api/refresh` trigger does not exist in any shape** (removed in
-  issue-028). In the Go shape it was never implemented; in the Node shape it is
-  gone. A container restart (Node shape) or a sync re-run (Compose/Helm) is the
+  `{mode, refreshing, fetchedAt, count, stats, sources{name:…}, tiers,
+  version, commit, tag, buildDate, error, providers}`; the Go API returns
+  `{cacheBuiltAt, countries[…], sources{CC:…}, tiers}`. The front end
+  degrades gracefully to whichever it gets, and the shared subset is pinned
+  by the contract test (see [Testing](#testing)) so neither shape can
+  silently drop a field the UI reads.
+* **There is no `/api/refresh` in any shape** (removed in issue-028).
+  Restarting the container (Node) or re-running a sync (Compose/Helm) is the
   only force-refresh lever, and it exists in all three.
 * **Security headers** (CSP, `X-Frame-Options`, `Referrer-Policy`,
-  `Permissions-Policy`, `X-Content-Type-Options`) are set by **both** the Node
+  `Permissions-Policy`, `X-Content-Type-Options`) are set by both the Node
   server and the Go API, and again on the Nginx edge — so every shape is
   hardened regardless of which component answers a request (issue-029).
 
-## Run with Docker (single‑container legacy mode)
-CI (`.github/workflows/build-image.yml`) builds a container image on every
-push to `main` and pushes it to GitHub Container Registry:
-
-```
-# image (see the "Build container image" run, or the Packages tab):
-ghcr.io/<owner>/highpower-chargemap:latest     # newest main build
-ghcr.io/<owner>/highpower-chargemap:vX.Y.Z      # tagged releases
-```
-
-```sh
-docker login ghcr.io
-docker pull ghcr.io/<owner>/highpower-chargemap:latest
-# -e passes the Austria register key (only credential the app can need —
-# see API_KEYS.md; never bake values into images or the repo):
-docker run -p 8080:8080 -e AT_LADESTELLEN_API_KEY=… ghcr.io/<owner>/highpower-chargemap:latest
-```
-Then open http://localhost:8080. Without the key the app still runs — AT
-simply serves its last cached refresh instead of fetching a new one.
-
-Build locally instead:
-```sh
-docker build -t charge-map .
-docker run -p 8080:8080 charge-map
-# or: docker compose up -d   # legacy compose that runs the monolith
-```
-
-> Note: images built before the upstream repo exists are pushed under the
-> CI runner's context; once pushed to `Nokius/highpower-chargemap`, tags
-> become `ghcr.io/nokius/highpower-chargemap:*`.
-
-## Run the micro‑service stack (Docker Compose)
-The repository now ships **docker‑compose.yml** that orchestrates the full
-micro‑service architecture:
-
-```yaml
-services:
-  redis:          # shared cache + pub/sub
-  sync‑ch:        # one sync job per country (CH, FI, NL, …)
-  sync‑fi:        # each runs /run‑sync.sh → loads that country only
-  sync‑nl:
-  ...
-  api:            # lightweight Go server (exposes /api/*)
-  frontend:       # Nginx serving the static UI and proxying /api/*
-```
-
-Typical workflow on a fresh host:
-```bash
-# 1️⃣ Build the Go API image (the Node sync image is already published)
-docker compose build api
-
-# 2️⃣ Bring the whole stack up (Redis + sync workers + API + Nginx)
-#    The sync workers run once on start and then exit.
-#    Schedule them with a host cron (see README section below) for daily refresh.
-
-docker compose up -d
-```
-
-> The one credential the stack can need (Austria's `AT_LADESTELLEN_API_KEY`)
-is interpolated by compose from your local `.env` (git-ignored) — see
-> `API_KEYS.md`. Without it, `sync-at` skips the fetch and Austria serves
-> its last good cache.
-
-* The UI is reachable at <http://localhost>.
-* `/api/chargers` returns the merged charger list (cached in Redis).
-* `/api/status` shows per‑country timestamps and whether a background refresh
-  is in progress.
-
 ### Scheduling sync jobs (two-tier cadence)
-The sync containers are **one‑shot** – they exit after finishing. In production
-you trigger them from a host crontab on two tiers: the **live** sources
-(availability feeds — `sync-ch`, `sync-fi`, `sync-be`, `sync-ie`, `sync-pt`,
+
+The Compose sync containers are **one-shot** — they exit after finishing. In
+production you trigger them from a host crontab on two tiers: the **live**
+sources (`sync-ch`, `sync-fi`, `sync-be`, `sync-dk`, `sync-ie`, `sync-pt`,
 `sync-gr`, `sync-fr`) every **6 h**, and the large **static** registers once a
-**day**. The same
-split is built into the Helm chart (`sync.liveCountries` → `sync.liveSchedule`),
-and in the single‑container mode `app/server.js` applies it automatically:
+**day**. The same split is built into the Helm chart
+(`sync.liveCountries` → `sync.liveSchedule`), and single-container mode applies
+it automatically:
+
 ```cron
 # live tier — every 6 h (03:00/09:00/15:00/21:00 UTC)
 0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-ch
 0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-fi
 0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-be
+0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-dk
 0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-ie
 0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-pt
 0 3/6 * * * cd /path/to/repo && docker compose run --rm sync-gr
@@ -170,74 +178,24 @@ and in the single‑container mode `app/server.js` applies it automatically:
 # static tier — once a day
 0 3 * * *   cd /path/to/repo && docker compose run --rm sync-nl
 0 3 * * *   cd /path/to/repo && docker compose run --rm sync-de
-# …add the other countries you have configured in docker‑compose.yml
-```
-Adjust the times (`0 3` = 03:00 UTC) as you wish.
-
-## Deploy with Helm
-A Helm chart (`charge‑map‑chart/`) is provided for Kubernetes deployments.
-It creates:
-* a Redis StatefulSet with optional persistence,
-* a **CronJob** per country (configured in `values.yaml.sync.countries`),
-* a Deployment for the Go API, and
-* a Deployment+Service for the Nginx front‑end.
-
-```bash
-# Install/upgrade the chart (use your own namespace, release name, etc.)
-helm upgrade --install chargemap ./charge-map-chart \
-  --set redis.persistence.storageClass=standard \
-  --set sync.schedule="0 2 * * *"   # daily at 02:00 UTC
-```
-Customize `values.yaml` to change the list of countries, replica counts, resource
-limits, or to enable an Ingress. For the two-tier refresh cadence, list the live
-sources in `sync.liveCountries` (default: `CH`, `FI`, `BE`, `IE`, `PT`) to run
-them on `sync.liveSchedule` (default `0 3/6 * * *`, every 6 h) instead of the
-static `sync.schedule` (daily); every other country stays on the daily schedule.
-
-## Run locally (dev)
-```sh
-node app/server.js   # PORT env var, default 8080
+# …add the other countries configured in docker-compose.yml
 ```
 
-## Layout
-```
-app/server.js         Node.js server: static files + /api/chargers (24 h cache)
-app/merge.js          provider registry, per-country ownership, dedupe, merge
-app/providers/        one module per national source, each: load() -> {chargers}
-  swiss-ocpi.js      CH  ich-tanke-strom.ch (BFE) OCPI, live status
-  finland-afir.js    FI  Digitraffic AFIR national access point
-  ndw-ocpi.js        NL  opendata.ndw.nu (Rijkswaterstaat) OCPI snapshot
-  be-eco-nap.js      BE  Eco-Movement Belgian NAP (nap-be.eco-movement.com) DATEX II v3, Bearer token
-  ie-tii.js          IE  TII national OCPI service (data.gov.ie)
-  fr-irve.js         FR  Base nationale des IRVE (two streamed CSVs)
-  pl-eipa.js         PL  UDT EIPA register
-  lt-vialietuva.js   LT  data.gov.lt / ev.vialietuva.lt DATEX2 publication
-  de-bundesnetz.js   DE  Bundesnetzagentur Ladesäulenregister CSV
-  se-trafficdata.js  SE  TrafficData.SE CKAN → Eco-Movement DATEX-II XML
-  cy-traffic4cyprus.js CY fixcyprus.cy DATEX-II XML
-  pt-mobie.js        PT   Mobi.e MOBI.Data (NAP) stations.json, live status
-  gr-ypfahi.js       GR   data.gov.gr CKAN → Μ.Υ.Φ.Α.Η. register, live status
-  mt-rews.js         MT   REWS "Charge My Ride" register (KML; 0 ≥300 kW today)
-  at-ladestellen.js  AT   E-Control register XLSX export (built-in ZIP reader)
-  gb-eco-movement.js GB  Eco-Movement PCPR OCPI (token per CPO; owner)
-  gb-mfg.js          GB  MFG EV Power open OCPI endpoint (keyless; secondary)
-  gb-fastned.js      GB  Fastned UK's own OCPI API (custom-header auth; one CPO with NL)
-  gb-be-ev.js        GB  Be.EV via Fuuse open-data proxy (keyless; fourth UK source)
-  gb-osprey.js       GB  Osprey Charging's own OCPI API (Bearer token; fifth UK source, pending credentials)
-public/               Frontend: index.html, js/app.js (Leaflet), css/
-Dockerfile            node:22-alpine; npm-installs the redis client (sync workers)
-api/                  tiny Go API (distroless) that reads the merged set from Redis
-docker-compose.yml
-DATA_SOURCES.md       every source, verified endpoints, and what's still missing
-PLAN.md               Milestones + data-source research
-```
+### Deploy with Helm
+
+A chart (`charge-map-chart/`) is provided for Kubernetes. It creates a Redis
+StatefulSet (optional persistence), a CronJob per country, a Deployment for the
+Go API, and a Deployment + Service for the Nginx front end. A full, copy-paste
+runbook — including the two-tier cadence and TLS (manual secret or in-cluster
+cert-manager) — lives in [`DEPLOY.md`](DEPLOY.md).
 
 ## Testing
-* **`/api/status` contract** (issue-032 / QA S5): `npm test` runs `node --test
-  test/status-contract.mjs`, which starts the Node server and asserts the
+
+* **`/api/status` contract** (issue-032): `npm test` runs
+  `test/status-contract.mjs`, which starts the Node server and asserts the
   *shared* subset of fields the front end reads (`sources`, `tiers`, and per
-  source `country`/`tier`/`fetchedAt`/`publishedAt`/`error`) is present and
-  well-formed. A parallel Go test (`api/status_test.go`, run by the Go image
+  source `country` / `tier` / `fetchedAt` / `publishedAt` / `error`) is present
+  and well-formed. A parallel Go test (`api/status_test.go`, run by the Go image
   build) drives the Go API's `buildStatusResponse()` through the same lens, so
   neither deployment shape can silently drop a field the UI depends on.
 * **Layout:** a Playwright viewport sweep (320/375/414/480 px) asserts no
@@ -246,16 +204,57 @@ PLAN.md               Milestones + data-source research
   on-device performance) are documented in
   [`docs/mobile-test-report.md`](docs/mobile-test-report.md).
 
-## Data source
-National open-data registers, one owner provider per country (no duplicates).
-Each provider fetches its source once a day; see [`DATA_SOURCES.md`](DATA_SOURCES.md)
-for the current per-country status. Sources are overridable via env vars
-(`NL_NDW_BASE_URL`, `BE_ROADIO_URLS`, `IE_TII_URL`, `FI_AFIR_BASE_URL`,
-`SWISS_OCPI_BASE_URL`) for mirrors or tests.
+## Repository layout
+
+```
+app/server.js         Node.js server: static files + /api (two-tier cache)
+app/merge.js          provider registry, per-country ownership, dedupe, merge
+app/providers/        one module per national source, each: load() -> {chargers}
+  swiss-ocpi.js       CH  ich-tanke-strom.ch (BFE) OCPI, live status
+  finland-afir.js     FI  Digitraffic AFIR national access point
+  ndw-ocpi.js         NL  opendata.ndw.nu (Rijkswaterstaat) OCPI snapshot
+  be-eco-nap.js       BE  Eco-Movement Belgian NAP, DATEX II v3, Bearer token
+  dk-danish-nap.js    DK  Eco-Movement Danish NAP (Dataudveksler), DATEX II v3
+  ie-tii.js           IE  TII national OCPI service (data.gov.ie)
+  fr-irve.js          FR  Base nationale des IRVE (two streamed CSVs)
+  pl-eipa.js          PL  UDT EIPA register
+  lt-vialietuva.js    LT  data.gov.lt / ev.vialietuva.lt DATEX II
+  de-bundesnetz.js    DE  Bundesnetzagentur Ladesäulenregister CSV
+  se-trafficdata.js   SE  TrafficData.SE CKAN -> Eco-Movement DATEX-II XML
+  cy-traffic4cyprus.js CY fixcyprus.cy DATEX-II XML
+  pt-mobie.js         PT  Mobi.e MOBI.Data (NAP) stations.json, live status
+  es-ripree.js        ES  MITECO RIPREE national register (datos.gob.es)
+  gr-ypfahi.js        GR  data.gov.gr CKAN -> Μ.Υ.Φ.Α.Η. register, live status
+  mt-rews.js          MT  REWS "Charge My Ride" register (KML)
+  at-ladestellen.js   AT  E-Control register XLSX export (built-in ZIP reader)
+  gb-eco-movement.js  GB  Eco-Movement PCPR OCPI (token per CPO; owner)
+  gb-mfg.js           GB  MFG EV Power open OCPI endpoint (keyless)
+  gb-fastned.js       GB  Fastned's own OCPI API (custom-header auth)
+  gb-be-ev.js         GB  Be.EV via Fuuse open-data proxy (keyless)
+  gb-osprey.js        GB  Osprey Charging's own OCPI API (Bearer token)
+  no-nobil.js         NO  NOBIL national register (Enova SF), API key
+  tr-epdk.js          TR  EPDK national register (Şarj@TR)
+public/               Frontend: index.html, js/app.js (Leaflet), css/
+api/                  Tiny Go API (distroless) that reads the merged set from Redis
+charge-map-chart/     Helm chart for Kubernetes (see DEPLOY.md)
+DATA_SOURCES.md       Every source, verified endpoints, and what's still missing
+```
+
+## Data & credentials
+
+Every source is **open data** published by the national access points mandated
+under the EU AFIR regulation (or the national e-mobility platforms where those
+exist). **No credential is stored in this repository** — the providers that
+need one read it from the environment and fail gracefully to the last good
+cache when it's unset. The per-country list, which sources are token-gated,
+and how to provide a key live in [`API_KEYS.md`](API_KEYS.md) and
+[`DATA_SOURCES.md`](DATA_SOURCES.md); the in-app **Data sources** page shows
+the same to end users.
 
 ## Attribution & license
+
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
-- Charger data © the respective national data owners (see DATA_SOURCES.md);
+- Charger data © the respective national data owners (see `DATA_SOURCES.md`);
   each marker shows its source in the popup
 - Truck glyph: Font Awesome Free icon `truck`, [CC BY 4.0](https://fontawesome.com/license/free) (c) Fonticons, Inc.
-- This software: MIT (see `LICENSE`, `DISCLAIMER.md`)
+- This software: MIT (see `LICENSE`)
