@@ -22,6 +22,10 @@ The highest-leverage public-readiness items, one commit:
 - **Data hygiene**: removed two CPOs (`5sarj`, `fortisis`) that were orphaned
   top-level duplicates of their `cpoMap` entries in `tools/research/cpo-rest.json`;
   the canonical copies are unchanged.
+- **API documented in the README**: both public endpoints (`/api/chargers`,
+  `/api/status`) now have a short section with a real response sample, the status
+  enum, gzip behaviour and the rate limits, pointing to DATA_SOURCES.md for the
+  per-source license terms.
 
 ### 🧪 Deployment-safety tests — UI smoke (CI) + live canary (scheduled)
 Closes the gap between "the data shape is right" and "the public site actually

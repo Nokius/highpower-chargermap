@@ -125,6 +125,46 @@ docker run -p 8080:8080 charge-map
 node app/server.js     # PORT env var, default 8080
 ```
 
+## API
+
+Two GET endpoints, no auth, no key — the data is public open data. Responses
+are gzipped when the client sends `Accept-Encoding: gzip` (`/api/chargers`
+is ~6.6 MB raw → ~1.1 MB compressed).
+
+**`GET /api/chargers`** — the merged, de-duplicated dataset as a JSON array
+(one object per DC charger ≥ 300 kW):
+
+```json
+{
+  "id": "be:nap:Milence-S0040BE",
+  "name": "Milence Truck Charging Station Temse",
+  "cpo": "milence",
+  "address": "Winninglaan 3, Temse, 9140",
+  "city": "", "postal_code": "", "country": "BE",
+  "lat": 51.1349, "lon": 4.1936,
+  "max_kw": 1500,
+  "status": "available",
+  "connectors": ["ccs2", "domestich"],
+  "evse_ids": ["8de78d63-…"],
+  "provider": "be-eco-nap", "source": "Eco-Movement NAP (Belgium)"
+}
+```
+
+`status` is one of `available`, `charging`, `unavailable`, `faulted`,
+`reserved`, `unknown` (most registers publish structure only, not live
+state — see the per-country tiers in `/api/status`). Reuse of the data is
+governed by each source's license — see [DATA_SOURCES.md](DATA_SOURCES.md).
+
+**`GET /api/status`** — freshness and provenance: `mode` (live / cache /
+sample), `count`, `version` + `commit`, the two refresh `tiers`, and one
+`sources[country]` entry per source with `publisher`, `url`, `tier`,
+`fetchedAt`, `publishedAt`, `fetched`/`kept` counts, and `error` (non-null
+when the last fetch failed and the cache is being served).
+
+Both endpoints are rate-limited per IP (10 req/s on `/api`, 4 req/s on
+`/api/status`; 429 when exceeded) — fetch `/api/status` to check freshness
+before pulling the full dataset, and poll it on a coarse interval.
+
 ## Deployment shapes
 
 The same code ships three ways that differ in **who serves what** and which
