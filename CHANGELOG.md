@@ -1,6 +1,28 @@
 # Changelog
 ## [Unreleased]
 
+### ⚡ Performance + ops quick wins — gzip, OSM tile load-balancing, Dependabot, data hygiene
+The highest-leverage public-readiness items, one commit:
+- **Gzip everywhere** (the big one): nothing in the stack compressed, so the
+  ~6.6 MB `/api/chargers` payload went to every visitor uncompressed. Now ~1.1 MB
+  on the wire (−83%). The Node single-container form gzip-compresses both the API
+  JSON and its own static assets (js/css/html/svg) when the client sends
+  `Accept-Encoding: gzip` (small bodies stay plain; `Vary: Accept-Encoding` keeps
+  the ETag/304 revalidation correct per encoding). The compose + k8s forms set
+  `gzip on` in the nginx that fronts the Go API. Verified: `/api/chargers` 954 KB,
+  `js/app.js` 30.5 KB (was 96 KB).
+- **OSM tile load balancing**: the page preconnected a/b/c.tile.openstreetmap.org
+  but the layer only hit the main host, so the preconnects were dead. Added the
+  `{s}` placeholder + `subdomains: "abc"`, and widened the CSP `img-src` to the
+  a/b/c hosts (all three copies in sync) so the subdomain loads aren't blocked.
+  Verified in a real browser: tiles now arrive from a/b/c with no CSP img errors.
+- **Dependabot** (`.github/dependabot.yml`): npm, the Go module, and GitHub Actions.
+  Updates target `dev` (not the default branch) to respect the release-only-`main`
+  rule; weekly for runtime deps, monthly for CI actions.
+- **Data hygiene**: removed two CPOs (`5sarj`, `fortisis`) that were orphaned
+  top-level duplicates of their `cpoMap` entries in `tools/research/cpo-rest.json`;
+  the canonical copies are unchanged.
+
 ### 🧪 Deployment-safety tests — UI smoke (CI) + live canary (scheduled)
 Closes the gap between "the data shape is right" and "the public site actually
 works". Two new, independent guards:

@@ -1,6 +1,9 @@
 # Issue 102 — Legal pages review (Impressum / Datenschutz / Disclaimer)
 
-Status: PARTIAL — 1 defect fixed, rest flagged for decision
+Status: PARTIAL — accuracy items 2+3+4 fixed (ca6b5c7, datenschutz: no
+contact form, no "Kunden", third-party section names OSM tiles + unpkg +
+donate link); **item 6 (AI-bot-stopper) is the one open decision**;
+7/8 optional polish
 
 Review date: 2026-12-23. Scope: `public/impressum.html`,
 `public/datenschutz.html`, `public/disclaimer.html`. Product:
@@ -62,8 +65,8 @@ registers (several CC-licensed).
    them as open data — and a robots.txt / ToS would carry that weight better
    than an HTML comment that's invisible to users. Suggest removing the
    intimidation comments (or replacing with a single neutral "Data sources:
-   see DATA_SOURCES.md; reuse under the listed licenses."). **Your call** — it
-   encodes a policy stance, not an error.
+   see DATA_SOURCES.md; reuse under the listed licenses."). **STILL OPEN —
+   owner decision: keep, soften to a neutral data-provenance note, or remove.**
 
 7. **impressum.html §5 TMG heading + "Wir" plural.**
    The "Angaben gemäß § 5 TMG" heading and the "wir/unsere" voice are the
@@ -95,5 +98,6 @@ registers (several CC-licensed).
 
 ## Suggested order
 
-Do 2 + 3 + 4 (the accuracy items a reader/lawyer would actually catch).
-6/7/8 are polish — take them if you're already in the files.
+2 + 3 + 4 (the accuracy items a reader/lawyer would actually catch) are **done**
+(ca6b5c7). **Item 6 (AI-bot-stopper) is the remaining open decision.**
+7/8 are optional polish — take them if already in the files.
