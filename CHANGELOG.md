@@ -1,7 +1,7 @@
 # Changelog
 ## [Unreleased] — 0.7.3 deploy hardening (chart 0.3.12)
 
-### 🖥 Live-vs-dev UI comparison follow-ups (issues 121–122, 124)
+### 🖥 Live-vs-dev UI comparison follow-ups (issues 121–122, 124–125)
 - **121** "sample data" badge on the Go-API shape — shape-agnostic derivation
   in `public/js/status-badge.js` (Node-shape labels unchanged).
 - **124** Footer showed `dev` on tagged release images: the Go shape has no
@@ -10,6 +10,7 @@
   time** (CI build arg, validated as JSON; no Go toolchain needed). `index.html`
   uses the shared script (the inline copy in `app.js` is gone). One
   implementation serves the map page and all four static pages.
+- **125** Live CPO Top 20 was effectively empty: the k8s sync path wrote RAW operator names ("Circle K", "Q8H") to Redis while the Node merge normalized them ("circle", "q8") — and the Go API serves Redis verbatim. `normalizeCPO` is now shared from `merge.js` and applied at write time in `sync-country.js`, so both shapes carry the same keys. The curated top-20 list now carries `powerdot` (was `power`, which normalization never produces) — the Node build was missing the Powerdot row too.
 - **122** (no code) Live `GB_ECO_MOVEMENT_TOKENS` secret is not a JSON array;
   operator fixes the value, runbook in the vault.
 

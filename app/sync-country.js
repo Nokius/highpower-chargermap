@@ -23,7 +23,7 @@
  */
 import "./env.js"; // local .env (git-ignored) — must precede provider imports
 import { redis } from "./redis-client.js";
-import { PROVIDERS, COUNTRY_TO_PROVIDER, providerForCountry, providersForCountry, passesDataRule, dedupeChargers, ensureUniqueIds, MIN_KW } from "./merge.js";
+import { PROVIDERS, COUNTRY_TO_PROVIDER, providerForCountry, providersForCountry, passesDataRule, dedupeChargers, ensureUniqueIds, normalizeCPO, MIN_KW } from "./merge.js";
 import { sourceForProvider } from "./source-meta.js";
 import { failureReason } from "./sync-reasons.js";
 
@@ -108,8 +108,20 @@ for (const p of failed) {
 // never overwrite a station inside the Redis hash (keyed by id). A fresh
 // pull of a provider outranks its own re-served copy (dedupeChargers keeps
 // the first occurrence; fresh chargers come first).
+//
+// CPO normalization is applied here — at WRITE time — because this is the
+// path that feeds the Go API, and the Go API serves the Redis values
+// verbatim. The single-container merge normalizes at merge time (merge.js);
+// the k8s path must do the same, or the map served by the Go API carries raw
+// operator names ("circle k") that never match the CPO_TOP20 / logo keys the
+// front end filters on (issue-125). normalizeCPO is idempotent, so the
+// merge-time pass over this data is a no-op.
 const combined = [...good.flatMap((p) => p.final), ...failed.flatMap((p) => p.reserved)];
-const final = ensureUniqueIds(dedupeChargers(combined));
+const final = ensureUniqueIds(dedupeChargers(combined)).map((c) => {
+  c.cpo = normalizeCPO(c.cpo);
+  if (c.cpo === "borenco") c.cpo = "5sarj";
+  return c;
+});
 
 // Per-provider freshness metadata for the data-sources page / /api/status:
 // when we last fetched, when the publisher last published, the tier,
