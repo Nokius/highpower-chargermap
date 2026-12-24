@@ -1,7 +1,7 @@
 # Changelog
 ## [Unreleased]
 
-### 🛡️ Public API hardened — rate limiting, timeouts, no more Redis-blocking reads (issue-101 M1/M2/M5/M7)
+### 🛡️ Public API hardened — rate limiting, timeouts, no more Redis-blocking reads (issue-101 M1/M2/M5/M6/M7)
 - **Rate limiting on `/api`** in both deployment shapes (issue-101 M7):
   nginx now carries two per-IP `limit_req_zone`s (`/api/` 10 r/s,
   `/api/status` 4 r/s, `nodelay` → 429 on excess) in the Helm chart and the
@@ -20,7 +20,13 @@
   issue-032 status contract still passes on both the Go and Node sides).
 - M3/M4 (Redis TLS knobs; `ClusterIP` default vs the bare-LoadBalancer
   default) remain deploy-time choices documented in DEPLOY.md. M6
-  (pub/sub re-subscribe on reconnect) is still open.
+  ("refresh subscription never recovers") was re-verified against the
+  go-redis v9 source: **false finding** — v9's PubSub auto-reconnects and
+  re-subscribes on network errors (3 s health-check ping + reconnect path;
+  the message channel is only closed by an explicit `Close()`), so the API
+  never needs a watchdog. A guard comment at the subscribe site documents
+  this to keep the fix from being "added" as a regression. **Issue-101 is
+  fully resolved.**
 
 ### 🛡️ Public-secrets hardening — leak audit, Sweden token removal, gitleaks tripwire (issue-103)
 - **Pre-public hardening:** a fingerprint sweep of the full git history found

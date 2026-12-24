@@ -231,6 +231,13 @@ func buildCache() {
 }
 
 func subscribeRefresh() {
+	// go-redis v9's PubSub auto-reconnects and re-subscribes on network
+	// errors: a 3s health-check ping (or the next failed read) detects a
+	// dropped connection, reconnect() re-issues SUBSCRIBE for the tracked
+	// channel, and this same channel keeps delivering — the channel is only
+	// closed on an explicit Close(), never on a network blip. Do NOT add a
+	// re-subscribe watchdog here: a second PubSub would double-deliver and
+	// leak, and re-subscribing this one is a no-op the library already does.
 	ctx := context.Background()
 	sub := rdb.Subscribe(ctx, "chargers:refresh")
 	ch := sub.Channel()

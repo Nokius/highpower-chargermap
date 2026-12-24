@@ -1,7 +1,8 @@
 # Issue 101 — Security & production-readiness audit findings
 
-Status: **M1/M2/M5 FIXED (2026-12-24)** + rate limiting added; M3/M4
-remain documented-deploy items, M6 open.
+Status: **CLOSED** — M1/M2/M5/M7 fixed (2026-12-24), M6 verified a false
+finding of the original audit (2026-12-24), M3/M4 are documented deploy-time
+choices (DEPLOY.md), not code changes.
 
 Audit date: 2026-12-23. Scope: `app/`, `api/`, `nginx.conf`, `Dockerfile`,
 `api/Dockerfile`, `docker-compose.yml`, `charge-map-chart/`, workflows.
@@ -95,14 +96,40 @@ still passes.
 Original note: `KEYS` is O(N) over the whole keyspace and blocks Redis
 while it runs; the status endpoint polled it.
 
-### M6 — Go API: refresh subscription never recovers (low)
+### M6 — Go API: refresh subscription never recovers (low) ✅ VERIFIED FALSE 2026-12-24 — no code change
 
-`subscribeRefresh()` subscribes once at boot. If the Redis connection drops,
-go-redis v9 auto-reconnects the *client*, but the pub/sub subscription is
-not re-established automatically — the API would serve stale data until
-restarted until someone re-subscribes. Wire `sub.conn().Subscribe` via the
-client's `OnLineChanged`/`AddHook` reconnect hook (or a simple watchdog that
-re-subscribes when `ch` closes).
+**This finding was based on a misreading of go-redis v9 and is not a bug.**
+Read through the actual v9.5.0 source (`go/pkg/mod/.../go-redis/v9@v9.5.0`)
+and verified against how `api/main.go` uses it:
+
+1. The type's own contract says it: *"PubSub automatically reconnects to Redis
+   Server and resubscribes to the channels in case of network errors"*
+   (`pubsub.go` doc comment, line 19).
+2. Recovery trigger for a pure subscriber: `initHealthCheck()` runs a
+   goroutine that pings **every 3 s** (`checkInterval`); a failed `Ping()`
+   goes through `releaseConn` → `isBadConn` → `reconnect()`.
+3. `reconnect()` discards the dead connection (`closeTheCn` sets `cn = nil`)
+   and calls `conn()`, which re-establishes the connection **and re-issues
+   `SUBSCRIBE` for every channel in the `c.channels` map** (`resubscribe`).
+   Independently, the read pump's next failed `Receive()` trips the same
+   `releaseConn` → `reconnect()` path.
+4. The application's message channel is only closed in the `pool.ErrClosed`
+   branch of the read pump — i.e. an explicit `PubSub.Close()`. A network
+   blip or Redis restart is not `ErrClosed`, so the channel the API ranges
+   over stays open and simply starts receiving again after the resubscribed
+   connection delivers the `+subscribe` confirmations and new messages.
+
+`api/main.go`'s `subscribeRefresh()` uses exactly the pattern this machinery
+serves: `Subscribe` → `Channel()` → `for range ch`. **Consequence:** the
+re-subscribe watchdog the original finding suggested would be either dead
+code or a regression (a second `PubSub` on the same channel would
+**double-deliver** every refresh and leak; re-subscribing the same one is a
+no-op the library already performs). No `OnLineChanged` hook exists in v9
+anyway. Resolution: a guard comment now documents this at the subscribe site
+so a future reader doesn't "fix" it; the one honest residual is that the
+channel would *not* recover if Redis stayed down past the reconnect budget
+— but in that case the Go API is disconnected from Redis entirely and serves
+its last built cache, which is the designed degraded mode.
 
 ### Already tracked elsewhere
 
@@ -143,13 +170,14 @@ non-blocking on Redis.
 
 ## Acceptance for this issue
 
-- M1, M2, M6 fixed in `api/main.go` with the existing Go contract test still
-  passing (add a table test for the buildCache size guard if it becomes a
-  function with inputs). → **M1 ✅, M2 ✅ (2026-12-24, guard tested via the
-  key enumeration), M6 still open**
+- M1, M2, M6 resolved in `api/main.go` with the existing Go contract test
+  still passing (add a table test for the buildCache size guard if it
+  becomes a function with inputs). → **M1 ✅, M2 ✅, M6 ✅ (verified false,
+  guard comment added) — all three closed 2026-12-24**
 - M3, M4 documented in DEPLOY.md with the recommended values overlay
   (ingress + TLS; ClusterIP default). → done in DEPLOY.md (2026-12-23);
   the M4 values-default flip is a deploy-time choice, documented
 - M5 either switched to SCAN or explicitly noted as accepted-with-reason. →
   **switched to SCAN (2026-12-24)**, response shape unchanged
-- CHANGELOG entry under the next release. → added
+- CHANGELOG entry under the next release. → added (M6 resolved as false
+  finding, noted in the M1/M2/M5 entry)
