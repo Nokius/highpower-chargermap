@@ -64,6 +64,10 @@ sync:
   env: []
   #   - name: AT_LADESTELLEN_API_KEY
   #     valueFrom:
+  # envFrom: Kubernetes envFrom shape — the secret's name goes inside the
+  #   secretRef map:
+  #   - secretRef:
+  #       name: chargemap-sync-secrets
   #       secretKeyRef: { name: chargemap-at-key, key: apikey }
   # Reference whole Secret/ConfigMap objects (recommended for credentials):
   envFrom: []

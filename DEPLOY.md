@@ -111,7 +111,8 @@ sync:
   image:
     tag: "v0.7.3"
   envFrom:
-    - secretRef: chargemap-sync-secrets
+    - secretRef:
+        name: chargemap-sync-secrets
 frontend:
   image:
     tag: "v0.7.3"
