@@ -1,6 +1,18 @@
 # Changelog
 ## [Unreleased] — 0.7.3 deploy hardening (chart 0.3.12)
 
+### 🖥 Live-vs-dev UI comparison follow-ups (issues 121–122, 124)
+- **121** "sample data" badge on the Go-API shape — shape-agnostic derivation
+  in `public/js/status-badge.js` (Node-shape labels unchanged).
+- **124** Footer showed `dev` on tagged release images: the Go shape has no
+  `version` field. `version-footer.js` now prefers `/api/status` values and
+  falls back to a `version.json` **baked into the front-end image at build
+  time** (CI build arg, validated as JSON; no Go toolchain needed). `index.html`
+  uses the shared script (the inline copy in `app.js` is gone). One
+  implementation serves the map page and all four static pages.
+- **122** (no code) Live `GB_ECO_MOVEMENT_TOKENS` secret is not a JSON array;
+  operator fixes the value, runbook in the vault.
+
 ### 🛠 Helm chart fixed for real clusters (issues 108–113)
 Five latent faults surfaced by the first live deployment (IONOS mk8s), each
 individually plausible-looking and only fatal in combination:

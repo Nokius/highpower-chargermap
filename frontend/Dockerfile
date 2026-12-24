@@ -25,3 +25,11 @@ COPY --from=app-base /app/public/ /usr/share/nginx/html/
 # change for the crawlers' purposes, so stamp today's date in at build time.
 RUN sed -i "s|<lastmod>[^<]*</lastmod>|<lastmod>$(date -u +%Y-%m-%d)</lastmod>|g" /usr/share/nginx/html/sitemap.xml
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Baked version fallback for the footer: the (Go) API shape carries no
+# version/commit fields, so the footer reads /version.json instead
+# (issue-124). CI passes the tag/commit/build date as BAKED_VERSION_JSON,
+# validated as parseable JSON on the runner before the build (this image is
+# nginx:alpine — no node at build time). A build without the arg writes a
+# neutral "dev" marker so the copy stays valid.
+ARG BAKED_VERSION_JSON={"version":"dev","commit":"","buildDate":""}
+RUN printf '%s' "$BAKED_VERSION_JSON" > /usr/share/nginx/html/version.json

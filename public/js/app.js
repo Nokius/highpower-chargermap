@@ -2037,59 +2037,8 @@ load().catch((err) => {
   el("meta").innerHTML = "error: " + err.message;
 });
 
-// Update footer version from server
-async function updateVersion() {
-  const versionEl = document.getElementById('version-text');
-  if (!versionEl) return;
-  
-  // Keep "loading…" visible until we have data
-  try {
-    const res = await fetch('/api/status');
-    if (!res.ok) throw new Error('API unavailable');
-    const data = await res.json();
-    
-    // Get values
-    let version = data.version || 'dev';
-    if (version.startsWith('v')) version = version.substring(1);
-    
-    const commit = data.commit || '';
-    const buildDate = data.buildDate ? new Date(data.buildDate).toLocaleString('de-DE', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).replace(',', '') : '';
-    
-    // Display: "0.6.1 (47de9f1)" - replaces "loading…"
-    if (commit) {
-      versionEl.textContent = `${version} (${commit})`;
-    } else {
-      versionEl.textContent = version;
-    }
-    
-    // Tooltip: Multi-line with all details
-    const tooltipLines = [`Version: ${version}`];
-    if (commit) tooltipLines.push(`Commit: ${commit}`);
-    if (buildDate) tooltipLines.push(`Built: ${buildDate}`);
-    versionEl.title = tooltipLines.join('\n');
-    
-  } catch (err) {
-    // On error, change from "loading…" to "dev" or keep existing
-    if (versionEl.textContent === 'loading…') {
-      versionEl.textContent = 'dev';
-      versionEl.title = 'Version: dev (API unavailable)';
-    }
-    console.debug('Version fetch failed, keeping loading state:', err.message);
-  }
-}
-
-// Call on load
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', updateVersion);
-} else {
-  updateVersion();
-}
+// Footer version: handled by js/version-footer.js (loaded in index.html)
+// — /api/status first, baked version.json fallback (issue-124).
 
 
 

@@ -179,6 +179,23 @@ jobs:
           esac
           echo "image=$(echo "$ref" | tr '[:upper:]' '[:lower:]'):$tag" >> "$GITHUB_OUTPUT"
 
+      # The footer needs a version when the (Go) API shape has none: it
+      # falls back to /version.json, which the front-end image generates
+      # from these build args at build time (issue-124). A tag build bakes
+      # in the tag; a branch build in the short sha. Valid JSON, checked
+      # before the build so a bad value fails here, not in the image.
+      - name: Compute version build args (baked version fallback)
+        id: vargs
+        run: |
+          version="${GITHUB_REF_NAME##v}"
+          [ "$GITHUB_REF_TYPE" = tag ] || version="sha-$(git rev-parse --short HEAD)"
+          commit="$(git rev-parse HEAD)"
+          build_date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          args="{"version":"$version","commit":"$commit","buildDate":"$build_date"}"
+          printf '%s' "$args" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>JSON.parse(s))'
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+          echo "build_date=$build_date" >> "$GITHUB_OUTPUT"
+
       - name: Extract image metadata
         id: meta
         uses: docker/metadata-action@v5
@@ -199,6 +216,7 @@ jobs:
           file: frontend/Dockerfile
           build-args: |
             BASE_IMAGE=${{ steps.base.outputs.image }}
+            BAKED_VERSION_JSON=${{ steps.vargs.outputs.args }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
