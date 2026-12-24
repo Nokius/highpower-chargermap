@@ -45,3 +45,26 @@ jobs:
         # buildStatusResponse is a pure function, so no Redis is needed.
         working-directory: api
         run: go test -mod=readonly ./...
+
+  # UI smoke test (issue: "is the public webapp usable after deployment?")
+  # — the contract tests pin the data shape, but nothing caught a change that
+  # breaks the page itself (a CSS edit that collapses the panel, a JS throw on
+  # boot, the map engine rendering nothing). This boots the real server against
+  # a seeded scratch cache and drives it with headless Chromium. Hermetic: no
+  # network, no real data/cache.json, so it runs on every PR like the others.
+  ui-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install deps
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Run UI smoke test
+        run: npm run test:ui

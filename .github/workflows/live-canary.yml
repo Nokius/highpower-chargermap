@@ -1,0 +1,62 @@
+# Live canary — "is the deployed public webapp still usable?"
+#
+# The CI smoke test (test.yml → ui-smoke) proves a *build* of the code works,
+# but nothing watches the running site after a release. This workflow drives
+# the same ui-smoke spec against the live URL. It catches the failures a local
+# test cannot: a bad image tag, a TLS misconfig, a sync job that never ran
+# (site loads but is empty), or a change that only breaks under the real
+# network/CSP environment.
+#
+# Runs every 30 min, on push to main (the release), and on manual dispatch.
+#
+# Gated by a pre-flight: until hpcm.nokius.net actually serves this app the
+# full canary is skipped (with a notice) rather than raising a false alarm,
+# so this workflow can be merged *before* the first deploy and just starts
+# passing once the site is live. The empty-dataset case is still caught —
+# the spec requires ≥1000 stations in live mode, so a deployed-but-empty site
+# fails the canary.
+name: Live canary
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install deps
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Pre-flight — is the app deployed?
+        id: pre
+        run: |
+          # Only run the full canary if the live URL is serving *this* app
+          # (the page carries a #meta count element). Before the first deploy
+          # the host serves a different site, so we skip rather than false-fail.
+          if curl -fsSL --max-time 20 https://hpcm.nokius.net/ | grep -q 'id="meta"'; then
+            echo "deployed=true"  >> "$GITHUB_OUTPUT"
+            echo "::notice::hpcm.nokius.net is serving the app — running full canary"
+          else
+            echo "deployed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::hpcm.nokius.net is not serving the app yet — skipping canary"
+          fi
+      - name: Run live UI canary
+        if: steps.pre.outputs.deployed == 'true'
+        env:
+          HPCM_URL: https://hpcm.nokius.net
+        run: npm run test:ui

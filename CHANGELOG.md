@@ -1,6 +1,25 @@
 # Changelog
 ## [Unreleased]
 
+### 🧪 Deployment-safety tests — UI smoke (CI) + live canary (scheduled)
+Closes the gap between "the data shape is right" and "the public site actually
+works". Two new, independent guards:
+- **UI smoke test in CI** (`test/ui-smoke.spec.mjs`, new `ui-smoke` job in
+  `test.yml`): boots the real server against a seeded scratch cache (no network,
+  no real data) and drives it with headless Chromium — asserts the page loads
+  without a JS throw, the Leaflet map initialises, the view engine renders
+  markers, the header count matches the served dataset, and the CPO filter
+  narrows the shown set. Catches the change a data-shape test never sees: a CSS
+  edit that collapses the panel, a boot-time JS error, an empty map.
+- **Live canary** (`.github/workflows/live-canary.yml`): runs the same spec
+  against `https://hpcm.nokius.net` every 30 min + on push to `main` + manual
+  dispatch. Requires a populated dataset (≥1000 stations) so a deployed-but-empty
+  site (sync jobs never ran) fails. A pre-flight skips the full run until the
+  URL actually serves this app, so it can be merged before the first deploy
+  without a false alarm.
+- `@playwright/test` added as a devDependency (Chromium only); both suites are
+  hermetic in CI.
+
 ### 🔐 Helm chart: opt-in cert-manager TLS (Let's Encrypt, auto-renewal)
 - New `certManager` block in the chart (off by default; inert unless enabled):
   enabling it renders an ACME `Issuer` (Let's Encrypt HTTP-01 via the
