@@ -292,6 +292,9 @@ html, body {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+/* The Beta (truck) master box reuses the row-chip glyph class; drop the row
+   margin so it sits flush after the checkbox like the other master chips. */
+#panel .cpo-card .cpo-masters .cpo-truck-badge { margin-left: 0; }
 
 /* Search sits outside the scrollable list so it is always usable while the
    list scrolls. min-width: 0 + border-box guards keep it inside the panel. */

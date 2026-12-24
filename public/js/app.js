@@ -88,6 +88,12 @@ function refreshTruckStats() {
 // is a stroke icon that fills in as a black blob at 13 px, so the FA variant,
 // whose cab/wheels stay legible, is the one we ship). Same pattern as the
 // ev-station icon: inlined, CSP-safe, sized by class. Issue-095.
+// The CPOs currently wearing the truck chip (the "Beta" master box selects
+// exactly this set). Derived from truckStats, which refreshTruckStats() keeps
+// current after every /api/chargers load.
+function truckOrientedKeys() {
+  return Object.keys(truckStats).filter((k) => truckStats[k].oriented);
+}
 const TRUCK_ICON_SVG = `<svg class="truck-icon" viewBox="0 0 640 512" width="15" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M624 352h-16V243.9c0-12.7-5.1-24.9-14.1-33.9L494 110.1c-9-9-21.2-14.1-33.9-14.1H416V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48v320c0 26.5 21.5 48 48 48h16c0 53 43 96 96 96s96-43 96-96h128c0 53 43 96 96 96s96-43 96-96h48c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16zM160 464c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm320 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm80-208H416V144h44.1l99.9 99.9V256z"/></svg>`;
 
 // Human country names for the badge hover/accessible label and the #meta
@@ -116,6 +122,7 @@ const viewEngine = {
   editHandled: false, // the capture phase fully handled this box edit (it already mutated the focus) — the box's own handler must defer (issue-046)
   fallbackEntryBand: null, // the slider band when the CPO focus was (re)created — the per-CPO band fallback (issue-048) is armed ONLY at this band (issue-057)
   topFocus: false, // the active CPO focus is the Top 20 view (issue-046); leaving it always returns to ALL CPOs
+  truckFocus: false, // the active CPO focus is the "Beta" (truck) view (issue-095); leaving it returns to ALL CPOs
   initView: null, // the app's fitBounds view, for the back chip
   clusterLayer: null,
   mapHooksBound: false,
@@ -162,7 +169,7 @@ const viewEngine = {
     // band it would widen every operator down to its own largest band and
     // show e.g. 607 sub-1 MW stations. The fallback only serves the
     // "focus one or a few CPOs" case, where an empty map is the problem.
-    if (this.topFocus) return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
+    if (this.topFocus || this.truckFocus) return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
     // With a CPO focus: the charger's own CPO decides the band. If that CPO
     // has chargers in the selected band the band stays the selected one
     // (identical to passes); if not, it steps down to the highest lower band
@@ -252,9 +259,9 @@ const viewEngine = {
         clearStrongestFocus();
         return;
       }
-      if (this.activeType === "cpo" && this.topFocus) {
-        // The Top 20 view returns to the home view — ALL CPOs — regardless
-        // of what was selected before it was checked (issue-046).
+      if (this.activeType === "cpo" && (this.topFocus || this.truckFocus)) {
+        // The Top 20 / Beta (truck) views return to the home view — ALL CPOs —
+        // regardless of what was selected before they were checked (issue-046).
         this.showAllCpos();
       } else {
         const wasCpo = this.activeType === "cpo";
@@ -312,9 +319,10 @@ const viewEngine = {
     const box = el("cpo-filter");
     const rows = {};
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => { rows[cb.dataset.cpo] = cb.checked; });
-    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
     const topCb = box.querySelector(".cpo-top-all input");
-    this.listSnapshot = { rows, all: allCb ? allCb.checked : false, top: topCb ? topCb.checked : false };
+    const truckCb = box.querySelector(".cpo-truck-all input");
+    this.listSnapshot = { rows, all: allCb ? allCb.checked : false, top: topCb ? topCb.checked : false, truck: truckCb ? truckCb.checked : false };
     return this.listSnapshot; // so callers can use it as an inline fallback
   },
   // Show ALL CPOs and drop the map focus. This is the home view and the
@@ -327,15 +335,18 @@ const viewEngine = {
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => { cb.checked = true; });
     activeCpos.clear();
     for (const c of allChargers) activeCpos.add(c.cpo);
-    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
     const topCb = box.querySelector(".cpo-top-all input");
+    const truckCb = box.querySelector(".cpo-truck-all input");
     if (allCb) allCb.checked = true;
     if (topCb) topCb.checked = false;
+    if (truckCb) truckCb.checked = false;
     this.active = null;
     this.activeType = null;
     this.fallbackEntryBand = null;
     this.listSnapshot = null;
     this.topFocus = false;
+    this.truckFocus = false;
   },
   // Snapshot from an explicit CPO key set (instead of the live boxes). The
   // list-driven focus path uses this: the user's click IS the mirror, so the
@@ -345,6 +356,7 @@ const viewEngine = {
     const on = new Set(keys);
     const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
     const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
+    const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
     const rows = {};
     for (const k of allKeys) rows[k] = on.has(k);
     this.listSnapshot = {
@@ -353,6 +365,7 @@ const viewEngine = {
       // Same "exactly the top 20" rule as syncMasters (issue-046): a full
       // pre-state must not snapshot the Top 20 box as checked.
       top: topKeys.length > 0 && on.size === topKeys.length && topKeys.every((k) => on.has(k)),
+      truck: truckKeys.length > 0 && on.size === truckKeys.length && truckKeys.every((k) => on.has(k)),
     };
   },
   // Mirror a CPO selection (one or several) into the filter list: the
@@ -367,11 +380,15 @@ const viewEngine = {
     for (const cpo of cpos) activeCpos.add(cpo);
     const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
     const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
-    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
     const topCb = box.querySelector(".cpo-top-all input");
+    const truckCb = box.querySelector(".cpo-truck-all input");
     if (allCb) allCb.checked = allKeys.length > 0 && on.size === allKeys.length;
     if (topCb) topCb.checked = topKeys.length > 0 && on.size === topKeys.length
       && topKeys.every((k) => on.has(k));
+    if (truckCb) truckCb.checked = truckKeys.length > 0 && on.size === truckKeys.length
+      && truckKeys.every((k) => on.has(k));
   },
   restoreList() {
     if (!this.listSnapshot) return;
@@ -384,10 +401,12 @@ const viewEngine = {
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => { cb.checked = !!snap.rows[cb.dataset.cpo]; });
     activeCpos.clear();
     for (const [cpo, on] of Object.entries(snap.rows)) if (on) activeCpos.add(cpo);
-    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
     const topCb = box.querySelector(".cpo-top-all input");
+    const truckCb = box.querySelector(".cpo-truck-all input");
     if (allCb) allCb.checked = snap.all;
     if (topCb) topCb.checked = snap.top;
+    if (truckCb) truckCb.checked = snap.truck;
     this.listSnapshot = null;
   },
 
@@ -399,7 +418,7 @@ const viewEngine = {
   // MINORITY of the operators (n*2 < total): unchecking one box from "all"
   // is trimming, not a selection. The detail-card stat (focusCpo) always
   // focuses, no matter what.
-  focusCpos(cpos, fly = true, fromList = false, topFocus = false) {
+  focusCpos(cpos, fly = true, fromList = false, topFocus = false, truckFocus = false) {
     // The back-button rule (issue-045): unless ALL operators are shown there
     // must be a back button — so any proper non-empty subset is a focus
     // (chip + mirror + snapshot), not just a minority one (issue-042's
@@ -412,9 +431,10 @@ const viewEngine = {
       return;
     }
     if (!cpos.length) { this.dismissCpoFocus(); return; }
-    if (this.activeType === "cpo" && this.topFocus) {
-      // Re-shaping the Top 20 focus (a row edit during it): "leaving" it
-      // always returns to ALL CPOs (issue-046), so no pre-state is recorded.
+    if (this.activeType === "cpo" && (this.topFocus || this.truckFocus)) {
+      // Re-shaping the Top 20 / Beta (truck) focus (a row edit during it):
+      // "leaving" it always returns to ALL CPOs (issue-046), so no pre-state
+      // is recorded.
       this.pendingPre = null;
     } else if (this.activeType !== "cpo") {
       // The snapshot for "back" must be the state BEFORE this focus, never
@@ -437,6 +457,7 @@ const viewEngine = {
     const freshCpoFocus = this.activeType !== "cpo";
     this.activeType = "cpo";
     this.topFocus = topFocus === true;
+    this.truckFocus = truckFocus === true;
     // Arm the band fallback (issue-048) at the slider's band when a focus is
     // FRESHLY created (issue-057): a CPO with nothing in that band shows its
     // highest lower band at that one position. Compositions (adding/removing
@@ -561,6 +582,11 @@ const viewEngine = {
       const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
       if (topKeys.length > 0 && scope.length === topKeys.length
           && topKeys.every((k) => scope.includes(k))) return "Top 20";
+      // Exactly the truck-oriented set (and nothing else) reads "Beta" — the
+      // master box's own name (issue-095), not the bare count.
+      const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+      if (truckKeys.length > 0 && scope.length === truckKeys.length
+          && truckKeys.every((k) => scope.includes(k))) return "Beta";
       return scope.length + " operators";
     }
     if (this.activeType === "country") return this.countryName(scope);
@@ -998,14 +1024,29 @@ function buildCpoFilter() {
   // box is a focus control — checking it is how you get "the top 20 shown".
   topCb.checked = false;
   topCb.title = "Show the top 20 CPOs";
+  // The Beta (truck) master box (issue-095): a view toggle exactly like Top
+  // 20 — checking it shows only the truck-oriented operators (the ones
+  // wearing the truck chip in the list). Created here (before syncMasters)
+  // so the master-sync closure can reference it.
+  const truckBox = document.createElement("label");
+  truckBox.className = "cpo-all cpo-truck-all";
+  const truckCb = document.createElement("input");
+  truckCb.type = "checkbox";
+  truckCb.checked = false;
+  truckCb.title = "Show only the truck / heavy-duty transport operators";
   // Both master boxes mirror the state derived from the individual checks.
   const syncMasters = () => {
+    const truckKeys = truckOrientedKeys();
     allCb.checked = cpos.every((k) => activeCpos.has(k));
     // The Top 20 box reflects "this selection IS the top 20" (issue-046),
     // not "all top 20 happen to be on" — the latter is true whenever the
     // full list is on and reads as a phantom focus.
     topCb.checked = top.length > 0 && activeCpos.size === top.length
       && top.every((k) => activeCpos.has(k));
+    // The Beta (truck) box reflects "this selection IS the truck-oriented
+    // operators" (issue-095) — same exact-set rule as Top 20.
+    truckCb.checked = truckKeys.length > 0 && activeCpos.size === truckKeys.length
+      && truckKeys.every((k) => activeCpos.has(k));
   };
   // A list selection that is a MINORITY of the operators (n*2 < total) is a
   // map focus: it gets the back chip, the mirrored list and the same
@@ -1114,11 +1155,56 @@ function buildCpoFilter() {
     // later focus creation (issue-042).
     viewEngine.pendingPre = null; // consumed (or unused) — never stale
   });
+  // The Beta (truck) master box (issue-095): a view toggle exactly like Top
+  // 20 — checked shows only the truck-oriented operators (the ones wearing
+  // the truck chip in the list), unchecked returns to ALL CPOs. Composes with
+  // the focus engine through the same capture-phase path as topCb.
+  truckCb.addEventListener("change", () => {
+    clearStrongestFocus();
+    if (viewEngine.editRestored) {
+      viewEngine.editRestored = false;
+      viewEngine.pendingPre = null;
+      syncMasters();
+      viewEngine.sync();
+      return; // the capture phase already restored the pre-focus state
+    }
+    if (viewEngine.editHandled) {
+      viewEngine.editHandled = false;
+      viewEngine.pendingPre = null;
+      syncMasters();
+      applyFilters();
+      return;
+    }
+    const truckKeys = truckOrientedKeys();
+    if (truckCb.checked) {
+      if (!truckKeys.length) return; // nothing is oriented — no truck view
+      for (const k of cpos) {
+        if (truckKeys.includes(k)) activeCpos.add(k); else activeCpos.delete(k);
+      }
+      box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
+        cb.checked = truckKeys.includes(cb.dataset.cpo);
+      });
+      syncMasters();
+      viewEngine.focusCpos([...truckKeys], false, true, false, true);
+    } else {
+      if (viewEngine.activeType === "cpo" && viewEngine.truckFocus) {
+        viewEngine.showAllCpos();
+      }
+      syncMasters();
+      applyFilters();
+    }
+    viewEngine.pendingPre = null; // consumed (or unused) — never stale
+  });
   all.append(allCb, " All");
   topBox.append(topCb, " Top 20");
+  truckBox.append(truckCb, " ");
+  const truckGlyph = document.createElement("span");
+  truckGlyph.className = "cpo-truck-badge";
+  truckGlyph.innerHTML = TRUCK_ICON_SVG;
+  truckBox.append(truckGlyph, " Beta");
   const masters = document.createElement("div");
   masters.className = "cpo-masters";
-  masters.append(all, topBox);
+  masters.append(all, topBox, truckBox);
   box.append(masters);
 
   // Search field lives OUTSIDE the scrollable list (in its own #cpo-search
@@ -1304,12 +1390,43 @@ const endMapFocus = (e) => {
           viewEngine.sync();
           return;
         }
+      } else if ((input.closest && input.closest(".cpo-truck-all"))) {
+        // The Beta (truck) box is a VIEW TOGGLE (issue-095), handled here in
+        // the capture phase so it is never misread as the "All" master (the
+        // input carries no class; the label does). Checked shows exactly the
+        // truck-oriented operators; unchecked returns to ALL CPOs. The box's
+        // own handler then finalizes the masters/redraw and defers to this.
+        const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+        if (input.checked) {
+          if (viewEngine.truckFocus) {
+            // Re-checking while the truck view is up: no-op.
+            viewEngine.editHandled = true;
+            viewEngine.sync();
+            return;
+          }
+          if (!truckKeys.length) {
+            // Nothing is oriented — no truck view to enter.
+            viewEngine.editHandled = true;
+            viewEngine.sync();
+            return;
+          }
+          const growsToMulti = !Array.isArray(viewEngine.active) && truckKeys.length > 1;
+          viewEngine.focusCpos([...truckKeys], growsToMulti, false, false, true);
+          viewEngine.editHandled = true;
+          viewEngine.sync();
+          return;
+        }
+        // Leaving: back to ALL CPOs.
+        viewEngine.showAllCpos();
+        viewEngine.editHandled = true;
+        viewEngine.sync();
+        return;
       } else { // the "All" master
         if (input.checked) {
           next = [...allKeys];
-        } else if (viewEngine.topFocus) {
-          // Deselecting everything while the Top 20 view is up is "leaving"
-          // it: the box handler shows ALL CPOs (issue-046).
+        } else if (viewEngine.topFocus || viewEngine.truckFocus) {
+          // Deselecting everything while the Top 20 / Beta (truck) view is up
+          // is "leaving" it: the box handler shows ALL CPOs (issue-046/095).
           viewEngine.showAllCpos();
           viewEngine.editHandled = true;
           viewEngine.sync();
@@ -1350,7 +1467,7 @@ const endMapFocus = (e) => {
         // The minority gate (fromList) never applies here: a focus is active,
         // so the user's edits keep it (it is dropped only at empty/full).
         const growsToMulti = !Array.isArray(viewEngine.active) && next.length > 1;
-        viewEngine.focusCpos(next, growsToMulti, false, viewEngine.topFocus);
+        viewEngine.focusCpos(next, growsToMulti, false, viewEngine.topFocus, viewEngine.truckFocus);
       }
     } else {
       // Slider/search input while a CPO focus is active: keep the focus and
@@ -1606,10 +1723,12 @@ function clearStrongestFocus() {
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
       cb.checked = true;
     });
-    const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
     if (allMaster) allMaster.checked = true;
     const topMaster = box.querySelector(".cpo-all.cpo-top-all input");
     if (topMaster) topMaster.checked = true;
+    const truckMaster = box.querySelector(".cpo-all.cpo-truck-all input");
+    if (truckMaster) truckMaster.checked = true;
   }
   // No focus was captured: "back" returns to the full view. Fly back to the
   // pre-strongest view and re-render so the chip re-hides via setChip
@@ -1687,10 +1806,12 @@ function showStrongest(cpo) {
   box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
     cb.checked = cb.dataset.cpo === cpo;
   });
-  const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+  const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
   if (allMaster) allMaster.checked = false;
   const topMaster = box.querySelector(".cpo-top-all input");
   if (topMaster) topMaster.checked = false;
+  const truckMaster = box.querySelector(".cpo-truck-all input");
+  if (truckMaster) truckMaster.checked = false;
   applyFilters();
   if (top.length === 1) {
     map.setView([top[0].lat, top[0].lon], 13);

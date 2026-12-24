@@ -1,6 +1,19 @@
 # Changelog
 ## [Unreleased]
 
+### 🚒 **Beta** — truck / heavy-duty transport operator filter
+The CPO card's master row (`All` / `Top 20`) gains a third box: truck glyph
++ **Beta**. Checking it is a view toggle, exactly like Top 20: the map shows
+only the truck-oriented operators — the CPOs wearing the truck chip because a
+large share of their ≥300 kW fleet is named truck pads (today milence, evn,
+g&v; the set re-derives with every sync, so new flags join automatically).
+List mirrors the selection, the back chip reads "← Beta · all operators",
+and unchecking it (or the chip, or any box edit) returns to ALL CPOs. Wired
+into the existing focus engine (snapshot/restore, the issue-042/045/046
+back-button rules) so it composes with the Top 20 view and single-CPO focus
+instead of fighting them. Headless-verified (check → exactly the truck set
+on, chip + meta correct; uncheck and chip-click restore all).
+
 ### ⚡ Performance + ops quick wins — gzip, OSM tile load-balancing, Dependabot, data hygiene
 The highest-leverage public-readiness items, one commit:
 - **Gzip everywhere** (the big one): nothing in the stack compressed, so the
