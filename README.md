@@ -296,5 +296,9 @@ the same to end users.
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
 - Charger data © the respective national data owners (see `DATA_SOURCES.md`);
   each marker shows its source in the popup
-- Truck glyph: Font Awesome Free icon `truck`, [CC BY 4.0](https://fontawesome.com/license/free) (c) Fonticons, Inc.
-- This software: MIT (see `LICENSE`)
+- Truck glyph: Font Awesome Free icon `truck`, inlined as SVG in `app.js` —
+  [CC BY 4.0](https://fontawesome.com/license/free) (c) Fonticons, Inc.
+- CPO logos and names: trademarks of their respective operators, shown for
+  identification only (`public/logos/`)
+- This software: MIT (see `LICENSE`) — the license covers the code only, not
+  the data it serves, which stays under each publisher's own license
