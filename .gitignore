@@ -19,3 +19,8 @@ charge-map-chart/public/
 tools/scrub-values.txt
 tools/git-filter-repo
 pi-session-*.html
+# Local deploy overlay (values for the live cluster) — local only,
+# carries per-cluster credentials references; never committed (AGENTS.md).
+deploy/
+# one-off checksum files from tooling downloads (issue-114)
+*.sha256

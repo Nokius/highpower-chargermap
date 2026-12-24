@@ -2,7 +2,7 @@
 
 > **GitHub:** #180 — mirrors this file (imported 2026-12-24).
 
-**Status:** open (cosmetic, folds into issue 111)
+**Status:** FIXED (folds into issue 111)
 **Priority:** low
 
 `charge-map-chart/templates/sync-cronjob.yaml:34` still says "the sync

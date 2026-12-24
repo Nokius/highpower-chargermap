@@ -1,5 +1,44 @@
 # Changelog
-## [0.7.3] - 2026-12-24
+## [Unreleased] — 0.7.3 deploy hardening (chart 0.3.12)
+
+### 🛠 Helm chart fixed for real clusters (issues 108–113)
+Five latent faults surfaced by the first live deployment (IONOS mk8s), each
+individually plausible-looking and only fatal in combination:
+1. `values.yaml` carried Go template strings as image repository values —
+   values files are never evaluated, so every image ref rendered as the
+   literal `{{ … }}` text (`InvalidImageName`). Registry is now composed in
+   the templates.
+2. The documented `sync.envFrom` shape was the kustomize form
+   (`- secretRef: name`); the pod spec needs `secretRef: {name: …}`.
+   Runbook + values hint corrected.
+3. The per-country CronJob loop emitted **no `---` between documents**, so
+   all 20 cronjobs parsed as one mangled object (helm applied 1 of 20).
+4. Nine template files lacked trailing newlines — the same class of join
+   bug at the file level.
+5. The sync command pointed at `/run-sync.sh` (and the wrapper at
+   `/app/sync-country.js`) while the image layout puts both under `/app/` —
+   exit 127 / MODULE_NOT_FOUND with an empty log. The wrapper is now
+   deleted (option B): chart and compose run `node app/sync-country.js`
+   directly, matching the server's proven convention.
+**A CI render gate** (`helm template` + real YAML parse + image-ref regex +
+entrypoint-path check) now runs on every PR — it fails on all five of the
+above; `helm lint` and grep catch none of them.
+
+### 📚 Runbook & repo hygiene (issues 109, 110, 112, 114)
+- `deploy/` (the local values overlay) is now git-ignored; the stray
+  `kubectl.sha256` is gone (`*.sha256` ignored).
+- `DEPLOY.md` reworked around what the real deployment hit: how to find
+  your IngressClass (wrong class = silently empty ADDRESS = 404s), GHCR
+  **package** visibility vs repo visibility, the pull-secret pairing rule
+  (a listed-but-missing secret fails *all* pulls), secret recreation after
+  a namespace wipe (the empty-log `CreateContainerConfigError`), and the
+  `create job --from=cronjob` naming quirk. The credential section now
+  matches the providers: Osprey's token mode vs the three-variable login
+  mode (the URL is required for the latter), the BE/DK NAP fallback
+  aliases, and the correct "eight variables, five countries" count —
+  mirrored in `SECRETS.example.md`.
+
+## [0.7.3] - 2026-12-24 - 2026-12-24
 
 ### 🐳 CI image build repaired (three latent faults, all in the image pipeline)
 The `build-image.yml` workflow had been **parser-broken** — every run since

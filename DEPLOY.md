@@ -62,36 +62,107 @@ point `*.image.tag` at a branch commit SHA tag if CI has pushed one.
 1. A Helm 3+ client and `kubectl` with a working context.
 2. A **StorageClass** for the Redis PVC (the chart requests 1Gi). Check with
    `kubectl get storageclass`; note the one you want as `default`.
-3. **Secrets for the token-gated countries** (see `API_KEYS.md`). Without
-   them those countries simply contribute 0 chargers and the rest still
-   works — but create them so the data is complete.
+3. **Secrets for the token-gated countries** (see `API_KEYS.md` and
+   "Create the sync secrets" below). Without them those countries simply
+   contribute 0 chargers and the rest still works — but create them so the
+   data is complete.
 4. (For TLS) one of: the cert-manager controller in the cluster (option B,
    in-cluster Let's Encrypt, recommended) or a pre-made TLS secret (option
    A, manual cert) — see "TLS, option A / B" below.
+5. **An ingress controller with a known IngressClass.** Find out what name
+   your cluster uses — do not guess:
+   `kubectl get ingressclass` → the NAME column is the value for
+   `ingress.className` in the overlay (a managed cluster may ship one
+   preinstalled under a name like `nginx`; a self-installed ingress-nginx
+   usually creates one named `ingress-nginx`). A className that matches
+   nothing gives you a **silently unclaimed** ingress: the resource exists,
+   `ADDRESS` stays empty, and every request hits the controller's default
+   backend → 404. No error is raised anywhere.
+6. **The images must be pullable** (see "Image pull access" below). If you
+   rely on anonymous pulls, all three GHCR packages must be *public* —
+   that is a per-package setting, see below.
 
 ### Create the sync secrets
 
-Each token-gated country reads its credential from an environment variable.
-Put them in one k8s Secret and reference it via `sync.envFrom`:
+Each token-gated country reads its credential from environment variables.
+Put them in one k8s Secret in the app namespace and reference it via
+`sync.envFrom` (the pod-spec shape — `secretRef` is a **map** with `name`,
+not the kustomize string form):
 
 ```sh
-kubectl create secret generic chargemap-sync-secrets \
+kubectl -n chargermap create secret generic chargemap-sync-secrets \
   --from-literal=AT_LADESTELLEN_API_KEY="<…>" \
   --from-literal=NO_NOBIL_API_KEY="<…>" \
   --from-literal=DK_ECO_MOVEMENT_TOKEN="<…>" \
+  --from-literal=BE_ECO_MOVEMENT_TOKEN="<…>" \
   --from-literal=GB_ECO_MOVEMENT_TOKENS='<[{"label":"IONITY","token":"…"},…]>' \
   --from-literal=GB_FASTNED_HEADER_KEY="<…>" \
   --from-literal=GB_FASTNED_HEADER_VALUE="<…>" \
-  --from-literal=BE_ECO_MOVEMENT_TOKEN="<…>" \
-  --from-literal=GB_OSPREY_USERNAME="<…>" \
-  --from-literal=GB_OSPREY_PASSWORD="<…>"
+  --from-literal=GB_OSPREY_TOKEN="<…>"            # mode 1: direct bearer
+  # mode 2 instead of the token (login exchange — needs all three):
+  # --from-literal=GB_OSPREY_TOKEN_URL="https://…/login" \
+  # --from-literal=GB_OSPREY_USERNAME="<…>" \
+  # --from-literal=GB_OSPREY_PASSWORD="<…>"
 ```
 
-That is the complete list: six token-gated countries (AT, NO, DK, BE and the
-three UK feeds — Eco-Movement PCPR, Fastned, Osprey). Every other country is
-keyless. (Only include the keys you actually have — a missing one leaves that
-one source on its last good cache and the rest of the map runs. Never commit
-these — the chart references them, the repo does not.)
+That is the complete list — **eight variables covering five countries**
+(AT, NO, DK, BE and the three UK feeds: Eco-Movement PCPR, Fastned, Osprey).
+Every other country is keyless. Notes from the providers:
+
+- **Osprey** supports two modes. A direct `GB_OSPREY_TOKEN` takes precedence
+  whenever it is set; otherwise `GB_OSPREY_TOKEN_URL` + `GB_OSPREY_USERNAME`
+  + `GB_OSPREY_PASSWORD` are exchanged for a bearer at each refresh. Mode 2
+  needs **all three** variables — the URL is the login endpoint, and a
+  username/password pair without it can never authenticate (the source fails
+  every refresh, the rest of the map is unaffected).
+- **BE / DK** (Eco-Movement NAP) also read `BE_NAP_TOKEN` /
+  `DK_DANISH_NAP_TOKEN` as fallback aliases of the `…_ECO_MOVEMENT_TOKEN`
+  variables; one of the two is enough, set the canonical name.
+- Only include the keys you actually have — a missing one leaves that one
+  source on its last good cache and the rest of the map runs.
+- A missing variable does not throw at pod start; the failure shows up in
+  the sync **job log** (`kubectl logs job/<name>`), which names the variable.
+  Diagnosis is a 10-second log tail, not an archaeology dig.
+- Never commit these — the chart references the secret, the repo does not.
+
+**Recreating the secret later** (fresh cluster, namespace deleted/recreated,
+rotation): the secret lives in the `chargermap` namespace and dies with it.
+Every sync pod then fails with `CreateContainerConfigError` and an **empty
+log** — the kubelet cannot resolve `envFrom` before it starts the container,
+so there is no application error to read. Re-run the `create secret` command
+above (same name, same keys) and the next job run works.
+
+### Image pull access
+
+`helm install` pulls three images from `ghcr.io/nokius/*`. Two ways to
+authorise that:
+
+- **Public packages, no secret (the default).** In the GitHub UI, each
+  container package has its **own** visibility toggle
+  (Settings → Packages → *package* → General) — making the *repository*
+  public does **not** make the packages public. Verify before installing by
+  pulling anonymously; if a package is private, a bare cluster gets
+  `ErrImagePull` with `failed to fetch anonymous token: 401`.
+- **Private packages + pull secret.** Create a docker-registry secret and
+  reference it in the overlay; valid credentials work for private *and*
+  public packages alike:
+
+  ```sh
+  kubectl -n chargermap create secret docker-registry ghcr-pull \
+    --docker-server=ghcr.io --docker-username=<gh-username> \
+    --docker-password='<GitHub token with the read:packages scope>'
+  ```
+  ```yaml
+  global:
+    imagePullSecrets:
+      - name: ghcr-pull
+  ```
+
+  The pairing matters: kubelet **always** offers a listed secret and **fails
+  the whole pull if the listed secret is missing** — there is no fallback to
+  anonymous. If you stop using a secret, also remove its
+  `imagePullSecrets` reference (and vice versa), or pulls of *every* image
+  break. Rotate the token before its expiry, or the same failure returns.
 
 ## Install
 
@@ -120,7 +191,7 @@ frontend:
     type: ClusterIP            # ← important: expose via Ingress, not LB:80
 ingress:
   enabled: true
-  className: "nginx"           # your ingress controller
+  className: "nginx"           # the NAME from `kubectl get ingressclass` — not a guess
   hosts:
     - host: hpcm.nokius.net
       paths:
@@ -153,8 +224,13 @@ Watch it come up:
 kubectl -n chargermap get pods,svc,ingress
 kubectl -n chargermap logs deploy/chargermap-charge-map-api   # "API listening on :8080"
 kubectl -n chargermap logs -l app.kubernetes.io/name=chargermap-charge-map-redis
-# the sync CronJobs run on schedule; force one now to see data flow:
-kubectl -n chargermap create job sync-de-now --from=cronjob/chargermap-charge-map-sync-de
+# the sync CronJobs run on schedule; force one now to see data flow.
+# The job must carry the SAME name as the cronjob: the pod template has a
+# job-name label pinned to the cronjob name, and the API rejects a mismatch
+# (spec.template.metadata.labels[job-name] must equal the job name).
+# Or patch the label off the cronjob first, then any name works:
+kubectl -n chargermap create job chargermap-charge-map-sync-de \
+  --from cronjob/chargermap-charge-map-sync-de
 ```
 
 Smoke-test:
@@ -289,6 +365,10 @@ kubectl -n chargermap delete pvc --all     # drops the Redis data volume
 | api pods crash-loop | check `kubectl logs deploy/chargemap-api`; a bad `REDIS_URL` or a Redis that isn't up yet. |
 | `/api/status` has no sources | no sync job has run yet — force one (see above). |
 | a country shows 0 chargers | its credential is missing from `chargemap-sync-secrets` (token-gated: AT, NO, DK, BE, GB). Add it. |
+| sync pod `CreateContainerConfigError`, **empty log** | the `chargemap-sync-secrets` secret is missing from the namespace (fresh cluster / namespace recreated). Recreate it — see "Create the sync secrets". |
+| ingress object exists but `ADDRESS` empty; site 404s | `ingress.className` matches no IngressClass, so the controller never claims it. `kubectl get ingressclass` → fix the className → `helm upgrade`. |
+| sync jobs fail pulling `highpower-chargermap` / `-api` but frontend is fine | those GHCR *packages* are still private (frontend is public) — flip the package visibility, or use the pull-secret path. Mixed visibility is the usual cause. |
+| `ErrImagePull` on every image after deleting a pull secret | a pod spec still lists the now-missing `imagePullSecrets` entry. Remove the reference (values overlay) and re-apply, or recreate the secret. |
 | ingress 404 on `/api/*` | the frontend nginx config must proxy `/api/` to the api service — it does by default; confirm the api Service is named `chargemap-api` in the same namespace. |
 | TLS warnings / no HSTS | set the ingress `annotations` (see values overlay) or let cert-manager + an ingress controller add them. |
 

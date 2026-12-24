@@ -2,7 +2,7 @@
 
 > **GitHub:** #176 — mirrors this file (imported 2026-12-24).
 
-**Status:** open
+**Status:** FIXED (.gitignore)
 **Priority:** high (secrets-rule proximity: the overlay references
 `ghcr-pull` and would carry any future per-cluster credentials or
 secrets-backed values)

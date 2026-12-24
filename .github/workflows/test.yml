@@ -46,6 +46,32 @@ jobs:
         working-directory: api
         run: go test -mod=readonly ./...
 
+  # Helm chart render gate (issue-108): helm lint + grep never caught a
+  # malformed document stream, an unrendered template string in an image
+  # ref, or an entrypoint path that doesn't exist in the image. This
+  # renders the chart with a real YAML parser and asserts all of them.
+  helm-render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Helm
+        run: |
+          HELM_TGZ=$(curl -sL https://api.github.com/repos/helm/helm/releases/latest |
+            python3 -c "import json,sys;[print(a['browser_download_url']) for a in json.load(sys.stdin)['assets'] if a['name'].endswith('-linux-amd64.tar.gz')]")
+          curl -sL "$HELM_TGZ" | tar xz ./helm
+          sudo mv ./helm /usr/local/bin/
+          helm version
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install deps
+        run: npm ci
+      - name: Run chart render gate
+        run: npm run test:chart
+
   # UI smoke test (issue: "is the public webapp usable after deployment?")
   # — the contract tests pin the data shape, but nothing caught a change that
   # breaks the page itself (a CSS edit that collapses the panel, a JS throw on

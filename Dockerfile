@@ -4,10 +4,8 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
-COPY run-sync.sh ./
 COPY app ./app
 COPY public ./public
-RUN chmod +x ./run-sync.sh
 
 ENV PORT=8080
 # Headroom: the NL snapshot is ~224 MB raw JSON (~1 GB transient while

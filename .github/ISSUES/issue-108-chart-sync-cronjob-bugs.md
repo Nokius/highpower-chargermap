@@ -2,8 +2,7 @@
 
 > **GitHub:** #175 — mirrors this file (imported 2026-12-24).
 
-**Status:** open (fixes are on dev for the *new* renders; the deployed release
-still needs re-verification)
+**Status:** FIXED (chart 0.3.12 + render gate on dev; lands on `main` with the next release)
 **Priority:** high (blocker for all per-country data refresh)
 
 During the first real Helm deployment (2026-12-24) five separate faults in

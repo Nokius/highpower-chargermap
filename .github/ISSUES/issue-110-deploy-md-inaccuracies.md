@@ -2,7 +2,7 @@
 
 > **GitHub:** #177 — mirrors this file (imported 2026-12-24).
 
-**Status:** open
+**Status:** FIXED (DEPLOY.md)
 **Priority:** medium (runbook correctness)
 
 The 2026-12-24 IONOS mk8s deployment surfaced these runbook gaps; each cost

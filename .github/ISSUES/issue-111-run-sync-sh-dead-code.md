@@ -2,7 +2,7 @@
 
 > **GitHub:** #178 — mirrors this file (imported 2026-12-24).
 
-**Status:** open
+**Status:** FIXED (option B — wrapper deleted)
 **Priority:** low (hygiene)
 
 The sync fix (issue 108, #5) bypassed the wrapper: chart + compose now run

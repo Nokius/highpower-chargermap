@@ -31,7 +31,7 @@ spec:
               image: '{{ $.Values.global.registry }}/{{ $.Values.sync.image.repository }}:{{ $.Values.sync.image.tag }}'
               imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
               # Runs from the app image (not the distroless -api image): the
-              # sync workers need node + /run-sync.sh.
+              # sync worker is node + app/sync-country.js (WORKDIR /app).
               command: ["node", "app/sync-country.js"]
               env:
                 - name: COUNTRY

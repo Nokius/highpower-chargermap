@@ -74,7 +74,7 @@ sync:
   #   - secretRef: chargemap-sync-secrets
   # List every country you want a sync job for (one owner each; the full
   # list of supported country codes is in app/merge.js COUNTRY_TO_PROVIDER).
-  # The job will be created once per country, each running `run-sync.sh`.
+  # The job will be created once per country, each running `node app/sync-country.js`.
   countries:
     - CH
     - FI

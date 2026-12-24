@@ -2,7 +2,7 @@
 
 > **GitHub:** #179 — mirrors this file (imported 2026-12-24).
 
-**Status:** open
+**Status:** FIXED (DEPLOY.md + SECRETS.example.md)
 **Priority:** medium (a documented-but-wrong key silently disables a source)
 
 `DEPLOY.md` "Create the sync secrets" documents

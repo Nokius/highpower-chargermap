@@ -32,7 +32,7 @@ stale-cache path when the variable is unset.
 | `AT_LADESTELLEN_API_KEY` | ladestellen.at / E-Control (Austria) | `app/providers/at-ladestellen.js` | env / k8s | — | the site's **own public** web-app key (in its public JS bundle) — public data, not a secret; an issued key is being requested from E-Control (`office@e-control.at`) as a robustness upgrade |
 | `GB_ECO_MOVEMENT_TOKENS` (×3: IONITY, evyve, Shell Recharge) | Eco-Movement | `app/providers/gb-eco-movement.js` | env / k8s | — | clean (never in history) |
 | `GB_FASTNED_HEADER_KEY` / `_VALUE` | Fastned | `app/providers/gb-fastned.js` | env / k8s | — | clean (never in history) |
-| `GB_OSPREY_USERNAME` / `_PASSWORD` | Osprey | `app/providers/gb-osprey.js` | env / k8s | — | password never in history; username (a contact mailbox) scrubbed from history in Phase 2 |
+| `GB_OSPREY_TOKEN` (mode 1) **or** `GB_OSPREY_TOKEN_URL` + `GB_OSPREY_USERNAME` / `_PASSWORD` (mode 2 — all three; the URL is the login endpoint) | Osprey | `app/providers/gb-osprey.js` | env / k8s | — | the token takes precedence when set. History: password never in history; username (a contact mailbox) scrubbed in Phase 2 |
 | `NO_NOBIL_API_KEY` | NOBIL (Norway) | `app/providers/no-nobil.js` | env / k8s | — | clean (never in history) |
 | `DK_ECO_MOVEMENT_TOKEN` | Eco-Movement NAP (Denmark) | `app/providers/dk-danish-nap.js` | env / k8s | — | clean (never in history) |
 | `BE_ECO_MOVEMENT_TOKEN` | Eco-Movement NAP (Belgium) | `app/providers/be-eco-nap.js` | env / k8s | — | clean (never in history) |
@@ -41,6 +41,10 @@ stale-cache path when the variable is unset.
 > A keyless source needs no row here — if there is no credential, there is
 > nothing to track. SE was keyless except for a committed rotating token, which
 > has been removed (see the gitleaks tripwire).
+
+> Fallback aliases: `BE_NAP_TOKEN` → `BE_ECO_MOVEMENT_TOKEN` and
+> `DK_DANISH_NAP_TOKEN` → `DK_ECO_MOVEMENT_TOKEN` are read interchangeably by
+> their providers; set the canonical name above.
 
 ## Rotation checklist (when a key leaks or expires)
 

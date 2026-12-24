@@ -2,7 +2,7 @@
 
 > **GitHub:** #181 — mirrors this file (imported 2026-12-24).
 
-**Status:** open
+**Status:** FIXED (deleted + gitignore rule)
 **Priority:** low (hygiene / secrets-scan noise)
 
 `kubectl.sha256` (a checksum file from a local kubectl download) sits
