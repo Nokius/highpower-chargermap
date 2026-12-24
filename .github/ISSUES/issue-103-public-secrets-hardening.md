@@ -2,9 +2,9 @@
 
 > **GitHub:** #165 — mirrors this file (imported 2026-12-24).
 
-**Status:** Phases 0, 1, 2 + 3 done — the repo's history is scrubbed and
+**Status:** DONE — Phases 0-3 complete ( the repo's history is scrubbed and
 verified clean on the remote; only the actual `public` visibility flip
-(Phase 4) and the optional E-Control key request remain.
+(Phase 4) and the optional E-Control key request remains — tracked as deploy steps in DEPLOY.md/RENAME.md).
 **Raised:** 2026-12-24, in preparation for making the repository public.
 
 ## Why

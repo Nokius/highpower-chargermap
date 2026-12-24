@@ -3,7 +3,7 @@
 > **GitHub:** #126 — mirrors this file (imported 2026-12-24).
 
 **Area:** Data source — United Kingdom (second provider for GB)
-**Status:** IN PROGRESS
+**Status:** DONE (live — 127 UK chargers via the MFG OCPI feed; the 12-24 import closed this)
 **Requested by:** user (explicit, 2026-12-23)
 **Feed:** `https://opendata.motorfuelgroup.net/locations` (keyless, no token)
 **Note from user:** MFG publishes to the PCPR endpoints but is **not** an

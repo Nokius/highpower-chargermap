@@ -22,7 +22,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
-const REPO = "Nokius/highpower-chargermap";
+const REPO = process.env.GITHUB_REPOSITORY || "Nokius/highpower-chargermap";
 const DIR = new URL("../.github/ISSUES/", import.meta.url);
 const MODE = process.argv.includes("--create") ? "create" : "report";
 const LINK = process.argv.includes("--link");
@@ -59,8 +59,16 @@ for (let page = 1; page <= 5; page++) {
 const realIssues = issues.filter((i) => !i.pull_request);
 const isOurs = (i) => /mirrors this file \(imported/.test(i.body || "");
 
+if (local.size === 0) {
+  console.log("No local file carries a GitHub reference on this branch (pre-import) — nothing to check.");
+  process.exit(0);
+}
+
 // ---- unfiled external issues ----------------------------------------------
-const unfiled = realIssues.filter((i) => !isOurs(i) && !local.has(String(i.number)));
+const unfiled = realIssues.filter(
+  (i) => !isOurs(i) && !i.title.startsWith("[sync]") && !local.has(String(i.number)));
+// (the "[sync]" exclusion is for the issue-sync workflow's own alert issues,
+// which would otherwise flag themselves as unfiled)
 console.log(`GitHub: ${realIssues.length} issues (${realIssues.filter((i) => i.state === "open").length} open)`);
 console.log(`Local : ${files.length} files, ${local.size} linked to a GitHub issue`);
 
@@ -77,12 +85,24 @@ for (const [ghNum, f] of local) {
   const issue = realIssues.find((i) => i.number === Number(ghNum));
   if (!issue) { drift.push(`#${ghNum} (${f}): missing from GitHub (deleted?)`); continue; }
   const s = readFileSync(new URL(f, DIR), "utf8");
-  const startsDone = (v) => /^(FIXED|DONE|CLOSED|RESOLVED)\b/i.test(v);
+  // Status appears in four forms in the corpus:
+  //   frontmatter:   status: "..."                 (001-006, pre-import era)
+  //   bold header:   **Status:** FIXED (…)        (most issues)
+  //   bullet/plain:  - **Status:** DONE   /   Status: **FIXED** (…)
+  //   section:       a "## Status" heading whose first content line holds the
+  //                  value (007-011: "Fixed — see PR #59")
   const fm = s.match(/^\s*status:\s*["']?([^"'\n]+)/im);
-  const hd = s.match(/\*\*Status:\*\*\s*\**\s*([^\n]+)/im);
-  // "Done" = the status value starts with a terminal word, so "partially
-  // done" / "pending" don't count (frontmatter + bold-header forms).
-  const saysDone = (fm && startsDone(fm[1])) || (hd && startsDone(hd[1]));
+  const hd = s.match(/(?:\*\*|[-*\s]?)Status(?:\*\*)?:\s*([^\n]+)/im);
+  const sm = s.match(/^#{1,6}\s*Status\s*\n+([^\n#][^\n]*)/m);
+  const doneWord = (v) => {
+    v = String(v || "").replace(/^\s*\*{0,2}\s*/, ""); // strip leading **
+    // Only terminal words count — "Phases done, X remains" is NOT done.
+    return /^(FIXED|DONE|CLOSED|RESOLVED)\b/i.test(v);
+  };
+  // "Done" = the value starts with a terminal word, so "partially done" /
+  // "pending" / "in progress" don't count.
+  const saysDone = [fm && fm[1], hd && hd[1], sm && sm[1]]
+    .some((v) => v && doneWord(v));
   if (issue.state === "open" && saysDone) drift.push(`#${ghNum}: file says done, UI open`);
   if (issue.state === "closed" && !saysDone) drift.push(`#${ghNum}: UI closed, file still open`);
 }
@@ -96,9 +116,8 @@ if (drift.length) {
 // ---- create stubs ------------------------------------------------------------
 if (MODE === "report" && unfiled.length) {
   console.log("\nRun with --create to write local stubs (and --link to cross-reference them).");
-  process.exit(0);
 }
-if (unfiled.length) {
+if (MODE !== "report" && unfiled.length) {
   const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "untitled";
   const created = [];
   for (const i of unfiled) {
@@ -132,4 +151,16 @@ ${i.body || "(no body)"}
     console.log(`\n${created.length} stub(s) written — review, then commit + push. Use --link to also cross-reference each GitHub issue.`);
   }
 }
-console.log("\nDone.");
+const openAlerts = realIssues.filter((i) => i.state === "open" && i.title.startsWith("[sync]"));
+if (MODE !== "report") {
+  console.log("\nRESULT: clean (stubs created — review, then commit + push)");
+  process.exit(0);
+}
+const dirty = unfiled.length > 0 || drift.length > 0;
+if (dirty) {
+  console.log("\nRESULT: dirty — the issue-sync workflow should alert (or is already alerting).");
+} else {
+  console.log("\nRESULT: clean");
+  for (const a of openAlerts) console.log(`hint: alert #${a.number} is stale (state is clean) — close it.`);
+}
+process.exit(dirty ? 1 : 0);

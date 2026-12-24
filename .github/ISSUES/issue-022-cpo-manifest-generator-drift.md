@@ -2,7 +2,7 @@
 
 > **GitHub:** #81 — mirrors this file (imported 2026-12-24).
 
-**Status:** OPEN
+**Status:** DONE (2026-12-23, resolved by decision: the generator's research seed stays reference-only; the manifest is hand-edited and the generator is deliberately NOT re-run — see the repo's CPO-manifest constraint. No code change shipped.)
 **Found while working on:** issue-021 (E.ON / EDRI merge)
 
 ## Problem
