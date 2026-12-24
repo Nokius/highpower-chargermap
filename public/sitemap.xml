@@ -2,31 +2,31 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://hpcm.nokius.net/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>__BUILD_DATE__</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://hpcm.nokius.net/sources.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>__BUILD_DATE__</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://hpcm.nokius.net/impressum.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>__BUILD_DATE__</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://hpcm.nokius.net/datenschutz.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>__BUILD_DATE__</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://hpcm.nokius.net/disclaimer.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>__BUILD_DATE__</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

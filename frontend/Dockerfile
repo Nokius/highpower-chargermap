@@ -13,4 +13,7 @@
 ARG BASE_IMAGE=nginx:alpine
 FROM nginx:alpine
 COPY --from=$BASE_IMAGE /app/public/ /usr/share/nginx/html/
+# The sitemap ships with placeholder lastmod values; a (re)build is a content
+# change for the crawlers' purposes, so stamp today's date in at build time.
+RUN sed -i "s|<lastmod>[^<]*</lastmod>|<lastmod>$(date -u +%Y-%m-%d)</lastmod>|g" /usr/share/nginx/html/sitemap.xml
 COPY nginx.conf /etc/nginx/conf.d/default.conf

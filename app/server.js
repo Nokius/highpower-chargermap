@@ -325,7 +325,17 @@ async function serveStatic(urlPath, res, req) {
     return res.end("Forbidden");
   }
   try {
-    const data = await readFile(file);
+    let data = await readFile(file);
+    // The sitemap ships with a placeholder lastmod; every (re)deploy is a
+    // real content change for the crawlers' purposes, so stamp the build
+    // date in at serve time. (The nginx image does the same at build time.)
+    if (file === join(PUBLIC_DIR, "sitemap.xml")) {
+      const day = versionInfo.buildDate.slice(0, 10);
+      data = data
+        .toString("utf8")
+        .replace(/<lastmod>[^<]*<\/lastmod>/g, `<lastmod>${day}</lastmod>`)
+        .replace("<lastmod>__BUILD_DATE__</lastmod>", `<lastmod>${day}</lastmod>`);
+    }
     const etag = '"' + createHash("sha1").update(data).digest("hex").slice(0, 27) + '"';
     // Content-Encoding is part of the ETag: a browser that cached the gzip
     // body revalidates with the same ETag only when it still sends
