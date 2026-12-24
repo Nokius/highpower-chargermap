@@ -22,8 +22,13 @@ const statusLabels = {
 
 /** @type {import('leaflet').Map} */
 const map = L.map("map").setView(EU_CENTER, EU_ZOOM);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
+  // Spread tile requests across the OSM mirror pool (a/b/c + main host) —
+  // the page already preconnects all four, but without this option Leaflet
+  // hits only the main host and the preconnects are dead. OSM's tile usage
+  // policy (tile usage policy → "load balancing") expects this.
+  subdomains: "abc",
   attribution:
     "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors",
 }).addTo(map);

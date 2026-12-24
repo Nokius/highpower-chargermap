@@ -16,6 +16,17 @@ data:
     limit_req_zone $binary_remote_addr zone=api-req:20m rate=10r/s;
     limit_req_zone $binary_remote_addr zone=api-status:10m rate=4r/s;
 
+    # Response compression (issue: public-site performance). The one big
+    # payload is /api/chargers (~6.6 MB raw → ~1.1 MB gzipped, −83%); without
+    # this every page load on a mobile connection transfers the full dataset
+    # uncompressed. In the k8s form nginx fronts the Go API, so gzip here
+    # compresses the proxied JSON response (the Go API sends it plain).
+    gzip on;
+    gzip_min_length 1400;
+    gzip_comp_level 6;
+    gzip_vary on;
+    gzip_types application/json text/plain text/css application/javascript image/svg+xml application/xml;
+
     server {
         listen 80;
         root /usr/share/nginx/html;
@@ -24,7 +35,7 @@ data:
         # Security headers on every response, including the proxied /api/* —
         # keep in sync with the repo root nginx.conf (single-container form).
         # HSTS is set by the TLS edge (ingress/LB), not this internal listener.
-        add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
         add_header X-Frame-Options "DENY" always;
         add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;

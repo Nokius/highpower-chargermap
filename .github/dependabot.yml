@@ -1,0 +1,43 @@
+# Keep dependencies current and patched without manual bumps.
+#
+# Three ecosystems are in play:
+#   • npm   (root) — lru-cache, redis + @playwright/test (dev). Weekly: the
+#     redis client is a network-facing runtime dep, the one worth keeping
+#     current on a short cycle.
+#   • gomod (api/) — go-redis + its two transitive deps. Weekly, same reason.
+#   • github-actions (.github/) — the CI action pins. Monthly: action bumps
+#     are lower-risk and the least worth a weekly PR.
+#
+# PRs target `dev` (not the default branch): the repo rule is no direct push
+# to main, and main is release-only — its history is the merged dev→main
+# release PRs. A dependency bump is therefore a dev change that ships in the
+# next release, not an independent main merge. A human still reviews + merges
+# each dependabot PR (letting the existing test + secrets-scan CI go green).
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    target-branch: "dev"
+    labels:
+      - "dependencies"
+      - "npm"
+
+  - package-ecosystem: "gomod"
+    directory: "/api"
+    schedule:
+      interval: "weekly"
+    target-branch: "dev"
+    labels:
+      - "dependencies"
+      - "go"
+
+  - package-ecosystem: "github-actions"
+    directory: "/.github"
+    schedule:
+      interval: "monthly"
+    target-branch: "dev"
+    labels:
+      - "dependencies"
+      - "ci"

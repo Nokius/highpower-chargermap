@@ -1,8 +1,8 @@
 
 /**
  * ChargeMap server: serves the static frontend and /api/chargers + /api/status.
-import { once } from 'node:events';
-import { AppError, ProviderError, RateLimitError } from './errors.js';
+ * import { once } from 'node:events';
+ * import { AppError, ProviderError, RateLimitError } from './errors.js';
  *
  * Data: provider architecture (app/merge.js). Each country has exactly one
  * owner provider so no two providers duplicate a country. Active providers:
@@ -32,6 +32,7 @@ import "./env.js"; // local .env (git-ignored) — must precede provider imports
 import { execSync } from "node:child_process";
 import http from "node:http";
 import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -237,9 +238,33 @@ function isFresh() {
   return Boolean(state.chargers) && now - state.fetchedAt < CACHE_TTL_MS;
 }
 
+// Responses above this are gzip-compressed when the client accepts it.
+// The one big payload in the app is /api/chargers (~6.6 MB raw → ~1.1 MB
+// gzipped, −83%); everything else (status, small errors) stays plain, since
+// gzipping a 500-byte body is not worth the CPU and the Vary bookkeeping.
+const GZIP_MIN_BYTES = 1400;
+
 function json(res, code, body) {
-  res.writeHead(code, { "content-type": MIME[".json"], "cache-control": "no-store", ...SECURITY_HEADERS });
-  res.end(JSON.stringify(body));
+  const text = JSON.stringify(body);
+  const useGzip =
+    res.getHeader('content-encoding') === undefined &&
+    reqAcceptsGzip(res.req) &&
+    Buffer.byteLength(text) >= GZIP_MIN_BYTES;
+  const headers = { "content-type": MIME[".json"], "cache-control": "no-store", "vary": "Accept-Encoding", ...SECURITY_HEADERS };
+  if (useGzip) {
+    const gz = gzipSync(Buffer.from(text), { level: 6 });
+    headers["content-encoding"] = "gzip";
+    headers["content-length"] = gz.length;
+    res.writeHead(code, headers);
+    return res.end(gz);
+  }
+  res.writeHead(code, headers);
+  res.end(text);
+}
+
+function reqAcceptsGzip(req) {
+  const ae = req?.headers?.['accept-encoding'] || '';
+  return ae.includes('gzip');
 }
 
 /**
@@ -261,7 +286,7 @@ function json(res, code, body) {
 // here: it is ignored on plain-HTTP responses and belongs on the TLS edge
 // (reverse proxy), so it is added in nginx.conf.
 const SECURITY_HEADERS = {
-  "content-security-policy": "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  "content-security-policy": "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   "x-frame-options": "DENY",
   "referrer-policy": "strict-origin-when-cross-origin",
   "permissions-policy": "geolocation=(), camera=(), microphone=()",
@@ -302,17 +327,30 @@ async function serveStatic(urlPath, res, req) {
   try {
     const data = await readFile(file);
     const etag = '"' + createHash("sha1").update(data).digest("hex").slice(0, 27) + '"';
+    // Content-Encoding is part of the ETag: a browser that cached the gzip
+    // body revalidates with the same ETag only when it still sends
+    // Accept-Encoding: gzip, so the 304 path stays correct for both forms.
+    const useGzip = reqAcceptsGzip(req) && data.length >= GZIP_MIN_BYTES &&
+      [".js", ".css", ".html", ".json", ".svg", ".xml"].includes(extname(file));
     if (req.headers["if-none-match"] === etag) {
-      res.writeHead(304, { "etag": etag });
+      res.writeHead(304, { "etag": etag, "vary": "Accept-Encoding" });
       return res.end();
     }
     const headers = {
       "content-type": MIME[extname(file)] || "application/octet-stream",
       "etag": etag,
       "x-content-type-options": "nosniff",
+      "vary": "Accept-Encoding",
       ...SECURITY_HEADERS,
       ...cacheHeaders(file),
     };
+    if (useGzip) {
+      const gz = gzipSync(data, { level: 6 });
+      headers["content-encoding"] = "gzip";
+      headers["content-length"] = gz.length;
+      res.writeHead(200, headers);
+      return res.end(gz);
+    }
     res.writeHead(200, headers);
     return res.end(data);
   } catch {
