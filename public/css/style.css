@@ -2099,6 +2099,13 @@ header a:visited,
 header a:active {
   color: #8a97a5 !important;
 }
+/* The Liberapay donate button is also an <a> in the header — the official
+   widget's text (and the currentColor mark) is near-black, so the blanket
+   gray above must not apply to it (the id makes it win the !important tie).
+   The "Back to map" link is a different element and keeps the gray. */
+#app header a.donate {
+  color: #1a171b !important;
+}
 
 /* ===== REMOVE ALL BOXES FROM BADGE AND SRC-LINK ===== */
 /* No backgrounds, no borders, no boxes - just text */
