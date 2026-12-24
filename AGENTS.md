@@ -53,6 +53,26 @@ open); each file carries a `> **GitHub:** #N` line and each UI issue's body
 points back to its file. The file is the **source of truth**; the UI is the
 window.
 
+### Sensitive issues (hard rule)
+
+An issue is **sensitive** when it documents credentials or security-recon
+specifics: which secret leaked and where (files, commits, branches), the
+exposure assessment, or unauthenticated probes against a third-party API
+(endpoint behavior, 401 shapes, JWT/Basic handling).
+
+- Sensitive issues keep their full detail **locally only**, in
+  `~/.hpcm-issues/` (outside the repo). The repo file and the GitHub UI
+  issue carry the **scrubbed** version: what was done and why, but no
+  credential inventory, no commit hashes pointing at old secrets, no
+  third-party auth mechanics — marked with a `> **LOCAL ONLY**` pointer
+  to the vault copy.
+- Never create a GitHub UI issue (or commit a repo file) for a sensitive
+  item without the scrub already applied. When a finding is being written
+  down for the first time, ask: "is this safe in a public repo?" — if not,
+  vault it.
+- `tools/sync-issues.mjs` treats scrubbed and full text as equivalent for
+  drift checks (status is the field, not the body).
+
 - **We create work:** GitHub issue first (so it has a number), then the
   local file with the `> **GitHub:** #N` reference in its header. When the
   item resolves: note it in the file *and* close the UI issue — both, or

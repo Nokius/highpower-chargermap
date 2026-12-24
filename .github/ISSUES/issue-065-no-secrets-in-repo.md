@@ -11,11 +11,11 @@ or any other secret into the repo and publish it on upstream."
 ## The problem
 
 `app/providers/at-ladestellen.js` carried a **live `apikey` header value**
-hard-coded as a fallback for `AT_LADESTELLEN_API_KEY` (a UUID; the value
-itself is withheld here on purpose — it must not enter the repo a second
-time, not even in prose). That is a credential published to the upstream
-repo — exactly what the rule forbids. It was introduced in `7390c1a`
-(v0.3.0) and is reachable from `origin/main`.
+hard-coded as a fallback for `AT_LADESTELLEN_API_KEY`. That is a credential
+published to the upstream repo — exactly what the rule forbids.
+
+> **LOCAL ONLY** — where the value came from and which past revisions still
+> contain it is recorded in the local vault copy of this issue, not here.
 
 ## What "secret" covers (now codified in AGENTS.md)
 
@@ -59,12 +59,13 @@ compose/Helm files or test fixtures.
 
 ## History caveat (deliberate, not auto-handled)
 
-The value is still present in **past** git history (`7390c1a`, reachable from
-`origin/main`). This PR removes it from the *current* code and going forward;
-it does **not** rewrite history. A full remediation would mean (a) rotating /
-revoking the value with the issuer if it counts as a real credential, and (b)
-`git filter-repo` history rewrite + force-push. Per the "ask before acting"
-rule this is left as an explicit decision — note the ladestellen.at key is
-the site's own web-app key and registering your own at `admin.ladestellen.at`
-+ pointing the env var at it is the practical path if you want to stop relying
-on it.
+A credential value that has been committed at all may remain reachable in
+past revisions of the repository. This fix removes it from the *current*
+code and going forward; any pre-existing presence was addressed separately
+as part of the pre-launch history hardening (see issue-103). Deciding how
+to treat a past occurrence — rotate with the issuer, rewrite history,
+or simply stop relying on the value — is an explicit human decision.
+
+> **LOCAL ONLY** — the concrete history caveat for this credential (exact
+> occurrences and the recommended follow-up with the issuer) is recorded in
+> the local vault copy of this issue, not here.

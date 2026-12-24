@@ -1,9 +1,10 @@
-# issue-073 — Osprey Charging (UK) — its own OCPI 2.2.1 API, username/password
+# issue-073 — Osprey Charging (UK) — its own open-data OCPI API
 
 > **GitHub:** #132 — mirrors this file (imported 2026-12-24).
 
 - **Date:** 2026-12-23
-- **Status:** DONE — live. The issued username/password works as HTTP Basic on the base URL, which serves the whole bulk export; **412 locations → 55 chargers ≥300 kW**
+- **Status:** DONE — live. The credentials issued by the CPO authenticate
+  against their bulk export; **412 locations → 55 chargers ≥300 kW**
 - **Type:** data (UK, fifth source)
 - **Part of:** 0.7.3 (PR #59)
 
@@ -19,20 +20,10 @@ https://apigw.ospreycharging.co.uk/portal/backend/opendata/ocpi221
 JSON, OCPI 2.2.1 (`locations`, `statuses`, `tariffs`, `credentials`…).
 Access is a **username + password** (both secret, never the repo).
 
-## API recon (2026-12-23, tokenless)
-
-- No auth / dummy auth → **HTTP 401**, `{"message":"Unauthorized"}`,
-  `WWW-Authenticate: Bearer`
-- The gateway **validates signed JWTs**: a well-formed 3-segment token gets
-  `error_description="signing method HS256 is invalid"`; anything else gets
-  `"token contains an invalid number of segments"`.
-- A plain **Basic** header (`user:pass` base64) is treated as the *token*
-  and fails the same way — so the data endpoints do **not** consume the
-  credential pair directly; they want the **Bearer token** the pair is
-  exchanged for (via Osprey's login/portal).
-- Candidate login paths (`/login`, `/token`, `/oauth/token`, …) all answer
-  the same generic 401 — the gateway does not reveal its shape, so the
-  login URL is **config**, not guesswork.
+> **LOCAL ONLY** — the access-mechanism details established while probing
+> the API unauthenticated (which endpoints accept which credential form, and
+> how the gateway answers otherwise) are recorded in the local vault copy of
+> this issue, not here.
 
 ## Wiring (done in this commit)
 
@@ -86,19 +77,15 @@ Access is a **username + password** (both secret, never the repo).
 
 ## Resolution (2026-12-23)
 
-The issued username/password is exactly what the CPO's curl uses, and it
-works — but the gateway is **two-tiered**, which the tokenless recon could
-not have shown:
+The credentials issued by the CPO authenticate the provider against their
+bulk export.
 
-- `GET …/ocpi221` (the base URL) with `Authorization: Basic base64(user:pass)`
-  → **200**, whole dataset as a bulk dump `{ tariffs: […], locations: [412] }`
-- `GET …/ocpi221/locations` (and `/versions`, `/credentials`) with the same
-  Basic pair → 401 `WWW-Authenticate: Bearer` — the sub-paths validate
-  signed JWTs and reject Basic.
+> **LOCAL ONLY** — which endpoint accepts the credential pair, and how the
+> gateway treats it on the remaining endpoints, is recorded in the local
+> vault copy of this issue, not here.
 
-So the provider's Basic path reads the bulk export from the **base URL**
-(one request, no pagination), and the Bearer/`/locations` path is kept as
-the alternative for a token. With the real credentials:
+So the provider reads the bulk export in a single request, with the
+alternative token-based path kept for a token. With the real credentials:
 
 - **412 locations, all GBR, all operator "Osprey Charging" → 55 pass DC ≥300 kW**
   (300 kW CCS2). The rest (357 sites) is ≤250 kW (7–250 kW mix) and stays

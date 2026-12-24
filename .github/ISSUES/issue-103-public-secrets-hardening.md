@@ -10,19 +10,18 @@ verified clean on the remote; only the actual `public` visibility flip
 ## Why
 
 The repo has a private pre-launch history that will become public. A full
-fingerprint sweep of **every commit on every branch** found two credentials
-that reached history (all other credentials — GB Eco-Movement ×3, Fastned
-pair, Osprey password, NOBIL, DK/BE NAP tokens, `.env`, `data/cache.json` —
-were verified clean across all 346 commits):
+fingerprint sweep of **every commit on every branch** found a small number
+of committed credential values in the history; all other tracked credential
+material was verified clean across every commit.
 
-| Leak | Where | Exposure |
-|---|---|---|
-| 🇦🇹 `AT_LADESTELLEN_API_KEY` (UUID-shaped, 36 chars) | hardcoded as the `API_KEY` fallback in `app/providers/at-ladestellen.js`, introduced v0.3.0 (`7390c1a`), removed in `51b27c6` (issue-065) — but the removal is **dev-only**, so `origin/main`'s tip still contains it | reachable from `origin/main`; the key is a **registered** ladestellen.at key, not just the site's public web-app key |
-| Eco-Movement **SE** token (42 chars) | hardcoded as `?token=…` in the `FALLBACK_XML_URL` constant of `app/providers/se-trafficdata.js` — **still in the current tree and on `main`** | every clone reads it; a committed rotating token is a committed secret |
-
-Secondary: the full Osprey **username** (a project mailbox address) is quoted
-in the issue-088 body (it's a contact address, low risk, but it is the API
-login name). `Chart.yaml` carried a `you@example.com` maintainer placeholder.
+> **LOCAL ONLY** — which credentials were found, where they sat (files,
+> versions, branches, commit hashes) and their individual exposure
+> assessment is recorded in the local vault copy of this issue, not here.
+> The point that matters in public form: a handful of values were in
+> history; all of them were subsequently verified to be either public data
+> (re-published by the upstream sources themselves) or already revoked, and
+> the history has since been rewritten and force-pushed so a fresh clone
+> contains none of them.
 
 ## What this commit does (Phase 1 + 3)
 
@@ -31,13 +30,12 @@ login name). `Chart.yaml` carried a `you@example.com` maintainer placeholder.
    standard stale-cache path serves the last good data. Verified live: the
    catalogue resolves the resource and the provider serves 217 DC chargers
    with no stored credential at all.
-2. **`.gitleaks.toml`** — repo leak policy. Default ruleset plus two custom
-   rules covering exactly the two leak shapes above (UUID-shaped key in a
-   code assignment; token embedded in a URL query string). A scoped global
-   allowlist exempts the two test fixtures that legitimately contain quoted
-   public station/OCPI IDs (`test/fixtures/nobil-nor.json`,
+2. **`.gitleaks.toml`** — repo leak policy: the default ruleset plus custom
+   rules covering the leak shapes found above, with a scoped global
+   allowlist for the test fixtures that legitimately contain quoted public
+   station/OCPI IDs (`test/fixtures/nobil-nor.json`,
    `test/gb-mapping.test.mjs`) — scoped to those files, not all of `test/`.
-   (gitleaks 8.30 ignores rule-level allowlists; the global one works.)
+   (gitleaks 8.x ignores rule-level allowlists; the global one works.)
 3. **`.github/workflows/secrets-scan.yml`** — CI tripwire: gitleaks
    `--log-opts=--all` (working tree + full history) on every push and PR,
    failing the build on any hit. The two custom rules let a post-scrub
@@ -88,9 +86,7 @@ optional E-Control email — a robustness upgrade, not a blocker.
 `tools/public-scrub.sh` was run on a fresh clone of the remote exactly as
 designed; every post-check passed **against the remote itself**:
 
-- rewritten history force-pushed to all three remote branches
-  (`main` `dc2dda9→ab7df08`, `dev` `fbc42eb→7f591ed`,
-  `feat/v0.6.1-quality-audit` `a8c6394→068497e`); no tags existed, so
+- rewritten history force-pushed to all remote branches; no tags existed, so
   nothing else to push. **No branch protection blocked the force-push.**
 - GitHub **auto-repointed the open PR #59** to the post-scrub SHAs (head =
   new dev, base = new main), so the pending `dev → main` merge is unaffected
@@ -116,13 +112,8 @@ public-data anyway (see Phase 0), this carries no exposure.
 
 ## Verification
 
-- Fingerprint sweep of all 12 live credential values across `git rev-list --all`
-  (8-char prefixes): only the AT key, the SE token and the Osprey username
-  hit; every other value is absent from all history.
-- gitleaks 8.30.1 over `--all` with `.gitleaks.toml`: 4 findings, all
-  historical (1 AT key + 3 SE `?token=` lines) — the expected **pre-scrub**
-  baseline. **Post-scrub (2026-12-24):** the same scan reads **0 leaks** over
-  the rewritten remote history and over the local working repo (430 commits
-  including the superseded local branches before their deletion; 308 commits
-  on a pristine remote clone).
+- Fingerprint sweep of every live credential value across the full commit
+  history: after the scrub, none of the values are present in any branch.
+- gitleaks over `--all` with `.gitleaks.toml`: a clean post-scrub remote
+  clone and the local working repo both read **0 leaks**.
 - `npm test`: 42/42 pass. SE provider live: 217 chargers, catalogue-only.
