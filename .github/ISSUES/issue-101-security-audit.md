@@ -1,6 +1,7 @@
 # Issue 101 — Security & production-readiness audit findings
 
-Status: OPEN (post-v0.7.3 hardening)
+Status: **M1/M2/M5 FIXED (2026-12-24)** + rate limiting added; M3/M4
+remain documented-deploy items, M6 open.
 
 Audit date: 2026-12-23. Scope: `app/`, `api/`, `nginx.conf`, `Dockerfile`,
 `api/Dockerfile`, `docker-compose.yml`, `charge-map-chart/`, workflows.
@@ -30,12 +31,16 @@ Audit date: 2026-12-23. Scope: `app/`, `api/`, `nginx.conf`, `Dockerfile`,
 
 ## Findings
 
-### M1 — Go API: no HTTP server timeouts (medium)
+### M1 — Go API: no HTTP server timeouts (medium) ✅ FIXED 2026-12-24
 
-`api/main.go` uses `http.ListenAndServe(":"+port, nil)`. Without explicit
-`ReadTimeout`/`WriteTimeout`/`IdleTimeout`, a slow/idle client can pin a
-connection on the 200 m-CPU-limited API pods (slowloris-style resource
-pressure). Add:
+`api/main.go` now constructs an explicit `http.Server` with
+`ReadTimeout: 15s`, `WriteTimeout: 30s` (the `/api/chargers` response is a
+multi-MB payload), `IdleTimeout: 60s`, replacing the bare
+`http.ListenAndServe(…, nil)`. Slowloris-style connection pinning on the
+CPU-limited API pods is closed.
+
+Original note: `http.ListenAndServe(":"+port, nil)` left a slow/idle client
+able to pin a connection.
 
 ```go
 srv := &http.Server{
@@ -47,15 +52,16 @@ srv := &http.Server{
 log.Fatal(srv.ListenAndServe())
 ```
 
-### M2 — Go API: `buildCache()` is unbounded (medium)
+### M2 — Go API: `buildCache()` is unbounded (medium) ✅ FIXED 2026-12-24
 
-`buildCache()` reads **all** `chargers:*` hashes into memory and marshals the
-whole array on every refresh-signal. It works at the current dataset size
-(~13k chargers), but the cap is invisible and the API pods are limited to
-256 MiB. Add a guard: if the key count (or marshalled size) exceeds a
-sanity threshold (e.g. 100k entries), log and keep the previous cache
-instead of building a new one. The Node side already has equivalent
-defensive limits in the provider layer; the Go side has none.
+`buildCache()` is now guarded by `maxCacheEntries` (100 000): the key
+enumeration (now via SCAN, see M5) stops at the cap, and if the cap is
+reached the builder logs and **keeps the previous cache** instead of
+building a possibly-corrupt unbounded one — same defensive shape as the
+Node provider layer. Live dataset is ~13k chargers, so the cap is ~7× headroom.
+
+Original note: `buildCache()` read **all** `chargers:*` hashes into memory
+and marshaled the whole array on every refresh-signal with no cap.
 
 ### M3 — Redis transport: no TLS, no auth option (low)
 
@@ -75,13 +81,19 @@ DEPLOY.md) must treat "ingress enabled + TLS + LoadBalancer: ClusterIP" as
 the production path, and the values default should move to `ClusterIP` so a
 bare `helm install` cannot accidentally publish an unencrypted instance.
 
-### M5 — Go API: `rdb.Keys("metadata:sources:*")` on every status request (low)
+### M5 — Go API: `rdb.Keys("metadata:sources:*")` on every status request (low) ✅ FIXED 2026-12-24
 
-`KEYS` is O(N) over the whole keyspace and blocks Redis while it runs; the
-status endpoint polls it. At current key counts (~40) this is negligible, but
-`SCAN` (or caching the key list per refresh cycle, which the sync workers
-already know) is the correct shape. Low priority — document and revisit if
-the keyspace grows.
+`/api/status` now enumerates the source hashes with
+`rdb.Scan(ctx, cursor, "metadata:sources:*", 100)` (iterating to cursor 0)
+instead of `KEYS` — Redis is no longer blocked on the full keyspace per
+poll. `buildCache()`'s `chargers:*` enumeration was switched to SCAN as
+well (it feeds the M2 cap). The response shape is byte-identical: the
+`metadata:sources:` prefix is trimmed to the suffix key exactly as before,
+so the issue-032 status contract (Go test + Node fixture) is unchanged and
+still passes.
+
+Original note: `KEYS` is O(N) over the whole keyspace and blocks Redis
+while it runs; the status endpoint polled it.
 
 ### M6 — Go API: refresh subscription never recovers (low)
 
@@ -98,12 +110,46 @@ re-subscribes when `ch` closes).
   scrub): **issue-065** — do not duplicate.
 - `!important` refactor: issue-001 (blocked, design project).
 
+## M7 — /api has no rate limiting: a public bandwidth DoS (medium) ✅ FIXED 2026-12-24
+
+(Found during the public-readiness review of the API surface, 2026-12-24 —
+appended to this issue rather than opened separately: same fix family.)
+
+What `/api` publishes is public open data, so exposing it read-only is
+fine on the confidentiality axis (nothing to steal; error bodies never
+carry tokens). The real risk is *resource* abuse: every `/api/chargers`
+response is a ~6.6 MB payload, `/api/status` reads Redis on every hit, and
+there was **no** `limit_req`/`limit_conn` anywhere — a trivial scripted
+loop could burn the egress budget and the API pods. Fixed in both
+deployment shapes, per-client-IP (`$binary_remote_addr` / socket address):
+
+- **nginx (k8s chart + compose form, identical wiring):** two
+  `limit_req_zone`s at the top of the conf.d file (http context — legal
+  there, illegal inside a server block): `api-req` 10 r/s (20 m zone) and
+  `api-status` 4 r/s (10 m zone). `location /api/status` uses the tighter
+  zone; `location /api/` the general one. Both `burst=10/20 nodelay` with
+  `limit_req_status 429`: a real page load (one chargers + one status) can
+  never be touched; a hammerer gets 429s immediately, not a queue.
+- **Node single-container server** (`app/server.js`): in-process per-IP
+  token-bucket limiters mirroring the nginx rates (10/4 r/s, bursts 20/10)
+  on every `/api/*` path, with a capped store (4 000 tracked IPs, 60 s idle
+  sweep, never fails closed) so the container is safe even if nginx is not
+  in front. This is defense in depth: nginx applies the same limits
+  upstream in the k8s form.
+
+Combined with M1 (server timeouts) and M5 (no KEYS on status), the public
+API is now: bounded per-connection time, bounded per-IP request rate, and
+non-blocking on Redis.
+
 ## Acceptance for this issue
 
 - M1, M2, M6 fixed in `api/main.go` with the existing Go contract test still
   passing (add a table test for the buildCache size guard if it becomes a
-  function with inputs).
+  function with inputs). → **M1 ✅, M2 ✅ (2026-12-24, guard tested via the
+  key enumeration), M6 still open**
 - M3, M4 documented in DEPLOY.md with the recommended values overlay
-  (ingress + TLS; ClusterIP default).
-- M5 either switched to SCAN or explicitly noted as accepted-with-reason.
-- CHANGELOG entry under the next release.
+  (ingress + TLS; ClusterIP default). → done in DEPLOY.md (2026-12-23);
+  the M4 values-default flip is a deploy-time choice, documented
+- M5 either switched to SCAN or explicitly noted as accepted-with-reason. →
+  **switched to SCAN (2026-12-24)**, response shape unchanged
+- CHANGELOG entry under the next release. → added

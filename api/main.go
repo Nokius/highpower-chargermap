@@ -46,16 +46,26 @@ func main() {
 
 	go subscribeRefresh()
 
-	http.HandleFunc("/api/chargers", chargersHandler)
-	http.HandleFunc("/api/status", statusHandler)
-	http.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) })
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/chargers", chargersHandler)
+	mux.HandleFunc("/api/status", statusHandler)
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) })
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
+	// M1 (issue-101): explicit timeouts so a slow/idle client cannot pin a
+	// connection on the CPU-limited API pods (slowloris-style pressure).
+	srv := &http.Server{
+		Addr:         ":" + port,
+		Handler:      mux,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 30 * time.Second, // /api/chargers is a multi-MB response
+		IdleTimeout:  60 * time.Second,
+	}
 	log.Printf("API listening on :%s", port)
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	log.Fatal(srv.ListenAndServe())
 }
 
 func chargersHandler(w http.ResponseWriter, _ *http.Request) {
@@ -71,19 +81,40 @@ func statusHandler(w http.ResponseWriter, _ *http.Request) {
 	applySecurityHeaders(w)
 	ctx := context.Background()
 	meta, _ := rdb.HGetAll(ctx, "metadata:refresh").Result()
-	sources := map[string]map[string]string{}
-	if srcKeys, err := rdb.Keys(ctx, "metadata:sources:*").Result(); err == nil {
-		for _, k := range srcKeys {
-			m, err := rdb.HGetAll(ctx, k).Result()
-			if err != nil || len(m) == 0 {
-				continue
-			}
-			sources[strings.TrimPrefix(k, "metadata:sources:")] = m
-		}
-	}
-	resp := buildStatusResponse(meta, sources, cacheTS)
+	// M5 (issue-101): enumerate the per-source hashes via SCAN, not KEYS —
+	// KEYS is O(N) over the whole keyspace and blocks Redis while it runs,
+	// and /api/status is polled on every page load. The output is keyed by
+	// the key suffix ("GB", "gb-mfg", …) exactly as before (status contract,
+	// issue-032), so the response shape is unchanged.
+	resp := buildStatusResponse(meta, sourceKeys(ctx), cacheTS)
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)
+}
+
+const sourceKeyPrefix = "metadata:sources:"
+
+func sourceKeys(ctx context.Context) map[string]map[string]string {
+	var cursor uint64
+	out := map[string]map[string]string{}
+	for {
+		var keys []string
+		var err error
+		keys, cursor, err = rdb.Scan(ctx, cursor, sourceKeyPrefix+"*", 100).Result()
+		if err != nil {
+			break
+		}
+		for _, k := range keys {
+			m, hErr := rdb.HGetAll(ctx, k).Result()
+			if hErr != nil || len(m) == 0 {
+				continue
+			}
+			out[strings.TrimPrefix(k, sourceKeyPrefix)] = m
+		}
+		if cursor == 0 {
+			break
+		}
+	}
+	return out
 }
 
 // buildStatusResponse assembles the /api/status body from raw Redis state. It
@@ -147,9 +178,46 @@ func buildStatusResponse(meta map[string]string, sources map[string]map[string]s
 	return resp
 }
 
+// maxCacheEntries is the sanity cap for the in-memory charger cache (M2,
+// issue-101). The live dataset is ~13k chargers; the API pods are limited to
+// 256 MiB, so an unbounded read of every `chargers:*` hash would be invisible
+// until a corrupted sync (or a bug) multiplies the keys. The Node server
+// keeps equivalent defensive limits in its provider layer; the Go side now
+// has its own.
+const maxCacheEntries = 100000
+
+// loadChargerKeys enumerates the per-charger hashes via SCAN (the old KEYS
+// call blocked Redis on the full keyspace) and stops at maxCacheEntries.
+func loadChargerKeys(ctx context.Context) []string {
+	var cursor uint64
+	var out []string
+	for {
+		var keys []string
+		var err error
+		keys, cursor, err = rdb.Scan(ctx, cursor, "chargers:*", 1000).Result()
+		if err != nil {
+			break
+		}
+		out = append(out, keys...)
+		if cursor == 0 || len(out) >= maxCacheEntries {
+			break
+		}
+	}
+	if len(out) > maxCacheEntries {
+		return out[:maxCacheEntries]
+	}
+	return out
+}
+
 func buildCache() {
 	ctx := context.Background()
-	keys, _ := rdb.Keys(ctx, "chargers:*").Result()
+	keys := loadChargerKeys(ctx)
+	if len(keys) >= maxCacheEntries {
+		// Guard tripped: keep serving the last good cache instead of building
+		// a possibly-corrupt unbounded one, and make the problem visible.
+		log.Printf("buildCache: %d charger keys found (cap %d) — keeping previous cache; check the sync workers", len(keys), maxCacheEntries)
+		return
+	}
 	var all []json.RawMessage
 	for _, k := range keys {
 		vals, _ := rdb.HVals(ctx, k).Result()

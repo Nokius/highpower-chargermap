@@ -321,6 +321,49 @@ async function serveStatic(urlPath, res, req) {
   }
 }
 
+// Per-IP token-bucket rate limiters for /api (issue-101 / API hardening).
+// Mirrors the nginx zones (10 r/s general, 4 r/s for the Redis-reading
+// /status). This layer covers the single-container form, where the node
+// server is the edge itself; in the k8s form nginx applies the same limits
+// upstream and this one is defense in depth. The tracked-IP store is capped
+// (4000 entries, 60 s idle sweep) so an attacker fabricating source IPs
+// cannot grow memory without bound.
+function makeRateLimiter(ratePerSec, burst) {
+  const now = () => Date.now();
+  const map = new Map();
+  let lastSweep = now();
+  return {
+    allow(ip) {
+      const t = now();
+      if (t - lastSweep > 60_000) {
+        lastSweep = t;
+        for (const [k, e] of map) {
+          if (t - e.last > 60_000) map.delete(k);
+        }
+      }
+      let e = map.get(ip);
+      if (!e) {
+        if (map.size >= 4000) {
+          // Cap the store: drop one idle entry, admit the newcomer.
+          for (const [k, x] of map) {
+            if (t - x.last > 60_000) { map.delete(k); break; }
+          }
+          if (map.size >= 4000) return true; // never fail closed on memory
+        }
+        e = { tokens: burst, last: t };
+        map.set(ip, e);
+      }
+      e.tokens = Math.min(burst, e.tokens + ((t - e.last) / 1000) * ratePerSec);
+      e.last = t;
+      if (e.tokens < 1) return false;
+      e.tokens -= 1;
+      return true;
+    },
+  };
+}
+const apiLimiter = makeRateLimiter(10, 20);
+const statusLimiter = makeRateLimiter(4, 10);
+
 const server = http.createServer(async (req, res) => {
   try {
     const urlPath = requestPath(req);
@@ -328,6 +371,20 @@ const server = http.createServer(async (req, res) => {
     // not things we serve — 404, not a 500 from a throwing URL parse.
     if (urlPath === null) {
       return json(res, 404, { error: "not found" });
+    }
+    if (urlPath.startsWith("/api/")) {
+      // In-process rate limit for every /api path (issue-101 / API
+      // hardening). /api/status gets the tighter zone because it reads
+      // Redis on each hit; the chargers endpoint and anything else under
+      // /api/ share the general zone. Mirrors the nginx api-req/api-status
+      // zones; this layer protects the single-container form where node is
+      // the edge itself. A real browser (one chargers + one status per page
+      // load) can never approach these rates.
+      const ip = req.socket?.remoteAddress || "unknown";
+      const limiter = urlPath === "/api/status" ? statusLimiter : apiLimiter;
+      if (!limiter.allow(ip)) {
+        return json(res, 429, { error: "too many requests" });
+      }
     }
     if (urlPath === "/api/chargers") {
       // Refresh only when the cache is stale (a source is past its tier

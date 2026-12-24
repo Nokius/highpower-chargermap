@@ -7,6 +7,15 @@ metadata:
     {{- include "charge-map.labels" . | nindent 4 }}
 data:
   default.conf: |
+    # Rate-limiting zones for /api (issue-101 / API hardening). This file
+    # sits at the top of conf.d/default.conf, loaded inside the stock
+    # nginx.conf's http block — `limit_req_zone` is legal here, illegal in a
+    # server block. Two zones: 10 r/s per IP for /api/ in general (a page
+    # load is one /api/chargers + one /api/status, so humans are never
+    # touched) and a tighter 4 r/s for the Redis-reading /api/status.
+    limit_req_zone $binary_remote_addr zone=api-req:20m rate=10r/s;
+    limit_req_zone $binary_remote_addr zone=api-status:10m rate=4r/s;
+
     server {
         listen 80;
         root /usr/share/nginx/html;
@@ -21,8 +30,25 @@ data:
         add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;
         add_header X-Content-Type-Options "nosniff" always;
 
-        # Proxy all API calls to the Go service
+        # Proxy all API calls to the Go service.
+        # Rate limiting (issue-101 / API hardening): an unauthenticated loop
+        # of the multi-MB /api/chargers endpoint is a trivial bandwidth DoS
+        # on the CPU/egress budget. burst + nodelay: page loads are never
+        # affected, a hammerer gets 429s. /api/status gets its own tighter
+        # zone because it reads Redis on every hit. Static files are never
+        # limited (limit_req only appears on the /api/ locations).
+        location /api/status {
+            limit_req zone=api-status burst=10 nodelay;
+            limit_req_status 429;
+            proxy_pass http://{{ include "charge-map.fullname" . }}-api:8080;
+            proxy_set_header Host $host;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+        }
+
         location /api/ {
+            limit_req zone=api-req burst=20 nodelay;
+            limit_req_status 429;
             proxy_pass http://{{ include "charge-map.fullname" . }}-api:8080;
             proxy_set_header Host $host;
             proxy_http_version 1.1;

@@ -1,6 +1,27 @@
 # Changelog
 ## [Unreleased]
 
+### 🛡️ Public API hardened — rate limiting, timeouts, no more Redis-blocking reads (issue-101 M1/M2/M5/M7)
+- **Rate limiting on `/api`** in both deployment shapes (issue-101 M7):
+  nginx now carries two per-IP `limit_req_zone`s (`/api/` 10 r/s,
+  `/api/status` 4 r/s, `nodelay` → 429 on excess) in the Helm chart and the
+  compose config; the single-container Node server carries an equivalent
+  in-process per-IP limiter (capped IP store, never fails closed). A real
+  page load is never touched; a scripted loop of the ~6.6 MB dataset is
+  throttled. Closes the main public-abuse surface of the open read-only API.
+- **Go API server timeouts** (M1): explicit `http.Server` with
+  `ReadTimeout` 15 s / `WriteTimeout` 30 s / `IdleTimeout` 60 s — slowloris-style
+  connection pinning on the CPU-limited pods is closed.
+- **`buildCache()` cap** (M2): key enumeration now stops at 100k entries and
+  keeps the last good cache if the cap is hit, instead of building an
+  unbounded one.
+- **`/api/status` reads via SCAN, not KEYS** (M5): Redis is no longer blocked
+  on the full keyspace per page load. The response shape is unchanged (the
+  issue-032 status contract still passes on both the Go and Node sides).
+- M3/M4 (Redis TLS knobs; `ClusterIP` default vs the bare-LoadBalancer
+  default) remain deploy-time choices documented in DEPLOY.md. M6
+  (pub/sub re-subscribe on reconnect) is still open.
+
 ### 🛡️ Public-secrets hardening — leak audit, Sweden token removal, gitleaks tripwire (issue-103)
 - **Pre-public hardening:** a fingerprint sweep of the full git history found
   two credentials in history — the Austria key (hardcoded fallback in
