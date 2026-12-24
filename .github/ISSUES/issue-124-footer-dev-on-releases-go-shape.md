@@ -41,13 +41,20 @@ no other source to read from.
    `/version.json`. No Go toolchain needed, and it works for both API shapes.
 3. `index.html` loads `version-footer.js` (it had its own inline copy in
    `app.js`, which is removed — one implementation, four static pages plus
-   the map page). A committed `version.json` stays out of git via
-   `.dockerignore` (the image writes its own at build time).
+   the map page).
+4. The Node server serves `/version.json` too (generated from the same
+   `versionInfo` it reports in `/api/status`), so the endpoint exists with
+   real data in both environments — the k8s image bakes the file, the Node
+   server generates it. No committed placeholder, no `.dockerignore` trickery.
 
 ## Verification
 
 * Unit: `test/version-footer.test.mjs` (6 tests) — Go shape + baked file must
   render `0.7.3 (fb2e369)`, never `dev`; Node-shape output is unchanged.
+* Live-vs-dev re-run after the fix: local footer `0.7.3 (5b62ffd)` on both
+  pages, **zero console 404s on both sides**; the only remaining footer
+  difference is live still showing `dev` because the deployed image predates
+  this fix (clears on the next deploy).
 * After the next image deploy: the live footer shows the tag, not `dev`.
 
 ## Close conditions

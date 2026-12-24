@@ -485,6 +485,18 @@ const server = http.createServer(async (req, res) => {
     if (urlPath.startsWith("/api/")) {
       return json(res, 404, { error: "unknown endpoint" });
     }
+    if (urlPath === "/version.json") {
+      // The footer's version source (issue-124). In the k8s shape the Go API
+      // has no version fields, so the front-end image bakes this file at build
+      // time; here the Node server generates it from the same versionInfo it
+      // reports in /api/status, so the endpoint exists (with real data) in
+      // both environments and the front end needs no shape branch for it.
+      return json(res, 200, {
+        version: versionInfo.version,
+        commit: versionInfo.commit,
+        buildDate: versionInfo.buildDate,
+      });
+    }
     await serveStatic(urlPath, res, req);
   } catch (err) {
     console.error(err);
