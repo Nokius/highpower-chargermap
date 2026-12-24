@@ -54,10 +54,17 @@ login name). `Chart.yaml` carried a `you@example.com` maintainer placeholder.
   must be dead *before* the history surgery — GitHub retains pre-rewrite
   commits); invalidate the SE token with Eco-Movement (optional: Osprey
   password).
-- **Phase 2 (scrub):** `git filter-repo` replace-blobs for the AT key (and
-  the SE token line / Osprey username), force-push `main`/`dev`/feature
-  branches, recreate tags. Solo owner, private repo, no forks → nothing
-  re-propagates.
+- **Phase 2 (scrub) — rehearsed and verified, tool committed:** `tools/public-scrub.sh`
+  rewrites all refs/tags/commits via `git filter-repo --replace-text`. A full
+  end-to-end rehearsal on a throwaway clone passed every check: gitleaks over
+  the rewritten history reads **0 leaks**, all three raw values are **0 blobs
+  across all refs**, and **42/42 tests pass** on the scrubbed history. Running
+  it for real is mechanical: rotation (Phase 0) first, then the script's
+  numbered steps. Two refinements were baked in after the first rehearsal:
+  the placeholder is the bracketed `[REDACTED:VAR]` form (a bare token-shaped
+  placeholder re-tripped the `url-embedded-token` rule), and the scrub value
+  for the Osprey login is the exact username (a greedy `\S+` capture grabbed
+  the trailing markdown backtick and mangled issue-088).
 - **Phase 4 (launch):** final gitleaks run over the rewritten history must
   read 0; then flip the repo public.
 
