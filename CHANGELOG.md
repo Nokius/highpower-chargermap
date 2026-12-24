@@ -1,5 +1,5 @@
 # Changelog
-## [Unreleased] — 0.7.3 deploy hardening (chart 0.3.12)
+## [0.7.4] - 2026-12-24 — live (v0.7.3) deployment hardening, part 2 (chart 0.3.12)
 
 ### 🖥 Live-vs-dev UI comparison follow-ups (issues 121–122, 124–125)
 - **121** "sample data" badge on the Go-API shape — shape-agnostic derivation
