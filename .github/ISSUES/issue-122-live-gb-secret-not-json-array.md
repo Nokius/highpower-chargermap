@@ -60,6 +60,19 @@ The value must be a valid JSON array:
 * No token content is committed to the repo or pasted into the issue
   (this file intentionally carries only the structural diagnosis).
 
+## Public-hygiene note (the runbook was purged from history)
+
+The first version of this record was pushed on `dev` with the operator's
+local kubeconfig path and a ready-to-run `kubectl` runbook for the
+credential-bearing secret inline. That is exactly the sensitive detail that
+belongs in `~/.hpcm-issues/` only. It was corrected in place here and on
+GitHub (#190), then **purged from history**: the single `dev` commit that
+introduced the exposed version was rewritten so the file is scrubbed from
+the moment it is added, and `dev` was force-pushed. No cluster IP or secret
+value was ever exposed — only the operator's local kubeconfig path, and
+`main` was never touched. (GitHub keeps the now-unreachable objects briefly;
+the repo is private, and the exposed detail is a path, not a credential.)
+
 ## Sibling
 
 Issue-121 (the "sample data" badge) comes from the same live-vs-dev
