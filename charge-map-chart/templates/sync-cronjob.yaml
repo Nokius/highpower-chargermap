@@ -21,6 +21,10 @@ spec:
             job-name: {{ include "charge-map.fullname" $ }}-sync-{{ lower $country }}
         spec:
           restartPolicy: OnFailure
+          {{- with $.Values.global.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           containers:
             - name: sync
               image: '{{ $.Values.global.registry }}/{{ $.Values.sync.image.repository }}:{{ $.Values.sync.image.tag }}'
