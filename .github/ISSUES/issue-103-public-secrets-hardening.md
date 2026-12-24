@@ -1,6 +1,8 @@
 # Issue 103 — Public-secrets hardening: full-history leak audit + gitleaks tripwire
 
-**Status:** Phase 0, 1 + 3 done — history scrub (Phase 2) ready to run; see plan below.
+**Status:** Phases 0, 1, 2 + 3 done — the repo's history is scrubbed and
+verified clean on the remote; only the actual `public` visibility flip
+(Phase 4) and the optional E-Control key request remain.
 **Raised:** 2026-12-24, in preparation for making the repository public.
 
 ## Why
@@ -79,19 +81,34 @@ The scrub is hygiene (removing publicly-readable values from a public repo's
 history), not breach containment. The only outstanding Phase 0 item is the
 optional E-Control email — a robustness upgrade, not a blocker.
 
-## Remaining (Phase 2 + 4 — human-in-the-loop)
+## Phase 2 — DONE (executed 2026-12-24)
 
-- **Phase 2 (scrub) — rehearsed and verified, tool committed:** `tools/public-scrub.sh`
-  rewrites all refs/tags/commits via `git filter-repo --replace-text`. A full
-  end-to-end rehearsal on a throwaway clone passed every check: gitleaks over
-  the rewritten history reads **0 leaks**, all three raw values are **0 blobs
-  across all refs**, and **42/42 tests pass** on the scrubbed history. Running
-  it for real is mechanical, with **no rotation gates left**: clone, build the
-  three-line values file, run the script, verify, force-push. Two refinements were baked in after the first rehearsal:
-  the placeholder is the bracketed `[REDACTED:VAR]` form (a bare token-shaped
-  placeholder re-tripped the `url-embedded-token` rule), and the scrub value
-  for the Osprey login is the exact username (a greedy `\S+` capture grabbed
-  the trailing markdown backtick and mangled issue-088).
+`tools/public-scrub.sh` was run on a fresh clone of the remote exactly as
+designed; every post-check passed **against the remote itself**:
+
+- rewritten history force-pushed to all three remote branches
+  (`main` `dc2dda9→ab7df08`, `dev` `fbc42eb→7f591ed`,
+  `feat/v0.6.1-quality-audit` `a8c6394→068497e`); no tags existed, so
+  nothing else to push. **No branch protection blocked the force-push.**
+- GitHub **auto-repointed the open PR #59** to the post-scrub SHAs (head =
+  new dev, base = new main), so the pending `dev → main` merge is unaffected
+  and now sits on the scrubbed history.
+- A **pristine clone of the rewritten remote** (what a public user gets):
+  gitleaks over its full history reads **0 leaks** (308 commits scanned);
+  all three raw values are **0 blobs** across every branch; the scrubbed
+  `at-ladestellen.js` carries the `[REDACTED:AT_LADESTELLEN_API_KEY]`
+  placeholder, and the current `dev` tree has no credential in code at all.
+- The two **local-only** pre-scrub `feat/*` branches (superseded; their
+  unique files were all later replaced or intentionally dropped) were deleted
+  locally and `git reflog expire --expire=now --all && git gc --prune=now`
+  purged the old objects, so the working machine also reads 0 pre-scrub blobs.
+
+Note: GitHub's `refs/pull/*` refs still point at pre-scrub commits (they are
+managed by GitHub, not force-pushable, and a normal clone **does not fetch
+them** — verified). They are therefore unreachable by ordinary `git clone` /`
+`git fetch`, and the old objects will be garbage-collected by GitHub's
+maintenance once no live PR references them. Since the values there are
+public-data anyway (see Phase 0), this carries no exposure.
 - **Phase 4 (launch):** final gitleaks run over the rewritten history must
   read 0; then flip the repo public.
 
@@ -101,6 +118,9 @@ optional E-Control email — a robustness upgrade, not a blocker.
   (8-char prefixes): only the AT key, the SE token and the Osprey username
   hit; every other value is absent from all history.
 - gitleaks 8.30.1 over `--all` with `.gitleaks.toml`: 4 findings, all
-  historical (1 AT key + 3 SE `?token=` lines) — the expected pre-scrub
-  baseline.
+  historical (1 AT key + 3 SE `?token=` lines) — the expected **pre-scrub**
+  baseline. **Post-scrub (2026-12-24):** the same scan reads **0 leaks** over
+  the rewritten remote history and over the local working repo (430 commits
+  including the superseded local branches before their deletion; 308 commits
+  on a pristine remote clone).
 - `npm test`: 42/42 pass. SE provider live: 217 chargers, catalogue-only.
