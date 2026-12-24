@@ -18,3 +18,4 @@ charge-map-chart/public/
 .pi/
 tools/scrub-values.txt
 tools/git-filter-repo
+pi-session-*.html
