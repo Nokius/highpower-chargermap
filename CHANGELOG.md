@@ -2,8 +2,9 @@
 ## [Unreleased]
 
 ### 🚒 Heavy-duty CPO filter — a master box for the truck-oriented operators
-The CPO card's master row (`All` / `Top 20`) gains a third box: truck glyph
-+ **Heavy-duty CPO**. Checking it is a view toggle, exactly like Top 20: the map shows
+The CPO card's master row (`All` / `Top 20`) gains a third box: the
+truck glyph + **'(beta)'** (the full "heavy-duty CPO" name is in its tooltip
+and back chip — the row is tight). Checking it is a view toggle, exactly like Top 20: the map shows
 only the truck-oriented operators — the CPOs wearing the truck chip because a
 large share of their ≥300 kW fleet is named truck pads (today milence, evn,
 g&v; the set re-derives with every sync, so new flags join automatically).

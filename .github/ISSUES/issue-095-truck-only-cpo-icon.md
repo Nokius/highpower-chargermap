@@ -90,8 +90,9 @@ in suggested order:
   disc would clutter the overview); the popup pill is where the driver
   actually needs it.
 - **Heavy-duty CPO master box (2026-12-24, done)**: a third master
-  box next to `All` / `Top 20` in the CPO card's sticky filter row — truck glyph
-  + "Heavy-duty CPO", unchecked by default. Checking it is a **view toggle, exactly like
+  box next to `All` / `Top 20` in the CPO card's sticky filter row — the truck
+  glyph + a "(beta)" suffix (the row is tight; the full "heavy-duty CPO" name
+  sits in the box's tooltip and in the back chip), unchecked by default. Checking it is a **view toggle, exactly like
   Top 20**: the map shows only the truck-oriented operators (the ones wearing
   the truck chip — currently milence 52 %, evn 35 %, g&v 33 % of their
   ≥300 kW fleet), the list mirrors it, the back chip reads

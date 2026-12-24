@@ -1201,7 +1201,7 @@ function buildCpoFilter() {
   const truckGlyph = document.createElement("span");
   truckGlyph.className = "cpo-truck-badge";
   truckGlyph.innerHTML = TRUCK_ICON_SVG;
-  truckBox.append(truckGlyph, " Heavy-duty CPO");
+  truckBox.append(truckGlyph, " (beta)");
   const masters = document.createElement("div");
   masters.className = "cpo-masters";
   masters.append(all, topBox, truckBox);
