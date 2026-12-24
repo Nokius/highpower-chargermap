@@ -98,11 +98,123 @@ export function ndwChargerId(loc) {
 }
 
 /**
+ * Consume a gzipped JSON-array response body, streaming — and keep the run
+ * alive when the connection dies (issue-120).
+ *
+ * The body is gunzipped on the fly into the top-level-object parser below,
+ * so the ~224 MB decompressed text never sits in memory. The tricky part is
+ * the failure mode seen on the first NL deploy: the whole body had arrived
+ * (rchar > content-length, the origin socket already closed) but the close
+ * was signalled as an ERROR on the web body (a TCP reset instead of a clean
+ * FIN). Readable.fromWeb does not propagate that error into a piped
+ * destination, so the piped gunzip stream never ends and `for await` waits
+ * forever — 63+ minutes at 0 CPU, empty log, job "Running".
+ *
+ * Every byte received is therefore tallied, and a source 'error' is answered
+ * deterministically:
+ *   - all content-length bytes in hand  -> end() the gunzip, flush, keep the
+ *     full dataset (verified in-pod: 100% of the payload recovered);
+ *   - otherwise                          -> destroy() with the error, so the
+ *     run fails loudly and the next cron retries.
+ * A 30 s byte-count heartbeat makes a stalled (not failed) body visible in
+ * the job log; the last heartbeat is the stall point.
+ *
+ * @param {object} res fetch-style response: { status, ok, headers, body }
+ *   where body is a web ReadableStream (undici) — the tests pass a synthetic
+ *   one with the same surface.
+ * @returns {Promise<{locations: Array, bodyBytes: number}>}
+ */
+export async function consumeGzippedJson(res) {
+  const t0 = Date.now();
+  const secs = () => ((Date.now() - t0) / 1000).toFixed(0);
+  const contentLength = Number(res.headers.get("content-length") || 0);
+  console.log(`ndw-ocpi: HTTP ${res.status}, streaming body (content-length ${contentLength || "?"} bytes)`);
+  const { createGunzip } = await import("node:zlib");
+  const sourceStream = Readable.fromWeb(res.body);
+  const sourceErr = { error: null };
+  let bodyBytes = 0;
+  let lastHeartbeat = t0;
+  sourceStream.on("data", (c) => {
+    bodyBytes += c.length;
+    if (Date.now() - lastHeartbeat > 30_000) {
+      lastHeartbeat = Date.now();
+      console.log(`ndw-ocpi: ${(bodyBytes / 1048576).toFixed(1)} MB of body received, ${secs()} s in`);
+    }
+  });
+  const stream = sourceStream.pipe(createGunzip());
+  sourceStream.on("error", (e) => {
+    res.body.cancel(e).catch(() => {});
+    if (contentLength > 0 && bodyBytes >= contentLength) {
+      // Complete body: the transport just signalled its end as an error.
+      // End the gunzip so it flushes and the for-await below completes.
+      stream.end();
+    } else {
+      // Incomplete body: fail loudly; the next run retries.
+      sourceErr.error = e;
+      stream.destroy(e);
+    }
+  });
+  const locations = [];
+  // Parser state persists across chunks (a location object can span many
+  // chunks); only `val` holds the in-progress top-level object.
+  let depth = 0; // 0 = array level, 1 = inside a top-level object
+  let inStr = false;
+  let esc = false;
+  let val = "";
+  let pending = ""; // raw-bytes tail held back (a split multi-byte char)
+  for await (const rawChunk of stream) {
+    let buf = pending.length ? Buffer.concat([pending, rawChunk]) : rawChunk;
+    pending = "";
+    if (buf.length) {
+      let start = -1;
+      for (let back = 0; back < 4 && buf.length - 1 - back >= 0; back++) {
+        const b = buf[buf.length - 1 - back];
+        if ((b & 0xc0) !== 0x80) { start = buf.length - 1 - back; break; }
+      }
+      if (start === -1) start = 0;
+      const lead = buf[start];
+      const needed = lead < 0x80 ? 1 : lead < 0xe0 ? 2 : lead < 0xf0 ? 3 : 4;
+      const have = buf.length - start;
+      if (have < needed) { pending = buf.slice(buf.length - have); buf = buf.slice(0, buf.length - have); }
+    }
+    if (!buf.length) continue;
+    const text = buf.toString("utf8");
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inStr) {
+        val += ch;
+        if (esc) esc = false;
+        else if (ch === "\\") esc = true;
+        else if (ch === '"') inStr = false;
+        continue;
+      }
+      if (ch === '"') { inStr = true; val += ch; }
+      else if (ch === "{") {
+        if (depth === 0) { depth = 1; val = "{"; }
+        else { depth++; val += ch; }
+      } else if (ch === "}") {
+        depth--;
+        val += ch;
+        if (depth === 0) { locations.push(JSON.parse(val)); val = ""; }
+      } else if (depth > 0) {
+        val += ch;
+      }
+    }
+  }
+  if (sourceErr.error) throw sourceErr.error; // socket died mid-download
+  if (!locations.length) throw new Error("empty or unparseable NDW payload");
+  console.log(`ndw-ocpi: body complete (${(bodyBytes / 1048576).toFixed(1)} MB, ${locations.length} locations, ${secs()} s)`);
+  return { locations, bodyBytes };
+}
+
+/**
  * @param {Object} opts
  * @param {Object} opts.retained  unused; the snapshot is complete per fetch
  * @returns {Promise<{chargers: Array, retained: Object}>}
  */
 export async function load() {
+  const t0 = Date.now();
+  const secs = () => ((Date.now() - t0) / 1000).toFixed(0);
   let locations;
   if (BASE.startsWith("file://")) {
     const { readFile } = await import("node:fs/promises");
@@ -121,69 +233,7 @@ export async function load() {
       onRetry: (s, w) => console.log(`ndw-ocpi: retry after ${s} in ${w} ms`),
     });
     if (!res.ok) throw new Error(`GET ${BASE} -> ${res.status}`);
-    const { createGunzip } = await import("node:zlib");
-    // Wrap the web body with an error listener: a socket death mid-transfer
-    // would otherwise be an unhandled 'error' on the readable (undici emits it
-    // on the web body, the node stream re-emits it, no listener = process
-    // crash) instead of a catchable failure of this source.
-    const sourceStream = Readable.fromWeb(res.body);
-    const sourceErr = {
-      error: null,
-    };
-    sourceStream.on("error", (e) => {
-      sourceErr.error = e;
-      res.body.cancel(e).catch(() => {});
-    });
-    const stream = sourceStream.pipe(createGunzip());
-    locations = [];
-    // Parser state persists across chunks (a location object can span many
-    // chunks); only `val` holds the in-progress top-level object.
-    let depth = 0; // 0 = array level, 1 = inside a top-level object
-    let inStr = false;
-    let esc = false;
-    let val = "";
-    let pending = ""; // raw-bytes tail held back (a split multi-byte char)
-    for await (const rawChunk of stream) {
-      let buf = pending.length ? Buffer.concat([pending, rawChunk]) : rawChunk;
-      pending = "";
-      if (buf.length) {
-        let start = -1;
-        for (let back = 0; back < 4 && buf.length - 1 - back >= 0; back++) {
-          const b = buf[buf.length - 1 - back];
-          if ((b & 0xc0) !== 0x80) { start = buf.length - 1 - back; break; }
-        }
-        if (start === -1) start = 0;
-        const lead = buf[start];
-        const needed = lead < 0x80 ? 1 : lead < 0xe0 ? 2 : lead < 0xf0 ? 3 : 4;
-        const have = buf.length - start;
-        if (have < needed) { pending = buf.slice(buf.length - have); buf = buf.slice(0, buf.length - have); }
-      }
-      if (!buf.length) continue;
-      const text = buf.toString("utf8");
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        if (inStr) {
-          val += ch;
-          if (esc) esc = false;
-          else if (ch === "\\") esc = true;
-          else if (ch === '"') inStr = false;
-          continue;
-        }
-        if (ch === '"') { inStr = true; val += ch; }
-        else if (ch === "{") {
-          if (depth === 0) { depth = 1; val = "{"; }
-          else { depth++; val += ch; }
-        } else if (ch === "}") {
-          depth--;
-          val += ch;
-          if (depth === 0) { locations.push(JSON.parse(val)); val = ""; }
-        } else if (depth > 0) {
-          val += ch;
-        }
-      }
-    }
-    if (sourceErr.error) throw sourceErr.error; // socket died mid-download
-    if (!locations.length) throw new Error("empty or unparseable NDW payload");
+    ({ locations } = await consumeGzippedJson(res));
   }
   if (!Array.isArray(locations)) throw new Error("unexpected NDW answer");
   const chargers = [];
@@ -234,5 +284,6 @@ export async function load() {
     });
   }
 
+  console.log(`ndw-ocpi: ${locations.length} locations -> ${chargers.length} NL chargers (${secs()} s total)`);
   return { chargers, retained: {} };
 }

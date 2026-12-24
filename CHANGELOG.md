@@ -65,6 +65,28 @@ test covers both).
   freshness table's `error` field still reserves red for genuine fetch
   failures, so healthy Malta is not shown as "outdated".
 
+### 🇳🇱 Netherlands sync: the 63-minute zombie explained and fixed (issue 120)
+The NL job hung at 0 CPU with an empty log. The `/proc` walk inside the pod
+proved the fetch had **finished** — the full 17.48 MB gzip body was received
+and the NDW socket was already closed — but the close had been signalled as
+a stream **error** (a TCP reset instead of a clean FIN), and
+`Readable.fromWeb(…).pipe(createGunzip())` never propagates that into the
+piped reader, so the parser waited forever. Fixed at every layer:
+- `ndw-ocpi.js`: body consumption is now `consumeGzippedJson()`, which
+  answers a source error deterministically — all `content-length` bytes in
+  hand → end the gunzip and **keep the full dataset** (verified in-pod: 100%
+  recovered); incomplete → fail loudly. Stage logging plus a 30 s byte
+  heartbeat make the next stall a one-line diagnosis.
+- `fr-irve.js`: the same latent hang class (131 MB body) is closed — its
+  guard now destroys the reader on a source error and heartbeats every 30 s.
+- `redis-client.js`: `commandTimeout: 30 s` — node-redis v4 otherwise waits
+  indefinitely on a dropped reply.
+- cronjobs: `activeDeadlineSeconds: 900` — a stuck worker is killed and the
+  job reports Failed instead of blocking the next run.
+- `test/ndw-stream-error.test.mjs`: three hermetic tests drive the real
+  consumer with a synthetic response (recover / reject / happy path);
+  mutation-checked against the pre-fix handler.
+
 ## [0.7.3] - 2026-12-24 - 2026-12-24
 
 ### 🐳 CI image build repaired (three latent faults, all in the image pipeline)

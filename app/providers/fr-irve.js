@@ -47,6 +47,13 @@ function guard(stream, webBody) {
   stream.on("error", (e) => {
     if (!wrapped.error) wrapped.error = e;
     webBody.cancel(e).catch(() => {});
+    // The source 'error' is not auto-propagated through fromWeb into the
+    // downstream reader (issue-120): without destroying the guarded stream
+    // the consumer's `for await` waits for input that never comes and the
+    // job hangs with 0 CPU (seen live on the NL sync). Destroying rejects
+    // the loop with the original error, so the run fails loudly and the
+    // next cron retries.
+    stream.destroy(e);
   });
   return wrapped;
 }
@@ -72,7 +79,18 @@ async function openCsv(url) {
  */
 async function* utf8Chunks(stream) {
   let pending = Buffer.alloc(0);
+  let bytes = 0;
+  let lastLog = Date.now();
   for await (const chunk of stream) {
+    bytes += chunk.length;
+    // Progress heartbeat (issue-120): a stalled body must be visible in the
+    // job log — the last heartbeat's byte count is the stall point. The
+    // 131 MB FR register needs several minutes at datacenter speeds, so
+    // 30 s is well below the per-attempt budget.
+    if (Date.now() - lastLog > 30_000) {
+      lastLog = Date.now();
+      console.log(`fr-irve: ${(bytes / 1048576).toFixed(1)} MB of body received`);
+    }
     let buf = pending.length ? Buffer.concat([pending, chunk]) : chunk;
     pending = Buffer.alloc(0);
     if (buf.length) {

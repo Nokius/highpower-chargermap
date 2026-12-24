@@ -34,6 +34,13 @@ redis:
 sync:
   enabled: true
   schedule: "0 3 * * *"   # daily at 03:00 UTC – adjust as needed
+  # Hard cap per sync attempt (issue-120). The biggest sources (FR 131 MB,
+  # NL 19 MB gz) need several minutes; 900 s leaves headroom. Without a
+  # deadline a worker stuck on a silently-dead connection (a dropped reply
+  # on an ESTABLISHED socket — no retry, no crash) runs forever and, under
+  # concurrencyPolicy: Forbid, blocks the next cron slot too. The deadline
+  # turns that into a visible Failed job that the next run replaces.
+  activeDeadlineSeconds: 900
   # Live-tier sources (availability feeds) refresh more often than the static
   # registers. List the countries to put on `liveSchedule` instead of the
   # daily `schedule` above. Leave empty to run everything on `schedule`.
