@@ -29,14 +29,14 @@ stale-cache path when the variable is unset.
 
 | Variable | Provider / issuer | Used by (provider file) | Lives in | Last rotated | Status |
 |---|---|---|---|---|---|
-| `AT_LADESTELLEN_API_KEY` | ladestellen.at (Austria) | `app/providers/at-ladestellen.js` | env / k8s | — | **rotate before public** (was in history) |
-| `GB_ECO_MOVEMENT_TOKENS` (×3: IONITY, evyve, Shell Recharge) | Eco-Movement | `app/providers/gb-eco-movement.js` | env / k8s | — | clean |
-| `GB_FASTNED_HEADER_KEY` / `_VALUE` | Fastned | `app/providers/gb-fastned.js` | env / k8s | — | clean |
-| `GB_OSPREY_USERNAME` / `_PASSWORD` | Osprey | `app/providers/gb-osprey.js` | env / k8s | — | username was in history (low risk) |
-| `NO_NOBIL_API_KEY` | NOBIL (Norway) | `app/providers/no-nobil.js` | env / k8s | — | clean |
-| `DK_ECO_MOVEMENT_TOKEN` | Eco-Movement NAP (Denmark) | `app/providers/dk-danish-nap.js` | env / k8s | — | clean |
-| `BE_ECO_MOVEMENT_TOKEN` | Eco-Movement NAP (Belgium) | `app/providers/be-eco-nap.js` | env / k8s | — | clean |
-| Sweden (SE) | Eco-Movement DATEX-II via trafficdata.se | `app/providers/se-trafficdata.js` | **none — keyless catalogue lookup** | — | token removed from code; nothing to store |
+| `AT_LADESTELLEN_API_KEY` | ladestellen.at / E-Control (Austria) | `app/providers/at-ladestellen.js` | env / k8s | — | the site's **own public** web-app key (in its public JS bundle) — public data, not a secret; an issued key is being requested from E-Control (`office@e-control.at`) as a robustness upgrade |
+| `GB_ECO_MOVEMENT_TOKENS` (×3: IONITY, evyve, Shell Recharge) | Eco-Movement | `app/providers/gb-eco-movement.js` | env / k8s | — | clean (never in history) |
+| `GB_FASTNED_HEADER_KEY` / `_VALUE` | Fastned | `app/providers/gb-fastned.js` | env / k8s | — | clean (never in history) |
+| `GB_OSPREY_USERNAME` / `_PASSWORD` | Osprey | `app/providers/gb-osprey.js` | env / k8s | — | password never in history; username (a contact mailbox) scrubbed from history in Phase 2 |
+| `NO_NOBIL_API_KEY` | NOBIL (Norway) | `app/providers/no-nobil.js` | env / k8s | — | clean (never in history) |
+| `DK_ECO_MOVEMENT_TOKEN` | Eco-Movement NAP (Denmark) | `app/providers/dk-danish-nap.js` | env / k8s | — | clean (never in history) |
+| `BE_ECO_MOVEMENT_TOKEN` | Eco-Movement NAP (Belgium) | `app/providers/be-eco-nap.js` | env / k8s | — | clean (never in history) |
+| Sweden (SE) | Eco-Movement DATEX-II via trafficdata.se | `app/providers/se-trafficdata.js` | **none — keyless catalogue lookup** | — | the old committed fallback token was **public data** (identical to the value trafficdata.se's public CKAN API hands to anyone); code now resolves it fresh per refresh, stores no copy |
 
 > A keyless source needs no row here — if there is no credential, there is
 > nothing to track. SE was keyless except for a committed rotating token, which

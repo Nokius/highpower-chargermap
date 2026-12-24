@@ -1,7 +1,6 @@
 # Issue 103 — Public-secrets hardening: full-history leak audit + gitleaks tripwire
 
-**Status:** Phase 1 + 3 done (this commit) — history scrub (Phase 2) and
-rotations (Phase 0) pending; see plan below.
+**Status:** Phase 0, 1 + 3 done — history scrub (Phase 2) ready to run; see plan below.
 **Raised:** 2026-12-24, in preparation for making the repository public.
 
 ## Why
@@ -48,19 +47,47 @@ login name). `Chart.yaml` carried a `you@example.com` maintainer placeholder.
 5. **Tree cleanups** — issue-088 no longer quotes the full Osprey username;
    `Chart.yaml` maintainer is a real address.
 
-## Remaining (Phase 0 + 2 — human-in-the-loop)
+## Phase 0 — DONE (2026-12-24): re-verification reclassified both leaked tokens as public data
 
-- **Phase 0 (rotate first):** issue a new ladestellen.at key (the old one
-  must be dead *before* the history surgery — GitHub retains pre-rewrite
-  commits); invalidate the SE token with Eco-Movement (optional: Osprey
-  password).
+The original plan assumed all three leaked values needed issuer-side
+rotation. Rigorous re-verification against the live sources reclassified
+two of them as **public data, not secrets**:
+
+- **AT key** — it is the ladestellen.at website's **own public web-app key**
+  (embedded as `application.apiKey` in the site's public JS bundle, sent as
+  the `apikey` header by every visitor's browser; extracted from the bundle
+  when the provider was built, v0.3.0). Verified 2026-12-24: still the
+  site's current public key in `main.*.js`, still returns HTTP 200 / ~4 MB
+  XLSX. It cannot be "rotated" without breaking their site's own export
+  button. Correct move: **request an issued key** — the E-Control email is
+  drafted at `/tmp/econtrol-at-key-request.md` (pending the user's send).
+  Until it arrives, the provider runs on the public key via the env var,
+  which is legitimate for a public value (option A).
+- **SE token** — the old `FALLBACK_XML_URL` token is **byte-for-byte
+  identical to the token trafficdata.se's public, unauthenticated CKAN API
+  publishes today** (verified 2026-12-24: same 42-char value in
+  `resources[0].url`). Anyone who ever opened the catalogue had it. Nothing
+  to invalidate — it is public feed metadata that rotates in place (which is
+  exactly why the code now always resolves it fresh and stores no copy).
+- **Osprey username** — a project contact mailbox (a contact address, not a
+  password). No rotation required; scrubbed from the issue-088 body in
+  Phase 1 and from history in Phase 2. The **password** was never in history
+  (fingerprint sweep, above).
+
+**Conclusion: no credential requires revocation before the history scrub.**
+The scrub is hygiene (removing publicly-readable values from a public repo's
+history), not breach containment. The only outstanding Phase 0 item is the
+optional E-Control email — a robustness upgrade, not a blocker.
+
+## Remaining (Phase 2 + 4 — human-in-the-loop)
+
 - **Phase 2 (scrub) — rehearsed and verified, tool committed:** `tools/public-scrub.sh`
   rewrites all refs/tags/commits via `git filter-repo --replace-text`. A full
   end-to-end rehearsal on a throwaway clone passed every check: gitleaks over
   the rewritten history reads **0 leaks**, all three raw values are **0 blobs
   across all refs**, and **42/42 tests pass** on the scrubbed history. Running
-  it for real is mechanical: rotation (Phase 0) first, then the script's
-  numbered steps. Two refinements were baked in after the first rehearsal:
+  it for real is mechanical, with **no rotation gates left**: clone, build the
+  three-line values file, run the script, verify, force-push. Two refinements were baked in after the first rehearsal:
   the placeholder is the bracketed `[REDACTED:VAR]` form (a bare token-shaped
   placeholder re-tripped the `url-embedded-token` rule), and the scrub value
   for the Osprey login is the exact username (a greedy `\S+` capture grabbed

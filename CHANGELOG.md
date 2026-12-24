@@ -20,9 +20,12 @@
   point at it (and corrected: 20 countries, DK live, SE keyless).
 - Tree cleanups: Osprey username no longer quoted in issue-088; the Helm chart
   maintainer placeholder is a real address.
-- **Still to do before the repo goes public** (tracked in the issue): rotate
-  the exposed credentials with their issuers, then `git filter-repo` the
-  pre-launch history and force-push.
+- **Still to do before the repo goes public** (tracked in the issue): the
+  one-time `git filter-repo` history scrub + force-push (`tools/public-scrub.sh`,
+  rehearsed and verified). Re-verification downgraded the "rotate first" step:
+  the two leaked tokens are public data (the site's own web key; the public
+  catalogue token) and need no invalidation — an issued Austria key is being
+  requested from E-Control as a robustness upgrade, not a blocker.
 
 ### 🇪🇸 Spain — MITECO RIPREE national register live, keyless (issue-099)
 - Spain joins the map from the **MITECO RIPREE national register**
