@@ -1,5 +1,6 @@
 {{- if .Values.sync.enabled }}
 {{- range $idx, $country := .Values.sync.countries }}
+---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
