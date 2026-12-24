@@ -3,7 +3,8 @@
 **Status:** open — living tracker (all 20 CPOs are integration targets; none excluded)
 **Priority:** medium (coverage growth)
 **Universe:** the 20 CPOs from Zapmap's *Best EV charging networks 2026/7*
-survey (Oct 2026, 5,346 BEV drivers — see `tools/research/` once archived).
+survey (Oct 2026, 5,346 BEV drivers — see `tools/research/` once archived),
+plus Milence (London-based, added 2026-12-24 on request — not in the Zapmap 20).
 This tracks, per CPO, whether we contacted them, what they replied, whether we
 integrated them, and which we are deliberately not integrating (and why).
 
@@ -44,21 +45,22 @@ Reference source list: `tools/research/zapmap-cpos-2026-7.md`
 | Pogo Charge | — | no | — | no | open, nothing done yet |
 | Smart Charge | — | no | — | no | open, nothing done yet |
 | Tesla Supercharger | `tesla` | no | — | no (UK) | no contact details available. 40 `tesla` chargers present **from other countries**, not UK |
+| Milence | `milence` | yes | pending | no (UK) | contacted; awaiting reply (London-based; not in the Zapmap 20). 33 chargers present **from BE/NL/DK/FR/DE**, not UK |
 
 **Integrated (UK) total:** 7 CPOs / 391 GB chargers.
-**Contacted, awaiting reply:** 5 CPOs (Applegreen, Arnold Clark Charge,
-bp pulse, Gridserve, InstaVolt).
+**Contacted, awaiting reply:** 6 CPOs (Applegreen, Arnold Clark Charge,
+bp pulse, Gridserve, InstaVolt, Milence).
 **Not contacted / open:** 8 CPOs.
 
 ## Will NOT integrate (with reasons)
 
-**None — all 20 are integration targets.** If a CPO ever refuses or turns out
+**None — all 21 are integration targets.** If a CPO ever refuses or turns out
 impossible (no data access path), that goes here with the reason.
 
-## TODO (so the remaining 13 happen)
+## TODO (so the remaining 14 happen)
 
-- **Chase the 5 pending replies:** Applegreen, Arnold Clark Charge, bp pulse,
-  Gridserve, InstaVolt.
+- **Chase the 6 pending replies:** Applegreen, Arnold Clark Charge, bp pulse,
+  Gridserve, InstaVolt, Milence.
 - **Contact the 8 not-yet-contacted:** e-on Drive, LIDL, Tesla (no contact
   details — find a route), EV on the move, evolt Network, ezo, Pogo Charge,
   Smart Charge.
@@ -77,7 +79,7 @@ impossible (no data access path), that goes here with the reason.
 
 - 2026-12-24 — created; integration status pre-filled from the live dataset.
 - 2026-12-24 — owner-confirmed outreach status: contacted = Applegreen,
-  Arnold Clark Charge, bp pulse, Gridserve, InstaVolt (all awaiting reply);
+  Arnold Clark Charge, bp pulse, Gridserve, InstaVolt, Milence (all awaiting reply);
   not contacted = e-on Drive, LIDL, Tesla, EV on the move, evolt, ezo, Pogo,
   Smart Charge. Reply column for the 7 integrated CPOs set to "access granted"
   (integration is the reply).
