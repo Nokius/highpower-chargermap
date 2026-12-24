@@ -1,6 +1,6 @@
 # Issue 116 — NOBIL dump "completeness" check was inverted: NO synced zero markers everywhere
 
-> **GitHub:** TBD — mirrors this file (to import).
+> **GitHub:** #184 — mirrors this file (imported 2026-12-24).
 
 **Status:** FIXED in dev (fix + hermetic test); takes effect with the next
 image build (the v0.7.3 image still carries the bug — until the next tag
