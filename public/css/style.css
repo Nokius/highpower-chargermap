@@ -90,24 +90,28 @@ html, body {
 #app header .donate {
   flex: 0 0 auto;
   margin-left: 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px 0 10px;
+  position: relative;
+  display: inline-block;
   background: #f6c915;
   color: #1a171b;
   border-radius: 4px;
-  font-size: 13px;
+  font-family: "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1;
+  line-height: 22px;
+  padding: 5px 7px 3px;
   text-decoration: none;
   white-space: nowrap;
   transition: background-color .12s ease;
 }
 #app header .donate:hover { background: #fbce1a; }
 #app header .donate:focus-visible { outline: 2px solid #f6c915; outline-offset: 2px; }
-#app header .donate svg { display: block; flex: 0 0 auto; }
+/* Pixel-for-pixel the official liberapay-btn widget: the mark is anchored
+   absolutely at 7/7 and the label starts 19px in (16px icon + 3px gap),
+   so the inlined copy reads as the official button without running their
+   script (issue-090). */
+#app header .donate svg { position: absolute; left: 7px; top: 7px; }
+#app header .donate > span { margin-left: 19px; }
 
 /* ===== SKELETON LOADING STATE (P1) ===== */
 #app header .meta .skel {
@@ -1087,8 +1091,9 @@ a.badge:hover {
   /* Compact donate button on phones: the header already holds brand + the
      mobile-only Filters toggle + the pill, so the CTA goes icon-forward and
      smaller to keep the toggle→pill gap from collapsing (issue-090). */
-  #app header .donate { height: 26px; padding: 0 9px 0 8px; font-size: 11px; gap: 4px; margin-left: 4px; }
-  #app header .donate svg { height: 13px; width: 13px; }
+  #app header .donate { font-size: 12px; line-height: 18px; padding: 4px 6px 3px; margin-left: 4px; }
+  #app header .donate svg { height: 14px; width: 14px; left: 6px; top: 6px; }
+  #app header .donate > span { margin-left: 16px; }
   #app header .meta .of { display: none; } /* keep "2910 of 10646 stations" on one line */
   #app header .meta .skel.w2 { display: none; }
 }

@@ -1,6 +1,14 @@
 # Changelog
 ## [Unreleased]
 
+### 🎨 Liberapay button now matches the official widget
+The inlined donate button (kept inlined on purpose — no third-party JS, no
+CSP change) was built with our own spacing and font, so it did not read as
+the official Liberapay button. It now ports the official `button.js`
+widget's exact metrics (Helvetica Neue 14px, 22px line, the 7px-anchored
+mark, 19px label offset) and is verified pixel-identical next to the real
+widget.
+
 ### 🚒 Heavy-duty CPO filter — a master box for the truck-oriented operators
 The CPO card's master row (`All` / `Top 20`) gains a third box: the
 truck glyph + **'(beta)'** (the full "heavy-duty CPO" name is in its tooltip

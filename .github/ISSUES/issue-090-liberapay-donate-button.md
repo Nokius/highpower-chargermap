@@ -37,6 +37,17 @@ updated by hand (rare, cosmetic).
   dark `#1a171b` text, 4px radius, bold 13px, hover `#fbce1a`), scoped
   under `#app header`.
 
+## Official-metrics port (2026-12-24)
+
+The inline copy was built with our own design values (13px app font, flex
+gap) and so did not *look* like the official button. It now ports the
+official `button.js` widget's exact values — Helvetica Neue 14px/700,
+line-height 22px, padding `5px 7px 3px`, the mark absolutely anchored at
+left/top 7px and the label 19px in (16px icon + 3px gap) — verified
+pixel-identical next to the real widget (both 80×30px). Still inlined:
+zero third-party JS, no CSP change. The mobile override scales the same
+ratios down (12px/18px, 14px icon).
+
 ## Verified
 
 Rendered in a real browser at 1280 px and 390 px: button at the right
