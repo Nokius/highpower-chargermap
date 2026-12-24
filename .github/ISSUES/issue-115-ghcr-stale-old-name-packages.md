@@ -2,7 +2,7 @@
 
 > **GitHub:** #182 — mirrors this file (imported 2026-12-24).
 
-**Status:** open (was blocked on read:packages scope; revisit after the
+**Status:** FIXED (2026-12-24) — packages deleted (verified: no tokens issued for any of the three)
   visibility flip, which required package-page access anyway)
 **Priority:** medium (public hygiene — the repo is now public; stale
   private packages under the old name are dead weight and a confusion
