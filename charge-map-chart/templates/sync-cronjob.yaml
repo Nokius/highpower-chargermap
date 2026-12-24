@@ -32,7 +32,7 @@ spec:
               imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
               # Runs from the app image (not the distroless -api image): the
               # sync workers need node + /run-sync.sh.
-              command: ["/app/run-sync.sh"]
+              command: ["node", "app/sync-country.js"]
               env:
                 - name: COUNTRY
                   value: "{{ $country }}"
