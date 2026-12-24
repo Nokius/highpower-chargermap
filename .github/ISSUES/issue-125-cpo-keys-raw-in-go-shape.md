@@ -34,6 +34,19 @@ data paths diverged on normalization:
   never matched. The logo manifest still lists 507 entries; most simply
   never resolve on live.
 
+**Concrete example — Allego** (measured from the two payloads): all 580 Allego
+chargers are present on both sides, but live splits them by each country
+register's spelling — `allego` (FR 230, BE 64, DK 13), `allego gmbh`
+(DE 265), `allego austria gmbh` (AT 6), `allego poland sp. z o. o.` (PL 2) —
+four panel rows instead of one, and the DE/AT/PL rows have no logo match.
+After the fix, `normalizeCPO` folds all four onto `allego`.
+
+This is the *identity* merge (panel rows, logos, Top 20, CPO focus). The
+*marker* merge was never affected: `dedupeChargers` keys on
+country|lat|lon (~11 m) + max_kw — the CPO name does not enter that key —
+and the live data shows 0 cross-border duplicate spots and 0 same-spot
+cpo-name collisions. Same pins on both sides; only the identity view split.
+
 Not a data problem, not a front-end bug: the same chargers are present, only
 keyed differently. (The earlier "Top 20 checkbox state" explanation was
 wrong — verified against the payloads.)
