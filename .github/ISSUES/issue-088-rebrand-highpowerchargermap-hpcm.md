@@ -43,8 +43,8 @@ related metadata consistent.
   `highpowerchargermap [ät] nokius.net` (all three references on the page).
   Operator task: make sure the mailbox exists / forwards from the old one.
 - **Issue-020's archived German email** — a historical report already sent.
-- The `GB_OSPREY_USERNAME=[REDACTED:GB_OSPREY_USERNAME]` in `.env` — a
-  credential (git-ignored, already the new spelling), untouched.
+- The `GB_OSPREY_USERNAME` credential in `.env` (git-ignored) — a
+  dedicated project mailbox, already on the new spelling, untouched.
 
 ## Post-merge (out of repo — operator tasks)
 

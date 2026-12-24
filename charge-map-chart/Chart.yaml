@@ -6,7 +6,7 @@ version: 0.3.4
 appVersion: "0.7.3"
 maintainers:
   - name: jjann
-    email: you@example.com
+    email: foss@nokius.net
     url: https://github.com/Nokius/highpower-chargemap
 keywords:
   - ev

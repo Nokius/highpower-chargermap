@@ -1,15 +1,19 @@
 # API keys / tokens — what unlocks the remaining countries
 
-The app runs on **open-data registers** for 18 countries (CH, FI, NL, BE, DK, IE,
-FR, PL, LT, DE, SE, CY, PT, GR, MT, AT, GB, NO) plus Türkiye via the EPDK register.
-Four of those (AT, DK, GB, NO) use an API that needs a credential; every
-credential is read from the
+The app runs on **open-data registers** for 20 countries (DE, AT, FR, NL, BE,
+DK, NO, ES, PT, GR, FI, IE, LT, PL, SE, CY, MT + CH, GB, plus Türkiye via the
+EPDK register). Five of those (AT, BE, DK, GB, NO) use an API that needs a
+credential; every credential is read from the
 **environment, never from the repo** (see the secrets rule in
 `AGENTS.md`): a key is supplied by the deployment (`.env` for local /
 compose, a k8s Secret via Helm `sync.envFrom`, or CI secrets) and the code
 only ever sees the variable name. If a required credential is absent, that
 provider fails cleanly and the last good cache is served — the app never
 hard-codes a fallback credential.
+
+The operator's credential register — which key, which issuer, where its value
+lives, when it was last rotated — is `SECRETS.md` at the repo root (git-ignored,
+local-only; references variables, never values).
 
 | Country | What it needs | Where to get it | Env var | If unset |
 |---|---|---|---|---|
@@ -56,8 +60,10 @@ The same patterns apply to both `AT_LADESTELLEN_API_KEY` and
 - **DE** — Bundesnetzagentur Ladesäulenregister, a public CSV link published on
   the download page (live). No key, no subscription.
 - **SE** — TrafficData.SE CKAN catalogue resolves the live Eco-Movement DATEX II
-  resource; the URL's `token=…` is part of the *public* resource and rotates,
-  so it is re-resolved every refresh. No account. (live)
+  resource URL each refresh; no account, no stored credential. (A rotating
+  fallback token that had been committed in code was removed during the
+  public-secrets hardening — the catalogue is the sole URL source, and a
+  catalogue failure falls back to the last good cache.) (live)
 - **CY** — Traffic4Cyprus XML, public. (live)
 - **PT** — Mobi.e MOBI.Data (NAP) `stations.json`, public. (live)
 - **ES** — MITECO RIPREE national register on datos.gob.es; a keyless POST
@@ -72,7 +78,6 @@ The same patterns apply to both `AT_LADESTELLEN_API_KEY` and
 
 ## Not covered
 
-- **DK** — blocked behind SSO (see table).
 - **SK (Slovakia)** — no keyless feed found (nap.si is Slovenia, not Slovakia).
 - **chargecloud** — dropped as a source (redundant once the national registers
   are in place; see CHANGELOG).

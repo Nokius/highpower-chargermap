@@ -1,6 +1,29 @@
 # Changelog
 ## [Unreleased]
 
+### 🛡️ Public-secrets hardening — leak audit, Sweden token removal, gitleaks tripwire (issue-103)
+- **Pre-public hardening:** a fingerprint sweep of the full git history found
+  two credentials in history — the Austria key (hardcoded fallback in
+  `at-ladestellen.js`, still reachable from `main`) and a rotating Eco-Movement
+  token committed as the Sweden "fallback URL" — plus the Osprey API login
+  quoted in issue-088. All other credentials verified absent from history.
+- **`se-trafficdata.js` no longer stores any credential:** the token fallback
+  is removed; the trafficdata.se catalogue is the sole resource-URL source and
+  a catalogue failure falls back to the last good cache (standard path).
+- **New gitleaks tripwire (`.gitleaks.toml` + CI):** every push/PR scans the
+  working tree **and full history**, with custom rules for the two historical
+  leak shapes (UUID key in code, token in a URL). A leaked secret now fails CI
+  before it ships.
+- **Internal credential register:** `SECRETS.example.md` documents where each
+  credential lives (`.env` / CI secrets / k8s Secret) and tracks rotations;
+  the per-machine copy (`SECRETS.md`) is git-ignored. `API_KEYS.md` updated to
+  point at it (and corrected: 20 countries, DK live, SE keyless).
+- Tree cleanups: Osprey username no longer quoted in issue-088; the Helm chart
+  maintainer placeholder is a real address.
+- **Still to do before the repo goes public** (tracked in the issue): rotate
+  the exposed credentials with their issuers, then `git filter-repo` the
+  pre-launch history and force-push.
+
 ### 🇪🇸 Spain — MITECO RIPREE national register live, keyless (issue-099)
 - Spain joins the map from the **MITECO RIPREE national register**
   (datos.gob.es dataset e05068001) — a new `es-ripree` provider that POSTs

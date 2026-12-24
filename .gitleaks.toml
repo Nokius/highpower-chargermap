@@ -1,0 +1,51 @@
+# gitleaks configuration — tripwire for the highpower-chargemap repo.
+#
+# Runs in CI on every push/PR over the working tree AND full history
+# (--log-opts='--all'), so a leaked secret fails the build before it ships.
+#
+# Default ruleset + two custom rules. Both exist because the default
+# thresholds miss real leaks this repo has already had:
+#   - a UUID-shaped API key assigned as a code default/fallback (the Austria
+#     key, `|| "<uuid>"`) — the hyphens drop Shannon entropy below the
+#     default generic-secret bar
+#   - a token embedded in a URL query string (a rotating key committed as a
+#     "known good" fallback URL — the Sweden one)
+#
+# The UUID rule is deliberately not applied to test/fixtures/nobil-nor.json
+# and test/gb-mapping.test.mjs (see global allowlist): they carry public
+# station/OCPI ID UUIDs from captured feed payloads. A regex cannot tell
+# "UUID used as a secret" from "UUID used as a public identifier", so we
+# scope by file instead.
+#
+# gitleaks line-diffs: a rule fires on the commit that ADDS the line. It cannot
+# see a secret that exists only on a later-replaced version of the same line.
+# That is exactly why the one-time pre-launch `git filter-repo` scrub is
+# separate — it removes history, gitleaks prevents future commits. The two
+# custom rules above let the full-history CI scan read as a genuine "all clean"
+# signal once the scrub is done.
+#
+# If a legitimate pattern trips a rule, prefer an inline suppression
+# (`# gitleaks:allow` on the exact line) over weakening the rule, and note
+# why in the commit message.
+
+title = "highpower-chargemap gitleaks policy"
+
+# Global allowlist (a rule-level allowlist is silently ignored by gitleaks
+# 8.x — the same allowlist must sit at the top level to take effect).
+# These two files legitimately contain quoted UUIDs that are PUBLIC data
+# identifiers (NOBIL station IDs / OCPI site IDs), not secrets. The exclusion
+# is scoped to exactly these files so every other file — including the rest
+# of test/ — is still fully scanned by all rules.
+[allowlist]
+description = "public-data UUID identifiers in test fixtures"
+paths = ['(^|/)test/fixtures/nobil-nor\.json$', '(^|/)test/gb-mapping\.test\.mjs$']
+
+[[rules]]
+id = "uuid-shape-secret-in-code"
+description = "UUID-shaped secret in code (a hardcoded default/fallback API key, quoted)"
+regex = '''["'][0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}["']'''
+
+[[rules]]
+id = "url-embedded-token"
+description = "Token embedded in a URL query string (a rotating key in a 'known good' fallback URL)"
+regex = '''[?&](token|api[_-]?key|apikey|access[_-]?token|key)=[A-Za-z0-9_\-]{24,}'''

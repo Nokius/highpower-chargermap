@@ -28,9 +28,11 @@ import { fetchWithRetry } from "../httputil.js";
 const CKAN_URL =
   process.env.SE_TRAFFICDATA_CKAN_URL ||
   "https://trafficdata.se/api/3/action/package_show?id=public-charging-infrastructure-datex-ii-afir-from-eco-movement";
-// Last known good resource, used only if the catalogue lookup fails.
-const FALLBACK_XML_URL =
-  "https://api.eco-movement.com/api/nap/datexii/locations?token=[REDACTED:SE_ECO_MOVEMENT_TOKEN]";
+// The resource URL (including its rotating token) comes from the catalogue
+// lookup only. A token must never be committed as a "known good" fallback:
+// a committed rotating token is a committed secret, and a stale one is just
+// dead weight. If the catalogue is unreachable we throw, and the server's
+// stale-cache path serves the last good data (the standard failure mode).
 const FETCH_TIMEOUT_MS = 120_000;
 // Above this (kW) a value is a data error. Real-world maximums are < 1 MW.
 const MAX_PLAUSIBLE_KW = 3000;
@@ -46,19 +48,16 @@ const TYPE_TO_PLUG = {
 
 /** @returns {Promise<string>} the live XML resource URL. */
 async function resolveXmlUrl() {
-  try {
-    const r = await fetchWithRetry(CKAN_URL, {
-      headers: { accept: "application/json", "user-agent": "charge-map/0.1" },
-      timeoutMs: 60_000,
-      tries: 2,
-    });
-    if (!r.ok) return FALLBACK_XML_URL;
-    const body = await r.json();
-    const url = body?.result?.resources?.[0]?.url;
-    return url || FALLBACK_XML_URL;
-  } catch {
-    return FALLBACK_XML_URL;
-  }
+  const r = await fetchWithRetry(CKAN_URL, {
+    headers: { accept: "application/json", "user-agent": "charge-map/0.1" },
+    timeoutMs: 60_000,
+    tries: 2,
+  });
+  if (!r.ok) throw new Error(`SE catalogue lookup failed (HTTP ${r.status}); refusing to fetch without a resolved resource URL`);
+  const body = await r.json();
+  const url = body?.result?.resources?.[0]?.url;
+  if (!url) throw new Error("SE catalogue returned no resource URL");
+  return url;
 }
 
 function firstComValue(block, tag) {

@@ -7,6 +7,8 @@ test-results/
 # Provide real values in a local .env (compose reads it); it stays out of git.
 .env
 .env.*
+# Internal credential ledger (references .env vars, holds no values) — local only.
+SECRETS.md
 
 # editor swap/backup files
 *.swp
