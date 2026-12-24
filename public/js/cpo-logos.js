@@ -492,7 +492,7 @@ window.CPO_LOGOS = {
   "supercharge": { display: "SG Supercharge", file: "logos/supercharge.png", domain: "supercharge.no" },
   "emes": { display: "EMES", file: "logos/emes.png", domain: "emes.no" },
   "posten": { display: "Posten", file: "logos/posten.png", domain: "posten.no" },
-  "stella": { display: "Stella", file: "", domain: "stellaenergy.no" },
+  "stella": { display: "Stella", file: "logos/stella.png", domain: "stellaenergy.com" },
   "asko": { display: "Asko", file: "logos/asko.png", domain: "asko.no" },
   "avinor": { display: "Avinor", file: "logos/avinor.png", domain: "avinor.no" },
   "oslo": { display: "Oslo Kommune", file: "", domain: "oslo.kommune.no" },

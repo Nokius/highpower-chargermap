@@ -2222,9 +2222,10 @@
   },
   "stella": {
    "display": "Stella",
-   "domain": "stellaenergy.no",
+   "domain": "stellaenergy.com",
+   "file": "logos/stella.png",
    "confidence": "low",
-   "note": "Stella Energy Norway AS — energy services group (NOBIL, issue-074)"
+   "note": "Stella Energy Norway AS — energy services group (NOBIL, issue-074); site stellaenergy.com"
   },
   "asko": {
    "display": "Asko",
