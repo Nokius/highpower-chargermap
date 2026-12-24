@@ -7,7 +7,7 @@ survey (Oct 2026, 5,346 BEV drivers — see `tools/research/` once archived).
 This tracks, per CPO, whether we contacted them, what they replied, whether we
 integrated them, and which we are deliberately not integrating (and why).
 
-Reference source list: `/tmp/zapmap-cpos-2026-7.md`
+Reference source list: `tools/research/zapmap-cpos-2026-7.md`
   (Large table: >800 rapid/ultra-rapid chargers. Medium table: 250–800.)
 
 ## Legend
