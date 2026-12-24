@@ -1,6 +1,6 @@
 # Issue 107 — UK CPO outreach & integration tracker
 
-**Status:** open — living tracker
+**Status:** open — living tracker (all 20 CPOs are integration targets; none excluded)
 **Priority:** medium (coverage growth)
 **Universe:** the 20 CPOs from Zapmap's *Best EV charging networks 2026/7*
 survey (Oct 2026, 5,346 BEV drivers — see `tools/research/` once archived).
@@ -52,11 +52,16 @@ bp pulse, Gridserve, InstaVolt).
 
 ## Will NOT integrate (with reasons)
 
-_— to be filled in —_
+**None — all 20 are integration targets.** If a CPO ever refuses or turns out
+impossible (no data access path), that goes here with the reason.
 
-| CPO | Reason |
-|---|---|
-| | |
+## TODO (so the remaining 13 happen)
+
+- **Chase the 5 pending replies:** Applegreen, Arnold Clark Charge, bp pulse,
+  Gridserve, InstaVolt.
+- **Contact the 8 not-yet-contacted:** e-on Drive, LIDL, Tesla (no contact
+  details — find a route), EV on the move, evolt Network, ezo, Pogo Charge,
+  Smart Charge.
 
 ## How to add a CPO (when a token/key is granted)
 
