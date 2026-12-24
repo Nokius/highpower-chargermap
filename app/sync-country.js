@@ -23,8 +23,9 @@
  */
 import "./env.js"; // local .env (git-ignored) — must precede provider imports
 import { redis } from "./redis-client.js";
-import { PROVIDERS, COUNTRY_TO_PROVIDER, providerForCountry, providersForCountry, passesDataRule, dedupeChargers, ensureUniqueIds } from "./merge.js";
+import { PROVIDERS, COUNTRY_TO_PROVIDER, providerForCountry, providersForCountry, passesDataRule, dedupeChargers, ensureUniqueIds, MIN_KW } from "./merge.js";
 import { sourceForProvider } from "./source-meta.js";
+import { failureReason } from "./sync-reasons.js";
 
 const COUNTRY = (process.env.COUNTRY || "").toUpperCase();
 if (!COUNTRY) {
@@ -133,6 +134,11 @@ for (const p of perProvider) {
     publishedAt: p.error ? "" : p.publishedAt || "",
     fetched: String(p.chargers.length),
     kept: String(p.final.length),
+    // Only genuine fetch failures land here; a provider that loaded fine
+    // but kept nothing below the dataset rule is NOT an error (issue-119 —
+    // the log line and the sources-page note explain that case instead, and
+    // a red "outdated" badge for healthy MT would be a lie). Kept exactly
+    // `p.error || ""` on purpose.
     error: p.error || "",
   });
 }
@@ -141,7 +147,7 @@ if (!good.length) {
   // Every provider failed — keep the last good chargers in Redis untouched
   // (they stay served until the next successful sync); the metadata rows
   // written above carry the errors. Non-zero exit so the cron alerts.
-  console.error(`Sync ${COUNTRY} failed (all providers): ${perProvider.map((p) => p.error).join(" | ")}`);
+  console.error(`Sync ${COUNTRY} failed (all providers): ${perProvider.map((p) => failureReason(p, { country: COUNTRY, minKw: MIN_KW })).join(" | ")}`);
   await redis.quit();
   process.exit(1);
 }

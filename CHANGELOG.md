@@ -38,6 +38,33 @@ above; `helm lint` and grep catch none of them.
   aliases, and the correct "eight variables, five countries" count —
   mirrored in `SECRETS.example.md`.
 
+### 🐛 Norway sync fixed (issue 116)
+The NOBIL dump completeness check had its predicate inverted: a complete
+body ends in `]}` — the array closes **before** the wrapper object — so the
+check that tested the opposite rejected *every* valid dump as "truncated"
+and Norway synced zero markers on every deployment. `parseDump` now accepts
+complete bodies and still rejects truncated or wrong-shape ones (hermetic
+test covers both).
+
+### 🇲🇹 Malta: the "sync failure" explained, sources page annotated (issues 117–119)
+- **Issue 117** — the first-deploy MT job failure was neither a network
+  outage nor a user-agent block (a one-shot pod with the provider's own
+  client confirmed the REWS KML fetch is healthy from inside the cluster
+  under *both* UAs). It is expected behaviour: Malta has no charger ≥ 300 kW
+  (strongest DC ~60 kW), so the dataset rule keeps 0 of the 32 pillars and
+  the worker reports the country as failed. Decision: live with 0 Malta
+  markers for now — a ≥ 300 kW charger appears automatically when the
+  register gains one.
+- **Issue 118** — the sources page now explains this directly below the
+  Live countries table (outside the generated block, so the table generator
+  can't clobber it).
+- **Issue 119** — the worker could no longer print an empty failure reason:
+  a provider that loaded fine but kept nothing below the dataset minimum now
+  logs `mt-rews: loaded 32 chargers, none above 300 kW DC (the map's
+  minimum)` instead of `failed (all providers):` with nothing after it. The
+  freshness table's `error` field still reserves red for genuine fetch
+  failures, so healthy Malta is not shown as "outdated".
+
 ## [0.7.3] - 2026-12-24 - 2026-12-24
 
 ### 🐳 CI image build repaired (three latent faults, all in the image pipeline)
