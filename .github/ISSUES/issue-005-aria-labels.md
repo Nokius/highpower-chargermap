@@ -2,7 +2,7 @@
 title: "Accessibility: Add comprehensive ARIA labels"
 labels: ["accessibility", "enhancement", "medium-priority", "v0.7.3"]
 assignee: "Nokius"
-status: "partially done — slider + dialog focus in 48ee5b8; table aria-live & SR testing outstanding"
+status: "mostly done — slider, dialog focus/escape, search, panel-toggle and #meta aria-live in tree; remaining: aria-live on the /sources table + a screen-reader pass (post-deploy QA)"
 ---
 
 > **GitHub:** #64 — mirrors this file (imported 2026-12-24).

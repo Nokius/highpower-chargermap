@@ -2,7 +2,7 @@
 
 > **GitHub:** #86 — mirrors this file (imported 2026-12-24).
 
-**Status:** IN PROGRESS — S1/S2/S3 resolved, rest open
+**Status:** DONE (2026-12-24) — all nine sub-items S1–S5 / M1–M4 resolved in their per-task issues; this umbrella is closed. The real-device half of the mobile matrix lives in issue-006 (post-deploy).
 **Scope:** `app/server.js`, `api/main.go`, `nginx.conf`, `public/` (all pages + JS), tested against the running server
 
 Per-task issues (work proceeds one at a time, each with its own tracker):
@@ -12,12 +12,12 @@ Per-task issues (work proceeds one at a time, each with its own tracker):
 | S1 `?refresh=1` public force-refetch | **issue-028** | **DONE** (2026-12) |
 | S2 no security headers | **issue-029** | **DONE** (2026-12) |
 | S3 raw-concat version injection | **issue-030** | **DONE** (via issue-029) |
-| S4 protocol-relative URL → 500 | **issue-031** | OPEN |
-| S5 two `/api/status` shapes | **issue-032** | OPEN |
-| M1 default view = marker blob | **issue-033** | OPEN |
-| M2 17 px CPO-name tap targets | **issue-034** | OPEN |
-| M3 11 px/25 px search input | **issue-035** | OPEN |
-| M4 document deployment shapes | **issue-036** | OPEN |
+| S4 protocol-relative URL → 500 | **issue-031** | **DONE** |
+| S5 two `/api/status` shapes | **issue-032** | **DONE** |
+| M1 default view = marker blob | **issue-033** | **DONE** |
+| M2 17 px CPO-name tap targets | **issue-034** | **DONE** |
+| M3 11 px/25 px search input | **issue-035** | **DONE** |
+| M4 document deployment shapes | **issue-036** | **DONE** |
 
 Method: manual code audit (server, Go API, client JS, HTML) + header/probe checks
 (`curl -I`, path-traversal probes, SRI hash verification against unpkg) +
