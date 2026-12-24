@@ -1,0 +1,67 @@
+> **GitHub:** #190 — mirrors this file.
+> **LOCAL ONLY** — the exact commands to inspect and patch the credential
+> (including the operator's kubeconfig) live in `~/.hpcm-issues/`
+> (issue-122), outside the repo. This file carries the scrubbed form.
+
+# Issue 122 — Live UK owner fleet dark: the cluster `GB_ECO_MOVEMENT_TOKENS` secret is not a JSON array
+
+* Status: open — code is correct; needs the cluster secret value fixed (operator action, no repo change)
+* Owner: Nokius
+* Area: the sync-credentials k8s secret (see DEPLOY.md for its name), `app/providers/gb-eco-movement.js` (correct, no change)
+
+## Symptom
+
+Found by the live-vs-dev comparison. On `hpcm.nokius.net` the
+`GB_ECO_MOVEMENT` row in `/api/status` shows an error and **0 kept chargers**,
+so the entire UK *owner* fleet (IONITY UK, Shell Recharge, etc. — ~148
+chargers on a healthy run) is missing from the live map. The three UK
+*secondary* sources (gb-mfg, gb-fastned, gb-be-ev) are separate rows and are
+fine; only the token-gated owner fleet is down.
+
+## Root cause
+
+The provider (`gb-eco-movement.js`) correctly does `JSON.parse` on
+`GB_ECO_MOVEMENT_TOKENS` and throws a clear error if it is not a JSON array
+of `{label, token}`. The provider is **not** the bug.
+
+The defect is the **value stored in the cluster secret**: it is three
+comma-separated `{…}` objects **with no enclosing `[ ]`** — `JSON.parse`
+fails at the first `}`. The local `.env` stores the same logical value
+single-quoted (`'[{…},{…},{…}]'`): dotenv strips the surrounding quotes at
+runtime, so the local process sees a valid array — which is why GB works on a
+dev machine and not in the cluster (k8s injects the secret value verbatim;
+there is no dotenv quote-stripping there).
+
+## Fix (operator action — no repo change)
+
+The value must be a valid JSON array:
+
+1. Read the current value from the secret (name in DEPLOY.md) and confirm
+   it is a list of `{label, token}` objects missing only the brackets —
+   validate with `JSON.parse` **before** touching anything; never print the
+   value, only its structure (length, array?, bracket balance).
+2. Wrap it in `[ … ]` (or rebuild it from the known-good `.env` array,
+   quotes removed) and re-apply it to the secret.
+3. Re-run the GB sync; the `GB_ECO_MOVEMENT` row should go from error →
+   `kept ≈ 148`.
+
+> **LOCAL ONLY** — the exact `kubectl` commands (read/validate/patch, with
+> the operator's kubeconfig and the secret name) are in the vault copy.
+
+## Verification
+
+* The `GB_ECO_MOVEMENT` row on the live site is error-free with `kept > 0`.
+* The live header count rises by ~148 and the UK CPO fleet reappears.
+
+## Close conditions
+
+* The `GB_ECO_MOVEMENT` live row is error-free with `kept > 0`.
+* The secret value is a valid JSON array (verified by `JSON.parse`).
+* No token content is committed to the repo or pasted into the issue
+  (this file intentionally carries only the structural diagnosis).
+
+## Sibling
+
+Issue-121 (the "sample data" badge) comes from the same live-vs-dev
+comparison. That one is a code fix (done); this one is a deployment-value
+fix.

@@ -87,6 +87,22 @@ piped reader, so the parser waited forever. Fixed at every layer:
   consumer with a synthetic response (recover / reject / happy path);
   mutation-checked against the pre-fix handler.
 
+### 🏷 Live site no longer mislabels itself "sample data" (issue 121)
+A live-vs-dev comparison (Playwright, Go-API shape vs Node shape) caught the
+index badge showing **"sample data" on the production site**. `app.js`
+switched on `status.mode`, which the Node server emits but the **Go API does
+not** — so every visitor to `hpcm.nokius.net` saw the sample-data badge while
+the real registers were serving. The badge derivation now lives in
+`public/js/status-badge.js` and handles both shapes from the shared-contract
+fields (per-source `fetchedAt` + `tier`); the Node labels are unchanged and
+the fix is tested against the recorded Go fixture.
+
+The same comparison also found **issue 122** (no code change): the live UK
+owner fleet is dark because the cluster `GB_ECO_MOVEMENT_TOKENS` secret is a
+list of objects **without the enclosing `[ ]`** — invalid JSON at runtime.
+The provider is correct; the stored value needs brackets (operator fix,
+runbook in the issue).
+
 ## [0.7.3] - 2026-12-24 - 2026-12-24
 
 ### 🐳 CI image build repaired (three latent faults, all in the image pipeline)

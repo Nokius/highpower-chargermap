@@ -966,34 +966,17 @@ function watchRefresh() {
 // but in UTC, with the year always shown — "16/12" alone reads as "this
 // year" and looks wrong whenever the data was fetched a different year, and
 // the browser's regional format (12/16 vs 16/12) should not change the badge.
-const fmtDate = (ts, withTime = false) =>
-  new Date(ts).toLocaleDateString(undefined, {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-    ... (withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
-  });
-
 function setStatusBadge(status) {
   const badge = el("mode-badge");
   if (!status) return;
-  let label;
-  switch (status.mode) {
-    case "cache":
-      label = status.refreshing ? "updating…" : `Data updated ${fmtDate(status.fetchedAt)}`;
-      badge.classList.remove("badge-sample");
-      break;
-    case "stale-cache":
-      label = status.refreshing ? "updating…" : `sources cached ${fmtDate(status.fetchedAt, true)}`;
-      badge.classList.add("badge-sample");
-      break;
-    default:
-      label = status.refreshing ? "loading data…" : "sample data";
-      badge.classList.add("badge-sample");
-  }
-  if (status.error) label += ` (sync error: ${String(status.error).slice(0, 40)})`;
-  badge.textContent = label;
+  // statusBadge derives the label + sample/normal class for BOTH API shapes
+  // (issue-121): the Node shape carries `mode`; the Go shape does not, so the
+  // old switch(status.mode) fell to its default and the live site permanently
+  // read "sample data". Node-shape label strings are unchanged.
+  const s = window.statusBadge ? window.statusBadge.state(status) : null;
+  if (!s) return;
+  badge.classList.toggle("badge-sample", s.sample);
+  badge.textContent = s.label + (status.error ? ` (sync error: ${String(status.error).slice(0, 40)})` : "");
 }
 
 function buildCpoFilter() {
