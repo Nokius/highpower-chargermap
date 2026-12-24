@@ -36,7 +36,7 @@ That's it. The old name becomes a redirect immediately.
 
 ## Recommended order (so nothing mismatches)
 
-1. **Rename the repo** (the one manual step above).
+1. **Rename the repo** (the one manual step above). ✅ **done 2026-12-24** — old name now redirects; local clone re-pointed at the new URL, PR #59 survived intact.
 2. **Then merge the v0.7.3 PR (dev → main) and cut the `v0.7.3` tag.**
 
 Why this order: `build-image.yml` builds under whatever `${GITHUB_REPOSITORY}`
