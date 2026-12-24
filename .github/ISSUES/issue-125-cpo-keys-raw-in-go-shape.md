@@ -1,4 +1,4 @@
-# GitHub: #193 — mirrors this file.
+> **GitHub:** #193 — mirrors this file.
 
 # Issue 125 — Live (Go) shape carries raw CPO operator names; the CPO Top 20 list never matches
 
@@ -82,6 +82,15 @@ wrong — verified against the payloads.)
 - The existing Redis data keeps raw keys until each country's next sync
   overwrites its `chargers:<CC>` hash — i.e. fully normalized within one
   refresh cycle. No manual migration needed.
+
+## Also caught: a stale generated list (q8 was missing even in v0.7.3)
+
+The test guards the **shipped** `public/js/cpo-top20.js`, not the curated
+input — and in doing so found that v0.7.3 was already shipping without Q8
+(the generator was last run against a cache that predated the DK NAP\u2019s
+Q8H stations, and the generator drops curated keys with no data). Q8 is back
+in the curated list and in the generated file; a future stale regeneration
+will now fail the suite instead of silently leaving a hole in the Top 20.
 
 ## Verification
 

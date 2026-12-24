@@ -10,4 +10,4 @@
 // "charging" (the operator string the PT Mobi.e register uses for it —
 // the 1 MW Emaús/Lisboa Norte site); the bare "iberdrola" PT operator is
 // AC-only / ≤180 kW and below the 300 kW threshold.
-window.CPO_TOP20 = ["tesla","enbw","powerdot","ionity","bp","allego","electra","shell","circle","totalenergies","e.on","izivia","fastned","eviny","ewe","atlante","mer","plenitude","lidl","charging","recharge","kople"];
+window.CPO_TOP20 = ["tesla","enbw","powerdot","ionity","bp","allego","electra","shell","circle","totalenergies","e.on","izivia","fastned","q8","eviny","ewe","atlante","mer","plenitude","lidl","charging","recharge","kople"];

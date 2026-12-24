@@ -23,12 +23,18 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { normalizeCPO } from "../app/merge.js";
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
-const CPO_TOP20 = require("../tools/cpo-top20.json");
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(HERE, "..", p), "utf8");
+
+// Read the SHIPPED artifact (window.CPO_TOP20), not the curated input
+// (tools/cpo-top20.json): the input is pre-filter, and the generator
+// legitimately drops keys absent from the dataset (instavolt). A guard on
+// the input would pass while the user-facing list is wrong — which is how
+// the q8 loss slipped through (issue-125).
+const CPO_TOP20 = JSON.parse(
+  read("public/js/cpo-top20.js").match(/window\.CPO_TOP20 = (\[[\s\S]*?\]);/)[1],
+);
 
 test("aliases: the raw spellings that used to be missing from the live data", () => {
   assert.equal(normalizeCPO("Q8H"), "q8"); // DK NAP drift (issue-093)
@@ -74,9 +80,9 @@ test("the raw live spellings map onto CPO_TOP20 keys (the live regression)", () 
   for (const [raw, expected] of pairs) {
     assert.equal(normalizeCPO(raw), expected, `${raw} should normalize to ${expected}`);
   }
-  // And the manifest keys those should land on exist.
+  // And the shipped list carries the keys those should land on.
   for (const key of ["powerdot", "circle", "q8", "e.on", "charging"]) {
-    assert.ok(CPO_TOP20.includes(key), `CPO_TOP20 should carry ${key}`);
+    assert.ok(CPO_TOP20.includes(key), `the shipped CPO_TOP20 must carry ${key}`);
   }
 });
 
