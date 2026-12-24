@@ -88,7 +88,7 @@ function refreshTruckStats() {
 // is a stroke icon that fills in as a black blob at 13 px, so the FA variant,
 // whose cab/wheels stay legible, is the one we ship). Same pattern as the
 // ev-station icon: inlined, CSP-safe, sized by class. Issue-095.
-// The CPOs currently wearing the truck chip (the "Beta" master box selects
+// The CPOs currently wearing the truck chip (the "Heavy-duty CPO" master box selects
 // exactly this set). Derived from truckStats, which refreshTruckStats() keeps
 // current after every /api/chargers load.
 function truckOrientedKeys() {
@@ -122,7 +122,7 @@ const viewEngine = {
   editHandled: false, // the capture phase fully handled this box edit (it already mutated the focus) — the box's own handler must defer (issue-046)
   fallbackEntryBand: null, // the slider band when the CPO focus was (re)created — the per-CPO band fallback (issue-048) is armed ONLY at this band (issue-057)
   topFocus: false, // the active CPO focus is the Top 20 view (issue-046); leaving it always returns to ALL CPOs
-  truckFocus: false, // the active CPO focus is the "Beta" (truck) view (issue-095); leaving it returns to ALL CPOs
+  truckFocus: false, // the active CPO focus is the "Heavy-duty CPO" (truck) view (issue-095); leaving it returns to ALL CPOs
   initView: null, // the app's fitBounds view, for the back chip
   clusterLayer: null,
   mapHooksBound: false,
@@ -260,7 +260,7 @@ const viewEngine = {
         return;
       }
       if (this.activeType === "cpo" && (this.topFocus || this.truckFocus)) {
-        // The Top 20 / Beta (truck) views return to the home view — ALL CPOs —
+        // The Top 20 / Heavy-duty CPO (truck) views return to the home view — ALL CPOs —
         // regardless of what was selected before they were checked (issue-046).
         this.showAllCpos();
       } else {
@@ -432,7 +432,7 @@ const viewEngine = {
     }
     if (!cpos.length) { this.dismissCpoFocus(); return; }
     if (this.activeType === "cpo" && (this.topFocus || this.truckFocus)) {
-      // Re-shaping the Top 20 / Beta (truck) focus (a row edit during it):
+      // Re-shaping the Top 20 / Heavy-duty CPO (truck) focus (a row edit during it):
       // "leaving" it always returns to ALL CPOs (issue-046), so no pre-state
       // is recorded.
       this.pendingPre = null;
@@ -582,11 +582,11 @@ const viewEngine = {
       const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
       if (topKeys.length > 0 && scope.length === topKeys.length
           && topKeys.every((k) => scope.includes(k))) return "Top 20";
-      // Exactly the truck-oriented set (and nothing else) reads "Beta" — the
+      // Exactly the truck-oriented set (and nothing else) reads "Heavy-duty CPO" — the
       // master box's own name (issue-095), not the bare count.
       const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
       if (truckKeys.length > 0 && scope.length === truckKeys.length
-          && truckKeys.every((k) => scope.includes(k))) return "Beta";
+          && truckKeys.every((k) => scope.includes(k))) return "Heavy-duty CPO";
       return scope.length + " operators";
     }
     if (this.activeType === "country") return this.countryName(scope);
@@ -1024,7 +1024,7 @@ function buildCpoFilter() {
   // box is a focus control — checking it is how you get "the top 20 shown".
   topCb.checked = false;
   topCb.title = "Show the top 20 CPOs";
-  // The Beta (truck) master box (issue-095): a view toggle exactly like Top
+  // The Heavy-duty CPO (truck) master box (issue-095): a view toggle exactly like Top
   // 20 — checking it shows only the truck-oriented operators (the ones
   // wearing the truck chip in the list). Created here (before syncMasters)
   // so the master-sync closure can reference it.
@@ -1043,7 +1043,7 @@ function buildCpoFilter() {
     // full list is on and reads as a phantom focus.
     topCb.checked = top.length > 0 && activeCpos.size === top.length
       && top.every((k) => activeCpos.has(k));
-    // The Beta (truck) box reflects "this selection IS the truck-oriented
+    // The Heavy-duty CPO (truck) box reflects "this selection IS the truck-oriented
     // operators" (issue-095) — same exact-set rule as Top 20.
     truckCb.checked = truckKeys.length > 0 && activeCpos.size === truckKeys.length
       && truckKeys.every((k) => activeCpos.has(k));
@@ -1155,7 +1155,7 @@ function buildCpoFilter() {
     // later focus creation (issue-042).
     viewEngine.pendingPre = null; // consumed (or unused) — never stale
   });
-  // The Beta (truck) master box (issue-095): a view toggle exactly like Top
+  // The Heavy-duty CPO (truck) master box (issue-095): a view toggle exactly like Top
   // 20 — checked shows only the truck-oriented operators (the ones wearing
   // the truck chip in the list), unchecked returns to ALL CPOs. Composes with
   // the focus engine through the same capture-phase path as topCb.
@@ -1201,7 +1201,7 @@ function buildCpoFilter() {
   const truckGlyph = document.createElement("span");
   truckGlyph.className = "cpo-truck-badge";
   truckGlyph.innerHTML = TRUCK_ICON_SVG;
-  truckBox.append(truckGlyph, " Beta");
+  truckBox.append(truckGlyph, " Heavy-duty CPO");
   const masters = document.createElement("div");
   masters.className = "cpo-masters";
   masters.append(all, topBox, truckBox);
@@ -1391,7 +1391,7 @@ const endMapFocus = (e) => {
           return;
         }
       } else if ((input.closest && input.closest(".cpo-truck-all"))) {
-        // The Beta (truck) box is a VIEW TOGGLE (issue-095), handled here in
+        // The Heavy-duty CPO (truck) box is a VIEW TOGGLE (issue-095), handled here in
         // the capture phase so it is never misread as the "All" master (the
         // input carries no class; the label does). Checked shows exactly the
         // truck-oriented operators; unchecked returns to ALL CPOs. The box's
@@ -1425,7 +1425,7 @@ const endMapFocus = (e) => {
         if (input.checked) {
           next = [...allKeys];
         } else if (viewEngine.topFocus || viewEngine.truckFocus) {
-          // Deselecting everything while the Top 20 / Beta (truck) view is up
+          // Deselecting everything while the Top 20 / Heavy-duty CPO (truck) view is up
           // is "leaving" it: the box handler shows ALL CPOs (issue-046/095).
           viewEngine.showAllCpos();
           viewEngine.editHandled = true;

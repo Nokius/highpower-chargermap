@@ -85,25 +85,25 @@ in suggested order:
 
 - **Share-aware display, not a binary**: chip for the strongly oriented
   (≥25 %), raw "N of M" stat in the detail card for everyone else.
-- **Surfaces**: filter-row chip + **Beta master box** + detail-card stat +
+- **Surfaces**: filter-row chip + **Heavy-duty CPO master box** + detail-card stat +
   popup pill. The map discs themselves stay clean (the icon on every truck
   disc would clutter the overview); the popup pill is where the driver
   actually needs it.
-- **Beta master box (2026-12-24, done)**: a third master box next to
-  `All` / `Top 20` in the CPO card's sticky filter row — truck glyph +
-  "Beta", unchecked by default. Checking it is a **view toggle, exactly like
+- **Heavy-duty CPO master box (2026-12-24, done)**: a third master
+  box next to `All` / `Top 20` in the CPO card's sticky filter row — truck glyph
+  + "Heavy-duty CPO", unchecked by default. Checking it is a **view toggle, exactly like
   Top 20**: the map shows only the truck-oriented operators (the ones wearing
   the truck chip — currently milence 52 %, evn 35 %, g&v 33 % of their
   ≥300 kW fleet), the list mirrors it, the back chip reads
-  "← Beta · all operators", and unchecking / the chip / any box edit returns
+  "← Heavy-duty CPO · all operators", and unchecking / the chip / any box edit returns
   to ALL CPOs. The set re-derives with every sync (truckStats), so newly
   flagged CPOs join the view automatically. Composed into the focus engine
   (topFocus/truckFocus, snapshot/restore, "All"-box leave-to-all) so it never
   fights the Top 20 view or the back-button rules (issue-042/045/046).
   Verified headless: check → exactly {milence, evn, g&v} on, others off,
-  chip + meta correct; uncheck and chip-click both restore all. The label is
-  intentionally the project's "Beta" — the view is a live, name-derived
-  approximation, and the chip/box stay honest about that.
+  chip + meta correct; uncheck and chip-click both restore all. The label names the feature ("heavy-duty CPO" = a CPO for heavy-
+  duty transport); the view is a live, name-derived approximation, and the
+  chip/box stay honest about that.
 - **Icon**: inlined static SVG (`TRUCK_ICON_SVG` next to `EV_ICON_SVG`),
   same CSP pattern as the ev-station icon (issue-009). The original
   mdi:truck is a *stroke* icon — filled, it collapses into a black blob at

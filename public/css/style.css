@@ -260,6 +260,8 @@ html, body {
 /* master “All” + “Top 20” checkboxes – one sticky row at the top of the list */
 #panel .cpo-card .filter-list .cpo-masters {
   display: flex;
+  flex-wrap: wrap; /* the Heavy-duty CPO chip is wider — on a narrow panel the
+    whole chip wraps to the next line instead of breaking mid-word */
   gap: 8px;
   position: sticky;
   top: -2px;
@@ -281,6 +283,7 @@ html, body {
   border-radius: 4px;
   cursor: pointer;
   line-height: 1.4;
+  white-space: nowrap; /* a label never breaks inside itself; the row wraps */
 }
 #panel .cpo-card .cpo-masters label:hover { background: var(--hover, #dee2e6); }
 #panel .cpo-card .cpo-masters label:focus-within { background: var(--hover, #dee2e6); }
@@ -292,7 +295,7 @@ html, body {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
-/* The Beta (truck) master box reuses the row-chip glyph class; drop the row
+/* The Heavy-duty CPO (truck) master box reuses the row-chip glyph class; drop the row
    margin so it sits flush after the checkbox like the other master chips. */
 #panel .cpo-card .cpo-masters .cpo-truck-badge { margin-left: 0; }
 
