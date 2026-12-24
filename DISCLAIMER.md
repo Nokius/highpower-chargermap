@@ -5,7 +5,7 @@ implied, including but not limited to the warranties of merchantability,
 fitness for a particular purpose, and non-infringement.
 
 Charger data (locations, power, availability) is sourced from third parties
-(see PLAN.md, "Data Source"). It is provided without guarantee of accuracy,
+(see DATA_SOURCES.md). It is provided without guarantee of accuracy,
 completeness, or timeliness. Charging availability changes in real time; a
 charger shown as available may be occupied, out of order, or inaccessible.
 
