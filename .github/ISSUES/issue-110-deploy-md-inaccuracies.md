@@ -1,6 +1,6 @@
 # Issue 110 — DEPLOY.md runbook: several inaccuracies found during real deploy
 
-> **GitHub:** TBD — mirrors this file (to import).
+> **GitHub:** #177 — mirrors this file (imported 2026-12-24).
 
 **Status:** open
 **Priority:** medium (runbook correctness)

@@ -1,6 +1,6 @@
 # Issue 108 — Chart: per-country sync never worked (five rendering/spec bugs)
 
-> **GitHub:** TBD — mirrors this file (to import).
+> **GitHub:** #175 — mirrors this file (imported 2026-12-24).
 
 **Status:** open (fixes are on dev for the *new* renders; the deployed release
 still needs re-verification)

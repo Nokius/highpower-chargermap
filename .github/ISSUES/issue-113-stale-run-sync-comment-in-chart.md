@@ -1,6 +1,6 @@
 # Issue 113 — Stale comment in sync-cronjob.yaml references the old path
 
-> **GitHub:** TBD — mirrors this file (to import).
+> **GitHub:** #180 — mirrors this file (imported 2026-12-24).
 
 **Status:** open (cosmetic, folds into issue 111)
 **Priority:** low

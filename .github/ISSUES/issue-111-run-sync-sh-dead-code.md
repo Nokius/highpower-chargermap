@@ -1,6 +1,6 @@
 # Issue 111 — run-sync.sh is dead code (and its comment is stale)
 
-> **GitHub:** TBD — mirrors this file (to import).
+> **GitHub:** #178 — mirrors this file (imported 2026-12-24).
 
 **Status:** open
 **Priority:** low (hygiene)

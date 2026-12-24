@@ -1,6 +1,6 @@
 # Issue 112 — Credential env-var names: runbook and providers disagree (Osprey)
 
-> **GitHub:** TBD — mirrors this file (to import).
+> **GitHub:** #179 — mirrors this file (imported 2026-12-24).
 
 **Status:** open
 **Priority:** medium (a documented-but-wrong key silently disables a source)

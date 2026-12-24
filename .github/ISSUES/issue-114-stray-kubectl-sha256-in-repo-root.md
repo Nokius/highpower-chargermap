@@ -1,6 +1,6 @@
 # Issue 114 — Stray kubectl.sha256 file in repo root
 
-> **GitHub:** TBD — mirrors this file (to import).
+> **GitHub:** #181 — mirrors this file (imported 2026-12-24).
 
 **Status:** open
 **Priority:** low (hygiene / secrets-scan noise)

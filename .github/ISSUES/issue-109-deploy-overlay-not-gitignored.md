@@ -1,6 +1,6 @@
 # Issue 109 — deploy/ (local values overlay) is not git-ignored
 
-> **GitHub:** TBD — mirrors this file (to import).
+> **GitHub:** #176 — mirrors this file (imported 2026-12-24).
 
 **Status:** open
 **Priority:** high (secrets-rule proximity: the overlay references

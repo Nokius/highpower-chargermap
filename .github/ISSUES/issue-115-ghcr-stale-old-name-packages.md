@@ -1,6 +1,6 @@
 # Issue 115 — GHCR: delete/clean the pre-rename (highpower-chargemap) packages
 
-> **GitHub:** TBD — mirrors this file (to import).
+> **GitHub:** #182 — mirrors this file (imported 2026-12-24).
 
 **Status:** open (was blocked on read:packages scope; revisit after the
   visibility flip, which required package-page access anyway)
