@@ -192,7 +192,11 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
-          context: ./frontend
+          # Root context (so COPY nginx.conf resolves) + the frontend Dockerfile
+          # by path. The root .dockerignore trims the context (no .git); the
+          # public/ assets come from the app image, not the context.
+          context: .
+          file: frontend/Dockerfile
           build-args: |
             BASE_IMAGE=${{ steps.base.outputs.image }}
           push: true
