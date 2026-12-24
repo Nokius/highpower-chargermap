@@ -6,6 +6,14 @@ freshness signal — in-data publication timestamp (`publicationTime`,
 stamp, or HTTP `Last-Modified`. Not the app's polling rate (6 h / 24 h),
 but **how often the publisher actually refreshes the data**.
 
+> **Scope note:** this snapshot was taken before DK (Danish NAP), the five
+> GB feeds, and NO (NOBIL) were wired, so they have no row here. All 24
+> current providers and their polling tiers live in
+> [`../app/source-meta.js`](../app/source-meta.js) (and the country table in
+> [`../DATA_SOURCES.md`](../DATA_SOURCES.md)) — this doc only documents the
+> *publishers'* cadence for the 17 sources probed. The "Tier (our poll)"
+> column below agrees with source-meta.js.
+
 ## Cadence table
 
 | CC | Publisher | Tier (our poll) | Actual publisher cadence | Evidence |
