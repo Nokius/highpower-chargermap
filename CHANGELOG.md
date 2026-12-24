@@ -1,6 +1,26 @@
 # Changelog
 ## [0.7.3] - 2026-12-24
 
+### 🐳 CI image build repaired (three latent faults, all in the image pipeline)
+The `build-image.yml` workflow had been **parser-broken** — every run since
+the chart fix recorded a jobless failure (no jobs, no logs) and, because of
+the repo rename, the new GHCR package had **no images at all**. Three
+faults, each only reachable once the previous one was fixed:
+1. `steps.meta.outputs.tags | split('\n') | first` in the frontend job's
+   `BASE_IMAGE` arg is rejected by the workflow *parser* (pipeline filters
+   aren't valid there) — the whole workflow failed to parse. Now picked in
+   the shell, mirroring the metadata action's `tag` / `sha-<short>` format.
+2. `frontend/Dockerfile` used `COPY --from=$BASE_IMAGE`, which BuildKit
+   rejects (no variable expansion in `--from`) — now an intermediate
+   `FROM ${BASE_IMAGE} AS app-base` stage.
+3. The frontend job built with context `./frontend`, so `COPY nginx.conf`
+   (repo root) could never resolve — now built from the root context with
+   `file: frontend/Dockerfile`; `nginx.conf` un-ignored for that purpose.
+Verified end-to-end: a dispatch builds and pushes all three images to the
+renamed package; the frontend pulls the matching app image. The `vX.Y.Z`
+tag event yields images tagged exactly `vX.Y.Z` (what the chart references).
+
+
 > 65 fixes and features landed on `dev` since 0.7.2 (tracked as issues
 > 004–107), plus a pre-public hardening pass — full detail in the entries
 > below and in the .github/ISSUES/ records.

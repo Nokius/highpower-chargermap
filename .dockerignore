@@ -22,7 +22,6 @@ api/api
 test-results/
 .github/
 docs/
-nginx.conf
 nginx-limit.conf
 docker-compose.yml
 Dockerfile
