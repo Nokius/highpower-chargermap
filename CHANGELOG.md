@@ -1,5 +1,18 @@
 # Changelog
-## [Unreleased]
+## [0.7.3] - 2026-12-24
+
+> 65 fixes and features landed on `dev` since 0.7.2 (tracked as issues
+> 004–107), plus a pre-public hardening pass — full detail in the entries
+> below and in the .github/ISSUES/ records.
+
+### 🔒 Pre-public readiness (issue-103 follow-up)
+Before the repository could go public, the pre-launch security detail that
+lived in the issue records was scrubbed from the repo and the GitHub issue
+bodies (full versions kept in a local, git-ignored vault): which historical
+commits carried credential values, the credential inventory of the leak
+audit, and the unauthenticated auth-mechanism probe against a third-party
+charging API. The standing rule (AGENTS.md): sensitive findings are vaulted;
+repo and issue UI carry only the scrubbed form.
 
 ### 🎨 Liberapay button now matches the official widget
 The inlined donate button (kept inlined on purpose — no third-party JS, no

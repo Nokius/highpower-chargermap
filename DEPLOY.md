@@ -1,4 +1,4 @@
-# Deploying ChargeMap on Kubernetes
+# Deploying HighPowerChargerMap on Kubernetes
 
 This repo ships a Helm chart (`charge-map-chart/`) that runs the app as a
 microservice stack. This file is the runbook: what the pieces are, what has
@@ -40,10 +40,12 @@ Both share the same front end and the same `/api` contract (pinned by the
 
 `build-image.yml` pushes three images to GHCR tagged by git tag / branch:
 - `ghcr.io/nokius/highpower-chargermap` — the Node app (also what the sync
-  workers and the baked-in-frontend step use).
+  workers use; the frontend image bakes `public/` in from it).
 - `ghcr.io/nokius/highpower-chargermap-api` — the Go API.
-- `ghcr.io/nokius/highpower-chargermap-frontend` — nginx with `public/` baked
-  in from the app image (the `build-and-push-frontend` job).
+- `ghcr.io/nokius/highpower-chargermap-frontend` — nginx serving `public/`.
+
+**Release tags carry a `v` prefix:** cutting tag `v0.7.3` pushes images tagged
+`v0.7.3` (the chart's `*.image.tag` values are `"v0.7.3"` for this reason).
 
 You do **not** build images locally for a normal deploy. CI builds them when
 you merge to `main` / cut a `vX.Y.Z` tag. For a dev-branch test deploy you can
@@ -80,11 +82,16 @@ kubectl create secret generic chargemap-sync-secrets \
   --from-literal=GB_ECO_MOVEMENT_TOKENS='<[{"label":"IONITY","token":"…"},…]>' \
   --from-literal=GB_FASTNED_HEADER_KEY="<…>" \
   --from-literal=GB_FASTNED_HEADER_VALUE="<…>" \
-  --from-literal=BE_ECO_MOVEMENT_TOKEN="<…>"
+  --from-literal=BE_ECO_MOVEMENT_TOKEN="<…>" \
+  --from-literal=GB_OSPREY_USERNAME="<…>" \
+  --from-literal=GB_OSPREY_PASSWORD="<…>"
 ```
 
-(Only include the keys you actually have. Never commit these — the chart
-references them, the repo does not.)
+That is the complete list: six token-gated countries (AT, NO, DK, BE and the
+three UK feeds — Eco-Movement PCPR, Fastned, Osprey). Every other country is
+keyless. (Only include the keys you actually have — a missing one leaves that
+one source on its last good cache and the rest of the map runs. Never commit
+these — the chart references them, the repo does not.)
 
 ## Install
 
@@ -99,15 +106,15 @@ redis:
     storageClass: ""           # your default class, or a name
 api:
   image:
-    tag: "0.7.3"
+    tag: "v0.7.3"
 sync:
   image:
-    tag: "0.7.3"
+    tag: "v0.7.3"
   envFrom:
     - secretRef: chargemap-sync-secrets
 frontend:
   image:
-    tag: "0.7.3"
+    tag: "v0.7.3"
   service:
     type: ClusterIP            # ← important: expose via Ingress, not LB:80
 ingress:
@@ -134,19 +141,19 @@ Then:
 kubectl create secret tls chargemap-tls \
   --cert=./hpcm.nokius.net.crt --key=./hpcm.nokius.net.key
 
-helm install chargemap ./charge-map-chart \
+helm install chargermap ./charge-map-chart \
   -f deploy/values.yaml \
-  -n chargemap --create-namespace
+  -n chargermap --create-namespace
 ```
 
 Watch it come up:
 
 ```sh
-kubectl -n chargemap get pods,svc,ingress
-kubectl -n chargemap logs deploy/chargemap-api          # "API listening on :8080"
-kubectl -n chargemap logs -l app.kubernetes.io/name=chargemap-redis
+kubectl -n chargermap get pods,svc,ingress
+kubectl -n chargermap logs deploy/chargermap-charge-map-api   # "API listening on :8080"
+kubectl -n chargermap logs -l app.kubernetes.io/name=chargermap-charge-map-redis
 # the sync CronJobs run on schedule; force one now to see data flow:
-kubectl -n chargemap create job sync-de-now --from=cronjob/chargemap-sync-de
+kubectl -n chargermap create job sync-de-now --from=cronjob/chargermap-charge-map-sync-de
 ```
 
 Smoke-test:
@@ -173,7 +180,7 @@ you already use) and import it:
 
 ```sh
 kubectl create secret tls chargemap-tls \
-  --cert=./hpcm.nokius.net.crt --key=./hpcm.nokius.net.key -n chargemap
+  --cert=./hpcm.nokius.net.crt --key=./hpcm.nokius.net.key -n chargermap
 ```
 
 …then set `ingress.tls` in your overlay. The private key touches your
@@ -222,8 +229,8 @@ cert-manager re-runs the whole flow a few days before expiry, so the
 Verify after ~1 minute:
 
 ```sh
-kubectl -n chargemap get certificate          # READY should turn true
-kubectl -n chargemap get secret chargemap-tls # tls.crt / tls.key present
+kubectl -n chargermap get certificate          # READY should turn true
+kubectl -n chargermap get secret chargemap-tls # tls.crt / tls.key present
 curl -sI https://hpcm.nokius.net/ | head -3   # 200, valid cert for the host
 ```
 
@@ -257,9 +264,9 @@ curl -sI https://hpcm.nokius.net/ | head -3   # 200, valid cert for the host
 ## Upgrade / rollback
 
 ```sh
-helm upgrade chargemap ./charge-map-chart -f deploy/values.yaml -n chargemap
+helm upgrade chargermap ./charge-map-chart -f deploy/values.yaml -n chargermap
 # to roll back:
-helm rollback chargemap -n chargemap
+helm rollback chargemap -n chargermap
 ```
 
 Bump the `*.image.tag` values to the new release tag when you cut it. The
@@ -269,8 +276,8 @@ the Node and Go shapes) before you tag a release.
 ## Tear down
 
 ```sh
-helm uninstall chargemap -n chargemap
-kubectl -n chargemap delete pvc --all     # drops the Redis data volume
+helm uninstall chargemap -n chargermap
+kubectl -n chargermap delete pvc --all     # drops the Redis data volume
 ```
 
 ## Troubleshooting
