@@ -1,5 +1,7 @@
 # Issue 105 — "Near me" geolocation (feature, deferred)
 
+> **GitHub:** #167 — mirrors this file (imported 2026-12-24).
+
 **Status:** deferred (planned for after first deploy; not scheduled)
 **Priority:** low (feature, not a defect)
 **Tracked:** open — candidate for v0.8.x

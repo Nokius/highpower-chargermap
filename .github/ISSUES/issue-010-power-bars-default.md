@@ -1,5 +1,7 @@
 # Issue 010 — Power bars out of sync with the slider's default value
 
+> **GitHub:** #69 — mirrors this file (imported 2026-12-24).
+
 **Found:** 2026-12-21, user report ("only one bar is green after page load").
 
 ## Root cause

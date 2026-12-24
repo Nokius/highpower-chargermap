@@ -1,5 +1,7 @@
 # Issue 056 — Missing CPO logos: izivia (FR), nanuq (DE), lother (DE)
 
+> **GitHub:** #115 — mirrors this file (imported 2026-12-24).
+
 **Area:** CPO branding
 **Status:** FIXED
 **Reported by:** user (2026-07-13)

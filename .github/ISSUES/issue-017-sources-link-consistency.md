@@ -1,5 +1,7 @@
 # Issue 017 — Live-countries table: links mix "source" and "landing page" styles
 
+> **GitHub:** #76 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Type:** data-quality / consistency (sources page + `/api/status`)
 **Severity:** low

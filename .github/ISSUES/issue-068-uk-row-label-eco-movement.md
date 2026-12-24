@@ -1,5 +1,7 @@
 # Issue 068 — label the Eco-Movement UK row "United Kingdom (Eco-Movement)"
 
+> **GitHub:** #127 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED
 **Priority:** low — display clarity on the data-sources page
 **Fixed by:** this change (2026-12-23)

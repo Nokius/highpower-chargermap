@@ -1,5 +1,7 @@
 # Issue 098 — Belgium: switch to the official Eco-Movement NAP (transportdata.be)
 
+> **GitHub:** #160 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (2026-12-23) — data switch + all resolvable BE CPO logos
 **Source:** user request — "compare the data with the endpoint documented at
 developers.eco-movement.com/v5/docs/belgium-datex-ii; I can add the token."

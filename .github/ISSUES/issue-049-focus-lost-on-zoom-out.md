@@ -1,5 +1,7 @@
 # Issue 049 — CPO focus back chip disappears when zooming out to the badge tier
 
+> **GitHub:** #108 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED
 **Severity:** high (breaks the issue-045 rule: "unless ALL operators are
 shown, the map must show the back button")

@@ -1,5 +1,7 @@
 # Issue 057 — CPO focus: the band fallback ignores the slider after it moves
 
+> **GitHub:** #116 — mirrors this file (imported 2026-12-24).
+
 **Area:** Map view engine / power band
 **Status:** FIXED
 **Reported by:** user (2026-07-13)

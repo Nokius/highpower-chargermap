@@ -1,5 +1,7 @@
 # Issue 097 — Flag Sweden as test data on the sources page
 
+> **GitHub:** #159 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (2026-12-23)
 **Source:** user request (2026-12-23): "add a note for Sweden similar to
 Norway and UK that we only have currently only test data"

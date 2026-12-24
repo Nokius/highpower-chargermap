@@ -1,5 +1,7 @@
 # Issue 106 — English UI (feature, deferred)
 
+> **GitHub:** #168 — mirrors this file (imported 2026-12-24).
+
 **Status:** deferred (planned; not scheduled)
 **Priority:** low-medium (feature; the map itself is mostly language-neutral)
 **Tracked:** open — candidate for v0.8.x

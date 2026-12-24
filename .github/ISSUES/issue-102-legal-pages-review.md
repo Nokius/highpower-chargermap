@@ -1,5 +1,7 @@
 # Issue 102 — Legal pages review (Impressum / Datenschutz / Disclaimer)
 
+> **GitHub:** #164 — mirrors this file (imported 2026-12-24).
+
 Status: PARTIAL — accuracy items 2+3+4 fixed (ca6b5c7, datenschutz: no
 contact form, no "Kunden", third-party section names OSM tiles + unpkg +
 donate link); **item 6 (AI-bot-stopper) is the one open decision**;

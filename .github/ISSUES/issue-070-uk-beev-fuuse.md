@@ -1,5 +1,7 @@
 # Issue 070 — UK (GB): Be.EV via the Fuuse open-data proxy
 
+> **GitHub:** #129 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED — live with 20 chargers ≥300 kW (2026-12-23)
 **Priority:** medium (new UK coverage)
 

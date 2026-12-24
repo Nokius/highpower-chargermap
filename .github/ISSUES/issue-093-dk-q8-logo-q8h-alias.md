@@ -1,5 +1,7 @@
 # Issue 093 — DK Q8 had no logo; the register spells one station "Q8H"
 
+> **GitHub:** #155 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (2026-12-23)
 **Source:** user report (the Q8 rows in the CPO filter were letter discs)
 

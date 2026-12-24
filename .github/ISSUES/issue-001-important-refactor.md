@@ -5,6 +5,8 @@ assignee: "Nokius"
 status: "BLOCKED — !important rules are load-bearing; see status below"
 ---
 
+> **GitHub:** #60 — mirrors this file (imported 2026-12-24).
+
 > **Status (v0.7.3, Dec 2026):** Not reduced to <100. A verified A/B harness
 > (intercepts the served CSS, compares computed styles of every footer element on
 > the panel + static pages) proved each `!important` in the later "FORCE" blocks

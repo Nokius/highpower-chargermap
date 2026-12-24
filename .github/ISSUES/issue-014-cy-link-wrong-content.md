@@ -1,5 +1,7 @@
 # Issue 014 — CY Link points at the FixCyprus road-incident app, not the charger data
 
+> **GitHub:** #73 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (v0.7.3, `dev`) — the CY row now links the dataset
 endpoint (verified: opens the DATEX II feed in a browser) and names the
 real data creator (Ministry of Energy / EMS) in the Provider column.

@@ -1,5 +1,7 @@
 # Issue 029 — Security headers + strict CSP (S2)
 
+> **GitHub:** #88 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Severity:** low (hardening — no user-input surface exists; see issue-027)
 **Found:** issue-027 (security & mobile QA sweep), item S2

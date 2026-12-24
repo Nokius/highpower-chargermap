@@ -1,5 +1,7 @@
 # Issue 034 — CPO name buttons are 17 px tap targets (M2)
 
+> **GitHub:** #93 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Severity:** low (touch ergonomics)
 **Found:** issue-027 (QA sweep), item M2

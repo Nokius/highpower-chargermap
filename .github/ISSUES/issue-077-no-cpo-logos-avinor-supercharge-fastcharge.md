@@ -1,5 +1,7 @@
 # Issue 077 — Three Norwegian CPOs are missing real logos (use their favicons)
 
+> **GitHub:** #136 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED · **Milestone:** 0.7.3 · **Reported 2026-12-23 (user)
 
 Three CPOs that appear in the NO (NOBIL) data render with a letter badge or a

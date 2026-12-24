@@ -1,5 +1,7 @@
 # Issue 096 — Milence's website was a dead domain (milence.fr)
 
+> **GitHub:** #158 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (2026-12-23)
 **Source:** user report ("CPO milence has following url milence.com, it's wrong in our set")
 

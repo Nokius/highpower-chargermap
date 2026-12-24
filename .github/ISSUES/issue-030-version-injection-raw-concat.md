@@ -1,5 +1,7 @@
 # Issue 030 — Version injection into HTML used raw string concatenation (S3)
 
+> **GitHub:** #89 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE — resolved by issue-029
 **Severity:** low (theoretical: values are maintainer-controlled SemVer + hex hashes today)
 **Found:** issue-027 (security & mobile QA sweep), item S3

@@ -1,5 +1,7 @@
 # Issue 047 — Slider readouts keep the "strongest" kW after exiting strongest back to all CPOs
 
+> **GitHub:** #106 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED
 **Severity:** low-medium (UI inconsistency — the power card lies about the active band)
 **Found:** user report (2026): "make sure the kw slider updates correctly if

@@ -1,5 +1,7 @@
 # Issue 043 — "← CPO · all operators" back chip disappears when entering "strongest" or moving the slider during a CPO focus
 
+> **GitHub:** #102 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE — see "Shipped"
 **Severity:** medium (orphaned UI state — list shows one CPO, no way back)
 **Found:** user report — "the ← CPO all operators button is missing when

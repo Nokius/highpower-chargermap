@@ -1,5 +1,7 @@
 # Issue 038 — Country badges: show the flag, not the ISO code
 
+> **GitHub:** #97 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE — flag badges shipped to the map app (see "Shipped")
 **Severity:** polish (discoverability)
 **Found:** follow-up to issue-033 (zoom-ladder badges)

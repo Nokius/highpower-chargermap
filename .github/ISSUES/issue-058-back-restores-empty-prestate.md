@@ -1,5 +1,7 @@
 # Issue 058 — "Back" from a CPO focus restored an empty pre-state → dead end
 
+> **GitHub:** #117 — mirrors this file (imported 2026-12-24).
+
 **Area:** Map view engine / back chip
 **Status:** FIXED
 **Reported by:** user (2026-07-13)

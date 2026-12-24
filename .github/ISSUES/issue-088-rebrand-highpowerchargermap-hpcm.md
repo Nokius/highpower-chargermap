@@ -1,5 +1,7 @@
 # Issue 088 — Rebrand to "HighPowerChargerMap" and move to hpcm.nokius.net
 
+> **GitHub:** #150 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (2026-12-23) · **Milestone:** 0.7.3 · **Reported 2026-12-23 (user)**
 
 ## What

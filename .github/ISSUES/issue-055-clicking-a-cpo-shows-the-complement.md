@@ -1,5 +1,7 @@
 # Issue 055 — Clicking a CPO shows the OTHER operators (complement), not the CPO
 
+> **GitHub:** #114 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (option A — "select = spotlight", chosen by the user)
 **Severity:** high (the reported "I picked IONITY, the map shows Shell" confusion)
 

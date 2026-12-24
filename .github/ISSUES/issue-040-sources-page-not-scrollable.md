@@ -1,5 +1,7 @@
 # Issue 040 — /sources.html cannot be scrolled
 
+> **GitHub:** #99 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE — fixed in `public/css/style.css` + `public/css/sources.css` (see "Fix")
 **Severity:** high (page content below the fold is unreachable)
 **Found:** user report — "source page is not scrollable"

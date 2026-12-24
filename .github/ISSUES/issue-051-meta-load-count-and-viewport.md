@@ -1,5 +1,7 @@
 # Issue 051 — Meta line shows a different count at the cluster zoom level
 
+> **GitHub:** #110 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (part 1 — the 300 kW default — reverted: the 400 kW
 default is the intended behavior, confirmed by the maintainer)
 **Severity:** medium (the headline number changes as the user zooms)

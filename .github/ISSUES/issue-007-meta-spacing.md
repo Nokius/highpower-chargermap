@@ -1,5 +1,7 @@
 # Issue 007 — Header meta: missing space between count and "of N stations"
 
+> **GitHub:** #66 — mirrors this file (imported 2026-12-24).
+
 **Found:** 2026-12-20, Playwright deep QA of v0.7.3-dev (desktop + mobile).
 
 ## Symptom

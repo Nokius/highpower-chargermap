@@ -1,5 +1,7 @@
 # Issue 015 — GR data is frozen at 2026-03-10 despite being labelled "daily"
 
+> **GitHub:** #74 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (v0.7.3, `dev`) — see resolution below
 **Type:** bug (data quality)
 **Severity:** high (a live country silently serves ~9-month-old data)

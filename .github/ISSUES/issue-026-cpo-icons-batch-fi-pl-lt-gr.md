@@ -1,5 +1,7 @@
 # Issue 026 — CPO icons & websites for operators (FI/DE/PL/CH/LT/GR batch)
 
+> **GitHub:** #85 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Fix:** 16 new logos in `public/logos/`; `public/js/cpo-logos.js`, `tools/research/cpo-rest.json`, `tools/research/cpo-top60.json`, `tools/reference-manifest.js`
 

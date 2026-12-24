@@ -1,5 +1,7 @@
 # issue-072 — Data-sources page still describes a two-operator UK
 
+> **GitHub:** #131 — mirrors this file (imported 2026-12-24).
+
 - **Date:** 2026-12-23
 - **Status:** FIXED
 - **Type:** docs (end-user data-sources page)

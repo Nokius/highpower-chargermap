@@ -1,5 +1,7 @@
 # Issue 022 — CPO manifest generator's seed and research domains have drifted
 
+> **GitHub:** #81 — mirrors this file (imported 2026-12-24).
+
 **Status:** OPEN
 **Found while working on:** issue-021 (E.ON / EDRI merge)
 

@@ -1,5 +1,7 @@
 # Issue 048 — Focusing a CPO with no charger in the selected band shows an empty map
 
+> **GitHub:** #107 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED
 **Severity:** medium (a CPO focus is a dead end for any operator whose
 max power is below the band — 241 of 484 CPOs at the default 400 kW band)

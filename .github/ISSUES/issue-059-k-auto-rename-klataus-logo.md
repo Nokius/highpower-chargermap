@@ -1,5 +1,7 @@
 # Issue 059 — FI CPO "k" (K-Auto): rename to K-Lataus, add a real logo
 
+> **GitHub:** #118 — mirrors this file (imported 2026-12-24).
+
 **Area:** CPO branding
 **Status:** FIXED
 **Reported by:** user (2026-07-13)

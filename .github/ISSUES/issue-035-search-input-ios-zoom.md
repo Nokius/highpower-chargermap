@@ -1,5 +1,7 @@
 # Issue 035 — Search input: 11 px font / 25 px tall (M3)
 
+> **GitHub:** #94 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Severity:** low (iOS Safari auto-zooms on focus of any < 16 px input)
 **Found:** issue-027 (QA sweep), item M3

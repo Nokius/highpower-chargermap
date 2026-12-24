@@ -1,5 +1,7 @@
 # Issue 044 — "← CPO · all operators" chip is hidden with no way back while the "strongest" view is up
 
+> **GitHub:** #103 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE — see "Shipped"
 **Severity:** medium (orphaned-feeling UI — the focus chip disappears and there is no visible way to get back)
 **Found:** user re-report (2026): "the ← CPO all operators button is missing when

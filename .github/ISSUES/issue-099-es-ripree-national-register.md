@@ -1,5 +1,7 @@
 # Issue 099 — Spain: run the MITECO RIPREE national register (datos.gob.es), keyless
 
+> **GitHub:** #161 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (2026-12-23) — provider wired, all 43,800 rows parse, 202
 chargers ≥300 kW in the dataset, Spanish CPOs branded
 **Source:** user request — "integrate Spain as a proper country, update all the

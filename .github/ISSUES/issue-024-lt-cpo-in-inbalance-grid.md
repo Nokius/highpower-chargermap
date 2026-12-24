@@ -1,5 +1,7 @@
 # Issue 024 — LT CPO displayed as "In": correct name is In Balance grid (+ logo)
 
+> **GitHub:** #83 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Fix:** `public/js/cpo-logos.js`, `tools/research/cpo-rest.json`, `tools/reference-manifest.js`, new logo `public/logos/inbalance-grid.png`
 

@@ -1,5 +1,7 @@
 # Issue 075 — Eviny: DE and NO should read as one CPO (icon + per-country website)
 
+> **GitHub:** #134 — mirrors this file (imported 2026-12-24).
+
 Status: **FIXED** · Severity: CPO identity · Reported 2026-12-23 (user) · Milestone: 0.7.3
 
 ## What the user sees

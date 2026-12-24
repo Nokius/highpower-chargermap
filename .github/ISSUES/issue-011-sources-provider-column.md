@@ -1,5 +1,7 @@
 # Issue 011 — Sources page: Provider column shows URL/source names, not the publisher
 
+> **GitHub:** #70 — mirrors this file (imported 2026-12-24).
+
 **Found:** 2026-12-21, user report.
 
 ## Problem

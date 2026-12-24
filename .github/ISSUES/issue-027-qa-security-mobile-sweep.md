@@ -1,5 +1,7 @@
 # Issue 027 — Security & mobile QA sweep (2026-12)
 
+> **GitHub:** #86 — mirrors this file (imported 2026-12-24).
+
 **Status:** IN PROGRESS — S1/S2/S3 resolved, rest open
 **Scope:** `app/server.js`, `api/main.go`, `nginx.conf`, `public/` (all pages + JS), tested against the running server
 

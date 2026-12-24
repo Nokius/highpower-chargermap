@@ -1,5 +1,7 @@
 # Issue 100 — Mobile panel reads as non-interactive (first CPO rows below the fold)
 
+> **GitHub:** #162 — mirrors this file (imported 2026-12-24).
+
 Status: FIXED (CSS, this branch)
 
 ## Symptom

@@ -1,5 +1,7 @@
 # Issue 094 — CPO detail card: one correct website, not a list of all of them
 
+> **GitHub:** #156 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (2026-12-23)
 **Source:** user request (the Eviny card showed DE + NO + DK links stacked)
 

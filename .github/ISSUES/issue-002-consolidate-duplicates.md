@@ -5,6 +5,8 @@ assignee: "Nokius"
 status: "BLOCKED — footer !important rules are load-bearing"
 ---
 
+> **GitHub:** #61 — mirrors this file (imported 2026-12-24).
+
 > **Status (v0.7.3, Dec 2026):** Not completed. A verified A/B harness (intercepts
 > the CSS, compares computed styles of every footer element on panel + static
 > pages) showed that removing even an obviously-duplicate rule shifts rendering

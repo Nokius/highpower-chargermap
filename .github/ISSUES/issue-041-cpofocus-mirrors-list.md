@@ -1,5 +1,7 @@
 # Issue 041 — Focusing a CPO from the detail card must mirror the CPO list
 
+> **GitHub:** #100 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE — see "Shipped" (take-over rule superseded by issue-042)
 **Severity:** medium (UI consistency — the two sources of truth disagree)
 **Found:** user report — "If a CPO gets selected from the cpo-detail-card

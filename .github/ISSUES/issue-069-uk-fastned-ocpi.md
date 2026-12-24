@@ -1,5 +1,7 @@
 # Issue 069 — UK (GB): Fastned's own OCPI 2.2 API
 
+> **GitHub:** #128 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED — live with 40 UK chargers ≥300 kW (2026-12-23)
 **Priority:** medium (new UK coverage)
 

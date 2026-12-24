@@ -1,5 +1,7 @@
 # Issue 063 — Sliding the kW slider drops the country focus and shows all countries
 
+> **GitHub:** #122 — mirrors this file (imported 2026-12-24).
+
 **Area:** Map view engine (country focus × power slider)
 **Status:** FIXED (option 1 — slider keeps the scope; box edits still exit it)
 **Reported by:** user (2026-12-23)

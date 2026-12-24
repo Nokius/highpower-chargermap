@@ -1,5 +1,7 @@
 # Issue 042 — Selecting CPOs via the list gives no back/clear control
 
+> **GitHub:** #101 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE — list selection behaves like the "N chargers" stat (see "Shipped")
 **Severity:** medium (consistency + dead-end UX)
 **Found:** user report — "when selecting one or more CPO from the list with

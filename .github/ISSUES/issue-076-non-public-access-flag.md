@@ -1,5 +1,7 @@
 # Issue 076 — Non-public access flag in the marker popup (generic; NOBIL feeds it)
 
+> **GitHub:** #135 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (implemented 2026-12-23) · **Milestone:** 0.7.3 · **Requested by:** user
 
 ## What

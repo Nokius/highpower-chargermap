@@ -5,6 +5,8 @@ assignee: "Nokius"
 status: "partially done — slider + dialog focus in 48ee5b8; table aria-live & SR testing outstanding"
 ---
 
+> **GitHub:** #64 — mirrors this file (imported 2026-12-24).
+
 > **Status (v0.7.3, Dec 2026):** The kW slider now has `aria-label` + a live
 > `aria-valuetext` (real power, since its raw value is a 0–9 index), and the CPO
 > detail dialog moves focus in on open / back to the trigger on close — both in

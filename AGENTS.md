@@ -42,6 +42,19 @@
   country source is a product decision (data volume, refresh cadence,
   key requirements, licensing). Research/probe freely, but implementation
   and wiring only on request.
+
+## Issue tracking (dual: files + GitHub UI)
+
+- Every tracked item exists in **both** `.github/ISSUES/issue-NNN-*.md`
+  (the detailed record — repro, decisions, resolution) **and** as a GitHub
+  issue (the UI surface: status, labels, discoverable). 107 historical issues
+  were imported 2026-12-24 (files → UI, closed unless genuinely open);
+  each file carries a `> **GitHub:** #N` line and each UI issue's body
+  points back to its file.
+- **New items:** create the GitHub issue first, then add the file with the
+  `> **GitHub:** #N` reference in its header. Keep the file as the source of
+  truth; when an item resolves, close the UI issue and note the resolution
+  in the file.
 - **When something is unclear, ask before acting.** A user statement is a
   fact, not an instruction — don't implement what wasn't requested. When in
   doubt about scope or intent, one question beats a reverted change.

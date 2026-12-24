@@ -1,5 +1,7 @@
 # Issue 086 — /sources lead paragraph: longer, accurate, a touch more technical
 
+> **GitHub:** #148 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (2026-12-23) — version **C** applied, extended with the UK/PCPR sentence · **Milestone:** 0.7.3 · **Reported 2026-12-23 (user)**
 
 ## What

@@ -1,5 +1,7 @@
 # Issue 067 — UK: add MFG EV Power (keyless OCPI feed, own provider)
 
+> **GitHub:** #126 — mirrors this file (imported 2026-12-24).
+
 **Area:** Data source — United Kingdom (second provider for GB)
 **Status:** IN PROGRESS
 **Requested by:** user (explicit, 2026-12-23)

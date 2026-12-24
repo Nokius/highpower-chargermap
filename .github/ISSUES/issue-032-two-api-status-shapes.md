@@ -1,5 +1,7 @@
 # Issue 032 — Two different /api/status shapes behind the same URL (S5)
 
+> **GitHub:** #91 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Severity:** low (maintenance trap — no live bug: the frontend degrades
 silently when fields are missing)

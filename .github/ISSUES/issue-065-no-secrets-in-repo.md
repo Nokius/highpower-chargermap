@@ -1,5 +1,7 @@
 # Issue 065 — No credentials in the repo (remove the hard-coded Austria apikey)
 
+> **GitHub:** #124 — mirrors this file (imported 2026-12-24).
+
 **Area:** Security / secrets hygiene
 **Status:** FIXED (credential removed from source & moved to the environment;
 history caveat noted below)

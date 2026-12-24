@@ -1,5 +1,7 @@
 # Issue 018 — "Data Type" column mislabels PL and TR as "REST"
 
+> **GitHub:** #77 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Type:** data-quality / accuracy (sources page + `/api/status`)
 **Severity:** low

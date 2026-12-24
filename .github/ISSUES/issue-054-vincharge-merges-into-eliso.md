@@ -1,5 +1,7 @@
 # Issue 054 — VINCharge 1/2/3 GmbH stations are eliso sub-brands; merge the CPOs
 
+> **GitHub:** #113 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED
 **Severity:** medium (one company shown as two operators; wrong icon/domain)
 

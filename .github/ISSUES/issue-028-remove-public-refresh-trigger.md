@@ -1,5 +1,7 @@
 # Issue 028 — Remove the public `?refresh=1` force-refetch trigger (S1)
 
+> **GitHub:** #87 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Severity:** medium
 **Found:** issue-027 (security & mobile QA sweep), item S1

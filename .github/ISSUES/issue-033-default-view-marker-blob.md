@@ -1,5 +1,7 @@
 # Issue 033 — Default view is an unreadable blob of 2,917 overlapping markers (M1)
 
+> **GitHub:** #92 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE — C5 zoom-ladder ported into `public/js/app.js` (viewEngine)
 **Severity:** medium (first impression; the map looks broken before the user does anything)
 **Found:** issue-027 (QA sweep), item M1

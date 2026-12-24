@@ -1,5 +1,7 @@
 # Issue 046 — Back from a Top 20 focus restores an empty map; Top 20 box should start unchecked
 
+> **GitHub:** #105 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED
 **Severity:** medium (the back button's restore point is a dead end)
 **Found:** user report (2026): "when the user select Top 20 and then

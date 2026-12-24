@@ -1,5 +1,7 @@
 # Issue 053 — Top 20 view ignores the selected band (per-CPO fallback leak)
 
+> **GitHub:** #112 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED
 **Severity:** high (shows chargers the user explicitly filtered out)
 

@@ -1,5 +1,7 @@
 # Issue 092 — Denmark CPO branding: Eviny.dk link, Spirii + Clever missing
 
+> **GitHub:** #154 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (2026-12-23)
 
 The first Danish NAP pull surfaced three branding gaps in the CPO manifest

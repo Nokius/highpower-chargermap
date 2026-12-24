@@ -1,5 +1,7 @@
 # Issue 016 — FR's live status feed is throttled to the 24 h daily tier
 
+> **GitHub:** #75 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Type:** data-freshness / tiering
 **Severity:** medium (France's live availability is up to 24 h stale)

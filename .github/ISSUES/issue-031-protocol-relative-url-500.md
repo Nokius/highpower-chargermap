@@ -1,5 +1,7 @@
 # Issue 031 — Protocol-relative malformed URL returns 500 instead of 404 (S4)
 
+> **GitHub:** #90 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Severity:** low (robustness — no information leaks, generic `{"error":"internal error"}`)
 **Found:** issue-027 (QA sweep), item S4

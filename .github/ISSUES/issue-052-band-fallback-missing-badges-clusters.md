@@ -1,5 +1,7 @@
 # Issue 052 — CPO-focus band fallback missing from the badge and cluster stages
 
+> **GitHub:** #111 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED
 **Severity:** high (wrong count on the map; empty map for the common case)
 

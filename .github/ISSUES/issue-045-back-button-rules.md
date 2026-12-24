@@ -1,5 +1,7 @@
 # Issue 045 — Back button missing (or mislabelled) for several map interactions
 
+> **GitHub:** #104 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE — see "Shipped"
 **Severity:** medium (consistency — the app hides the only way back, or shows a
 nonsensical label, depending on how the view was narrowed)

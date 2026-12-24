@@ -1,5 +1,7 @@
 # Issue 050 — In "strongest" mode the slider thumb and the kW readout disagree
 
+> **GitHub:** #109 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED
 **Severity:** medium (the power card shows two different numbers at once)
 **Found:** user report (2026): "there is an issue with the slider not

@@ -1,5 +1,7 @@
 # issue-073 — Osprey Charging (UK) — its own OCPI 2.2.1 API, username/password
 
+> **GitHub:** #132 — mirrors this file (imported 2026-12-24).
+
 - **Date:** 2026-12-23
 - **Status:** DONE — live. The issued username/password works as HTTP Basic on the base URL, which serves the whole bulk export; **412 locations → 55 chargers ≥300 kW**
 - **Type:** data (UK, fifth source)

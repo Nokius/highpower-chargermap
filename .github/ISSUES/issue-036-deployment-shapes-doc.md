@@ -1,5 +1,7 @@
 # Issue 036 — Document which deployment shape serves what (M4)
 
+> **GitHub:** #95 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Severity:** info (docs gap, not a bug)
 **Found:** issue-027 (QA sweep), item M4

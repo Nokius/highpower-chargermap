@@ -1,5 +1,7 @@
 # Issue 025 — CPO keys that show a fragment, not a brand (chop follow-up)
 
+> **GitHub:** #84 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE (fragment keys fixed; chopper redesign ruled out)
 **Fix:** `public/js/cpo-logos.js`, `tools/research/cpo-{rest,top60}.json`, `tools/reference-manifest.js`
 

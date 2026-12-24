@@ -1,5 +1,7 @@
 # Issue 095 — Truck orientation: truck pads marked, truck-heavy CPOs chipped
 
+> **GitHub:** #157 — mirrors this file (imported 2026-12-24).
+
 **Status:** Phase 1 DONE (2026-12-23) — Phase 2 (walk every CPO/source for
 truck orientation) tracked below, still open
 **Source:** user idea (2026-12-23): "mark some CPO as Truck only by showing a

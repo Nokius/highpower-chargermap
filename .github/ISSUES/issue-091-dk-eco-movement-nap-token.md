@@ -1,5 +1,7 @@
 # Issue 091 — Denmark: Eco-Movement Danish NAP (direct Bearer token)
 
+> **GitHub:** #153 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (2026-12-23 — token supplied, full pull verified live)
 
 ## What

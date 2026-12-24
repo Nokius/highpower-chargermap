@@ -1,5 +1,7 @@
 # Issue 023 — EDP (Portugal): add the missing logo from the edp.pt favicon
 
+> **GitHub:** #82 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Fix:** new `public/logos/edp.png`; `tools/research/cpo-top60.json` (pinned `file`); `tools/reference-manifest.js`; `public/js/cpo-logos.js`
 

@@ -1,5 +1,7 @@
 # Issue 008 — CPO card: list doesn't fill the card on desktop
 
+> **GitHub:** #67 — mirrors this file (imported 2026-12-24).
+
 **Found:** 2026-12-20, user report + Playwright measurement (1440×900).
 
 ## Symptom

@@ -1,5 +1,7 @@
 # Issue 074 — NOBIL (Norway) live as the first NO provider
 
+> **GitHub:** #133 — mirrors this file (imported 2026-12-24).
+
 Status: **FIXED** (wired + verified against a real pull) · Severity: data-coverage · Milestone: 0.7.3
 
 ## What

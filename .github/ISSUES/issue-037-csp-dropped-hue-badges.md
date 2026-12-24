@@ -1,5 +1,7 @@
 # Issue 037 — CSP hardening (issue-029) dropped the per-CPO hue letter badges
 
+> **GitHub:** #96 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (verified against the strict CSP — zero violations)
 **Severity:** low (visual regression; the fallback still worked, just plain white)
 **Found:** user request 2026-12-21 — "check how highpower-chargemap.pluto.private

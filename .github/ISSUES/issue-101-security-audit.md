@@ -1,5 +1,7 @@
 # Issue 101 — Security & production-readiness audit findings
 
+> **GitHub:** #163 — mirrors this file (imported 2026-12-24).
+
 Status: **CLOSED** — M1/M2/M5/M7 fixed (2026-12-24), M6 verified a false
 finding of the original audit (2026-12-24), M3/M4 are documented deploy-time
 choices (DEPLOY.md), not code changes.

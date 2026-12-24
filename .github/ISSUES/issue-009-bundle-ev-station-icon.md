@@ -1,5 +1,7 @@
 # Issue 009 — Ship the ev-station icon instead of loading MDI from a CDN
 
+> **GitHub:** #68 — mirrors this file (imported 2026-12-24).
+
 **Found:** 2026-12-21, dependency audit of the header meta icon.
 
 ## Problem

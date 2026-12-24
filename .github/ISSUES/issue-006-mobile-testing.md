@@ -4,6 +4,8 @@ labels: ["testing", "mobile", "medium-priority", "v0.7.3"]
 assignee: "Nokius"
 ---
 
+> **GitHub:** #65 — mirrors this file (imported 2026-12-24).
+
 ## Problem
 Mobile testing is currently done primarily in DevTools emulation, not real devices.
 

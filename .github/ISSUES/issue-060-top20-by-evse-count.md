@@ -1,5 +1,7 @@
 # Issue 060 — Top 20 list refactored to "largest by EVSE count" (ChargeViz)
 
+> **GitHub:** #119 — mirrors this file (imported 2026-12-24).
+
 **Area:** CPO list / Top 20
 **Status:** FIXED
 **Reported by:** user (2026-07-13), source list provided as

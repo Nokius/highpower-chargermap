@@ -1,5 +1,7 @@
 # Issue 019 — Map zooms far out: one garbage point (AT @ 12.4°N 47.4°E = Saudi Arabia) drags fitBounds across the globe
 
+> **GitHub:** #78 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Type:** data-quality → UI (Leaflet initial view)
 **Severity:** high (visible on every load of the map)

@@ -1,5 +1,7 @@
 # Issue 062 — "Iberdrola | bp pulse" in the Top 20: present in PT as the "charging" key
 
+> **GitHub:** #121 — mirrors this file (imported 2026-12-24).
+
 **Area:** CPO list / Top 20
 **Status:** FIXED
 **Reported by:** user (2026-12-23)

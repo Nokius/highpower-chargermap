@@ -1,5 +1,7 @@
 # Issue 064 — Duplicate charger ids let one CPO's stations render as another's (IONITY filter shows Shell)
 
+> **GitHub:** #123 — mirrors this file (imported 2026-12-24).
+
 **Area:** Data layer (provider id generation) + dataset integrity
 **Status:** FIXED
 **Reported by:** user (2026-12-23)

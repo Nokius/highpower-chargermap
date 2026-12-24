@@ -1,5 +1,7 @@
 # Issue 021 — Merge the "e.on" and "edri" CPOs into one: E.ON Drive
 
+> **GitHub:** #80 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE
 **Fix:** `app/merge.js` (`CPO_ALIASES`), `tools/research/*`, `tools/reference-manifest.js`, `public/js/cpo-logos.js`, new logo `public/logos/e-on-drive.png`
 

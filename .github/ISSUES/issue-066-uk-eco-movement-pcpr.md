@@ -1,5 +1,7 @@
 # Issue 066 — Integrate the UK (GB) from the Eco-Movement PCPR API
 
+> **GitHub:** #125 — mirrors this file (imported 2026-12-24).
+
 **Area:** Data source — United Kingdom
 **Status:** DONE — token received & live-verified (IONITY fleet in, 88
 markers ≥300 kW). Key discovery: **each token is scoped to one CPO**, so the

@@ -1,5 +1,7 @@
 # Issue 061 — "Shell Recharge" displayed as "Shell"
 
+> **GitHub:** #120 — mirrors this file (imported 2026-12-24).
+
 **Area:** CPO branding (list rows, detail card, back chip)
 **Status:** FIXED
 **Reported by:** user (2026-07-13): "Shell is styled as Shell Recharge, track it as an issue"

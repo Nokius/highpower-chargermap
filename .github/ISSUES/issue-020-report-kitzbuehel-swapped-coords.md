@@ -1,5 +1,7 @@
 # Issue 020 — Report the swapped lat/long (Stadtwerke Kitzbühel) to the register owner
 
+> **GitHub:** #79 — mirrors this file (imported 2026-12-24).
+
 **Status:** OPEN — awaiting external response
 **Type:** upstream data-quality report (outward)
 **Severity:** low for us (already mitigated in-app by issue-019), **real for end users**

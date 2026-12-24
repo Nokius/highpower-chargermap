@@ -1,5 +1,7 @@
 # Issue 039 — Detail-card "isolate" stat: focus the CPO like a country, with a back chip
 
+> **GitHub:** #98 — mirrors this file (imported 2026-12-24).
+
 **Status:** DONE — ported into `public/js/app.js` (see "Shipped")
 **Severity:** UX (consistency)
 **Found:** user request after issue-038

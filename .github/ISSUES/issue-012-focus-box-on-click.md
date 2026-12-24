@@ -1,5 +1,7 @@
 # Issue 012 — Green focus box appears around the whole "Live countries" table after clicking a link
 
+> **GitHub:** #71 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (v0.7.3, `dev`) — verified with Playwright/Chromium:
 click on a table link → wrapper `outline-style: none` (no box); Tab to the
 link → `:focus-visible` outline present. Same for CPO rows (click → no

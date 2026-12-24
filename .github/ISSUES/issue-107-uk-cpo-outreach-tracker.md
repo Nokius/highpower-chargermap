@@ -1,5 +1,7 @@
 # Issue 107 — UK CPO outreach & integration tracker
 
+> **GitHub:** #169 — mirrors this file (imported 2026-12-24).
+
 **Status:** open — living tracker (all 20 CPOs are integration targets; none excluded)
 **Priority:** medium (coverage growth)
 **Universe:** the 20 CPOs from Zapmap's *Best EV charging networks 2026/7*

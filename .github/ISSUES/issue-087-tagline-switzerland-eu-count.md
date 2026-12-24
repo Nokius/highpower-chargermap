@@ -1,5 +1,7 @@
 # Issue 087 — Tagline/README count Switzerland as an EU member ("15 EU")
 
+> **GitHub:** #149 — mirrors this file (imported 2026-12-24).
+
 **Status:** FIXED (2026-12-23) · **Milestone:** 0.7.3 · **Reported 2026-12-23 (user)**
 
 ## What
