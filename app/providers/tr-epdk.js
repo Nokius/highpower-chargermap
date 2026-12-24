@@ -63,7 +63,7 @@ function rawGet(url, body) {
         headers: {
           "content-type": "application/json",
           accept: "application/json",
-          "user-agent": "highpower-chargemap/0.4",
+          "user-agent": "highpower-chargermap/0.4",
           "content-length": Buffer.byteLength(body),
         },
       },

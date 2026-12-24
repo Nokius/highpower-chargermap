@@ -1,4 +1,4 @@
-# gitleaks configuration — tripwire for the highpower-chargemap repo.
+# gitleaks configuration — tripwire for the highpower-chargermap repo.
 #
 # Runs in CI on every push/PR over the working tree AND full history
 # (--log-opts='--all'), so a leaked secret fails the build before it ships.
@@ -28,7 +28,7 @@
 # (`# gitleaks:allow` on the exact line) over weakening the rule, and note
 # why in the commit message.
 
-title = "highpower-chargemap gitleaks policy"
+title = "highpower-chargermap gitleaks policy"
 
 # Global allowlist (a rule-level allowlist is silently ignored by gitleaks
 # 8.x — the same allowlist must sit at the top level to take effect).

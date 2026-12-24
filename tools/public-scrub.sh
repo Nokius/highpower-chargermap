@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # public-scrub.sh — one-time git history sanitisation for the
-# highpower-chargemap repository. Run BEFORE the repo goes public.
+# highpower-chargermap repository. Run BEFORE the repo goes public.
 # REHEARSED and verified 2026-12-24 on a throwaway clone (issue-103):
 #   gitleaks (pinned config) over the rewritten history -> 0 leaks,
 #   all three raw values -> 0 blobs, 42/42 tests pass on the new history.

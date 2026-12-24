@@ -21,7 +21,7 @@ services:
   # Per‑country sync workers (Node). Add more as needed.
   # -------------------------------------------------
   sync-ch:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-ch
     command: ["/run-sync.sh"]
     environment:
@@ -32,7 +32,7 @@ services:
     restart: unless-stopped
 
   sync-fi:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-fi
     command: ["/run-sync.sh"]
     environment:
@@ -43,7 +43,7 @@ services:
     restart: unless-stopped
 
   sync-nl:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-nl
     command: ["/run-sync.sh"]
     environment:
@@ -54,7 +54,7 @@ services:
     restart: unless-stopped
 
   sync-be:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-be
     command: ["/run-sync.sh"]
     environment:
@@ -65,7 +65,7 @@ services:
     restart: unless-stopped
 
   sync-ie:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-ie
     command: ["/run-sync.sh"]
     environment:
@@ -76,7 +76,7 @@ services:
     restart: unless-stopped
 
   sync-fr:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-fr
     command: ["/run-sync.sh"]
     environment:
@@ -87,7 +87,7 @@ services:
     restart: unless-stopped
 
   sync-pl:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-pl
     command: ["/run-sync.sh"]
     environment:
@@ -98,7 +98,7 @@ services:
     restart: unless-stopped
 
   sync-lt:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-lt
     command: ["/run-sync.sh"]
     environment:
@@ -109,7 +109,7 @@ services:
     restart: unless-stopped
 
   sync-de:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-de
     command: ["/run-sync.sh"]
     environment:
@@ -120,7 +120,7 @@ services:
     restart: unless-stopped
 
   sync-se:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-se
     command: ["/run-sync.sh"]
     environment:
@@ -131,7 +131,7 @@ services:
     restart: unless-stopped
 
   sync-cy:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-cy
     command: ["/run-sync.sh"]
     environment:
@@ -142,7 +142,7 @@ services:
     restart: unless-stopped
 
   sync-pt:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-pt
     command: ["/run-sync.sh"]
     environment:
@@ -153,7 +153,7 @@ services:
     restart: unless-stopped
 
   sync-es:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-es
     command: ["/run-sync.sh"]
     environment:
@@ -164,7 +164,7 @@ services:
     restart: unless-stopped
 
   sync-gr:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-gr
     command: ["/run-sync.sh"]
     environment:
@@ -175,7 +175,7 @@ services:
     restart: unless-stopped
 
   sync-mt:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-mt
     command: ["/run-sync.sh"]
     environment:
@@ -186,7 +186,7 @@ services:
     restart: unless-stopped
 
   sync-at:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-at
     command: ["/run-sync.sh"]
     environment:
@@ -201,7 +201,7 @@ services:
     restart: unless-stopped
 
   sync-tr:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-tr
     command: ["/run-sync.sh"]
     environment:
@@ -220,7 +220,7 @@ services:
   # GB_ECO_MOVEMENT_TOKEN; with nothing set GB contributes 0 markers until a
   # token is provided (see API_KEYS.md).
   sync-gb:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-gb
     command: ["/run-sync.sh"]
     environment:
@@ -242,7 +242,7 @@ services:
   # shell — never hardcoded (AGENTS.md). With nothing set, NO contributes 0
   # markers until a key is provided (see API_KEYS.md).
   sync-no:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-no
     command: ["/run-sync.sh"]
     environment:
@@ -260,7 +260,7 @@ services:
   # shell, never hardcoded (AGENTS.md). With nothing set, DK contributes 0
   # markers (see API_KEYS.md).
   sync-dk:
-    image: ghcr.io/nokius/highpower-chargemap:latest
+    image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-dk
     command: ["/run-sync.sh"]
     environment:

@@ -4,7 +4,7 @@
 # /app/public) so the static files are version-locked to the same tag as
 # the rest of the stack — no ConfigMap size limits, no separate staging
 # step. Set BASE_IMAGE to the matching app image, e.g.:
-#   docker build --build-arg BASE_IMAGE=ghcr.io/nokius/highpower-chargemap:0.7.3 .
+#   docker build --build-arg BASE_IMAGE=ghcr.io/nokius/highpower-chargermap:0.7.3 .
 #
 # The /api proxy target is NOT baked in here: the Helm chart mounts
 # templates/nginx-configmap.yaml over conf.d/default.conf with the

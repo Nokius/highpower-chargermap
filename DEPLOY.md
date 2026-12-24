@@ -39,10 +39,10 @@ Both share the same front end and the same `/api` contract (pinned by the
 ## Images (built by CI, not by you)
 
 `build-image.yml` pushes three images to GHCR tagged by git tag / branch:
-- `ghcr.io/nokius/highpower-chargemap` — the Node app (also what the sync
+- `ghcr.io/nokius/highpower-chargermap` — the Node app (also what the sync
   workers and the baked-in-frontend step use).
-- `ghcr.io/nokius/highpower-chargemap-api` — the Go API.
-- `ghcr.io/nokius/highpower-chargemap-frontend` — nginx with `public/` baked
+- `ghcr.io/nokius/highpower-chargermap-api` — the Go API.
+- `ghcr.io/nokius/highpower-chargermap-frontend` — nginx with `public/` baked
   in from the app image (the `build-and-push-frontend` job).
 
 You do **not** build images locally for a normal deploy. CI builds them when
@@ -249,7 +249,7 @@ curl -sI https://hpcm.nokius.net/ | head -3   # 200, valid cert for the host
 - **Redis is empty at first.** The api serves what Redis holds; nothing there
   = sample markers. That is expected and self-resolves as sync jobs land.
 - **The frontend image tag must exist on GHCR** before the pods pull it
-  (`ghcr.io/nokius/highpower-chargemap-frontend:<tag>`). If you're testing a
+  (`ghcr.io/nokius/highpower-chargermap-frontend:<tag>`). If you're testing a
   branch where the frontend job hasn't run, the pods will `ImagePullBackOff`.
 - **Redis PVC**: on first deploy the PVC is provisioned from your
   StorageClass. If the class is missing the Redis pod stays `Pending`.

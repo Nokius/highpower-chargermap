@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: 📚 Documentation
-    url: https://github.com/Nokius/highpower-chargemap/blob/main/README.md
+    url: https://github.com/Nokius/highpower-chargermap/blob/main/README.md
     about: Check the documentation before opening an issue
   - name: 💬 Discussions
-    url: https://github.com/Nokius/highpower-chargemap/discussions
+    url: https://github.com/Nokius/highpower-chargermap/discussions
     about: Ask questions or discuss ideas in GitHub Discussions
   - name: 📊 Data Sources
-    url: https://github.com/Nokius/highpower-chargemap/blob/main/DATA_SOURCES.md
+    url: https://github.com/Nokius/highpower-chargermap/blob/main/DATA_SOURCES.md
     about: Learn about our data sources and coverage

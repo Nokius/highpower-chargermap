@@ -2,7 +2,7 @@
 
 [![Liberapay](https://img.shields.io/liberapay/receives/Nokius.svg?logo=liberapay)](https://liberapay.com/Nokius/donate)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Build & push image](https://img.shields.io/github/actions/workflow/status/Nokius/highpower-chargemap/build-image.svg?label=build)](https://github.com/Nokius/highpower-chargemap/actions)
+[![Build & push image](https://img.shields.io/github/actions/workflow/status/Nokius/highpower-chargermap/build-image.svg?label=build)](https://github.com/Nokius/highpower-chargermap/actions)
 
 A map of Europe's **high-power DC fast chargers** (≥ 300 kW; the default view
 shows ≥ 400 kW) on an open-source base map (Leaflet + OpenStreetMap). Every
@@ -102,10 +102,10 @@ the GitHub Container Registry):
 
 ```sh
 docker login ghcr.io
-docker pull ghcr.io/nokius/highpower-chargemap:latest
+docker pull ghcr.io/nokius/highpower-chargermap:latest
 # -e passes the Austria register key (the one credential the app can need —
 # see API_KEYS.md; never bake values into images or the repo):
-docker run -p 8080:8080 -e AT_LADESTELLEN_API_KEY=… ghcr.io/nokius/highpower-chargemap:latest
+docker run -p 8080:8080 -e AT_LADESTELLEN_API_KEY=… ghcr.io/nokius/highpower-chargermap:latest
 ```
 
 Then open <http://localhost:8080>. Without the key the app still runs —
