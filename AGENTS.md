@@ -43,18 +43,32 @@
   key requirements, licensing). Research/probe freely, but implementation
   and wiring only on request.
 
-## Issue tracking (dual: files + GitHub UI)
+## Issue tracking (dual: local files + GitHub UI)
 
-- Every tracked item exists in **both** `.github/ISSUES/issue-NNN-*.md`
-  (the detailed record — repro, decisions, resolution) **and** as a GitHub
-  issue (the UI surface: status, labels, discoverable). 107 historical issues
-  were imported 2026-12-24 (files → UI, closed unless genuinely open);
-  each file carries a `> **GitHub:** #N` line and each UI issue's body
-  points back to its file.
-- **New items:** create the GitHub issue first, then add the file with the
-  `> **GitHub:** #N` reference in its header. Keep the file as the source of
-  truth; when an item resolves, close the UI issue and note the resolution
-  in the file.
+Every tracked item lives in **both** `.github/ISSUES/issue-NNN-*.md` (the
+detailed record: repro, decisions, resolution) **and** as a GitHub issue
+(the UI surface: status, labels, discoverable, linkable). 107 historical
+issues were imported 2026-12-24 (files → UI, closed unless genuinely
+open); each file carries a `> **GitHub:** #N` line and each UI issue's body
+points back to its file. The file is the **source of truth**; the UI is the
+window.
+
+- **We create work:** GitHub issue first (so it has a number), then the
+  local file with the `> **GitHub:** #N` reference in its header. When the
+  item resolves: note it in the file *and* close the UI issue — both, or
+  neither.
+- **External work appears in the UI** (a reporter files an issue): run
+  `node tools/sync-issues.mjs` — it finds UI issues with no local file and
+  reports them. `--create` writes a stub `issue-NNN-<slug>.md` (next free
+  local number, GitHub number in the header, reporter's text copied in,
+  status *triage needed*); `--create --link` additionally comments the file
+  path onto the GitHub issue so the reference exists both ways. Review the
+  stubs, then commit + push (the script never commits).
+- **Keep the two sides honest:** run `node tools/sync-issues.mjs` at the
+  start of a session and before every release. It is read-only by default
+  and reports (a) external issues without a file and (b) drift — file says
+  done but the UI issue is still open, or the reverse. Reconcile drift
+  deliberately (closing issues is never automated).
 - **When something is unclear, ask before acting.** A user statement is a
   fact, not an instruction — don't implement what wasn't requested. When in
   doubt about scope or intent, one question beats a reverted change.
