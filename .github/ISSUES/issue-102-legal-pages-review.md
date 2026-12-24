@@ -2,10 +2,7 @@
 
 > **GitHub:** #164 — mirrors this file (imported 2026-12-24).
 
-Status: PARTIAL — accuracy items 2+3+4 fixed (ca6b5c7, datenschutz: no
-contact form, no "Kunden", third-party section names OSM tiles + unpkg +
-donate link); **item 6 (AI-bot-stopper) is the one open decision**;
-7/8 optional polish
+Status: DONE — accuracy items 2+3+4 fixed (ca6b5c7). Item 6 (AI-bot-stopper): **kept** (maintainer decision 2026-12-24 — the hidden "UNAUTHORIZED SCRAPING … STRICTLY PROHIBITED" comment stays; it is a deterrent, not a legal clause, and no visitor sees it). Items 7/8 (optional polish) consciously deferred. §2 Hosting now names the provider (IONOS SE, Montabaur).
 
 Review date: 2026-12-23. Scope: `public/impressum.html`,
 `public/datenschutz.html`, `public/disclaimer.html`. Product:
