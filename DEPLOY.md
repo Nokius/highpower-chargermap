@@ -196,7 +196,7 @@ secret name consistent:
 ```yaml
 certManager:
   enabled: true
-  email: "ops@yourdomain"     # ACME contact (renewal-failure notices)
+  email: "foss@nokius.net"    # ACME contact (renewal-failure notices)
   ingressClass: "nginx"
   secretName: "chargemap-tls"
 ingress:

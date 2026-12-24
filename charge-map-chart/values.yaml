@@ -173,7 +173,7 @@ ingress:
 # leaves the cluster — it exists only in that Secret.
 certManager:
   enabled: false
-  email: "ops@example.com"     # ACME requires a contact email (renewal notices)
+  email: "foss@nokius.net"    # ACME contact (renewal-failure notices)
   ingressClass: "nginx"        # ingress class serving the ACME challenge
   secretName: "chargemap-tls"  # must equal ingress.tls secretName
 
