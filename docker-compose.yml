@@ -23,7 +23,7 @@ services:
   sync-ch:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-ch
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "CH"
       REDIS_URL: "redis://redis:6379"
@@ -34,7 +34,7 @@ services:
   sync-fi:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-fi
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "FI"
       REDIS_URL: "redis://redis:6379"
@@ -45,7 +45,7 @@ services:
   sync-nl:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-nl
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "NL"
       REDIS_URL: "redis://redis:6379"
@@ -56,7 +56,7 @@ services:
   sync-be:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-be
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "BE"
       REDIS_URL: "redis://redis:6379"
@@ -67,7 +67,7 @@ services:
   sync-ie:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-ie
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "IE"
       REDIS_URL: "redis://redis:6379"
@@ -78,7 +78,7 @@ services:
   sync-fr:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-fr
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "FR"
       REDIS_URL: "redis://redis:6379"
@@ -89,7 +89,7 @@ services:
   sync-pl:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-pl
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "PL"
       REDIS_URL: "redis://redis:6379"
@@ -100,7 +100,7 @@ services:
   sync-lt:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-lt
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "LT"
       REDIS_URL: "redis://redis:6379"
@@ -111,7 +111,7 @@ services:
   sync-de:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-de
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "DE"
       REDIS_URL: "redis://redis:6379"
@@ -122,7 +122,7 @@ services:
   sync-se:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-se
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "SE"
       REDIS_URL: "redis://redis:6379"
@@ -133,7 +133,7 @@ services:
   sync-cy:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-cy
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "CY"
       REDIS_URL: "redis://redis:6379"
@@ -144,7 +144,7 @@ services:
   sync-pt:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-pt
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "PT"
       REDIS_URL: "redis://redis:6379"
@@ -155,7 +155,7 @@ services:
   sync-es:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-es
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "ES"
       REDIS_URL: "redis://redis:6379"
@@ -166,7 +166,7 @@ services:
   sync-gr:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-gr
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "GR"
       REDIS_URL: "redis://redis:6379"
@@ -177,7 +177,7 @@ services:
   sync-mt:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-mt
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "MT"
       REDIS_URL: "redis://redis:6379"
@@ -188,7 +188,7 @@ services:
   sync-at:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-at
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "AT"
       REDIS_URL: "redis://redis:6379"
@@ -203,7 +203,7 @@ services:
   sync-tr:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-tr
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "TR"
       REDIS_URL: "redis://redis:6379"
@@ -222,7 +222,7 @@ services:
   sync-gb:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-gb
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "GB"
       REDIS_URL: "redis://redis:6379"
@@ -244,7 +244,7 @@ services:
   sync-no:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-no
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "NO"
       REDIS_URL: "redis://redis:6379"
@@ -262,7 +262,7 @@ services:
   sync-dk:
     image: ghcr.io/nokius/highpower-chargermap:latest
     container_name: sync-dk
-    command: ["/run-sync.sh"]
+    command: ["/app/run-sync.sh"]
     environment:
       COUNTRY: "DK"
       REDIS_URL: "redis://redis:6379"
