@@ -7,7 +7,7 @@
    "note": "German utility, largest HPC operator"
   },
   "shell": {
-   "display": "Shell",
+   "display": "Shell Recharge",
    "domain": "shell.com",
    "confidence": "high"
   },
@@ -80,8 +80,10 @@
   },
   "autostrom": {
    "display": "Autostrom",
-   "domain": "autostrom.de",
-   "confidence": "high"
+   "domain": "autostrom.plus",
+   "confidence": "high",
+   "file": "logos/autostrom.png",
+   "note": "stations are branded 'autostrom.plus'; the previous domain autostrom.de does not resolve"
   },
   "atlante": {
    "display": "Atlante",
@@ -107,11 +109,11 @@
    "confidence": "high"
   },
   "e.on": {
-   "display": "E.ON",
-   "domain": "eon.com",
+   "display": "E.ON Drive",
+   "domain": "edri.com",
    "confidence": "high",
-   "note": "official eon.com favicon (served via Google favicon service; eon.com is bot-walled)",
-   "file": "logos/eon.png"
+   "note": "E.ON's EV-charging brand (edri.com = E.ON Drive); the 'EDRI Poland' operator in the PL register is the same company. Official edri.com icon.",
+   "file": "logos/e-on-drive.png"
   },
   "abc": {
    "display": "ABC! LATAUS",
@@ -137,7 +139,8 @@
    "display": "Eviny",
    "domain": "eviny.de",
    "confidence": "high",
-   "note": "Bilkraft rebranded to Eviny"
+   "file": "logos/bilkraft.png",
+   "note": "Bilkraft rebranded to Eviny; the data key stays 'bilkraft', so the icon is stored as logos/bilkraft.png"
   },
   "plug": {
    "display": "Plug",
@@ -197,6 +200,10 @@
   "charging": {
    "display": "IBERDROLA | BP PULSE",
    "domain": "iberdrola-bppulse.es",
+   "domains": {
+    "ES": "iberdrola-bppulse.es",
+    "PT": "iberdrola-bppulse.pt"
+   },
    "confidence": "high",
    "note": "Iberdrola Bp Pulse, Portugal (operating name \"Charging Together\", chargingtogether.pt → iberdrola-bppulse.pt) — distinct brand row from \"BP Pulse\" (DE/FR/NL/AT)",
    "file": "logos/charging.png"
@@ -255,8 +262,9 @@
   },
   "vincharge": {
    "display": "Vincharge",
-   "domain": "vincharge.in",
-   "confidence": "high"
+   "domain": "eliso.io",
+   "confidence": "high",
+   "note": "Sub-brand of eliso GmbH (VINCharge 1/2/3 GmbH in the BNetzA register); aliased to the 'eliso' CPO via CPO_ALIASES in merge.js (issue-054). Shown under the eliso branding — no separate icon."
   },
   "zunder": {
    "display": "Zunder",
@@ -280,9 +288,9 @@
    "confidence": "high"
   },
   "team": {
-   "display": "Team",
+   "display": "team energie",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "sowatt": {
    "display": "Sowatt",
@@ -295,8 +303,8 @@
    "confidence": "high"
   },
   "k": {
-   "display": "K-Auto",
-   "domain": "kauto.fi",
+   "display": "K-Lataus",
+   "domain": "k-auto.fi",
    "confidence": "high"
   },
   "gp": {
@@ -308,9 +316,10 @@
   },
   "milence": {
    "display": "Milence",
-   "domain": "milence.fr",
+   "domain": "milence.com",
    "confidence": "high",
-   "file": "logos/milence.png"
+   "file": "logos/milence.png",
+   "note": "live site is milence.com (truck-focused, 'Charging the future of road transport'); the research's milence.fr does not resolve"
   },
   "cepsa": {
    "display": "Cepsa",
@@ -327,7 +336,9 @@
   "edp": {
    "display": "EDP",
    "domain": "edp.pt",
-   "confidence": "high"
+   "confidence": "high",
+   "file": "logos/edp.png",
+   "note": "official edp.pt favicon (32x32 frame of /favicon.ico, decoded to PNG)"
   },
   "5sarj": {
    "display": "5 Şarj",

@@ -1,9 +1,11 @@
 {
  "cpoMap": {
   "avia": {
-   "display": "AVIA",
-   "domain": "avia.com",
-   "confidence": "high"
+   "display": "AVIA Charge",
+   "domain": "aviavolt.ch",
+   "confidence": "high",
+   "file": "logos/avia.png",
+   "note": "the CH/DE/FR AVIA fast-charging brand — the group's general domain avia.com is the wrong link; the charging business runs aviavolt.ch"
   },
   "lidl": {
    "display": "Lidl",
@@ -11,9 +13,10 @@
    "confidence": "high"
   },
   "stark": {
-   "display": "Stark",
-   "domain": "",
-   "confidence": "low"
+   "display": "Stark Energy",
+   "domain": "stark-energy.de",
+   "confidence": "high",
+   "file": "logos/stark.png"
   },
   "salzburg": {
    "display": "Salzburg AG",
@@ -27,8 +30,9 @@
   },
   "eliso": {
    "display": "Eliso",
-   "domain": "",
-   "confidence": "low"
+   "domain": "eliso.io",
+   "confidence": "high",
+   "file": "logos/eliso.png"
   },
   "greenman": {
    "display": "Greenman",
@@ -41,7 +45,7 @@
    "confidence": "high"
   },
   "power": {
-   "display": "powerdot",
+   "display": "Powerdot",
    "domain": "powerdot.eu",
    "confidence": "high",
    "file": "logos/powerdot.png"
@@ -83,9 +87,11 @@
    "confidence": "high"
   },
   "faast": {
-   "display": "FaaSt",
-   "domain": "",
-   "confidence": "low"
+   "display": "Faast",
+   "domain": "faast.fi",
+   "confidence": "high",
+   "file": "logos/faast.png",
+   "note": "Finnish charging brand (faast.fi); official spelling is 'Faast', not 'FaaSt'"
   },
   "lichtblick": {
    "display": "LichtBlick",
@@ -109,8 +115,9 @@
   },
   "lother": {
    "display": "Lother",
-   "domain": "",
-   "confidence": "low"
+   "domain": "lother.de",
+   "file": "logos/lother.png",
+   "confidence": "high"
   },
   "leikermoser": {
    "display": "Leikermoser",
@@ -291,8 +298,9 @@
   },
   "ekoen": {
    "display": "Ekoen",
-   "domain": "",
-   "confidence": "low"
+   "domain": "ekoen.pl",
+   "confidence": "high",
+   "file": "logos/ekoen.png"
   },
   "home": {
    "display": "Home",
@@ -341,9 +349,11 @@
    "confidence": "low"
   },
   "in": {
-   "display": "In",
-   "domain": "",
-   "confidence": "low"
+   "display": "In Balance grid",
+   "domain": "inbalancegrid.com",
+   "confidence": "high",
+   "file": "logos/inbalance-grid.png",
+   "note": "LT grid operator (feed: 'In Balance grid, UAB'); the first-word CPO normaliser chopped the brand to 'in'. Official inbalancegrid.com favicon."
   },
   "powergo": {
    "display": "PowerGo",
@@ -452,15 +462,12 @@
    "domain": "",
    "confidence": "low"
   },
-  "edri": {
-   "display": "EDRI",
-   "domain": "",
-   "confidence": "low"
-  },
   "electrip": {
    "display": "Electrip",
-   "domain": "",
-   "confidence": "low"
+   "domain": "electripglobal.com",
+   "confidence": "high",
+   "file": "logos/electrip.png",
+   "note": "present in both the PL and GR feeds"
   },
   "rüdinger": {
    "display": "Rüdinger",
@@ -553,9 +560,11 @@
    "confidence": "high"
   },
   "budimex": {
-   "display": "Budimex",
-   "domain": "budimex.pl",
-   "confidence": "high"
+   "display": "Budimex Mobility",
+   "domain": "budimexmobility.pl",
+   "confidence": "high",
+   "file": "logos/budimex.png",
+   "note": "the charging division of the Budimex group — the plain budimex.pl domain is the construction company; the charger operator runs budimexmobility.pl"
   },
   "minera": {
    "display": "Minera",
@@ -610,6 +619,7 @@
   "izivia": {
    "display": "Izivia",
    "domain": "izivia.com",
+   "file": "logos/izivia.png",
    "confidence": "high"
   },
   "soregies": {
@@ -702,8 +712,9 @@
   },
   "arinea": {
    "display": "Arinea",
-   "domain": "",
-   "confidence": "low"
+   "domain": "arinea.pl",
+   "confidence": "high",
+   "file": "logos/arinea.png"
   },
   "ritter": {
    "display": "Ritter",
@@ -781,9 +792,9 @@
    "confidence": "low"
   },
   "van": {
-   "display": "Van",
+   "display": "Van Mossel",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "lemon": {
    "display": "Lemon",
@@ -816,9 +827,9 @@
    "confidence": "low"
   },
   "graf": {
-   "display": "Graf",
+   "display": "Graf Hardenberg",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "continente": {
    "display": "Continente",
@@ -837,8 +848,10 @@
   },
   "nexet": {
    "display": "Nexet",
-   "domain": "",
-   "confidence": "low"
+   "domain": "nexet.pl",
+   "confidence": "high",
+   "file": "logos/nexet.png",
+   "note": "Polish telco (Rzeszów); the favicon is an SVG, rasterised to a 32x32 PNG"
   },
   "ladepark": {
    "display": "Ladepark",
@@ -846,9 +859,9 @@
    "confidence": "low"
   },
   "hohe": {
-   "display": "Hohe",
+   "display": "Hohe Mark",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "löhr": {
    "display": "Löhr",
@@ -866,10 +879,11 @@
    "confidence": "low"
   },
   "kss": {
-   "display": "KSS",
-   "domain": "kss.fi",
+   "display": "KSS Energia",
+   "domain": "kssenergia.fi",
    "confidence": "high",
-   "note": "KSS Energia"
+   "file": "logos/kss-energia.png",
+   "note": "KSS Energia Oy (FI) — old domain kss.fi was wrong/stale; official site is kssenergia.fi"
   },
   "geeve": {
    "display": "Geeve",
@@ -878,8 +892,9 @@
   },
   "duda-cars": {
    "display": "Duda-Cars",
-   "domain": "",
-   "confidence": "low"
+   "domain": "duda-cars.pl",
+   "confidence": "high",
+   "note": "Mercedes-Benz dealership (Wrocław region); the site has a 'DC'-star favicon but the CPO keeps the letter badge in the filter (on request)"
   },
   "hoba": {
    "display": "Hoba",
@@ -990,8 +1005,9 @@
   },
   "nanuq": {
    "display": "Nanuq",
-   "domain": "",
-   "confidence": "low"
+   "domain": "nanuq.tech",
+   "file": "logos/nanuq.png",
+   "confidence": "high"
   },
   "energieberatung": {
    "display": "Energieberatung",
@@ -1067,13 +1083,16 @@
   },
   "hazel": {
    "display": "Hazel",
-   "domain": "",
-   "confidence": "low"
+   "domain": "hazel-ev.com",
+   "confidence": "high",
+   "file": "logos/hazel.png"
   },
   "eleport": {
    "display": "Eleport",
    "domain": "eleport.com",
-   "confidence": "high"
+   "confidence": "high",
+   "file": "logos/eleport.png",
+   "note": "international site eleport.com; active in both the PL and LT feeds. The favicon is an SVG — rendered to a 32x32 PNG (the repo's logo standard)."
   },
   "technische": {
    "display": "Technische",
@@ -1187,9 +1206,9 @@
    "confidence": "low"
   },
   "hs-c.": {
-   "display": "HS-C.",
+   "display": "HS-C. Hempelmann",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "wessels": {
    "display": "Wessels",
@@ -1326,11 +1345,12 @@
    "domain": "",
    "confidence": "low"
   },
-  "įkrautas,": {
+  "ikrautas": {
    "display": "Įkrautas",
-   "domain": "",
-   "confidence": "low",
-   "note": "feed key has trailing comma"
+   "domain": "ikrautas.lt",
+   "confidence": "high",
+   "file": "logos/ikrautas.png",
+   "note": "Lithuanian charging operator (ikrautas.lt); the feed's raw name is 'Įkrautas, UAB' — the research key is the normalised data key (the earlier 'įkrautas,' key with diacritic + trailing comma never matched the generator's data key)"
   },
   "esslinger": {
    "display": "Esslinger",
@@ -1373,9 +1393,9 @@
    "confidence": "low"
   },
   "b.": {
-   "display": "B.",
+   "display": "B. Widmann",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "seitz": {
    "display": "Seitz",
@@ -1471,6 +1491,24 @@
    "display": "E.Leclerc",
    "domain": "e.leclerc",
    "confidence": "high"
+  },
+  "be.ev": {
+   "display": "Be.EV",
+   "domain": "be-ev.co.uk",
+   "file": "logos/be-ev.png",
+   "confidence": "high",
+   "note": "UK CPO (be-ev.co.uk), keyless OCPI feed via the Fuuse open-data proxy (issue-070). Dotted brand name -> CPO key be.ev; logo is the site's favicon.",
+   "keys": [
+    "be.ev",
+    "be-ev"
+   ]
+  },
+  "evyve": {
+   "display": "evyve",
+   "domain": "evyve.co.uk",
+   "file": "logos/evyve.png",
+   "confidence": "high",
+   "note": "UK CPO (evyve.co.uk), fleet served via the Eco-Movement PCPR like IONITY (CPO-scoped token, same gb-eco-movement provider); logo is the site's favicon."
   },
   "ekleo": {
    "display": "Ekleo",
@@ -1784,9 +1822,9 @@
    "confidence": "low"
   },
   "gebr.": {
-   "display": "Gebr.",
+   "display": "Gebr. Conrad",
    "domain": "",
-   "confidence": "low"
+   "confidence": "high"
   },
   "kingsfield": {
    "display": "Kingsfield",
@@ -2113,16 +2151,243 @@
    "display": "Moya Energia",
    "domain": "moya-energia.pl",
    "confidence": "high"
+  },
+  "mfg": {
+   "display": "MFG EV Power",
+   "domain": "www.motorfuelgroup.com",
+   "file": "logos/mfg.png",
+   "confidence": "high",
+   "note": "UK motor-fuel group's EV charging division; keyless OCPI feed at opendata.motorfuelgroup.net (issue-067). No logo file — the initial badge is used."
+  },
+  "osprey": {
+   "display": "Osprey Charging",
+   "domain": "ospreycharging.co.uk",
+   "file": "logos/osprey.png",
+   "confidence": "high",
+   "note": "UK CPO (ospreycharging.co.uk), own OCPI 2.2.1 open-data API on apigw.ospreycharging.co.uk with Bearer-token auth issued against a username/password (issue-073); logo is the site's favicon."
+  },
+  "eviny": {
+   "display": "Eviny",
+   "file": "logos/bilkraft.png",
+   "domain": "eviny.de",
+   "domains": {
+    "DE": "eviny.de",
+    "NO": "hurtiglading.eviny.no",
+    "DK": "eviny.dk"
+   },
+   "confidence": "high",
+   "note": "one company in three registers: the DE feed spells it 'Bilkraft' (aliased to eviny, issue-075), NOBIL (NO) 'Eviny', and the Danish NAP 'Eviny' (issue-091). Per-country websites: eviny.de / hurtiglading.eviny.no / eviny.dk — the manifest `domains` map lists all three in the detail card. Icon: the German mark (all parts share it)."
+  },
+  "uno-x": {
+   "display": "Uno-X",
+   "domain": "uno-x.no",
+   "confidence": "high",
+   "file": "logos/uno-x.png",
+   "note": "Uno-X Mobility Norge AS — major Norwegian fuel and fast-charging operator (NOBIL, issue-074)"
+  },
+  "kople": {
+   "display": "Kople",
+   "domain": "kople.no",
+   "confidence": "medium",
+   "file": "logos/kople.png",
+   "note": "Kople AS (NOBIL, issue-074)"
+  },
+  "fastcharge": {
+   "display": "FastCharge",
+   "domain": "fastcharge.no",
+   "confidence": "medium",
+   "file": "logos/fastcharge.png",
+   "note": "Fastcharge (NOBIL, issue-074). Icon: the chevron from the site logo — the favicon is a blank blue circle, so the real mark came from the wordmark (issue-077)."
+  },
+  "supercharge": {
+   "display": "SG Supercharge",
+   "domain": "supercharge.no",
+   "confidence": "medium",
+   "file": "logos/supercharge.png",
+   "note": "Supercharge — SG Energi's fast-charging network (NOBIL, issue-074; the register keys these stations under 'Supercharge'). Icon: the site's lightning-bolt favicon (issue-077)."
+  },
+  "emes": {
+   "display": "EMES",
+   "domain": "emes.no",
+   "confidence": "medium",
+   "file": "logos/emes.png",
+   "note": "EMES (Electrified Mobility Energy Systems) — Norwegian CPO (NOBIL, issue-074)"
+  },
+  "posten": {
+   "display": "Posten",
+   "domain": "posten.no",
+   "confidence": "medium",
+   "file": "logos/posten.png",
+   "note": "Posten Bring AS — the Norwegian postal service, runs a small EVSE fleet (NOBIL, issue-074)"
+  },
+  "stella": {
+   "display": "Stella",
+   "domain": "stellaenergy.com",
+   "file": "logos/stella.png",
+   "confidence": "low",
+   "note": "Stella Energy Norway AS — energy services group (NOBIL, issue-074); site stellaenergy.com"
+  },
+  "asko": {
+   "display": "Asko",
+   "domain": "asko.no",
+   "confidence": "low",
+   "file": "logos/asko.png",
+   "note": "multiple ASKO AS regional energy companies (Oslofjord, Oppland, Agder…) (NOBIL, issue-074)"
+  },
+  "avinor": {
+   "display": "Avinor",
+   "domain": "avinor.no",
+   "confidence": "high",
+   "file": "logos/avinor.png",
+   "note": "Avinor — the Norwegian airport operator; runs charging at Oslo / Sola / Værnes (NOBIL, issue-074). Icon: the site favicon (issue-077)."
+  },
+  "clever": {
+   "display": "Clever",
+   "file": "logos/clever.png",
+   "domain": "clever.dk",
+   "confidence": "high",
+   "note": "largest DK >=300 kW fleet in the Eco-Movement Danish NAP (212 sites); website clever.dk (favicon, vector) — issue-092"
+  },
+  "spirii": {
+   "display": "Spirii",
+   "file": "logos/spirii.png",
+   "domain": "spirii.com",
+   "confidence": "high",
+   "note": "DK >=300 kW fleet in the Eco-Movement Danish NAP (27 sites); website spirii.com (site's 256px app icon) — issue-092"
+  },
+  "q8": {
+   "display": "Q8",
+   "file": "logos/q8.png",
+   "domain": "q8.dk",
+   "confidence": "high",
+   "note": "Q8 across the Eco-Movement NAPs: DK (7 sites >=300 kW, incl. the register spell Q8H) + BE (53 sites, issue-098); per-country websites q8.dk / q8.be (domains map, like Eviny). Favicon as the 32x32 logo — issue-093.",
+   "domains": {
+    "DK": "q8.dk",
+    "BE": "q8.be"
+   }
+  },
+  "q8h": {
+   "display": "Q8",
+   "file": "logos/q8.png",
+   "domain": "q8.dk",
+   "confidence": "high",
+   "note": "dual key: the register spells the Horsens truck station 'Q8H' — same company as q8 (issue-093)",
+   "domains": {
+    "DK": "q8.dk",
+    "BE": "q8.be"
+   }
+  },
+  "easy": {
+   "display": "EasyCharger",
+   "file": "logos/easy-energy-elec.png",
+   "domain": "easycharger.be",
+   "confidence": "high",
+   "note": "BE (issue-098): Easy Energy Elec / EasyCharger, site easycharger.be"
+  },
+  "sparki": {
+   "display": "Sparki",
+   "file": "logos/sparki.png",
+   "domain": "sparki.be",
+   "confidence": "high",
+   "note": "BE (issue-098): Belgian energy supplier, site sparki.be"
+  },
+  "g&v": {
+   "display": "G&V",
+   "file": "logos/g-v.png",
+   "domain": "g-v.be",
+   "confidence": "high",
+   "note": "BE (issue-098): G&V Energy Group (g-v.be). Dual-key: raw key g&v + normalised g-v (cpoDisplay maps & -> -)"
+  },
+  "g-v": {
+   "display": "G&V",
+   "file": "logos/g-v.png",
+   "domain": "g-v.be",
+   "confidence": "high",
+   "note": "BE (issue-098): normalised lookup key for G&V (see g&v)"
+  },
+  "mobilityplus": {
+   "display": "MobilityPlus",
+   "file": "logos/mobilityplus.png",
+   "domain": "mobilityplus.be",
+   "confidence": "high",
+   "note": "BE (issue-098): site mobilityplus.be (no <link rel=icon> in head; used the /favicon.ico fallback)"
+  },
+  "gabriels": {
+   "display": "Gabriëls",
+   "file": "logos/gabriels.png",
+   "domain": "gabriels.be",
+   "confidence": "high",
+   "note": "BE (issue-098): Gabriëls EV / Madic Benelux, site gabriels.be"
+  },
+  "dats": {
+   "display": "DATS 24",
+   "file": "logos/dats-24.png",
+   "domain": "dats24.be",
+   "confidence": "high",
+   "note": "BE (issue-098): DATS 24 fuel+charging, site dats24.be"
+  },
+  "novoeco": {
+   "display": "NovoEco",
+   "file": "logos/novoeco.png",
+   "domain": "novoeco.be",
+   "confidence": "medium",
+   "note": "BE (issue-098): novoeco | recharge (BayWa) — novoeco.be resolves to BayWa r.e.; used the BayWa mark"
+  },
+  "blink": {
+   "display": "Blink Charging",
+   "file": "logos/blink.png",
+   "domain": "blinkcharging.com",
+   "confidence": "high",
+   "note": "BE (issue-098): Blink Charging"
+  },
+  "plugincompany": {
+   "display": "Plugin",
+   "file": "logos/plugin.png",
+   "domain": "plugin.be",
+   "confidence": "medium",
+   "note": "BE (issue-098): Plugin / PluginCompany — plugincompany.be is parked; used plugin.be (same brand)"
+  },
+  "deconinck": {
+   "display": "Deconinck",
+   "file": "logos/deconinck-mobility.png",
+   "domain": "deconinck.be",
+   "confidence": "high",
+   "note": "BE (issue-098): Deconinck Mobility, site deconinck.be"
+  },
+  "powerdot": {
+   "display": "Powerdot",
+   "file": "logos/powerdot.png",
+   "domain": "powerdot.eu",
+   "confidence": "high",
+   "note": "BE (issue-098): Powerdot — logo asset pre-existed; the PT/FR/PL registers spell the operator \"Power Dot\" (a space -> key power), aliased to powerdot via CPO_ALIASES so one row covers all countries"
+  },
+  "endesa": {
+   "display": "Endesa",
+   "domain": "endesa.com",
+   "file": "logos/endesa.png",
+   "confidence": "high",
+   "note": "ES (issue-099): Endesa - ENDESA X WAY; site endesa.com. Logo: the site favicon.ico (16x16, upscaled to 32x32)."
+  },
+  "wenea": {
+   "display": "Wenea",
+   "domain": "wenea.com",
+   "file": "logos/wenea.png",
+   "confidence": "high",
+   "note": "ES (issue-099): Wenea (Wenea Services Spain, S.L.), site wenea.com. Logo: the site W favicon (32x32). The earlier NXDOMAIN reading was a typo (weneya)."
+  },
+  "repsol": {
+   "display": "Repsol",
+   "domain": "repsol.com",
+   "file": "logos/repsol.png",
+   "confidence": "high",
+   "note": "ES (issue-099): Repsol Soluciones Energéticas; site repsol.com (favicon 96x96 PNG resized to 32x32)."
+  },
+  "remo": {
+   "display": "Remo",
+   "domain": "me-remo.com",
+   "file": "logos/remo.png",
+   "confidence": "high",
+   "note": "ES (issue-099): Remo (Remo Sustainable Mobility, Mota-Engil); site me-remo.com. Logo: the site favicon (32x32)."
   }
- },
- "5sarj": {
-  "display": "5 Şarj",
-  "domain": "5sarj.com",
-  "confidence": "high"
- },
- "fortisis": {
-  "display": "Fortisis",
-  "domain": "fortisis.gr",
-  "confidence": "high"
  }
 }

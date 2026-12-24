@@ -3,14 +3,16 @@
  * register), exported by ladestellen.at (the E-Control web front).
  *
  *   GET https://www.ladestellen.at/api/point-data-export/xlsx
- *   headers: apikey: <public web-app key>, Referer: https://www.ladestellen.at/
+ *   headers: apikey: <AT_LADESTELLEN_API_KEY>, Referer: https://www.ladestellen.at/
  *
  * This is the "Export der Ladepunktdaten" button of the public site. The
- * `apikey` is the *public* key the site ships in its own JS bundle (the
- * register API is offered to other websites/apps; registration only gives
- * you your own key). The server checks the Referer header, so we send the
- * site's own origin. Like SE's public resource token, no account is needed —
- * a registered key can be substituted via AT_LADESTELLEN_API_KEY.
+ * register API is offered to other websites/apps and checks the Referer
+ * header, so we send the site's own origin. The apikey is supplied via the
+ * AT_LADESTELLEN_API_KEY environment variable (docker-compose reads it from
+ * the local .env, Helm via `sync.env`); per the repo's no-secrets rule it
+ * is NOT hardcoded here — without it the provider fails and the merge layer
+ * serves the last good cache (the normal fallback path). Registering at
+ * admin.ladestellen.at gives your own key if the site's changes.
  *
  * One ~4 MB XLSX per refresh: 42,400+ rows, one per EVSE:
  *   A Station | B EVSE_ID (AT*xxx*…) | C Operator ID | D Operator Name
@@ -35,7 +37,6 @@ import { fetchWithRetry } from "../httputil.js";
 const BASE_URL =
   process.env.AT_LADESTELLEN_BASE_URL || "https://www.ladestellen.at";
 const EXPORT_URL = `${BASE_URL}/api/point-data-export/xlsx`;
-const API_KEY = process.env.AT_LADESTELLEN_API_KEY || "[REDACTED:AT_LADESTELLEN_API_KEY]";
 const FETCH_TIMEOUT_MS = 180_000;
 // Above this (kW) a value is a data error. Real-world maximums are < 1 MW.
 const MAX_PLAUSIBLE_KW = 3000;
@@ -140,6 +141,18 @@ function parseSheetRows(xml) {
  * @returns {Promise<{chargers: Array, retained: Object}>}
  */
 export async function load() {
+  // Read the credential at call time, not import time: the .env loader
+  // (app/env.js) and any deployment-provided env must be able to set it after
+  // this module has been evaluated. Repo rule: no secrets in the code — the
+  // key comes from AT_LADESTELLEN_API_KEY (env / .env), never a literal.
+  const API_KEY = process.env.AT_LADESTELLEN_API_KEY || "";
+  if (!API_KEY) {
+    // Fail fast with an actionable message — the merge layer then serves the
+    // last good AT cache (the normal fallback path).
+    throw new Error(
+      "AT_LADESTELLEN_API_KEY env var is not set — the ladestellen.at export needs an apikey header (see API_KEYS.md)",
+    );
+  }
   const r = await fetchWithRetry(EXPORT_URL, {
     headers: {
       accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*",

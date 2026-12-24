@@ -2,12 +2,12 @@ apiVersion: v2
 name: charge-map
 description: High‑power EV charger map – micro‑service stack (Redis, per‑country sync, Go API, Nginx front‑end)
 type: application
-version: 0.3.2
-appVersion: "0.3.2"
+version: 0.3.5
+appVersion: "0.7.3"
 maintainers:
   - name: jjann
-    email: you@example.com
-    url: https://github.com/Nokius/highpower-chargemap
+    email: foss@nokius.net
+    url: https://github.com/Nokius/highpower-chargermap
 keywords:
   - ev
   - charger

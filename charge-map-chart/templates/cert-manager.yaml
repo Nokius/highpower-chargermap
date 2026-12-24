@@ -1,0 +1,52 @@
+{{- /*
+  cert-manager TLS (opt-in, issue: "make sure it's updated" — LE certs live
+  ~90 days; the Certificate object below is what keeps them renewed
+  automatically). Rendered ONLY when .Values.certManager.enabled is true;
+  the chart ships inert by default so installs without cert-manager are
+  unaffected. The private key is generated in-cluster and stored in a
+  Secret — it is never committed, copied out, or exposed.
+*/ -}}
+{{- if .Values.certManager.enabled }}
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ include "charge-map.fullname" . }}-le
+  labels:
+    {{- include "charge-map.labels" . | nindent 4 }}
+spec:
+  acme:
+    # ACME requires a contact email (LE sends renewal-failure notices there).
+    email: {{ .Values.certManager.email | quote }}
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      # Separate secret for the ACME account key (distinct from the cert).
+      name: {{ .Values.certManager.secretName }}-acme-key
+    solvers:
+      - selector: {}
+        http01:
+          # The challenge is served on port 80 by the ingress controller,
+          # so DNS for the host must point at that ingress. If your ingress
+          # can't serve the challenge (e.g. Apache fronts port 80), switch
+          # this to a `service` solver targeting a small challenge service —
+          # see DEPLOY.md "TLS, option B".
+          ingress:
+            class: {{ .Values.certManager.ingressClass }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "charge-map.fullname" . }}
+  labels:
+    {{- include "charge-map.labels" . | nindent 4 }}
+spec:
+  # This must be the same name `ingress.tls` references in the values
+  # overlay — that is the contract that ties the ingress to the cert.
+  secretName: {{ .Values.certManager.secretName }}
+  dnsNames:
+    {{- range .Values.ingress.hosts }}
+    - {{ .host }}
+    {{- end }}
+  issuerRef:
+    name: {{ include "charge-map.fullname" . }}-le
+    kind: Issuer
+{{- end }}

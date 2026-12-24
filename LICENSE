@@ -1,5 +1,7 @@
 # MIT License
 
+Copyright (c) 2026 Julius-Paul Jann
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
@@ -17,3 +19,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+**Scope: this license covers the software (code) in this repository only.**
+It does **not** cover the third-party material the software fetches, caches or
+displays — the national charging registers (each is licensed by its own
+publisher, per-source licenses are listed in [`DATA_SOURCES.md`](DATA_SOURCES.md)),
+OpenStreetMap map data (ODbL), the CPO logos and names (trademarks of their
+respective owners, reproduced for identification only), or the Font Awesome
+truck icon (CC BY 4.0, Fonticons Inc.). The MIT grant above neither extends
+nor limits those third-party licenses; the data remains governed by the terms
+its publisher set.

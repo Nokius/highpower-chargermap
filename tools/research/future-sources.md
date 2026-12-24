@@ -229,41 +229,83 @@ sequential pages.
   AFIR charging publication (if any) would be elsewhere (e.g. the Ministry of
   Transport) — not surfaced on the portal.
 
-## UK (GB) — data is legally required but the endpoint is in flux
+## UK (GB) — ✅ found: the Eco-Movement PCPR (wired, awaiting a token — issue-066)
 
-**The good news:** the **Public Charge Point Regulations 2023** (in force
-2023-11-24, enforced by OPSS on behalf of OZEV) **legally mandate** that CPOs
-hold charge-point data via **OCPI** and that "certain data must be made
-public". So a national dataset genuinely exists — it's just not sitting at an
-easily-reachable bulk URL right now.
-- Guidance page: https://www.gov.uk/guidance/regulations-public-charge-points
-- The intended public source is the **National Charge Point Registry (NCPR)**:
-  "A real-time view of Publicly Accessible PiV Charge Points within the UK …
-  updated daily" (owner: Office for Low Emission Vehicles / OZEV).
+**Update 2026-12-23:** the endpoint question is answered. The UK's national
+access point is operated by **Eco-Movement** as the **Public Charge Point
+Register (PCPR)** — a documented OCPI 2.2 outbound API:
 
-**The problem (as of 2026-12-16):** the documented endpoint has **moved / been
-relocated** and none of the old hosts are reachable from this server:
-| Host | Status |
+| | |
 |---|---|
-| `chargepoints.dft.gov.uk/api/help` (the `taxonomy_url` in CKAN metadata) | **dead — no DNS** |
-| `data.gov.uk/dataset/e41d8155-...` (NCPR landing) | **404** |
-| `olev.gov.uk` / `ozev.gov.uk` | **no DNS** (OLEV→OZEV rebrand dropped the domains) |
-| `api.dft.gov.uk` | resolves, no chargepoint routes |
-| `data.dft.gov.uk` (new DFT open-data portal) | resolves, **404 on `/`** — content not served from here |
-- CKAN (`ckan.publishing.service.gov.uk`) still lists `national-charge-point-registry`
-  (id `1ce239a6-d720-4305-ab52-17793fedfac3`) but with an **empty resources
-  array** and the stale dead `taxonomy_url`.
+| Base URL | `https://open-chargepoints.com/api/ocpi/cpo/2.2.1/` |
+| Auth | `Authorization: Token …` on every request. The token printed in the public docs is a **placeholder** (rejected); a real one is issued only via a handshake: “contact your Eco-Movement representative” (support@eco-movement.com) |
+| Endpoints | `locations` (bulk, `limit`≤1000 + `offset`, plus `date_from`/`date_to`), `statuses` (real-time EVSE), `tariffs` |
+| Cadence | docs recommend one full pull per day → **daily tier** |
+| Schema | standard OCPI 2.2: `locations[] { id, name, address, city, postal_code, country: "GBR", coordinates {lat,lon} (strings), operator {party_id,name}, suboperator, evses[] { uid, evse_id, status, connectors[] { id, standard, max_voltage, max_amperage, max_electric_power (W) } } }` — maps 1:1 onto the NL NDW feed; `data.id` is unique per location |
+| Note | there is a second Eco-Movement **Data API** (`api.eco-movement.com`, multi-country) — we use the UK-specific **PCPR** host instead |
 
-**Working alternatives (fragments, not national):** local-authority open-data
-portals have live charge-point datasets (Leicester, Oxford, London, Chelmsford,
-Perth & Kinross, Causeway Coast…), several served as **ArcGIS/Open Data** layers
-(CSV/GeoJSON/Parquet). These could seed a **partial GB** feed but are per-council,
-uneven in fields (many lack max-power), and not the clean single national source.
+**Status:** provider `app/providers/gb-eco-movement.js` is wired end-to-end
+(merge.js, source-meta, client GB name/tagline, Helm, compose) and is
+**multi-token**: `GB_ECO_MOVEMENT_TOKENS` is a JSON list of `{label, token}`
+entries — one per charge-point operator (a bare `GB_ECO_MOVEMENT_TOKEN` still
+works for a single fleet). Verified live: each token is scoped to its CPO
+(the IONITY token serves 94 IONITY sites, 88 ≥300 kW → 88 markers). Coverage
+grows per token; a bad token is skipped without failing the rest. Tokens come
+from env (`.env` / compose / k8s Secret — never the repo, AGENTS.md); with
+nothing set GB contributes 0 markers and everything else runs normally. **Remaining:
+the user must obtain a token from Eco-Movement, then drop it in `.env`** —
+verification against the live feed (counts, CPO names, map render) is the
+last step.
 
-**Verdict / to-do for a GB provider:** locate the **current NCPR endpoint**
-(likely behind the new `data.dft.gov.uk` portal, which I couldn't get to serve
-content from this server) — or ask OZEV for the post-migration bulk URL. Once
-found, check the fields: it must carry per-connector **max power** and **DC
-connector type** to satisfy our ≥300 kW filter (the NCPR historically carries
-max output per connector, so it should qualify). `planning.data.gov.uk` is a
-red herring (113 planning datasets, zero charger data).
+_History (2026-12-16, superseded):_ the old NCPR
+(chargepoints.dft.gov.uk) was dead and the endpoint looked “in flux” — the
+PCPR above is where the national data now lives.
+
+## Iceland (IS) — checked 2026-12: no machine-readable source exists
+
+Investigated both leads that were pointed at the national open-data
+infrastructure; both are the wrong kind of thing:
+
+| URL | What it actually is |
+|---|---|
+| `island.is/en/o/digital-iceland/webservices` ("Web Service Catalog") | **X-Road government e-services** catalogue (driver's license, applications, registry lookups). Enumerated the full embedded catalogue — **zero** charging/EV/energy datasets. Not a data portal. |
+| `uos.is/orka/orkuskipti/loftslags-og-orkusjodur/rafbilastyrkir` | The **EV purchase-subsidy** page (Rafbílastyrkir) of the Environment & Energy Administration — grant rules for *buying* EVs (500k→400k kr, 8M kr price cap), no infrastructure data at all. |
+
+Also checked: there is no CKAN portal (`data.island.is` = 404/NXDOMAIN;
+`opendata.is` has no DNS record), and island.is full-text search for
+"hleðslustöðvar"/"charging stations" returns no dataset. Orka ehf (orka.is,
+the main power company) has no EV section or API — the site is a
+car-accessories retail store.
+
+**Why it matters:** Iceland is an EEA member, so an **AFIR charging-point
+register** exists in principle (Finland/SE/DE publish clean ones we already use),
+but it is **not published openly** as of this check.
+
+**Verdict / to-do:** no provider to build. Revisit if (a) Iceland publishes an
+AFIR register in a keyless format (check the Samgöngustofa / UOS open-data
+corners), or (b) a CPO there (e.g. Orka's charging arm) exposes a station list
+we could scrape.
+
+## Åland (AX) — checked 2026-12: ÅSUB has statistics, not station data
+
+`asub.ax` (Ålands statistik- och utredningsbyrå, the regional
+statistics & survey office) was pointed at as a possible source. It is a
+**statistics bureau**, not an open-data portal:
+
+- Its "Databaser" section (`/sv/databaser`) exposes 14 categories
+  (Arbetsmarknad, Befolkning, Boende och byggande, …, **Miljö och energi**,
+  Turism/transporter) — all **PXWeb statistical cubes**
+  (`pxweb.asub.ax/PXWeb/pxweb/sv/Statistik/…`).
+- Rendered the full "Miljö och energi" table list: electricity
+  production/sales 1980–2025, waste, water supply, nature reserves, weather —
+  i.e. **aggregate time series, no coordinates, no station-level rows**.
+  "Transport och kommunikationer" is the same shape.
+- No charging-station table, no GIS layer, no CKAN, no API for infrastructure
+  exists on the site.
+
+**Verdict / to-do:** nothing to build — and **we currently have zero Åland
+stations**: the Finnish AFIR feed's westernmost points sit on the mainland
+(Rauma, lon ≈ 21.47) and the island (lon ≈ 20.8–21.4, lat ≈ 60.0–60.35) is
+entirely absent from it, verified in `cache.json`. If charger data ever appears
+it will come from a CPO on the island or an AFIR-style register — neither
+exists as a keyless feed today.

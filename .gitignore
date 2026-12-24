@@ -3,3 +3,19 @@ data/cache.json
 *.log
 .DS_Store
 test-results/
+# Local secrets (API keys/tokens) — never committed (AGENTS.md secrets rule).
+# Provide real values in a local .env (compose reads it); it stays out of git.
+.env
+.env.*
+# Internal credential ledger (references .env vars, holds no values) — local only.
+SECRETS.md
+
+# editor swap/backup files
+*.swp
+*.swo
+*~
+charge-map-chart/public/
+.pi/
+tools/scrub-values.txt
+tools/git-filter-repo
+pi-session-*.html

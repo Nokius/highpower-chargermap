@@ -16,6 +16,23 @@ var rdb *redis.Client
 var cache []byte
 var cacheTS time.Time
 
+// securityHeaders are applied to every API response (issue-029 / QA S2) so
+// the Go API is hardened even when served without the nginx edge. HSTS is
+// intentionally absent: it belongs on the TLS-terminating edge.
+var securityHeaders = map[string]string{
+	"Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+	"X-Frame-Options":         "DENY",
+	"Referrer-Policy":         "strict-origin-when-cross-origin",
+	"X-Content-Type-Options":  "nosniff",
+	"Permissions-Policy":      "geolocation=(), camera=(), microphone=()",
+}
+
+func applySecurityHeaders(w http.ResponseWriter) {
+	for k, v := range securityHeaders {
+		w.Header().Set(k, v)
+	}
+}
+
 func main() {
 	redisURL := os.Getenv("REDIS_URL")
 	if redisURL == "" {
@@ -29,19 +46,30 @@ func main() {
 
 	go subscribeRefresh()
 
-	http.HandleFunc("/api/chargers", chargersHandler)
-	http.HandleFunc("/api/status", statusHandler)
-	http.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) })
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/chargers", chargersHandler)
+	mux.HandleFunc("/api/status", statusHandler)
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) })
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
+	// M1 (issue-101): explicit timeouts so a slow/idle client cannot pin a
+	// connection on the CPU-limited API pods (slowloris-style pressure).
+	srv := &http.Server{
+		Addr:         ":" + port,
+		Handler:      mux,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 30 * time.Second, // /api/chargers is a multi-MB response
+		IdleTimeout:  60 * time.Second,
+	}
 	log.Printf("API listening on :%s", port)
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	log.Fatal(srv.ListenAndServe())
 }
 
 func chargersHandler(w http.ResponseWriter, _ *http.Request) {
+	applySecurityHeaders(w)
 	if cache == nil {
 		buildCache()
 	}
@@ -50,14 +78,59 @@ func chargersHandler(w http.ResponseWriter, _ *http.Request) {
 }
 
 func statusHandler(w http.ResponseWriter, _ *http.Request) {
+	applySecurityHeaders(w)
 	ctx := context.Background()
 	meta, _ := rdb.HGetAll(ctx, "metadata:refresh").Result()
+	// M5 (issue-101): enumerate the per-source hashes via SCAN, not KEYS —
+	// KEYS is O(N) over the whole keyspace and blocks Redis while it runs,
+	// and /api/status is polled on every page load. The output is keyed by
+	// the key suffix ("GB", "gb-mfg", …) exactly as before (status contract,
+	// issue-032), so the response shape is unchanged.
+	resp := buildStatusResponse(meta, sourceKeys(ctx), cacheTS)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
+}
+
+const sourceKeyPrefix = "metadata:sources:"
+
+func sourceKeys(ctx context.Context) map[string]map[string]string {
+	var cursor uint64
+	out := map[string]map[string]string{}
+	for {
+		var keys []string
+		var err error
+		keys, cursor, err = rdb.Scan(ctx, cursor, sourceKeyPrefix+"*", 100).Result()
+		if err != nil {
+			break
+		}
+		for _, k := range keys {
+			m, hErr := rdb.HGetAll(ctx, k).Result()
+			if hErr != nil || len(m) == 0 {
+				continue
+			}
+			out[strings.TrimPrefix(k, sourceKeyPrefix)] = m
+		}
+		if cursor == 0 {
+			break
+		}
+	}
+	return out
+}
+
+// buildStatusResponse assembles the /api/status body from raw Redis state. It
+// is a pure function of its inputs so the shared status contract can be
+// unit-tested without a running Redis (issue-032).
+//
+//	meta      = the "metadata:refresh" hash (cc -> last refresh ts)
+//	sources   = per-source hash maps, keyed by the redis key suffix (cc)
+//	cacheBuiltAt = when the in-memory charger cache was last built
+func buildStatusResponse(meta map[string]string, sources map[string]map[string]string, cacheBuiltAt time.Time) map[string]any {
 	type countryInfo struct {
 		Country   string `json:"country"`
 		Refreshed string `json:"refreshed,omitempty"`
 	}
 	resp := map[string]any{
-		"cacheBuiltAt": cacheTS.UTC().Format(time.RFC3339),
+		"cacheBuiltAt": cacheBuiltAt.UTC().Format(time.RFC3339),
 		// Two-tier refresh cadence (mirrors app/source-meta.js in the
 		// single-container server) so the data-sources page can label each
 		// source and test staleness against its own window.
@@ -70,39 +143,81 @@ func statusHandler(w http.ResponseWriter, _ *http.Request) {
 	for cc, ts := range meta {
 		list = append(list, countryInfo{Country: strings.ToUpper(cc), Refreshed: ts})
 	}
+	if list == nil {
+		list = []countryInfo{}
+	}
 	resp["countries"] = list
 
 	// Per-source freshness (who publishes, when we last fetched, when the data
 	// was published, tier, counts, and any error) for the data-sources page.
-	if srcKeys, err := rdb.Keys(ctx, "metadata:sources:*").Result(); err == nil && len(srcKeys) > 0 {
-		sources := map[string]map[string]any{}
-		for _, k := range srcKeys {
-			m, err := rdb.HGetAll(ctx, k).Result()
-			if err != nil || len(m) == 0 {
-				continue
-			}
-			row := make(map[string]any, len(m))
-			for key, val := range m {
-				if val == "" {
-					row[key] = nil // "" means absent/no-error -> null in JSON
-				} else {
-					row[key] = val
-				}
-			}
-			cc := strings.ToUpper(strings.TrimPrefix(k, "metadata:sources:"))
-			sources[cc] = row
+	// Rows keep their raw redis key suffix as the key: the owner provider uses
+	// the country code ("GB") and a secondary provider of the same country
+	// uses its own name ("gb-mfg", issue-067) — both must reach the client
+	// unchanged (no ToUpper: the client's country/flag lookup upper-cases
+	// itself, and the secondary's name must match the provider string).
+	// The countries list above is built from metadata:refresh, which only ever
+	// holds owner keys, so a country with several sources still lists once.
+	srcOut := map[string]map[string]any{}
+	for key, m := range sources {
+		if len(m) == 0 {
+			continue
 		}
-		if len(sources) > 0 {
-			resp["sources"] = sources
+		row := make(map[string]any, len(m))
+		for k, v := range m {
+			if v == "" {
+				row[k] = nil // "" means absent/no-error -> null in JSON
+			} else {
+				row[k] = v
+			}
+		}
+		srcOut[key] = row
+	}
+	if len(srcOut) > 0 {
+		resp["sources"] = srcOut
+	}
+	return resp
+}
+
+// maxCacheEntries is the sanity cap for the in-memory charger cache (M2,
+// issue-101). The live dataset is ~13k chargers; the API pods are limited to
+// 256 MiB, so an unbounded read of every `chargers:*` hash would be invisible
+// until a corrupted sync (or a bug) multiplies the keys. The Node server
+// keeps equivalent defensive limits in its provider layer; the Go side now
+// has its own.
+const maxCacheEntries = 100000
+
+// loadChargerKeys enumerates the per-charger hashes via SCAN (the old KEYS
+// call blocked Redis on the full keyspace) and stops at maxCacheEntries.
+func loadChargerKeys(ctx context.Context) []string {
+	var cursor uint64
+	var out []string
+	for {
+		var keys []string
+		var err error
+		keys, cursor, err = rdb.Scan(ctx, cursor, "chargers:*", 1000).Result()
+		if err != nil {
+			break
+		}
+		out = append(out, keys...)
+		if cursor == 0 || len(out) >= maxCacheEntries {
+			break
 		}
 	}
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(resp)
+	if len(out) > maxCacheEntries {
+		return out[:maxCacheEntries]
+	}
+	return out
 }
 
 func buildCache() {
 	ctx := context.Background()
-	keys, _ := rdb.Keys(ctx, "chargers:*").Result()
+	keys := loadChargerKeys(ctx)
+	if len(keys) >= maxCacheEntries {
+		// Guard tripped: keep serving the last good cache instead of building
+		// a possibly-corrupt unbounded one, and make the problem visible.
+		log.Printf("buildCache: %d charger keys found (cap %d) — keeping previous cache; check the sync workers", len(keys), maxCacheEntries)
+		return
+	}
 	var all []json.RawMessage
 	for _, k := range keys {
 		vals, _ := rdb.HVals(ctx, k).Result()
@@ -116,6 +231,13 @@ func buildCache() {
 }
 
 func subscribeRefresh() {
+	// go-redis v9's PubSub auto-reconnects and re-subscribes on network
+	// errors: a 3s health-check ping (or the next failed read) detects a
+	// dropped connection, reconnect() re-issues SUBSCRIBE for the tracked
+	// channel, and this same channel keeps delivering — the channel is only
+	// closed on an explicit Close(), never on a network blip. Do NOT add a
+	// re-subscribe watchdog here: a second PubSub would double-deliver and
+	// leak, and re-subscribing this one is a no-op the library already does.
 	ctx := context.Background()
 	sub := rdb.Subscribe(ctx, "chargers:refresh")
 	ch := sub.Channel()

@@ -1,15 +1,15 @@
 
 /**
  * ChargeMap server: serves the static frontend and /api/chargers + /api/status.
-import { once } from 'node:events';
-import { AppError, ProviderError, RateLimitError } from './errors.js';
+ * import { once } from 'node:events';
+ * import { AppError, ProviderError, RateLimitError } from './errors.js';
  *
  * Data: provider architecture (app/merge.js). Each country has exactly one
  * owner provider so no two providers duplicate a country. Active providers:
  *   - swiss-ocpi    CH  ich-tanke-strom.ch (BFE/swisstopo)
  *   - finland-afir  FI  Digitraffic AFIR national access point
  *   - ndw-ocpi      NL  opendata.ndw.nu (Rijkswaterstaat/NDW)
- *   - be-roadio     BE  transportdata.be (Belgian NAP)
+ *   - be-eco-nap    BE  Eco-Movement Belgian NAP (nap-be.eco-movement.com)
  *   - ie-tii        IE  TII national OCPI service (data.gov.ie)
  *
  * The combined set is cached in memory + on disk (data/cache.json) with a
@@ -22,13 +22,17 @@ import { AppError, ProviderError, RateLimitError } from './errors.js';
  *   COUNTRIES       informational; per-provider ownership in merge.js is
  *                   authoritative
  *   NL_NDW_BASE_URL / BE_ROADIO_URLS / IE_TII_URL / FI_AFIR_BASE_URL /
-nimport { execSync } from 'node:child_process';
-const GIT_HASH = process.env.GIT_COMMIT || execSync('git rev-parse --short HEAD').toString().trim();
  *   FR_IRVE_STATIC_URL / FR_IRVE_DYNAMIC_URL / PL_EIPA_BASE_URL /
  *   LT_VIALIETUVA_BASE_URL — override a provider's source URL (tests / mirrors)
+ *   AT_LADESTELLEN_API_KEY — credential for the Austrian register export;
+ *     read from the environment (.env for local dev — git-ignored), never
+ *     hardcoded (AGENTS.md secrets rule). Without it, AT serves its cache.
  */
+import "./env.js"; // local .env (git-ignored) — must precede provider imports
+import { execSync } from "node:child_process";
 import http from "node:http";
 import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -84,8 +88,10 @@ const CACHE_TTL_MS = Number(process.env.CACHE_TTL_MS || 24 * 3600 * 1000);
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = join(__dirname, "..", "public");
-const DATA_DIR = join(__dirname, "..", "data");
-const CACHE_FILE = join(DATA_DIR, "cache.json");
+const DATA_DIR = process.env.CHARGEMAP_DATA_DIR || join(__dirname, "..", "data");
+// Overridable so tests can point the server at a scratch cache (hermetic CI)
+// without touching a developer's real data/cache.json.
+const CACHE_FILE = process.env.CHARGEMAP_CACHE_FILE || join(DATA_DIR, "cache.json");
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -164,24 +170,30 @@ let refreshing = false; // one sync at a time; requests never wait on it
  *   - fresh cache  -> serve it ("cache")
  *   - stale cache  -> serve it while the background sync runs ("stale-cache")
  *   - nothing yet  -> serve sample markers; the background sync replaces it
- * The (at most) daily fetch is scheduled in the background whenever the
- * cache is not fresh; `?refresh=1` just forces that to happen now. A
- * single in-flight sync is guaranteed by the `refreshing` flag.
+ * The fetch is scheduled in the background whenever the cache is not fresh;
+ * per-source tier cadence (live 6 h / daily 24 h) drives when. A single
+ * in-flight sync is guaranteed by the `refreshing` flag.
+ *
+ * There is deliberately NO public "force refresh" query parameter: any
+ * visitor could otherwise trigger a full re-fetch of all 16 upstream
+ * registers on demand (issue-028 S1). To force a full sync, restart the
+ * container — boot always kicks a sync and an empty in-memory state makes
+ * every source due.
  */
-function scheduleRefresh(force) {
+function scheduleRefresh() {
   refreshing = true;
-  console.log(`background sync started (${force ? "forced" : "scheduled"})`);
+  console.log(`background sync started (tier-driven)`);
   (async () => {
     try {
       const result = await mergeAll({
         retained: state.retained,
         prevChargers: state.chargers || [],
         prevSourceInfo: state.sourceInfo,
-        // A forced refresh re-fetches every source; a scheduled one only
-        // re-fetches the sources whose tier says it is due (live 6 h / daily
-        // 24 h) and reuses the rest — so the heavy daily feeds are quiet while
-        // the live feeds turn over on their own shorter schedule.
-        maxAgeMs: force ? 0 : null,
+        // Re-fetch only the sources whose tier says it is due (live feeds 6 h,
+        // static registers 24 h) and reuse the rest — so the heavy daily feeds
+        // are quiet while the live feeds turn over on their own shorter
+        // schedule.
+        maxAgeMs: null,
       });
       if (result.chargers.length) {
         state.chargers = result.chargers;
@@ -226,9 +238,33 @@ function isFresh() {
   return Boolean(state.chargers) && now - state.fetchedAt < CACHE_TTL_MS;
 }
 
+// Responses above this are gzip-compressed when the client accepts it.
+// The one big payload in the app is /api/chargers (~6.6 MB raw → ~1.1 MB
+// gzipped, −83%); everything else (status, small errors) stays plain, since
+// gzipping a 500-byte body is not worth the CPU and the Vary bookkeeping.
+const GZIP_MIN_BYTES = 1400;
+
 function json(res, code, body) {
-  res.writeHead(code, { "content-type": MIME[".json"], "cache-control": "no-store" });
-  res.end(JSON.stringify(body));
+  const text = JSON.stringify(body);
+  const useGzip =
+    res.getHeader('content-encoding') === undefined &&
+    reqAcceptsGzip(res.req) &&
+    Buffer.byteLength(text) >= GZIP_MIN_BYTES;
+  const headers = { "content-type": MIME[".json"], "cache-control": "no-store", "vary": "Accept-Encoding", ...SECURITY_HEADERS };
+  if (useGzip) {
+    const gz = gzipSync(Buffer.from(text), { level: 6 });
+    headers["content-encoding"] = "gzip";
+    headers["content-length"] = gz.length;
+    res.writeHead(code, headers);
+    return res.end(gz);
+  }
+  res.writeHead(code, headers);
+  res.end(text);
+}
+
+function reqAcceptsGzip(req) {
+  const ae = req?.headers?.['accept-encoding'] || '';
+  return ae.includes('gzip');
 }
 
 /**
@@ -242,6 +278,20 @@ function json(res, code, body) {
  *    practice (small, few); one hour is enough for the no-humans-in-the-loop
  *    deploy flow, and ETag lets the revalidation be a cheap 304.
  */
+// Security headers for every response (issue-029 / QA S2). The CSP is strict
+// (no inline script/style; the page's only third-party origins are the
+// Leaflet CDN and the OSM tile servers) and was made possible by moving all
+// former inline <script> blocks into public/js/*.js. frame-ancestors 'none'
+// blocks clickjacking; the rest are cheap hardening defaults. HSTS is NOT set
+// here: it is ignored on plain-HTTP responses and belongs on the TLS edge
+// (reverse proxy), so it is added in nginx.conf.
+const SECURITY_HEADERS = {
+  "content-security-policy": "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  "x-frame-options": "DENY",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "geolocation=(), camera=(), microphone=()",
+};
+
 function cacheHeaders(file) {
   if (extname(file) === ".html") {
     return { "cache-control": "no-cache" };
@@ -249,65 +299,178 @@ function cacheHeaders(file) {
   return { "cache-control": "max-age=600" };
 }
 
-async function serveStatic(req, res) {
-  const urlPath = new URL(req.url, "http://localhost").pathname;
+// Safely extract the request path from the raw request target. `new URL(t,
+// base)` throws ERR_INVALID_URL on a protocol-relative target ("//…"), which
+// the top-level catch would turn into a 500 (issue-031 S4). A path-form
+// target starts with "/" (possibly followed by ?query / #hash) — return it.
+// Anything else (absolute-URI form, origin-form, or a bare "…%2f…" probe)
+// is not a file we serve → null, which the router maps to a 404. No
+// percent-decoding: file names on disk are literal, and leaving "%2f" encoded
+// is what keeps "..%2f.." traversal from resolving to a real ".." segment.
+function requestPath(req) {
+  const t = req.url || "";
+  if (!t.startsWith("/")) return null;
+  return t.split("?")[0].split("#")[0];
+}
+
+async function serveStatic(urlPath, res, req) {
   const rel = urlPath === "/" ? "index.html" : urlPath.slice(1);
   const file = normalize(join(PUBLIC_DIR, rel));
-  // Trailing-separator guard: prevent sibling dirs with the same prefix
-  // (e.g. PUBLIC_DIR + "-evil") from passing the startsWith check.
+  // Traversal guard: reject any path that, after normalize(join(PUBLIC_DIR,
+  // rel)), does not stay under PUBLIC_DIR. The trailing-separator guard also
+  // stops sibling dirs with the same prefix (e.g. PUBLIC_DIR + "-evil") from
+  // passing the startsWith check.
   if (file !== PUBLIC_DIR && !file.startsWith(PUBLIC_DIR + "/")) {
-    res.writeHead(403);
+    res.writeHead(403, SECURITY_HEADERS);
     return res.end("Forbidden");
   }
   try {
-    const data = await readFile(file);
+    let data = await readFile(file);
+    // The sitemap ships with a placeholder lastmod; every (re)deploy is a
+    // real content change for the crawlers' purposes, so stamp the build
+    // date in at serve time. (The nginx image does the same at build time.)
+    if (file === join(PUBLIC_DIR, "sitemap.xml")) {
+      const day = versionInfo.buildDate.slice(0, 10);
+      data = data
+        .toString("utf8")
+        .replace(/<lastmod>[^<]*<\/lastmod>/g, `<lastmod>${day}</lastmod>`)
+        .replace("<lastmod>__BUILD_DATE__</lastmod>", `<lastmod>${day}</lastmod>`);
+    }
     const etag = '"' + createHash("sha1").update(data).digest("hex").slice(0, 27) + '"';
+    // Content-Encoding is part of the ETag: a browser that cached the gzip
+    // body revalidates with the same ETag only when it still sends
+    // Accept-Encoding: gzip, so the 304 path stays correct for both forms.
+    const useGzip = reqAcceptsGzip(req) && data.length >= GZIP_MIN_BYTES &&
+      [".js", ".css", ".html", ".json", ".svg", ".xml"].includes(extname(file));
     if (req.headers["if-none-match"] === etag) {
-      res.writeHead(304, { "etag": etag });
+      res.writeHead(304, { "etag": etag, "vary": "Accept-Encoding" });
       return res.end();
     }
     const headers = {
       "content-type": MIME[extname(file)] || "application/octet-stream",
       "etag": etag,
       "x-content-type-options": "nosniff",
+      "vary": "Accept-Encoding",
+      ...SECURITY_HEADERS,
       ...cacheHeaders(file),
     };
-    res.writeHead(200, headers);
-    
-    // Inject git hash into HTML files
-    if (extname(file) === ".html") {
-      const htmlWithVersion = data.toString().replace(
-        "</body>",
-        `<script>window.APP_VERSION = '${versionInfo.version}'; window.GIT_COMMIT = '${versionInfo.commit}';</script></body>`
-      );
-      return res.end(htmlWithVersion);
+    if (useGzip) {
+      const gz = gzipSync(data, { level: 6 });
+      headers["content-encoding"] = "gzip";
+      headers["content-length"] = gz.length;
+      res.writeHead(200, headers);
+      return res.end(gz);
     }
-    
-    res.end(data);
+    res.writeHead(200, headers);
+    return res.end(data);
   } catch {
-    res.writeHead(404);
-    res.end("Not found");
+    res.writeHead(404, SECURITY_HEADERS);
+    return res.end("Not found");
   }
 }
 
+// Per-IP token-bucket rate limiters for /api (issue-101 / API hardening).
+// Mirrors the nginx zones (10 r/s general, 4 r/s for the Redis-reading
+// /status). This layer covers the single-container form, where the node
+// server is the edge itself; in the k8s form nginx applies the same limits
+// upstream and this one is defense in depth. The tracked-IP store is capped
+// (4000 entries, 60 s idle sweep) so an attacker fabricating source IPs
+// cannot grow memory without bound.
+function makeRateLimiter(ratePerSec, burst) {
+  const now = () => Date.now();
+  const map = new Map();
+  let lastSweep = now();
+  return {
+    allow(ip) {
+      const t = now();
+      if (t - lastSweep > 60_000) {
+        lastSweep = t;
+        for (const [k, e] of map) {
+          if (t - e.last > 60_000) map.delete(k);
+        }
+      }
+      let e = map.get(ip);
+      if (!e) {
+        if (map.size >= 4000) {
+          // Cap the store: drop one idle entry, admit the newcomer.
+          for (const [k, x] of map) {
+            if (t - x.last > 60_000) { map.delete(k); break; }
+          }
+          if (map.size >= 4000) return true; // never fail closed on memory
+        }
+        e = { tokens: burst, last: t };
+        map.set(ip, e);
+      }
+      e.tokens = Math.min(burst, e.tokens + ((t - e.last) / 1000) * ratePerSec);
+      e.last = t;
+      if (e.tokens < 1) return false;
+      e.tokens -= 1;
+      return true;
+    },
+  };
+}
+const apiLimiter = makeRateLimiter(10, 20);
+const statusLimiter = makeRateLimiter(4, 10);
+
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url, "http://localhost");
-    if (url.pathname === "/api/chargers") {
-      // `?refresh=1` always re-syncs (every source); otherwise only when the
-      // cache is stale (a source is past its tier window or failed last time).
-      const force = url.searchParams.get("refresh") === "1";
-      if ((!isFresh() || force) && !refreshing) scheduleRefresh(force);
+    const urlPath = requestPath(req);
+    // Malformed / non-path request targets (e.g. protocol-relative "//…") are
+    // not things we serve — 404, not a 500 from a throwing URL parse.
+    if (urlPath === null) {
+      return json(res, 404, { error: "not found" });
+    }
+    if (urlPath.startsWith("/api/")) {
+      // In-process rate limit for every /api path (issue-101 / API
+      // hardening). /api/status gets the tighter zone because it reads
+      // Redis on each hit; the chargers endpoint and anything else under
+      // /api/ share the general zone. Mirrors the nginx api-req/api-status
+      // zones; this layer protects the single-container form where node is
+      // the edge itself. A real browser (one chargers + one status per page
+      // load) can never approach these rates.
+      const ip = req.socket?.remoteAddress || "unknown";
+      const limiter = urlPath === "/api/status" ? statusLimiter : apiLimiter;
+      if (!limiter.allow(ip)) {
+        return json(res, 429, { error: "too many requests" });
+      }
+    }
+    if (urlPath === "/api/chargers") {
+      // Refresh only when the cache is stale (a source is past its tier
+      // window or failed last time). No public force override (issue-028
+      // S1): a full re-fetch of every upstream on demand is a DoS vector.
+      if (!isFresh() && !refreshing) scheduleRefresh();
       return json(res, 200, state.chargers || SAMPLE_CHARGERS);
     }
-    if (url.pathname === "/api/status") {
+    if (urlPath === "/api/status") {
+      // Display fields (publisher / source / url / format) come from the
+      // source registry — the single source of truth for human-facing names —
+      // so the data-sources page always shows current registry data, not the
+      // copy frozen into the cache at last sync. Freshness bits (fetchedAt,
+      // publishedAt, counts, error, tier) stay from the per-source info. The
+      // registry `format` backs the "Data Type" column on /sources.
+      const sources = {};
+      for (const [name, info] of Object.entries(state.sourceInfo || {})) {
+        const reg = SOURCES[name] || {};
+        sources[name] = {
+          ...info,
+          // country comes from the registry too: it drives the flag in the
+          // freshness table, and a corrupted cache entry (a quoted "NO")
+          // must not strip the flag while every other field is clean.
+          country: reg.country ?? info.country,
+          publisher: reg.publisher ?? info.publisher,
+          source: reg.source ?? info.source,
+          url: reg.url ?? info.url,
+          format: reg.format ?? "",
+          countryLabel: reg.countryLabel ?? "",
+        };
+      }
       return json(res, 200, {
         mode: state.chargers ? (isFresh() ? "cache" : "stale-cache") : "sample",
         refreshing,
         fetchedAt: state.fetchedAt ? new Date(state.fetchedAt).toISOString() : null,
         count: state.chargers?.length ?? 0,
         stats: state.stats,
-        sources: state.sourceInfo,
+        sources,
         tiers: Object.fromEntries(
           Object.entries(TIERS).map(([k, v]) => [k, { label: v.label, intervalMs: v.intervalMs }]),
         ),
@@ -319,10 +482,10 @@ const server = http.createServer(async (req, res) => {
         buildDate: versionInfo.buildDate,
       });
     }
-    if (url.pathname.startsWith("/api/")) {
+    if (urlPath.startsWith("/api/")) {
       return json(res, 404, { error: "unknown endpoint" });
     }
-    await serveStatic(req, res);
+    await serveStatic(urlPath, res, req);
   } catch (err) {
     console.error(err);
     if (!res.headersSent) json(res, 500, { error: "internal error" });
@@ -330,9 +493,10 @@ const server = http.createServer(async (req, res) => {
 });
 
 await loadCacheFile();
-// Kick off the daily sync in the background at boot (and after a TTL lapse
-// on first request). Requests are served from cache/sample immediately.
-scheduleRefresh(false);
+// Kick off the tier-driven sync in the background at boot (and again on a
+// later request once the cache goes stale). Requests are served from
+// cache/sample immediately.
+scheduleRefresh();
 server.listen(PORT, () =>
   console.log(
     `ChargeMap listening on :${PORT} (providers: ${providerNames().join(", ")}; ${
@@ -386,9 +550,4 @@ async function gracefulShutdown(signal) {
 // Register signal handlers
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
-
-// Inject current git hash into HTML responses
-
-// Inject current git hash into HTML responses (ES module compatible)
-import { execSync } from 'node:child_process';
 

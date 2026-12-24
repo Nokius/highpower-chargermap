@@ -2,7 +2,17 @@
 title: "Accessibility: Add comprehensive ARIA labels"
 labels: ["accessibility", "enhancement", "medium-priority", "v0.7.3"]
 assignee: "Nokius"
+status: "mostly done — slider, dialog focus/escape, search, panel-toggle and #meta aria-live in tree; remaining: aria-live on the /sources table + a screen-reader pass (post-deploy QA)"
 ---
+
+> **GitHub:** #64 — mirrors this file (imported 2026-12-24).
+
+> **Status (v0.7.3, Dec 2026):** The kW slider now has `aria-label` + a live
+> `aria-valuetext` (real power, since its raw value is a 0–9 index), and the CPO
+> detail dialog moves focus in on open / back to the trigger on close — both in
+> `48ee5b8`. Still open from the scope above: `aria-live` on the dynamic
+> Data-Freshness table, a full `role` audit, Lighthouse >90, and real
+> NVDA/VoiceOver passes.
 
 ## Problem
 Limited ARIA labels reduce screen reader accessibility.

@@ -1,4 +1,945 @@
 # Changelog
+## [0.7.3] - 2026-12-24
+
+> 65 fixes and features landed on `dev` since 0.7.2 (tracked as issues
+> 004–107), plus a pre-public hardening pass — full detail in the entries
+> below and in the .github/ISSUES/ records.
+
+### 🔒 Pre-public readiness (issue-103 follow-up)
+Before the repository could go public, the pre-launch security detail that
+lived in the issue records was scrubbed from the repo and the GitHub issue
+bodies (full versions kept in a local, git-ignored vault): which historical
+commits carried credential values, the credential inventory of the leak
+audit, and the unauthenticated auth-mechanism probe against a third-party
+charging API. The standing rule (AGENTS.md): sensitive findings are vaulted;
+repo and issue UI carry only the scrubbed form.
+
+### 🎨 Liberapay button now matches the official widget
+The inlined donate button (kept inlined on purpose — no third-party JS, no
+CSP change) was built with our own spacing and font, so it did not read as
+the official Liberapay button. It now ports the official `button.js`
+widget's exact metrics (Helvetica Neue 14px, 22px line, the 7px-anchored
+mark, 19px label offset) and is verified pixel-identical next to the real
+widget.
+
+### 🚒 Heavy-duty CPO filter — a master box for the truck-oriented operators
+The CPO card's master row (`All` / `Top 20`) gains a third box: the
+truck glyph + **'(beta)'** (the full "heavy-duty CPO" name is in its tooltip
+and back chip — the row is tight). Checking it is a view toggle, exactly like Top 20: the map shows
+only the truck-oriented operators — the CPOs wearing the truck chip because a
+large share of their ≥300 kW fleet is named truck pads (today milence, evn,
+g&v; the set re-derives with every sync, so new flags join automatically).
+List mirrors the selection, the back chip reads "← Heavy-duty CPO · all operators",
+and unchecking it (or the chip, or any box edit) returns to ALL CPOs. Wired
+into the existing focus engine (snapshot/restore, the issue-042/045/046
+back-button rules) so it composes with the Top 20 view and single-CPO focus
+instead of fighting them. Headless-verified (check → exactly the truck set
+on, chip + meta correct; uncheck and chip-click restore all).
+
+### ⚡ Performance + ops quick wins — gzip, OSM tile load-balancing, Dependabot, data hygiene
+The highest-leverage public-readiness items, one commit:
+- **Gzip everywhere** (the big one): nothing in the stack compressed, so the
+  ~6.6 MB `/api/chargers` payload went to every visitor uncompressed. Now ~1.1 MB
+  on the wire (−83%). The Node single-container form gzip-compresses both the API
+  JSON and its own static assets (js/css/html/svg) when the client sends
+  `Accept-Encoding: gzip` (small bodies stay plain; `Vary: Accept-Encoding` keeps
+  the ETag/304 revalidation correct per encoding). The compose + k8s forms set
+  `gzip on` in the nginx that fronts the Go API. Verified: `/api/chargers` 954 KB,
+  `js/app.js` 30.5 KB (was 96 KB).
+- **OSM tile load balancing**: the page preconnected a/b/c.tile.openstreetmap.org
+  but the layer only hit the main host, so the preconnects were dead. Added the
+  `{s}` placeholder + `subdomains: "abc"`, and widened the CSP `img-src` to the
+  a/b/c hosts (all three copies in sync) so the subdomain loads aren't blocked.
+  Verified in a real browser: tiles now arrive from a/b/c with no CSP img errors.
+- **Dependabot** (`.github/dependabot.yml`): npm, the Go module, and GitHub Actions.
+  Updates target `dev` (not the default branch) to respect the release-only-`main`
+  rule; weekly for runtime deps, monthly for CI actions.
+- **Data hygiene**: removed two CPOs (`5sarj`, `fortisis`) that were orphaned
+  top-level duplicates of their `cpoMap` entries in `tools/research/cpo-rest.json`;
+  the canonical copies are unchanged.
+- **API documented in the README**: both public endpoints (`/api/chargers`,
+  `/api/status`) now have a short section with a real response sample, the status
+  enum, gzip behaviour and the rate limits, pointing to DATA_SOURCES.md for the
+  per-source license terms.
+
+### 🧪 Deployment-safety tests — UI smoke (CI) + live canary (scheduled)
+Closes the gap between "the data shape is right" and "the public site actually
+works". Two new, independent guards:
+- **UI smoke test in CI** (`test/ui-smoke.spec.mjs`, new `ui-smoke` job in
+  `test.yml`): boots the real server against a seeded scratch cache (no network,
+  no real data) and drives it with headless Chromium — asserts the page loads
+  without a JS throw, the Leaflet map initialises, the view engine renders
+  markers, the header count matches the served dataset, and the CPO filter
+  narrows the shown set. Catches the change a data-shape test never sees: a CSS
+  edit that collapses the panel, a boot-time JS error, an empty map.
+- **Live canary** (`.github/workflows/live-canary.yml`): runs the same spec
+  against `https://hpcm.nokius.net` every 30 min + on push to `main` + manual
+  dispatch. Requires a populated dataset (≥1000 stations) so a deployed-but-empty
+  site (sync jobs never ran) fails. A pre-flight skips the full run until the
+  URL actually serves this app, so it can be merged before the first deploy
+  without a false alarm.
+- `@playwright/test` added as a devDependency (Chromium only); both suites are
+  hermetic in CI.
+
+### 🔐 Helm chart: opt-in cert-manager TLS (Let's Encrypt, auto-renewal)
+- New `certManager` block in the chart (off by default; inert unless enabled):
+  enabling it renders an ACME `Issuer` (Let's Encrypt HTTP-01 via the
+  ingress) plus a `Certificate` that writes the key pair into the same
+  Secret the ingress `tls` block references. Deploy with
+  `certManager.enabled: true` + your contact email + the host, and the
+  certificate is provisioned and **renewed automatically** in-cluster —
+  nothing certificate-shaped is ever committed to the repo (private key
+  stays in the k8s Secret; the public cert is not committed either, since
+  it rotates every 90 days). Option A (manual cert + `kubectl create
+  secret tls`) remains in DEPLOY.md for setups without cert-manager.
+
+### 🛡️ Public API hardened — rate limiting, timeouts, no more Redis-blocking reads (issue-101 M1/M2/M5/M6/M7)
+- **Rate limiting on `/api`** in both deployment shapes (issue-101 M7):
+  nginx now carries two per-IP `limit_req_zone`s (`/api/` 10 r/s,
+  `/api/status` 4 r/s, `nodelay` → 429 on excess) in the Helm chart and the
+  compose config; the single-container Node server carries an equivalent
+  in-process per-IP limiter (capped IP store, never fails closed). A real
+  page load is never touched; a scripted loop of the ~6.6 MB dataset is
+  throttled. Closes the main public-abuse surface of the open read-only API.
+- **Go API server timeouts** (M1): explicit `http.Server` with
+  `ReadTimeout` 15 s / `WriteTimeout` 30 s / `IdleTimeout` 60 s — slowloris-style
+  connection pinning on the CPU-limited pods is closed.
+- **`buildCache()` cap** (M2): key enumeration now stops at 100k entries and
+  keeps the last good cache if the cap is hit, instead of building an
+  unbounded one.
+- **`/api/status` reads via SCAN, not KEYS** (M5): Redis is no longer blocked
+  on the full keyspace per page load. The response shape is unchanged (the
+  issue-032 status contract still passes on both the Go and Node sides).
+- M3/M4 (Redis TLS knobs; `ClusterIP` default vs the bare-LoadBalancer
+  default) remain deploy-time choices documented in DEPLOY.md. M6
+  ("refresh subscription never recovers") was re-verified against the
+  go-redis v9 source: **false finding** — v9's PubSub auto-reconnects and
+  re-subscribes on network errors (3 s health-check ping + reconnect path;
+  the message channel is only closed by an explicit `Close()`), so the API
+  never needs a watchdog. A guard comment at the subscribe site documents
+  this to keep the fix from being "added" as a regression. **Issue-101 is
+  fully resolved.**
+
+### 🛡️ Public-secrets hardening — leak audit, Sweden token removal, gitleaks tripwire (issue-103)
+- **Pre-public hardening:** a fingerprint sweep of the full git history found
+  two credentials in history — the Austria key (hardcoded fallback in
+  `at-ladestellen.js`, still reachable from `main`) and a rotating Eco-Movement
+  token committed as the Sweden "fallback URL" — plus the Osprey API login
+  quoted in issue-088. All other credentials verified absent from history.
+- **`se-trafficdata.js` no longer stores any credential:** the token fallback
+  is removed; the trafficdata.se catalogue is the sole resource-URL source and
+  a catalogue failure falls back to the last good cache (standard path).
+- **New gitleaks tripwire (`.gitleaks.toml` + CI):** every push/PR scans the
+  working tree **and full history**, with custom rules for the two historical
+  leak shapes (UUID key in code, token in a URL). A leaked secret now fails CI
+  before it ships.
+- **Internal credential register:** `SECRETS.example.md` documents where each
+  credential lives (`.env` / CI secrets / k8s Secret) and tracks rotations;
+  the per-machine copy (`SECRETS.md`) is git-ignored. `API_KEYS.md` updated to
+  point at it (and corrected: 20 countries, DK live, SE keyless).
+- Tree cleanups: Osprey username no longer quoted in issue-088; the Helm chart
+  maintainer placeholder is a real address.
+- **Still to do before the repo goes public** (tracked in the issue): the
+  one-time `git filter-repo` history scrub + force-push (`tools/public-scrub.sh`,
+  rehearsed and verified). Re-verification downgraded the "rotate first" step:
+  the two leaked tokens are public data (the site's own web key; the public
+  catalogue token) and need no invalidation — an issued Austria key is being
+  requested from E-Control as a robustness upgrade, not a blocker.
+
+### 🇪🇸 Spain — MITECO RIPREE national register live, keyless (issue-099)
+- Spain joins the map from the **MITECO RIPREE national register**
+  (datos.gob.es dataset e05068001) — a new `es-ripree` provider that POSTs
+  once to the MITECO export endpoint and receives the **whole register in one
+  ~46 MB UTF-16LE bulk CSV** (one row per charging point, 43,800 rows /
+  12,200 sites). **Keyless** — no account, no token — so it sits in the
+  **daily tier** (the register is a batch export, and its `ESTATUS` field is a
+  static "OPERATIVO" flag, not live availability; markers show the neutral
+  `unknown` state, never a false green).
+- The export format needed a bespoke parser: coordinates arrive
+  Excel-formula-escaped (`="38.3466000"`), power is `350,00 kW` (comma
+  decimal + unit), and the file mixes genuinely-quoted fields with unquoted
+  fields that contain literal quotes. A whole-stream quote toggle swallowed
+  line breaks (only ~7,961 of 43,824 rows parsed); the fix is a per-field
+  (RFC 4180) parser that treats a field as quoted only when it *starts* with
+  `"`. All 43,824 rows now parse.
+- Result: 5,421 DC sites → **238 DC ≥300 kW** (202 after the coordinate
+  backstop), max **1.0 MW**, incl. **3 Canary sites** (the plausibility box
+  spans mainland + Balearics + Canaries, like the PT box holds the Azores).
+  Top operators: CHARGING TOGETHER (IBERDROLA) 46, IONITY 43, IBERDROLA 22,
+  ENDESA 22, Wenea 15, Zunder 12, Repsol 5.
+- **Operator identity:** the register spells IBERDROLA's retail fleet
+  "IBERDROLA CLIENTES" (key `iberdrola`) and its BP-Pulse arm "CHARGING
+  TOGETHER" (key `charging`) — one company. `iberdrola` is folded into the
+  already-branded `charging` entry ("IBERDROLA | BP PULSE") via
+  `CPO_ALIASES`, so the filter shows one row with one logo/site link. "(ZUNDER)
+  …" is unwrapped in the provider so it lands on the existing `zunder` key.
+- **CPO branding** for the new Spanish operators: Endesa (site favicon),
+  Wenea (its "W" mark), Repsol (favicon) and Remo (favicon) get logos + their
+  real domains (endesa.com, wenea.com, repsol.com, me-remo.com). The register's
+  "CHARG-ELECTRA SPAIN SL" is the Electra brand — a `charg-electra → electra`
+  alias folds it onto the existing Electra row (logo + go-electra.com).
+  "IBERDROLA | BP PULSE" is one CPO across ES (RIPREE) and PT (Mobi.e) — its
+  site is per-country (`iberdrola-bppulse.es` / `iberdrola-bppulse.pt`), resolved
+  from the charger's country in the detail card (the Eviny pattern). **Q8**
+  became a two-country CPO the same way (DK from the Danish NAP; 53 more
+  sites from the Belgian NAP) and carries the same per-country `domains` map
+  (`q8.dk` / `q8.be`). IONITY / Zunder / Fastned / Cepsa already had logos.
+- Coverage prose bumped for the new EU member: **15→16 EU, 19→20 countries**
+  (tagline, /sources lead, app.js comment, README) — guarded by the
+  coverage-strings test; the "Not live yet" list drops from 12 to 11 EU
+  countries.
+- Deploy wiring: `ES` added to the Helm `countries` list (daily cadence) and
+  a `sync-es` service to docker-compose. Keyless — **nothing to add to the
+  deploy Secret**.
+
+### 🇧🇪 Belgium now runs on the official Eco-Movement NAP — 33 → 709 chargers (issue-098)
+- Belgium's source is now the **Eco-Movement Belgian NAP**
+  (`nap-be.eco-movement.com`, DATEX II v3, AFIR Energy Infrastructure profile)
+  — the AFIR Article 20 register published for transportdata.be. One Bearer
+  token (`BE_ECO_MOVEMENT_TOKEN`) unlocks the whole register: static sites +
+  each EVSE's live status and ad-hoc price, 1,000-site pages (the provider
+  follows the `Link: rel="next"` header — a single call returns only page 1).
+- It replaces the keyless road.io OCPI snapshot, which carried mostly AC
+  workplace chargers (33 DC ≥300 kW sites). The AFIR register has the
+  rapid-charge CPOs in it: **709 DC ≥300 kW sites** now map (Electra 136,
+  Sparki 102, MobilityPlus 68, Allego 64, Fastned 62, Q8 53, Spirii 42,
+  IONITY 30, …), max **1.5 MW**, 708 with live status. Dataset total
+  12,329 → 13,005.
+- A missing/placeholder token is treated as a *failure* (last-good data kept
+  and the error surfaced on the sources page), so Belgium can never blank to
+  zero while the token is absent. The merge layer also prunes `sourceInfo`
+  entries for providers that no longer exist in the registry, so a source
+  rename leaves no ghost row on the data-sources page.
+- All the BE CPOs the register surfaced that had no logo are now branded from
+  their own sites' favicons (32×32): **Sparki, MobilityPlus, G&V, EasyCharger,
+  Gabriëls, DATS 24, NovoEco, Blink, Plugin, Deconinck, Powerdot** — G&V uses a
+  dual manifest key (`g&v` raw / `g-v` normalised). Only one-off CPOs with no
+  resolvable site (Castle Energy, PMO) keep a letter badge.
+- **Powerdot is one company across four registers.** The BE NAP spells it
+  "Powerdot" (key `powerdot`); the PT/FR/PL registers spell it **"Power Dot"**
+  (a space → first word `power`), so the first-word normalizer had split it into
+  two filter rows. An alias `power → powerdot` in `CPO_ALIASES` (same mechanism
+  as bilkraft→eviny) folds them into one row — 20 stations (12 PT, 6 FR, 1 PL,
+  1 BE). Distinct `power`-prefixed operators (powercharge, powergo, powerpal,
+  powerup) are untouched (different first words).
+
+### 🇸🇪 Sweden flagged as test data on the sources page (issue-097)
+- The Sweden feed is labelled by Trafikverket itself as “TEST – Eco-Movement
+  Charging infrastructure data – Static” (a snapshot, no live status). The
+  `/sources` page now says so in a note beside the UK and Norway ones, and
+  the dataset docs mark the feed “live (test data)” instead of a plain live
+  source.
+
+### 🔗 Milence: dead domain fixed (issue-096)
+- The manifest linked **milence.fr**, which does not resolve. The live site
+  is **milence.com** ("Charging the future of road transport"). The shipped
+  logo matches the live site's favicon, so only the URL changed (manifest +
+  research mirror).
+
+### 🚚 Truck orientation: 73 truck pads marked, truck-heavy CPOs chipped (issue-095, phase 1)
+- The sources flag trucks only in the site name, so the client detects truck
+  pads from a per-language name list (truck/LKW/Lastbil/Lasten/Lastwagen/
+  Transporter). 73 of the 12,329 chargers match; the detection is re-run on
+  every data load, so the marks track the live dataset.
+- **Truck pads**: their map popup gets a neutral `truck pad` pill (inlined
+  Font Awesome `truck` glyph) beside the status pill.
+- **Truck-oriented CPOs**: a truck-glyph chip on the CPO filter row when ≥2
+  of its ≥300 kW chargers are truck pads **and** that's ≥25 % of its
+  fleet — EVN (12/34) and Milence (12/28) qualify today; Q8 joins once the
+  Q8H alias (issue-093) lands. Mixed fleets (Uno-X 18/120, 15 %) get no chip.
+- **CPO detail card**: a truck-oriented CPO reads "CPO for heavy-duty
+  transport" — no share in the card (it lives in the filter-row chip's
+  tooltip); any other CPO with truck sites keeps the plain count ("18 truck
+  pads / of 120"), so mixed fleets stay honest. Top-20 CPOs span the stat
+  full-width.
+- The glyph is the Font Awesome Free `truck` (CC BY 4.0, credited in the
+  README): the first attempt used mdi:truck, a stroke icon that fills in as an
+  unreadable black blob at 13 px — the FA variant keeps the cab and wheels
+  legible.
+- `test/truck-detect.test.mjs` pins the shipped regex against known truck and
+  non-truck names. Phase 2 (per-country vocabulary, location-context pass,
+  feed vehicle-class fields) is tracked in the issue.
+
+### 🏷️ CPO detail card: one correct website, not a list (issue-094)
+- The operator card previously stacked one link per country for CPOs that run
+  different sites per country (Eviny showed DE + NO + DK). It is now
+  country-aware: opened from a charger's map popup it links **that** country's
+  site (a Danish Eviny charger → eviny.dk, a Norwegian one →
+  hurtiglading.eviny.no); opened from the CPO filter list (the whole operator)
+  it links the operator's main site (eviny.de). Always one link.
+- The per-country link row (`.cpd-sites`) is removed; the popup's operator
+  name carries the charger's country so the card can resolve it.
+
+### 🇩🇰 Denmark: Q8 logo + Q8H alias (issue-093)
+- The Q8 rows in the CPO filter get the Q8 wordmark favicon from q8.dk
+  (32×32 PNG).
+- The Danish NAP spells one truck station "Q8H" — that's Q8 Danmark A/S, so
+  a `q8h → q8` alias folds both keys into one row from the next sync on
+  (same mechanism as bilkraft→eviny, issue-075). The manifest keeps a `q8h`
+  entry so a stale cache still resolves to the logo in the meantime.
+
+### 🇩🇰 Denmark: CPO branding for Eviny, Spirii and Clever (issue-092)
+- **Eviny** now links to **eviny.dk** for its Danish stations (the manifest
+  gained a per-country `domains` entry for DK); the logo stays the shared
+  company mark. (The detail card's one-link-per-country display was later
+  simplified to a single correct link — see issue-094.)
+- **Spirii** (27 chargers ≥300 kW) and **Clever** (212 — Denmark's largest
+  high-power fleet) get manifest entries with their site favicons as 32×32
+  logos (Spirii's 256 px app icon, Clever's vector favicon rasterised) and
+  their websites (spirii.com, clever.dk).
+- Mirrored into the committed research (`tools/research/cpo-rest.json`) so a
+  future manifest regeneration keeps the entries (issue-022 convention).
+
+### 🏷️ Rebrand: HighPowerChargerMap + hpcm.nokius.net (issue-088)
+- The product is now **HighPowerChargerMap** (was HighPowerMap) and lives at
+  **hpcm.nokius.net** (was highpowermap.nokius.net). The rename is applied
+  consistently across all user-facing SEO/branding: page titles (incl. the
+  three German static pages that still read "ChargeMap"), the header `<h1>`,
+  Open Graph / Twitter cards, JSON-LD, and canonical URLs on all five pages.
+  `robots.txt` and `sitemap.xml` also move off the stale `highpowermap.github.io`
+  domain. **Not** renamed (tied to the GitHub repo / would break existing
+  links): the GHCR image path, the repo name, and the operator's email.
+  Post-merge, point DNS/ingress at the new host and 301-redirect the old
+  domain.
+
+### ✍️ Sources-page copy: plainer for end users + now self-tracking (issues 078–087)
+- The `#meta` line shows **“Norway”**, not the ISO code (the `COUNTRY_NAMES`
+  map predated the NO rollout).
+- The `/sources` page drops feed-mechanics jargon an end user doesn't need:
+  no publisher cell names a proxy/API anymore (Be.EV, Eco-Movement, Cyprus,
+  Osprey, Sweden), the UK hint and the “UK coverage” note say simply
+  “several official UK sources”, and the Norway hint drops the CC BY 4.0
+  line (that stays in the developer docs). All fixed at the source of truth
+  (`source-meta.js`) with the table regenerated, so they survive regeneration.
+- The `/sources` intro is a fuller paragraph: 18 countries (14 EU +
+  Switzerland, UK, Norway, Türkiye), what a marker is (an EVSE), the 300 kW–
+  1 MW threshold, the two-tier refresh, and — as the UK equivalent of AFIR —
+  the **Public Chargepoint Regulation (PCPR)** register.
+- The country count is fixed to **14 EU + Switzerland** (not “15 EU”) in the
+  tagline, README and a code comment — and a new **`coverage-strings` test**
+  re-derives the set from `source-meta.js` and fails if any hand-written
+  coverage string drifts when a country is added.
+
+### 🔗 Eviny: one CPO across DE and NO (issue-075)
+- The filter showed **two "Eviny" rows**: the DE register spells the company
+  by its pre-rebrand name "**Bilkraft**" (which had the icon + eviny.de),
+  while NOBIL (NO) says "**Eviny**" (letter badge, wrong website). They are
+  one company, so `CPO_ALIASES` now folds `bilkraft → eviny` (the same
+  mechanism as E.ON/EDRI and Eliso/VINCharge): **one row, 194 chargers
+  (113 NO + 81 DE)**, the German icon on both, and the detail card links to
+  both websites — **🇳🇴 hurtiglading.eviny.no** and **🇩🇪 eviny.de**
+  (per-country `domains` in the CPO manifest; largest fleet first).
+  Eviny stays in the Top 20 under its real key. New `test/cpo-aliases.test.mjs`
+  pins the alias so a normaliser refactor can't re-split the brand.
+
+### 🔒 Non-public access flag in the marker popup (issue-076)
+- The NOBIL register carries a typed **`Availability`** attribute per station
+  (`Public` / `By appointment` / `Visitors` / `Employees`) — the provider now
+  reads it and puts a generic `access: {public:false, note}` on chargers that
+  are **not open to the general public**. The marker popup shows an amber
+  **`Access: <note>`** badge for those (95 of the 817 NO stations). The field
+  is provider-agnostic: any other country can set the same shape later and the
+  popup picks it up with no client change.
+- **Fixed a real bug found while wiring this up:** `fetchWithRetry()` only
+  forwarded `headers` to `fetch()`, silently dropping `method` + `body` — so
+  NOBIL's POST (apikey in the body) arrived bodyless and got
+  `401 "Get a valid api-key"`, leaving Norway empty. The helper now forwards
+  both. Pinned by `test/httputil.test.mjs` (local echo server, no network).
+- Sources page: the Norway label drops the "(NOBIL)" suffix (single source)
+  and a note below the table discloses that the register includes non-public
+  locations (fleet, depot, truck chargers) — all of them are shown.
+
+### 🎨 Norwegian CPO logos: Avinor, SG Supercharge, FastCharge (issue 077)
+- Three NO CPOs showed letter badges (or a plain blue dot for FastCharge):
+  **Avinor** (airport charging) now uses the site favicon; **SG Supercharge**
+  (SG Energi's network, previously unlisted in the CPO manifest) gets its
+  lightning-bolt favicon + a real display name; **FastCharge**'s favicon is a
+  blank circle, so its icon is the **chevron from the site wordmark** in the
+  brand blue. All 32×32 PNGs in `public/logos/`, wired into `cpo-logos.js`
+  and pinned in the research manifest (issue-022 convention).
+
+### 🇳🇴 Norway — NOBIL national register live as the first (and owner) NO provider (issue-074)
+- New provider `app/providers/no-nobil.js`: NOBIL is the Norwegian national
+  charging register, operated by **Enova SF** (the state's green-transition
+  company) and licensed **CC BY 4.0** — the /sources row credits it. The feed
+  is a **POST-only, whole-country dump** (`datadump.php`,
+  `apikey&countrycode=NOR&fromdate&format=json`); the key (requested at
+  info.nobil.no/api, issued Mon/Wed/Fri) goes in `NO_NOBIL_API_KEY` — env
+  only, never the repo. Since **Oct 2025 the feed is Norwegian-only**
+  (DK/FI/IS dropped), so one key unlocks all of NO.
+- **~600 chargers ≥300 kW are live** from the first (partial) pull: 603 kept
+  after the coordinate backstop, max 1.0 MW — Circle 123, Evinity 113,
+  Uno-X 83, Shell Recharge 59, IONITY 36, Kople 26, … (the full 51 MB dump
+  will be higher; the provider validates completeness and falls back to
+  date-chunked dumps when a body arrives truncated, and skips a throttled
+  window rather than failing the run).
+- Records are typed attributes (per-connector type + "400 kW DC" strings,
+  decimal commas, occasionally comma-decimals in the longitude) — the mapper
+  pairs each connector's type with its power, keeps the strongest DC one per
+  station, and drops unusable coordinates. A Norway plausibility box is added
+  (issue-019 class), so a corrupt point can't zoom the map to the edge of
+  the earth.
+- Wired as NO's owner: merge.js ownership + provider registry, a new
+  `sync-no` compose service / Helm `sync.countries` entry, the sources page,
+  the tagline (15 EU + UK + **Norway** + Türkiye), and `npm test` (the new
+  `test/nobil-mapping.test.mjs` pins the mapping without the live key).
+- **CPO branding:** logos added for Kople, Uno-X, FastCharge, EMES, Posten
+  and Asko; official display names for the rest (Eviny, Stella, Avinor,
+  Oslo Kommune, Current — badge where no favicon is published). Existing logos
+  already cover Circle K, Shell Recharge, IONITY, Fastned (now a six-country
+  CPO), St1, Porsche, Tesla and Mer. **Evinity (113) and Kople (26)** join the
+  Top-20 list as two of the largest fast-charging networks in Europe now
+  served.
+
+### 🇬🇧 United Kingdom — five sources now feed the map (issues 066–073)
+- Issue-066 (IONITY via the Eco-Movement PCPR, one token per operator) is
+  detailed below; the follow-ups each added one source, all pulled once a
+  day and merged under the same GB ownership:
+  - **MFG EV Power** (issue-067) — 127 chargers ≥300 kW, keyless open OCPI.
+  - **Fastned UK** (issue-069) — 40 chargers; one CPO with the NL fleet.
+  - **Be.EV** (issue-070) — 20 chargers via Fuuse's open-data proxy.
+  - **evyve** (issue-071) — 8 chargers via its own PCPR token on the same
+    provider as IONITY.
+  - **Osprey Charging** (issue-073) — 55 chargers, its own API (HTTP Basic).
+  GB total: 338 chargers ≥300 kW; the /sources page lists every source.
+
+### 🇬🇧 United Kingdom — IONITY live via the Eco-Movement PCPR, one token per operator (issue-066)
+- New provider `app/providers/gb-eco-movement.js`: the UK's charge point
+  register as operated by Eco-Movement (`open-chargepoints.com`, OCPI 2.2),
+  bulk-pulled once a day and mapped 1:1 onto the NL feed's shape. The API is
+  **token-gated and each token is scoped to one charge-point operator**
+  (verified live: the IONITY token serves exactly IONITY's 94 sites), so the
+  provider is **multi-token**: `GB_ECO_MOVEMENT_TOKENS` is a JSON list of
+  `{label, token}` pairs — add a CPO by adding its token, no code change.
+  A single `GB_ECO_MOVEMENT_TOKEN` still works for one fleet. A bad token is
+  logged and skipped without failing the others.
+- **IONITY is in:** 88 UK sites ≥300 kW (400 kW stations across England) on the
+  map, with live availability. Coverage now grows per operator as more
+  tokens arrive (Shell Recharge, Fastned, …) or a full-register token is
+  obtained.
+- Charger ids are fleet-scoped (`gb:eco:ionity:<location id>`) so two
+  operators sharing a location id can't overwrite each other; the merge-layer
+  `ensureUniqueIds` backstop still covers any other provider.
+- Tokens are supplied by the deployment (`.env` / compose / a k8s Secret) and
+  never committed (AGENTS.md). Until a token is configured, GB contributes 0
+  markers and the other 16 countries run normally.
+- The /sources page now shows what the UK row actually is: IONITY's fleet via
+  the Eco-Movement register, with a note that the UK grows per CPO token.
+- `test/gb-mapping.test.mjs` pins both the OCPI→charger mapping and the
+  token-list parsing, so regressions are caught in CI without a live token.
+
+### 🔐 No credentials in the repo — the Austria key moves to the environment
+- The repo carried a live `apikey` header value for the Austrian
+  ladestellen.at export hard-coded as a fallback in
+  `app/providers/at-ladestellen.js`. Per the repo's secrets rule it is now
+  read **only** from the `AT_LADESTELLEN_API_KEY` environment variable and
+  never from source: the provider resolves it lazily at fetch time and, when
+  it's unset, fails cleanly so the merge layer serves the last good AT cache.
+- The value is supplied by the deployment, not committed: a git-ignored
+  `.env` for local / single-container / compose runs (auto-loaded by the new
+  `app/env.js`, which never overrides vars the deployment set), docker-compose
+  passing it to the `sync-at` worker, and Helm `sync.env` / `sync.envFrom`
+  (backed by a k8s Secret) for the micro-service stack. `.env` is added to
+  `.gitignore`.
+- A new **secrets** rule in `AGENTS.md` makes this permanent: keys, tokens,
+  passwords and similar are never committed — code, docs, examples, env or
+  compose/Helm files included — and CI references secrets only via the
+  `secrets` context.
+- Docs corrected (`README.md`, `API_KEYS.md`, `DATA_SOURCES.md`): AT is no
+  longer described as keyless, and the keyless-claims no longer imply a
+  credential ships in the repo. The already-published value remains in past
+  git history (see the issue note); rotation / history scrubbing is a
+  separate, deliberate decision — the practical mitigation is to register
+  your own key at `admin.ladestellen.at` and point the env var at it.
+
+### 🐛 One CPO no longer renders another's stations — duplicate charger ids fixed (issue-064)
+- The IONITY filter showed two Shell Recharge stations in NL. Root cause: the
+  Dutch NDW feed numbers location ids **per operator**, not globally (id 19 is
+  IONITY's, Shell's, Ubitricity's and Velian's at once — 1,008 such collisions
+  in the raw feed). The map keys its markers by charger id, so a collision made
+  one station silently overwrite the other (last-write-wins) — and two IONITY
+  stations (Apeldoorn-Zuid, Best) were missing from every view.
+- Fixed at the source: the NL charger id is now `nl:ndw:<party_id>:<loc.id>`
+  (the OCPI party + location number, unique across the whole feed).
+- Added a provider-agnostic backstop (`ensureUniqueIds` in the merge layer,
+  both deployment paths): if any provider ever ships colliding ids again, they
+  are disambiguated and a warning names the provider — one CPO can never
+  render another's stations again. A CI test pins the invariant (unique ids in
+  the dataset) and the id scheme.
+
+### 🔧 Country focus survives the kW slider (issue-063)
+- With a country selected (badge click), moving the band no longer drops the
+  country — it now refines the view **within** it (Germany @ 1 MW shows
+  Germany's 1 MW chargers, chip "← Germany · All countries" and list intact)
+  instead of falling back to all countries. The same rule CPO focus already
+  had (issue-043); only "back", a badge re-click, another country, or a CPO
+  box edit ends the country scope. Verified: 1,445 @ 400 kW → **4** @ 1 MW
+  (Germany only, was 14 = all countries); full 041–058 regression green.
+
+### 🖼️ Logos added for izivia, nanuq, lother (issue-056)
+- Three CPOs fell back to the generic initial badge. Each now has its
+  official 32×32 mark, sourced from the company's own site: izivia
+  (izivia.com, FR), nanuq (nanuq.tech, DE — the "n" was white in the
+  original, so it was recolored dark for the white list), and lother
+  (lother.de, DE).
+
+### 🏆 Top 20 now means "largest by EVSE count" (issue-060)
+- The "Top 20" block used to be a hand-picked "brand awareness" ordering.
+  It is now driven by **Europe's largest fast-charging CPOs by EVSE count
+  (≥100 kW)** from the ChargeViz treemap (23 European countries): Tesla,
+  EnBW, **Powerdot**, IONITY, BP Pulse, Allego, Electra, Shell Recharge,
+  Circle K, TotalEnergies, E.ON, Izivia, Fastned, EWE Go, **Eviny**,
+  Atlante, Mer, Plenitude, Lidl, **Iberdrola | bp pulse**, Recharge —
+  the 21 of the 22 ranked operators we have data for (only InstaVolt, a
+  UK operator, is not in the dataset; Powerdot is keyed `power`, Eviny
+  is keyed `bilkraft` — its BNetzA legal name — and "Iberdrola | bp
+  pulse" is keyed `charging`, the operator string the PT register uses
+  for it, incl. its 1 MW Emaús site — issue-062). The block header now
+  reads "Top 20 — largest by EVSE count (≥100 kW)".
+- The "powerdot" display name is now capitalised to **"Powerdot"**
+  (it appeared lowercase in the CPO list and detail card). The data key
+  `power` is unchanged.
+- **"Shell" now displays as "Shell Recharge"** (issue-061) — the key
+  `shell` is the operator Shell Recharge, so the bare brand name was
+  misleading. The separate Finnish "Recharge" CPO is unaffected.
+
+### 🇫🇮 K-Auto is now K-Lataus with a real logo (issue-059)
+- The Finnish operator keyed `k` was displayed as "K-Auto" with a blurry
+  red-circle favicon. It now shows its charging brand name **K-Lataus**
+  and the crisp orange "K" mark from the operator's own `k-auto.fi`
+  site (the data key is unchanged; the domain is corrected to
+  `k-auto.fi`).
+
+### 🏠 "Back" from a spotlight never strands you in an empty view (issue-058)
+- Deselecting every CPO and then tapping one spotlights it; "back" used to
+  restore the empty pre-state — a blank map with the list still unchecked
+  and no way forward. An empty pre-state now restores to the home view
+  (all CPOs on, chargers on the map). Non-empty pre-states still restore
+  exactly as before.
+
+### 🎚️ Moving the slider during a CPO focus now actually filters it (issue-057)
+- Selecting a CPO with nothing in the selected band used to step the band
+  down to its next lower one so the map wouldn't be empty — correct, but
+  the fallback then kept following the slider: drag to the scale end (1200
+  kW) and a 396 kW CPO was still shown. The fallback is now armed only at
+  the band the focus was created at; any other slider position is a strict
+  filter, so out-of-band chargers disappear and the map can go empty.
+  Moving the slider back re-engages the fallback (one state, one number);
+  adding/removing CPOs to a focus doesn't re-arm it.
+
+### 🎯 Clicking a CPO now spotlights that CPO (issue-055)
+- Clicking a CPO from the default all-selected state used to **un-check**
+  it and show the *other* operators — in NL that read as "I picked IONITY,
+  why do I see Shell?" (IONITY was excluded, so the complement showed). A
+  single tap on a CPO's row now **spotlights** that CPO — the same path as
+  the detail card's "N chargers" stat — so the operator you pointed at is
+  the one on the map (chip "← IONITY · all operators"). Back or a second
+  tap returns to the pre-tap selection. Tapping one CPO when *none* are
+  selected spotlights it too; every other gesture (master boxes, edits while
+  a focus is up) keeps its existing behaviour.
+
+### 🏢 VINCharge stations now count under Eliso (issue-054)
+- The BNetzA register lists eliso's fleet under several legal entities
+  (`eliso GmbH`, `VINCharge 1/2/3 GmbH`, `eliso Voltix`, `eliso public`
+  GmbH). The first-word chop split it into two operators — and the
+  orphaned "vincharge" one carried a foreign icon (vincharge.in, an
+  Indian company, dead link) and the wrong domain. A `vincharge → eliso`
+  alias (same mechanism as E.ON/EDRI) merges the 35 VINCharge stations
+  into the 21 eliso ones (56 total); the CPO list now has 483 operators,
+  every station shows the Eliso branding, and the bad logo file is gone.
+
+### 🎯 The Top 20 view now honors the selected power band (issue-053)
+- With all operators selected at the 1 MW band the map shows 14 stations;
+  checking **Top 20** then showed **611** — the per-CPO band fallback
+  (issue-048) was widening every one of the 20 operators down to its own
+  largest band, so 607 chargers *below* 1 MW (bp@600, ionity@600, …)
+  appeared. The Top 20 view is a strict band filter across its operators:
+  a charger shows only if it is at or above the selected band. The
+  fallback is reserved for one/few-CPO focus, where an empty map is the
+  problem it solves.
+
+### 🎯 The power slider filters correctly for a selected CPO (issue-052)
+- The band fallback from issue-048 only reached the disc stage: the badge
+  and cluster stages still filtered with the plain selected band, so a CPO
+  with nothing in that band showed an empty map at the badge tier, and a
+  multi-CPO focus read different counts depending on the zoom (84 vs 86
+  for IONITY + VARO at the 400 kW band). All three stages now use the same
+  per-CPO band logic — one selection, one number, no empty map — while the
+  all-operators and country views are untouched.
+
+### 🎯 Zooming out no longer drops a CPO focus (issue-049)
+- Picking a CPO and then zooming out to the country-badge tier used to
+  **silently discard the focus**: the back chip vanished while the CPO list
+  still showed the operator selected — a narrowed view with no way back
+  (exactly the class of bug issue-045 fixed for every other path). A focus
+  now survives zooming out: the badge tier shows the counts of the current
+  selection, the chip stays, and "back" flies to the captured overview as
+  before.
+
+### 🎚️ The power card tells one story (issues 050, 051)
+- **The slider thumb now matches the kW readout in "strongest"** (050).
+  The readout and aria said 600 kW while the thumb sat on its old stop —
+  one card, two numbers. Entering strongest moves the thumb to the band
+  matching the CPO's max kW, so value, thumb, aria and bars all agree;
+  the pre-strongest position is restored on every non-slider exit (back
+  chip, box/master, search, chained strongest), and leaving it by *moving
+  the slider* keeps the user's new position instead of snapping back.
+- **The meta count no longer depends on the zoom level** (051). The
+  cluster stage (zoom 6) reported only the chargers inside the viewport,
+  so the same selection read a different total depending on where the
+  user was looking (2403 vs 2926 at the 400 kW band). The headline now
+  reports the full filtered total at every zoom — only the little cluster
+  *labels* stay viewport-scoped, as they must (their counts cover exactly
+  the stations on screen). The 400 kW default band is unchanged: the load
+  value "2926 of 10688" is the correct count for that band.
+
+### 🔌 "Top 20" is now a view toggle, and leaving it returns to all CPOs (issue-046)
+- The **Top 20 box is unchecked by default** (all 484 CPOs are shown either
+  way; a checked box read as a phantom filter). Checking it shows exactly
+  the top 20 — with the back chip "← Top 20 · all operators"; **unchecking
+  it (or the chip) shows all CPOs again**, no matter what was selected
+  before the check. It is a *view* toggle, never a selection edit — the
+  old "restore the pre-check snapshot" behaviour is gone, because in the
+  common case (uncheck all → check Top 20 → back) that snapshot is the
+  empty selection and the map came back blank.
+- The fix also covers every way out of the Top 20 view: the back chip,
+  unchecking the box, the "All" master, and editing a row down to empty —
+  all land on the full list, and a row edited *while* the view is up simply
+  reshapes it (e.g. top 20 + one more = "← 21 operators").
+
+### 🔌 The power card's readouts follow the slider out of "strongest" (issue-047)
+- Entering "strongest" (e.g. IONITY @ 600 kW) points the power card at the
+  strongest's kW; exiting (back chip, box/master, search, chained
+  strongest) previously left `#kw-value` and the slider's `aria-valuetext`
+  stuck on 600 kW while the map showed the 400 kW band. Every exit path
+  now re-syncs the readouts (value, aria, active bars) to the slider's
+  actual position — the 400 kW default when the slider was untouched.
+
+### 📉 Focusing a CPO with no charger in the selected band no longer shows an empty map (issue-048)
+- 241 of the 484 CPOs have a max power below the default 400 kW band
+  (varo 396, kia 396, mick-e 375, kaufland 365, …). Selecting one of them
+  — via the list or the detail card — rendered **zero stations** with a
+  back chip pointing at the void. A CPO focus now uses a per-operator
+  effective band: when the CPO has no charger in the selected band, it is
+  shown at the **next smaller band in which it has chargers** (varo at the
+  400 kW band → its 300 kW chargers). The fallback is scoped to the CPO
+  focus — the all-operators and country views keep the band as a plain
+  filter (verified: the home view's count matches the plain-filter count
+  exactly) — and the slider/readout are never touched.
+
+### 🧭 Back button is now always present (and correctly labelled) in any narrowed view (issue-045)
+- **The rule:** unless ALL operators are shown, the map shows the back button.
+  Previously three interactions broke it: unchecking a large block (e.g.
+  "Top 20" → 464/484 shown, no way back — issue-042's minority gate),
+  "strongest" from a plain selection (1/484 on screen, no chip), and the
+  country chip read a raw ISO code ("← DE") instead of the country name.
+- **Any non-empty proper subset is now a focus** (chip + list mirror +
+  restore snapshot), so unchecking "Top 20" or a single box gives a back
+  button ("← 464 operators · all operators") instead of silently leaving you
+  in a narrowed view.
+- **Country focus is labelled by name** — "← Germany · All countries" (the
+  meta line matches); `COUNTRY_NAMES` gains the missing Cyprus entry.
+- **"Strongest" always shows the back button**, and it names the place it
+  returns *to* — the captured focus when one was taken in (a chained
+  "strongest" still points at the first capture), the operator otherwise. A
+  new `setChip()` is the single source of truth for the chip; exiting a
+  plain-selection strongest flies back to the pre-strongest view and the chip
+  re-hides once all operators are shown again.
+
+### 🧭 The "← CPO · all operators" chip is now the way back from "strongest" (issue-044)
+- Re-report of the "chip gone after N chargers → strongest" bug: the 0.7.3
+  fix (issue-043) restored the chip on *exit*, but **hid it while the
+  strongest view was up** — with nothing on screen to prompt an exit, it read
+  as a lost button. The chip now **stays visible during the strongest view**
+  (labelled with the focused CPO) and **clicking it exits strongest**,
+  restoring the CPO focus (selection, list mirror, chip) and flying back to
+  the pre-strongest view. Strongest entered without a focus is unchanged.
+- The slider-moves-during-focus half of the report was the unfixed 0.7.2
+  behavior — that fix (043) is already in this release; both paths now keep /
+  restore the chip.
+
+### 🔒 Security, touch & docs sweep (issues 031, 032, 034, 035, 036)
+- **Malformed URLs no longer 500** (031): the server now extracts the request
+  path safely instead of `new URL(req.url, base)`, which threw on a
+  protocol-relative target (`//…`) and surfaced as a 500. Path-form targets
+  still serve; everything else is a clean 404, and the traversal guard is
+  unchanged.
+- **`/api/status` contract test** (032): a zero-dependency `node --test` test
+  (`npm test`) pins the subset of fields the front end reads off `/api/status`
+  against the live Node shape *and* the documented Go shape, so the two
+  deployment shapes can't silently diverge. The Go API's response is now built
+  by a pure `buildStatusResponse()` and unit-tested the same way (no Redis
+  needed). Both run in a new `test.yml` workflow on PRs.
+- **Bigger mobile touch targets** (034/035): in the `≤700px` layout the CPO
+  rows are 44px and the name button stretches to fill its row (the detail
+  dialog now opens on edge taps, not just the 17px text), the CPO search field
+  is 16px/44px (no iOS auto-zoom), and the footer legal links are 13px instead
+  of 11px. Desktop is unchanged.
+- **"Deployment shapes" docs** (036): the README now has a table spelling out,
+  for each of the three shapes (single container, Docker Compose, Helm), who
+  serves `/`, who serves `/api/*`, who runs the sync, and the force-refresh
+  lever — plus the notes that bite when switching shapes (the two `/api/status`
+  shapes, the removed `?refresh=1`, and the security headers set on every
+  shape).
+
+### 🗂️ CPO list: selecting CPOs via the list now behaves like the "N chargers" stat (issue-042)
+- Selecting CPOs with the checkboxes — instead of giving no way back — now
+  creates the same map focus as the detail card's "N chargers" stat:
+  uncheck everything except **one** CPO and you get its discs, the fly to its
+  footprint, and the shared back chip ("← Tesla · all operators") that
+  restores your previous selection. Selecting **several** CPOs focuses the
+  group (chip "← N operators · all operators", the normal cluster stage at
+  zoom 6 so wide selections stay legible). The back chip restores the state
+  from **before** the click that created the focus. (Selecting everything
+  but a handful of operators is treated as trimming, not a selection — no
+  chip — so a single careless uncheck can't trap you in a "focus".)
+- Editing the selection while focused now **composes** it instead of
+  discarding it: checking another CPO grows the focus (1→2 flies to the
+  union, 2→3 re-mirrors in place), unchecking shrinks it (2→1, 1→0 drops the
+  focus), the "Top 20" and "All" masters compose the same way, and back
+  still restores the pre-focus state bit-for-bit. (This supersedes
+  issue-041's "edits during focus revert the touched box" rule.)
+- A slider move while focused drops the focus but keeps your CPO selection.
+  Whittling 400+ boxes down one by one does not fly the map on every click
+  — it flies only when exactly one CPO is left.
+
+### 🗂️ CPO list: focusing a CPO mirrors the list (issue-041)
+- Picking the "N chargers" stat from a CPO's detail card (issue-039's focus)
+  now checks **exactly that CPO** in the filter list — everything else and
+  both master boxes off — so the list and the map finally agree (previously
+  the map showed only the focused CPO while the list still had all 483
+  operators checked).
+- The pre-focus list state is snapshotted when the focus starts: the back
+  chip restores it bit-for-bit. (The original "any edit during focus dismisses
+  and reverts the touched box" rule was superseded by issue-042: list edits
+  now compose the selection, non-box input drops the focus.) Switching focus
+  mid-way keeps the original snapshot. The slider is still never touched by
+  focusing.
+
+### 📄 Static pages: /sources.html is scrollable again (issue-040)
+- The sources page could not be scrolled at all — everything below the first
+  viewport was unreachable. The scrolling override was written as
+  `body.sources-page html`, a selector that can never match (`html` is not a
+  descendant of `body`), so `html` kept the global `height:100vh;
+  overflow:hidden` and clipped the page. `html` is now selected from the
+  ancestor (`html:has(body.sources-page)`) and the dead, brace-mismatched
+  `.sources` override blocks in `sources.css` are gone. All other static
+  pages and the map app are unaffected.
+
+
+### 🗺️ Map: CPO "isolate" stat now focuses the operator with a back chip (issue-039)
+- Clicking the "N chargers in this dataset" stat in a CPO's detail card no
+  longer unchecks every other operator — it now **focuses that CPO** on the
+  map like a country badge: only its discs, and the shared back chip
+  ("← Tesla · all operators") restores the overview. The filter list mirrors
+  the focus (issue-041) and the slider is never touched, so "back" is a true
+  restore. CPO focus and country focus are mutually exclusive; any filter or
+  slider interaction —
+  or "strongest" mode — ends the focus cleanly. The old `isolateCpo` (filter
+  mutation + slider reset) is deleted.
+- Along the way a latent engine bug was fixed: the fly-destination zoom
+  (`destZoom`) was never reset after an animation, which pinned the zoom
+  ladder to the destination and made "zoom out drops the focus"
+  unreachable — and killed a wide CPO's focus instantly (its natural fit
+  sits below the discs floor). The destination is now flight-scoped, and
+  wide CPOs clamp to the discs floor exactly like country focus.
+
+
+### 🗺️ Map: country badges show the flag, not the ISO code (issue-038)
+- The zoom ≤5 stage's country bubbles now lead with the **emoji flag** (🇩🇪
+  1.4k) instead of the ISO code — recognized in a fraction of a second, with
+  the count unchanged. The flag is plain text rendered by the OS emoji font:
+  no image, no webfont, no network request, no CSP impact. Badges carry
+  `title="Germany (1445 stations)"` for hover/screen readers. Malformed codes
+  (anything that isn't two A–Z letters) fall back to the code text, so the
+  `??` placeholder can never break a badge. The mockup round caught an off-by-
+  one in the regional-indicator math (it rendered Finland as 🇪🇭) — the
+  shipped formula is verified for all 14 dataset countries.
+
+### 🔒 Security hardening: headers + strict CSP (issues-028/029/030)
+- **`?refresh=1` removed from the public API** — any visitor could trigger a
+  full re-fetch of all 16 upstream registers on demand (DoS / upstream-abuse
+  vector). Syncs are now purely tier-driven; forcing a full sync means
+  restarting the container.
+- **Security headers on every response** in all three deployment shapes
+  (node server, nginx edge, Go API): strict Content-Security-Policy
+  (no inline script/style; only 'self' + the Leaflet CDN + OSM tiles),
+  `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`.
+  HSTS left to the TLS-terminating edge. The referrer policy is
+  `strict-origin-when-cross-origin`, not `no-referrer` — OSM tiles need a
+  Referer to attribute traffic to the site (no-referrer made our tile
+  pulls anonymous and got them blocked); the browser default sends
+  origin-only cross-origin, which is exactly what OSM needs.
+- Making the CSP real required moving all six inline `<script>` blocks into
+  external files, deleting the server-side version injection (raw string
+  concatenation — also the S3 fix) and its dead `GIT_HASH`/duplicate-import
+  cruft, replacing the two inline `onerror` logo fallbacks with one
+  delegated `error` listener. /sources scroll hack is now plain CSS.
+- **CPO letter badges: per-operator hue, restored without touching the CSP
+  (issue-037).** The hue that used to live in inline `style="background:hsl(…)"`
+  (which the CSP blocks) is now quantized in JS to one of **36 × 10°
+  buckets** (`hb-0`…`hb-35`) applied as a class — static CSS carries the
+  colour, no inline styles, CSP unchanged. 10° steps are imperceptible on
+  a 26 px disc, so the v0.7.2 look is back: muted dark hue per operator,
+  white bold letter — on map discs, 404 fallbacks, the filter list, popups
+  and the operator detail card. Operators with a logo keep white discs.
+- Verified: zero CSP violations and zero page errors on all five pages
+  (iPhone 13 / Pixel 5 / desktop); map, filters, /sources table and both
+  logo-404 fallbacks still work under the CSP.
+
+### 🖼️ CPO icons & websites for 16 operators, DE/CH batch (issue-026)
+- **Eliso** (DE): **eliso.io** + icon. **Stark** (DE): now **Stark Energy** @
+  **stark-energy.de** + icon. **Eviny** (DE, key `bilkraft` — the old name): icon
+  added (stored as `logos/bilkraft.png`). **Autostrom** (DE): domain corrected
+  from the dead `autostrom.de` to **autostrom.plus** (what all 138 stations are
+  named after) + icon. **AVIA** (CH/DE/FR): now **AVIA Charge** @ **aviavolt.ch**
+  (the group's avia.com is the wrong link) + icon.
+- Checked, no change: **Ampeco** — 0 stations in all feeds, not a CPO in the
+  data. **K** (FI) — the AFIR register names 27 S-Group store sites (K-Citymarket
+  etc.) simply "K"; the key/display/logo are left as-is.
+
+### 🖼️ CPO icons & websites for 11 operators (FI/PL/LT/GR) (issue-026)
+- **KSS** (FI) is now **KSS Energia** — the previous domain `kss.fi` is a
+different company; corrected to **kssenergia.fi** and given the orange KSS icon.
+- **Faast** (FI, 16 stations): display fixed from "FaaSt" to **Faast** (the
+  site's own spelling), domain **faast.fi**, icon added.
+- **Įkrautas** (LT): **ikrautas.lt** + icon. The research entry had been
+  keyed on the raw feed string ("įkrautas,") which never matched — moved to
+  the real data key.
+- **Ekoen** (PL): **ekoen.pl** + icon. **Electrip** (PL+GR): **electripglobal.com**
+  + icon. **Eleport** (PL+LT): icon rasterised from the site's SVG favicon.
+- **Arinea** (PL): **arinea.pl** + icon. **Budimex** (PL): now **Budimex Mobility**
+  @ **budimexmobility.pl** (the plain budimex.pl domain is the construction group)
+  + icon. **Hazel** (PL): **hazel-ev.com** + icon. **Nexet** (PL): **nexet.pl** +
+  icon (SVG rasterised, padded square). **Duda-Cars** (PL): **duda-cars.pl**; keeps
+  the letter badge (its "DC"-star favicon is available but unused, on request).
+
+### 🧹 CPO filter: fragment names now show the real brand (issue-025)
+- A handful of low-count CPO keys rendered a chopped first word — a
+  preposition/title/adjective/initial ("Van", "Hohe", "Graf", "Team", "Gebr.",
+  "B.", "HS-C.") — instead of a company. Their display names are now corrected
+  (Van Mossel, Hohe Mark, Graf Hardenberg, team energie, Gebr. Conrad, B.
+  Widmann, HS-C. Hempelmann). `auto` (three different dealers) and `f.`/`a.`
+  (brand not in the data) were left alone. The first-word CPO normaliser itself
+  was assessed and **left as-is** — it's the dedup that keeps one company in one
+  row, and the key is internal.
+
+### 🇱🇹 The LT CPO “In” is really In Balance grid — fixed + logo (issue-024)
+- Lithuania's stations list the operator as “In Balance grid, UAB”, but the
+  first-word CPO normaliser chopped it to **"In"** — the filter showed a CPO
+  named "In" with a letter badge. The display name is now corrected to
+  **In Balance grid** and it ships the orange brand icon from
+  inbalancegrid.com's favicon. (Key stays `in` — the data is untouched.)
+
+### 🔵 EDP (Portugal) gets its logo (issue-023)
+- EDP — the largest CPO in the PT source (26 high-power stations) — had no
+  icon and fell back to a letter badge. The manifest now ships the official
+  edp.pt favicon (the green/blue EDP spiral, 32×32 PNG with real alpha,
+  decoded from the multi-size `.ico` the site serves).
+
+### 🏷️ CPOs "e.on" and "edri" merged into one: **E.ON Drive** (issue-021)
+- EDRI is E.ON's EV-charging brand (edri.com); the Polish register's
+  "EDRI Poland Sp. z o. o." had split off as a second CPO row next to E.ON.
+  The merge layer now aliases `edri → e.on`, so the CPO filter shows a single
+  **E.ON Drive** entry (109 stations) instead of two. The CPO gets the red
+  E.ON Drive logo (official mark from edri.com) and links to edri.com. The
+  generator that builds the CPO manifest was also fixed to emit the manifest
+  keyed by the raw data key — brand first-words with a dot (E.ON, E.Leclerc)
+  silently showed a letter badge instead of their logo before.
+
+### 🗺️ Map no longer zooms the whole world out (issue-019)
+- The initial `fitBounds` was dragged by a single corrupt coordinate in the
+  Austrian register — "Parkplatz Kapserkreisel" at 12.4°N 47.4°E
+  (Saudi Arabia) — the southernmost *and* easternmost point in the dataset,
+  so the view stretched to East Africa and all chargers squashed into a
+  corner. A per-country plausibility box in the merge layer now drops
+  coordinates that can't belong to their country (generous enough for the
+  Azores, Madeira, Greek islands and Istanbul); it removes exactly the one
+  bad point (10,670 → 10,669) and the map settles at zoom 4 again. Applies to
+  both deployment modes (merge layer + per-country worker). The map code was
+  never the bug — it just faithfully fit the garbage.
+
+### 🗂️ Sources table: Data Type column no longer says “REST” (issue-018)
+- The “Data Type” column is fed by each source’s `format`, but two rows said
+  **REST** — a transport/architecture style, not a data type. Fixed to name
+  what the provider actually parses: **PL → HTML** (the register page with an
+  embedded JSON array) and **TR → JSON** (the EPDK gateway document). The whole
+  column is now one kind of thing: CSV, DATEX II, GeoJSON, HTML, JSON, KML, OCPI,
+  XLSX. Verified in the rendered table and in `/api/status`.
+
+### 🔗 Sources table: every link points at the data, not a portal home (issue-017)
+- The Link column was inconsistent — some rows went to the dataset itself, a
+  few to a generic portal/catalog home page (BE, IE, FR, SE, PT). All five now
+  link to the specific page where the data is published (the dataset detail
+  page or the register), and all 16 links were re-verified to resolve. The
+  label still shows the recognisable hostname; the destination is now uniform.
+
+### 🇫🇷 France's live status now refreshes every 6 h without re-pulling the 131 MB register (issue-016)
+- `fr-irve` was on the daily tier, but its `load()` bundles the small live
+  status feed (turns over many times a day) with the ~131 MB static register
+  under one 24 h cadence — so French availability sat up to a day stale. The
+  provider now decouples the two: every 6 h it re-pulls only the small status
+  feed and re-joins it onto the last register structure; the big register is
+  re-streamed only when it is >24 h old. FR moves `daily → live` (the tier
+  window now triggers the cheap path).
+- Wiring: `merge.js` passes the previous charger list to providers; the
+  per-country worker (`sync-country.js`, used by Helm/compose) now carries the
+  providers' previous state and `retained` via Redis — which also fixes CH's
+  accumulating status map and PL's retained details being rebuilt from scratch
+  on every worker run.
+- Fixed a drift while wiring it: the Helm `liveCountries` list never had GR
+  (added with FR), so the "GR → live" tier from the Greece fix only applied in
+  single-container mode before.
+
+### 📊 Data-source cadence audit (issue-015 investigation)
+- `docs/data-source-cadence.md`: what each of the 16 sources actually
+  publishes (continuous / daily / monthly / unstamped) and what we consume.
+- The sources-table "Cadence" column and `/api/status` tiers now match that
+  reality (GR is a live-tier source with a 10-minute status overlay).
+
+### 📱 Static-page header: no more pill/title overlap below ~1136px
+- On impressum/datenschutz/disclaimer/sources the back pill (absolute, left
+  page edge) and the title (absolute at the content column's left edge) shared
+  the same 48px row. The title's column-left position reaches the pill's right
+  edge at ~1136px, and the old ≤940px fallback pinned it to the page's left
+  edge — directly under the pill, so the title text rendered through the pill.
+  At ≤1136px the header now switches to a stacked flex column: pill on row 1,
+  title on row 2, both left-aligned to the body column (72px header, same as
+  the map header's mobile height). Wide viewports (>1136px) keep the original
+  single-row layout, unchanged.
+
+### 🧮 Map footer: version line back to one line
+- Fixed a regression from the 0.7.2 CSS cleanup: `body .version-line {
+  display: block !important }` (added to stack the version line on static
+  pages) also matched the **map-panel** footer, stacking `© 2026 | 0.6.1
+  (hash)` into three lines there. Dropped the `display` override (kept the
+  width constraint) so the existing `.version-line { display: flex }` wins.
+  Both footers now render the version line on one line, as in 0.6.1.
+
+### ♿ Accessibility (ARIA)
+- The power slider (`#kw-slider`) now has an `aria-label` and a live
+  `aria-valuetext` reading the real power (`400 kW` … `1.2 MW`) — its raw
+  value is a 0–9 index, which was meaningless to screen readers.
+- The CPO detail dialog (`role=dialog aria-modal`) now moves focus into the
+  dialog on open and returns it to the trigger on close (the `aria-modal`
+  focus-management contract). No visual change.
+
+### 🧹 CSS: removed dead / malformed rules
+- Dropped the unused `.sources-content` rules and two dangling `}` closers
+  (the file previously had one more `}` than `{` — a real parse bug). CSS
+  is now brace-balanced; `!important` count 135 → 133.
+- Note: a full consolidation of the footer `!important` rules is **not** done
+  here — each override is load-bearing (suppresses an earlier conflicting
+  rule) and a clean rewrite changes rendering; that is tracked as a separate,
+  explicitly-approved footer redesign task.
+
+### 📱 Mobile testing documented
+- Added `docs/mobile-test-report.md`: viewport sweep (320/375/414/480 px)
+  confirms no horizontal scroll and a one-line footer at every width, plus an
+  honest list of what headless-Chromium emulation cannot confirm (WebKit,
+  touch drag, pinch-zoom, on-device performance) and the still-open
+  real-device matrix.
+
 ## [0.7.2] - 2026-12-18
 
 ### 🎚️ Power slider fixed for Chromium (Chrome/Edge)

@@ -21,17 +21,20 @@ spec:
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
           ports:
             - containerPort: 80
+          readinessProbe:
+            tcpSocket: { port: 80 }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: { port: 80 }
+            initialDelaySeconds: 10
+            periodSeconds: 30
           volumeMounts:
-            - name: static
-              mountPath: /usr/share/nginx/html
             - name: nginx-conf
               mountPath: /etc/nginx/conf.d
-          resources:
-            {{- toYaml .Values.frontend.resources | nindent 12 }}
       volumes:
-        - name: static
-          configMap:
-            name: {{ include "charge-map.fullname" . }}-static-assets
+        # The static assets are baked into the image; only the nginx config
+        # is overlaid (release-specific API service name).
         - name: nginx-conf
           configMap:
             name: {{ include "charge-map.fullname" . }}-nginx-conf

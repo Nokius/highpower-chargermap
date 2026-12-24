@@ -3,33 +3,36 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Interactive map showing high-power EV chargers (≥300 kW) across 16 European countries. Real-time availability from official national registers and EU AFIR sources."/
+  <meta name="description" content="Interactive map showing high-power EV chargers (≥300 kW) across 20 European countries. Real-time availability from official national registers and EU AFIR sources."/
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://highpowermap.github.io/">
-  <title>HighPowerMap — High-Power EV Chargers</title>
+  <link rel="canonical" href="https://hpcm.nokius.net/">
+  <title>HighPowerChargerMap — High-Power EV Chargers</title>
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://highpowermap.nokius.net/">
-  <meta property="og:title" content="HighPowerMap — Ultra-fast EV Chargers in Europe">
-  <meta property="og:description" content="Interactive map showing ultra-fast EV chargers (≥300 kW) across 16 European countries. Real-time availability from official sources.">
-  <meta property="og:image" content="https://highpowermap.nokius.net/favicons/hex.png">
-  <meta property="og:site_name" content="HighPowerMap">
+  <meta property="og:url" content="https://hpcm.nokius.net/">
+  <meta property="og:title" content="HighPowerChargerMap — Ultra-fast EV Chargers in Europe">
+  <meta property="og:description" content="Interactive map showing ultra-fast EV chargers (≥300 kW) across 20 European countries. Real-time availability from official sources.">
+  <meta property="og:image" content="https://hpcm.nokius.net/favicons/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="HighPowerChargerMap — live map of ultra-fast EV chargers across Europe">
+  <meta property="og:site_name" content="HighPowerChargerMap">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="HighPowerMap — Ultra-fast EV Chargers">
+  <meta name="twitter:title" content="HighPowerChargerMap — Ultra-fast EV Chargers">
   <meta name="twitter:description" content="Interactive map of ultra-fast EV chargers (≥300 kW) across Europe.">
-  <meta name="twitter:image" content="https://highpowermap.nokius.net/favicons/hex.png">
+  <meta name="twitter:image" content="https://hpcm.nokius.net/favicons/og-image.png">
 
   <link rel="icon" type="image/svg+xml" href="/favicons/hex.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicons/hex.png" />
+  <link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png" />
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" fetchpriority="high" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <!-- Preconnect to third-party origins -->
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://tile.openstreetmap.org">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
-  <link rel="stylesheet" href="css/style.css?v=1797617452" />
-  <link rel="preload" href="css/style.css?v=1797617452" as="style" fetchpriority="high">
+  <link rel="stylesheet" href="css/style.css?v=24362016" />
+  <link rel="preload" href="css/style.css?v=24362016" as="style" fetchpriority="high">
   <link rel="stylesheet" href="css/sources.css" />
 </head>
 <body>
@@ -38,14 +41,25 @@
     <header>
       <div class="brand">
         <img src="favicons/hex.svg" alt="" class="header-icon" width="28" height="28" />
-        <h1>HighPowerMap</h1>
+        <h1>HighPowerChargerMap</h1>
       </div>
-      <span class="tagline">15 EU countries + Türkiye</span>
+      <span class="tagline">16 EU + Switzerland, UK, Norway + Türkiye</span>
+      <button type="button" id="panel-toggle" aria-expanded="true" aria-controls="panel" title="Show or hide the filter panel">
+        <span class="chev" aria-hidden="true">▲</span><span class="toggle-label">Filters</span>
+      </button>
       <span class="spacer"></span>
       <span id="meta" class="meta" aria-live="polite">
-        <i class="mdi mdi-ev-station" aria-hidden="true"></i>
+        <svg class="ev-station-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.77,7.23L19.78,7.22L16.06,3.5L15,4.56L17.11,6.67C16.17,7.03 15.5,7.93 15.5,9A2.5,2.5 0 0,0 18,11.5C18.36,11.5 18.69,11.42 19,11.29V18.5A1,1 0 0,1 18,19.5A1,1 0 0,1 17,18.5V14A2,2 0 0,0 15,12H14V5A2,2 0 0,0 12,3H6A2,2 0 0,0 4,5V21H14V13.5H15.5V18.5A2.5,2.5 0 0,0 18,21A2.5,2.5 0 0,0 20.5,18.5V9C20.5,8.31 20.22,7.68 19.77,7.23M18,10A1,1 0 0,1 17,9A1,1 0 0,1 18,8A1,1 0 0,1 19,9A1,1 0 0,1 18,10M8,18V13.5H6L10,6V11H12L8,18Z"/></svg>
         <span class="skel"></span><span class="skel w2"></span>
       </span>
+      <!-- Liberapay donate button (issue-090): inlined markup, not the widget
+           script — a plain link to our Liberapay account with the brand mark.
+           No third-party JS runs on the page and the CSP is unchanged; a click
+           just navigates to liberapay.com. Kept as the header's last element. -->
+      <a class="donate lp-btn" href="https://liberapay.com/Nokius/donate" target="_blank" rel="noopener" title="Support this project on Liberapay (opens in a new tab)">
+        <svg viewBox="0 0 80 80" height="16" width="16" aria-hidden="true" focusable="false"><g transform="translate(-78.37-208.06)" fill="currentColor"><path d="m104.28 271.1c-3.571 0-6.373-.466-8.41-1.396-2.037-.93-3.495-2.199-4.375-3.809-.88-1.609-1.308-3.457-1.282-5.544.025-2.086.313-4.311.868-6.675l9.579-40.05 11.69-1.81-10.484 43.44c-.202.905-.314 1.735-.339 2.489-.026.754.113 1.421.415 1.999.302.579.817 1.044 1.546 1.395.729.353 1.747.579 3.055.679l-2.263 9.278"/><path d="m146.52 246.14c0 3.671-.604 7.03-1.811 10.07-1.207 3.043-2.879 5.669-5.01 7.881-2.138 2.213-4.702 3.935-7.693 5.167-2.992 1.231-6.248 1.848-9.767 1.848-1.71 0-3.42-.151-5.129-.453l-3.394 13.651h-11.162l12.52-52.19c2.01-.603 4.311-1.143 6.901-1.622 2.589-.477 5.393-.716 8.41-.716 2.815 0 5.242.428 7.278 1.282 2.037.855 3.708 2.024 5.02 3.507 1.307 1.484 2.274 3.219 2.904 5.205.627 1.987.942 4.11.942 6.373m-27.378 15.461c.854.202 1.91.302 3.167.302 1.961 0 3.746-.364 5.355-1.094 1.609-.728 2.979-1.747 4.111-3.055 1.131-1.307 2.01-2.877 2.64-4.714.628-1.835.943-3.858.943-6.071 0-2.161-.479-3.998-1.433-5.506-.956-1.508-2.615-2.263-4.978-2.263-1.61 0-3.118.151-4.525.453l-5.28 21.948"/></g></svg>
+        <span>Donate</span>
+      </a>
     </header>
     <div id="main">
       <aside id="panel">
@@ -63,10 +77,11 @@
             <h2 class="h2">Power: <span id="kw-value" class="kw">400</span> kW</h2>
             <div class="track" id="track">
               <div class="bar-layer" id="bar-layer">
-                <div class="bar active"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                <div class="bar active"></div><div class="bar active"></div><div class="bar active"></div><div class="bar"></div><div class="bar"></div>
                 <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
               </div>
-              <input type="range" id="kw-slider" class="slider" min="0" max="9" value="2" step="1" />
+              <!-- Default band: 400 kW. Bands: 300/350/400/450/500/600/700/800/1000/1200. -->
+              <input type="range" id="kw-slider" class="slider" min="0" max="9" value="2" step="1" aria-label="Minimum charging power" aria-valuetext="400 kW" />
               <div class="bar-labels">
                 <span class="bar-label left">300</span>
                 <span class="bar-label right">1200</span>
@@ -106,17 +121,7 @@
   </div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script>
-    // Fail loudly, not silently: if Leaflet is unavailable (blocked CDN,
-    // integrity mismatch, offline), the page would otherwise go black with no
-    // hint — SRI rejections produce no console error.
-    if (typeof L === "undefined") {
-      var b = document.createElement("div");
-      b.style.cssText = "padding:40px;text-align:center;color:#e8edf2;font:16px system-ui,sans-serif;white-space:pre-line";
-      b.textContent = "Map library failed to load.\nCheck your connection and reload (Ctrl+R / Shift+R).";
-      document.getElementById("map").appendChild(b);
-    }
-  </script>
+  <script src="js/leaflet-fallback.js"></script>
   <script src="js/cpo-logos.js"></script>
   <script src="js/cpo-top20.js"></script>
   <script src="js/app.js"></script>
@@ -128,10 +133,10 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "HighPowerMap",
+    "name": "HighPowerChargerMap",
     "alternateName": "High-Power EV Charging Map",
-    "url": "https://highpowermap.github.io/",
-    "description": "Interactive map showing high-power EV chargers (≥300 kW) across 16 European countries with real-time availability data.",
+    "url": "https://hpcm.nokius.net/",
+    "description": "Interactive map showing high-power EV chargers (≥300 kW) across 20 European countries with real-time availability data.",
     "applicationCategory": "Maps",
     "operatingSystem": "Web",
     "browserRequirements": "Requires JavaScript",
@@ -146,7 +151,7 @@
     },
     "potentialAction": {
       "@type": "ViewAction",
-      "target": "https://highpowermap.github.io/",
+      "target": "https://hpcm.nokius.net/",
       "name": "View EV Charging Map"
     }
   }

@@ -1,0 +1,6 @@
+# Applied to the api/ build context (api/Dockerfile).
+# The tracked binary would otherwise be baked into the builder image and
+# the full git history context is handled by the root .dockerignore.
+api
+Dockerfile
+*.md

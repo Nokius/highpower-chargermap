@@ -37,16 +37,37 @@ sync:
   # Live-tier sources (availability feeds) refresh more often than the static
   # registers. List the countries to put on `liveSchedule` instead of the
   # daily `schedule` above. Leave empty to run everything on `schedule`.
+  # Keep in sync with the `live` tier in app/source-meta.js (single-container
+  # mode uses that tier, Helm uses this list — they drifted once: GR and FR
+  # were missing here, issue-015/016).
   liveSchedule: "0 3/6 * * *"   # live feeds: 6-hourly (03:00/09:00/15:00/21:00)
   liveCountries:
     - CH
     - FI
     - BE
+    - DK   # Eco-Movement Danish NAP — serves live EVSE status, so 6-hourly
     - IE
     - PT
+    - GR   # live status overlay (issue-015)
+    - FR   # live status re-join; the 131 MB register stays on the daily cadence (issue-016)
   image:
-    repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap"
-    tag: "0.3.2"
+    repository: "{{ .Values.global.registry }}/nokius/highpower-chargermap"
+    tag: "v0.7.3"
+  # Extra environment for every sync worker. Leave empty in the repo — fill it
+  # in your own overlay. Credentials (e.g. AT_LADESTELLEN_API_KEY, NO_NOBIL_API_KEY,
+  # DK_ECO_MOVEMENT_TOKEN (the Danish NAP Bearer token), and
+  # GB_ECO_MOVEMENT_TOKENS — a JSON list, one token per UK CPO — and
+  # GB_FASTNED_HEADER_KEY / GB_FASTNED_HEADER_VALUE (the auth header pair
+  # Fastned issued) — belong in a k8s Secret
+  # referenced via `envFrom`, not as a literal here
+  # (AGENTS.md rule).
+  env: []
+  #   - name: AT_LADESTELLEN_API_KEY
+  #     valueFrom:
+  #       secretKeyRef: { name: chargemap-at-key, key: apikey }
+  # Reference whole Secret/ConfigMap objects (recommended for credentials):
+  envFrom: []
+  #   - secretRef: chargemap-sync-secrets
   # List every country you want a sync job for (one owner each; the full
   # list of supported country codes is in app/merge.js COUNTRY_TO_PROVIDER).
   # The job will be created once per country, each running `run-sync.sh`.
@@ -63,10 +84,14 @@ sync:
     - SE
     - CY
     - PT
+    - ES   # MITECO RIPREE (datos.gob.es) — keyless, daily tier
     - GR
     - MT
     - AT
     - TR
+    - GB   # token-gated (Eco-Movement PCPR + Fastned UK): tokens come from sync.env/envFrom
+    - "NO" # quoted: unquoted NO parses as the YAML 1.1 boolean false, which broke the template (and the Norway sync job)
+    - DK   # Eco-Movement Danish NAP — token-gated (DK_ECO_MOVEMENT_TOKEN via sync.env/envFrom)
   resources:
     limits:
       cpu: "500m"
@@ -82,8 +107,8 @@ api:
   enabled: true
   replicaCount: 2
   image:
-    repository: "{{ .Values.global.registry }}/nokius/highpower-chargemap-api"
-    tag: "0.3.2"
+    repository: "{{ .Values.global.registry }}/nokius/highpower-chargermap-api"
+    tag: "v0.7.3"
   service:
     type: ClusterIP
     port: 8080
@@ -102,8 +127,11 @@ frontend:
   enabled: true
   replicaCount: 2
   image:
-    repository: nginx
-    tag: "alpine"
+    # Built by CI: nginx with the static assets baked in from the app image
+    # (frontend/Dockerfile, job build-and-push-frontend in
+    # .github/workflows/build-image.yml).
+    repository: "{{ .Values.global.registry }}/nokius/highpower-chargermap-frontend"
+    tag: "v0.7.3"
   service:
     type: LoadBalancer   # change to ClusterIP if you expose via Ingress
     port: 80
@@ -123,11 +151,31 @@ ingress:
   className: ""
   annotations: {}
   hosts:
-    - host: chargemap.example.com
+    - host: hpcm.example.com
       paths:
         - path: /
           pathType: Prefix
-  tls: []   # e.g. - secretName: chargemap-tls, hosts: [chargemap.example.com]
+  tls: []   # e.g. - secretName: chargemap-tls, hosts: [hpcm.example.com]
+
+# ----------------------------------------------------------------------
+# cert-manager (opt-in – set enabled: true to provision a Let's Encrypt
+# certificate in-cluster; see DEPLOY.md "TLS, option B")
+# ----------------------------------------------------------------------
+# When enabled, the chart creates an ACME Issuer (Let's Encrypt, HTTP-01
+# challenge served by your ingress controller) and a Certificate that
+# writes the key pair into the secret named below — the same secret that
+# `ingress.tls.secretName` references. Certs renew automatically (~90-day
+# LE lifetime). Nothing is rendered while enabled: false (the default).
+#
+# Prerequisites: the cert-manager controller installed in the cluster, and
+# DNS for the host pointing at the ingress (the HTTP-01 challenge is
+# served on port 80 by the ingress controller). The private key never
+# leaves the cluster — it exists only in that Secret.
+certManager:
+  enabled: false
+  email: "foss@nokius.net"    # ACME contact (renewal-failure notices)
+  ingressClass: "nginx"        # ingress class serving the ACME challenge
+  secretName: "chargemap-tls"  # must equal ingress.tls secretName
 
 # ----------------------------------------------------------------------
 # Common labels / selectors (you can override if you need a different naming)

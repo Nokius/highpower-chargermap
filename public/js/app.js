@@ -3,7 +3,7 @@
 // and wires the CPO checkboxes + min-kW slider.
 
 const EU_CENTER = [50.5, 12.0];
-const EU_ZOOM = 4;
+const EU_ZOOM = 5;
 
 const statusLabels = {
   available: "available",
@@ -22,8 +22,13 @@ const statusLabels = {
 
 /** @type {import('leaflet').Map} */
 const map = L.map("map").setView(EU_CENTER, EU_ZOOM);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
+  // Spread tile requests across the OSM mirror pool (a/b/c + main host) —
+  // the page already preconnects all four, but without this option Leaflet
+  // hits only the main host and the preconnects are dead. OSM's tile usage
+  // policy (tile usage policy → "load balancing") expects this.
+  subdomains: "abc",
   attribution:
     "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors",
 }).addTo(map);
@@ -31,6 +36,698 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 const markers = new Map(); // charger id -> marker
 let allChargers = [];
 const activeCpos = new Set();
+
+/* ------------------------------------------------------------------ *\\
+ * Zoom-ladder view engine (issue-033): country badges (zoom 3–5) →
+ * count-clusters (zoom 6) → individual discs (zoom 7+). The engine
+ * owns marker placement and reacts to zoom, pan and filter changes:
+ *  - badges show the per-country count and, when clicked, fly to that
+ *    country's discs (a back chip restores the captured initial view);
+ *  - clusters are computed over the *visible* area only (60 px screen
+ *    grid), so every count is provably correct — the labels sum to
+ *    exactly the stations in view, even with partial CPO selections;
+ *  - with exactly ONE CPO selected the cluster stage shows its discs
+ *    instead: a hand-picked operator's stations must stay visible.
+ * All content is static markup + textContent (CSP-safe); sizes ride on
+ * classes, never inline styles.
+ * ------------------------------------------------------------------ */
+const EV_ICON_SVG = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.77,7.23L19.78,7.22L16.06,3.5L15,4.56L17.11,6.67C16.17,7.03 15.5,7.93 15.5,9A2.5,2.5 0 0,0 18,11.5C18.36,11.5 18.69,11.42 19,11.29V18.5A1,1 0 0,1 18,19.5A1,1 0 0,1 17,18.5V14A2,2 0 0,0 15,12H14V5A2,2 0 0,0 12,3H6A2,2 0 0,0 4,5V21H14V13.5H15.5V18.5A2.5,2.5 0 0,0 18,21A2.5,2.5 0 0,0 20.5,18.5V9C20.5,8.31 20.22,7.68 19.77,7.23M18,10A1,1 0 0,1 17,9A1,1 0 0,1 18,8A1,1 0 0,1 19,9A1,1 0 0,1 18,10M8,18V13.5H6L10,6V11H12L8,18Z"/></svg>`;
+
+// A truck pad (HPC at a motorway rest stop / parking garage serving trucks)
+// is signalled in the site *name* by the sources — no feed exposes a vehicle
+// class yet — so truck orientation is detected from the name. Per-language
+// truck vocabulary; word-boundaries keep "transport"/"lkw" from false-matching
+// (issue-095). "lasten"/"lastwagen" are valid German that no live station used
+// on 2026-12-23 but stay so a future feed can surface them. This string is the
+// single source of truth — test/truck-detect.test.mjs reads it back from here.
+const TRUCK_NAME_RE = /\b(truck|lkw|lastbil|lasten|lastwagen|transporter)\b/i;
+
+// Re-derived after every /api/chargers load (initial + the 24 h silent
+// refresh) so the truck pills/chips track the live dataset. Tags each charger
+// c.is_truck and builds per-CPO {truck, total}; a CPO whose truck share is
+// non-trivial carries .oriented so the filter row can chip it.
+const truckStats = {};
+const TRUCK_ORIENTED_MIN_SHARE = 0.25; // >=25% of a CPO's >=300 kW fleet is truck
+const TRUCK_ORIENTED_MIN_COUNT = 2; // and at least two pads (a single 100% CPO is noise)
+function refreshTruckStats() {
+  for (const k of Object.keys(truckStats)) delete truckStats[k];
+  for (const c of allChargers) {
+    c.is_truck = TRUCK_NAME_RE.test(c.name || "");
+    const s = (truckStats[c.cpo] = truckStats[c.cpo] || { truck: 0, total: 0 });
+    s.total++;
+    if (c.is_truck) s.truck++;
+  }
+  for (const k of Object.keys(truckStats)) {
+    const s = truckStats[k];
+    s.oriented = s.truck >= TRUCK_ORIENTED_MIN_COUNT
+      && s.total > 0 && (s.truck / s.total) >= TRUCK_ORIENTED_MIN_SHARE;
+  }
+}
+// Small inlined truck glyph for the CPO filter row (Font Awesome Free
+// "truck", CC BY 4.0 — see README Attribution; the MDI truck we first tried
+// is a stroke icon that fills in as a black blob at 13 px, so the FA variant,
+// whose cab/wheels stay legible, is the one we ship). Same pattern as the
+// ev-station icon: inlined, CSP-safe, sized by class. Issue-095.
+// The CPOs currently wearing the truck chip (the "Heavy-duty CPO" master box selects
+// exactly this set). Derived from truckStats, which refreshTruckStats() keeps
+// current after every /api/chargers load.
+function truckOrientedKeys() {
+  return Object.keys(truckStats).filter((k) => truckStats[k].oriented);
+}
+const TRUCK_ICON_SVG = `<svg class="truck-icon" viewBox="0 0 640 512" width="15" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M624 352h-16V243.9c0-12.7-5.1-24.9-14.1-33.9L494 110.1c-9-9-21.2-14.1-33.9-14.1H416V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48v320c0 26.5 21.5 48 48 48h16c0 53 43 96 96 96s96-43 96-96h128c0 53 43 96 96 96s96-43 96-96h48c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16zM160 464c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm320 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm80-208H416V144h44.1l99.9 99.9V256z"/></svg>`;
+
+// Human country names for the badge hover/accessible label and the #meta
+// line (setMeta -> scopeLabel -> countryName). Only the live dataset
+// countries are listed (16 EU + Switzerland, UK, Norway + Türkiye = 20);
+// keep in sync when adding a country (issue-087). Any other code falls back
+// to itself.
+const COUNTRY_NAMES = {
+  AT: "Austria", BE: "Belgium", CH: "Switzerland", CY: "Cyprus", DE: "Germany", ES: "Spain",
+  DK: "Denmark",
+  FI: "Finland", FR: "France", GB: "United Kingdom", GR: "Greece", IE: "Ireland",
+  LT: "Lithuania", NL: "Netherlands", NO: "Norway", PL: "Poland", PT: "Portugal",
+  SE: "Sweden", TR: "T\u00fcrkiye",
+};
+
+const viewEngine = {
+  built: false,
+  view: null, // "badges" | "clusters" | "discs"
+  active: null, // focused country (badge click) or null
+  destZoom: null, // destination zoom while a fly animation runs
+  flight: false, // true only while a fly animation is in flight
+  activeType: null, // "country" (badge click) | "cpo" (detail stat) | null
+  listSnapshot: null, // pre-focus CPO-list state (rows + masters), for the back chip / take-over
+  pendingPre: null, // selection BEFORE the list edit that is about to create a focus (issue-042)
+  editRestored: false, // the capture phase already restored the pre-focus state for this box edit — the box's own handler must defer (issue-046)
+  editHandled: false, // the capture phase fully handled this box edit (it already mutated the focus) — the box's own handler must defer (issue-046)
+  fallbackEntryBand: null, // the slider band when the CPO focus was (re)created — the per-CPO band fallback (issue-048) is armed ONLY at this band (issue-057)
+  topFocus: false, // the active CPO focus is the Top 20 view (issue-046); leaving it always returns to ALL CPOs
+  truckFocus: false, // the active CPO focus is the "Heavy-duty CPO" (truck) view (issue-095); leaving it returns to ALL CPOs
+  initView: null, // the app's fitBounds view, for the back chip
+  clusterLayer: null,
+  mapHooksBound: false,
+  bubbles: new Map(), // cc -> { marker, pts, lat, lon }
+  backChip: null,
+
+  fmtN(n) {
+    return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(n);
+  },
+
+  // ISO-3166 alpha-2 → emoji flag (regional indicator pair, U+1F1E6 for
+  // "A" … U+1F1EB for "Z"). Null for anything that isn't exactly two A–Z
+  // letters (malformed feed data) — the badge then shows the code text, and
+  // the "??" placeholder can never break the badge. All 18 dataset countries
+  // are valid. Emoji are plain text: the OS emoji font colors them, so there
+  // is no image, no webfont and no CSP impact.
+  flag(cc) {
+    const s = String(cc || "").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase();
+    if (s.length !== 2) return null;
+    let out = "";
+    for (const ch of s) {
+      const cp = ch.charCodeAt(0);
+      if (cp < 65 || cp > 90) return null;
+      out += String.fromCodePoint(0x1f1e6 + cp - 65);
+    }
+    return out;
+  },
+
+  passes(c) {
+    return activeCpos.has(c.cpo) && c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
+  },
+  // passes() plus the per-CPO band fallback (issue-048). Only active while a
+  // CPO focus is up; for everything else it is exactly passes(). The fallback
+  // keeps a CPO focus from rendering an empty map when the CPO has no charger
+  // in the selected band — it renders the CPO at the largest band ≤ selected
+  // in which it has chargers.
+  passFor(c, scope) {
+    // Without a CPO focus this is exactly passes() — the fallback must not
+    // touch the all-operators or country views.
+    if (this.activeType !== "cpo") return this.passes(c);
+    if (!activeCpos.has(c.cpo)) return false;
+    // The Top 20 view is a strict band filter ACROSS its operators — the
+    // per-CPO fallback must not apply there (issue-053), or at the 1 MW
+    // band it would widen every operator down to its own largest band and
+    // show e.g. 607 sub-1 MW stations. The fallback only serves the
+    // "focus one or a few CPOs" case, where an empty map is the problem.
+    if (this.topFocus || this.truckFocus) return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
+    // With a CPO focus: the charger's own CPO decides the band. If that CPO
+    // has chargers in the selected band the band stays the selected one
+    // (identical to passes); if not, it steps down to the highest lower band
+    // the CPO has chargers in (issue-048) — a CPO focus is never an empty map
+    // just because the CPO has nothing in the selected band. The fallback is
+    // armed only while the slider sits at the band the focus was CREATED at
+    // (fallbackEntryBand, set in focusCpos): move the slider to any other
+    // band and the filter becomes strict again (c.max_kw >= that band) — a
+    // 396 kW CPO focused at 400 shows nothing at 1200 instead of being
+    // dragged back down to 350 (issue-057). The view is a pure function of
+    // (selection, slider position): the band only "follows" the CPO at the
+    // one position where an empty map was the problem.
+    if (this.fallbackEntryBand !== Number(el("kw-slider").value)) {
+      return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
+    }
+    const band = cpoEffectiveBand.forCpo(c.cpo, Number(el("kw-slider").value));
+    return c.max_kw >= band;
+  },
+
+  // zoom ladder: badges 3–5 → clusters 6 → discs 7+
+  viewAt(z) {
+    return z <= 5 ? "badges" : z === 6 ? "clusters" : "discs";
+  },
+
+  clusterIcon(n) {
+    const size = n > 500 ? "cd-l" : n > 100 ? "cd-m" : "cd-s";
+    const label = n >= 1000 ? Math.round(n / 100) + "00" : String(n);
+    return L.divIcon({
+      className: "hm-cluster-wrap",
+      html: '<div class="hm-cluster-disc ' + size + '">' + escapeHtml(label) + "</div>",
+      iconSize: [n > 500 ? 44 : n > 100 ? 38 : 32, n > 500 ? 44 : n > 100 ? 38 : 32],
+    });
+  },
+
+  // Country names for the badge's accessible/hover label ("Germany
+  // (1445 stations)"); falls back to the code itself.
+  countryName(cc) {
+    return COUNTRY_NAMES[cc] || cc;
+  },
+
+  bubbleIcon(cc, n, isActive) {
+    const f = this.flag(cc);
+    const lead = f
+      ? '<i class="hm-fl">' + f + "</i>"
+      : "<b>" + escapeHtml(cc) + "</b>";
+    const title = escapeHtml(this.countryName(cc) + " (" + n + " stations)");
+    return L.divIcon({
+      className: "hm-bub-wrap",
+      html: '<div class="hm-bub' + (isActive ? " active" : "") + '" title="' + title + '">' +
+        lead + "<span>" + this.fmtN(n) + "</span></div>",
+      // the flag glyph is a touch wider than the two-letter code
+      iconSize: [f ? 90 : 84, 26],
+      iconAnchor: [f ? 45 : 42, 13],
+    });
+  },
+
+  build() {
+    this.built = true;
+    this.initView = { center: map.getCenter(), zoom: map.getZoom() };
+    const by = {};
+    for (const c of allChargers) (by[c.country] = by[c.country] || []).push(c);
+    for (const [cc, pts] of Object.entries(by)) {
+      // sanitize: the badge label is built from the feed's country field
+      const safe = String(cc || "").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "??";
+      const lat = pts.reduce((a, c) => a + c.lat, 0) / pts.length;
+      const lon = pts.reduce((a, c) => a + c.lon, 0) / pts.length;
+      const m = L.marker([lat, lon], { icon: this.bubbleIcon(safe, pts.length, false) });
+      m.on("click", () => this.focusCountry(safe));
+      this.bubbles.set(safe, { marker: m, pts, lat, lon });
+    }
+    const back = document.createElement("button");
+    back.type = "button";
+    back.id = "hm-back";
+    back.style.display = "none"; // the only inline style: a display toggle
+    back.textContent = "← All countries";
+    back.addEventListener("click", () => {
+      // issue-044: while a CPO focus was captured into "strongest" mode the
+      // chip stays visible as the "back" to that focus. Clicking it exits the
+      // strongest view and restores the focus (selection, mirrored list, chip,
+      // and a fly back to the pre-strongest view) — the same restore
+      // clearStrongestFocus performs on a slider/box/search exit, now reachable
+      // straight from the chip. Without this, strongest hid the chip and the
+      // user had no visible way back.
+      if (strongestFocus) {
+        document.querySelectorAll(".map-cpo-wrap.strongest-ring").forEach((w) =>
+          w.classList.remove("strongest-ring"));
+        clearStrongestFocus();
+        return;
+      }
+      if (this.activeType === "cpo" && (this.topFocus || this.truckFocus)) {
+        // The Top 20 / Heavy-duty CPO (truck) views return to the home view — ALL CPOs —
+        // regardless of what was selected before they were checked (issue-046).
+        this.showAllCpos();
+      } else {
+        const wasCpo = this.activeType === "cpo";
+        this.active = null;
+        this.activeType = null;
+        this.fallbackEntryBand = null;
+        // A CPO focus left behind an EMPTY pre-state (the user selected a
+        // single CPO after deselecting everything) must not "restore" into a
+        // 0-of-N dead end: back goes to the home view — all CPOs selected,
+        // chargers on the map (issue-058). Any non-empty pre-state is still
+        // restored exactly (issue-042); country focus has no selection
+        // pre-state to begin with.
+        const snap = this.listSnapshot;
+        const preEmpty = snap && Object.values(snap.rows).every((v) => !v);
+        if (wasCpo && preEmpty) this.showAllCpos();
+        else this.restoreList();
+      }
+      if (this.initView) {
+        this.destZoom = this.initView.zoom; // the view decision follows the destination
+        this.beginFlight();
+        map.flyTo(this.initView.center, this.initView.zoom, { duration: 0.6 });
+      }
+      this.sync();
+    });
+    el("map").appendChild(back);
+    this.backChip = back;
+    if (!this.mapHooksBound) {
+      this.mapHooksBound = true;
+      map.on("zoomend", () => this.sync());
+      map.on("moveend", () => { if (this.view === "clusters") this.sync(); });
+    }
+    this.sync();
+  },
+
+  focusCountry(cc) {
+    this.active = cc;
+    this.activeType = "country"; // vs "cpo" — one focus at a time
+    const pts = this.bubbles.get(cc).pts.filter(this.passes);
+    if (pts.length) {
+      const bounds = L.latLngBounds(pts.map((c) => [c.lat, c.lon]));
+      this.destZoom = Math.min(Math.max(map.getBoundsZoom(bounds, false, [30, 30]), 6), 8);
+      this.beginFlight();
+      map.flyToBounds(bounds, { padding: [30, 30], maxZoom: 8, duration: 0.6 });
+    }
+    this.sync();
+  },
+
+  // ---- CPO-list mirror (issue-041) ----------------------------------
+  // Focusing a CPO from the detail card used to leave the CPO list showing
+  // every operator checked while the map showed only one — a contradiction.
+  // The focus now mirrors the list (only this CPO checked) and remembers the
+  // previous selection so the back chip / any later filter edit can restore
+  // it, keeping "back" a true restore.
+  snapshotList() {
+    const box = el("cpo-filter");
+    const rows = {};
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => { rows[cb.dataset.cpo] = cb.checked; });
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
+    const topCb = box.querySelector(".cpo-top-all input");
+    const truckCb = box.querySelector(".cpo-truck-all input");
+    this.listSnapshot = { rows, all: allCb ? allCb.checked : false, top: topCb ? topCb.checked : false, truck: truckCb ? truckCb.checked : false };
+    return this.listSnapshot; // so callers can use it as an inline fallback
+  },
+  // Show ALL CPOs and drop the map focus. This is the home view and the
+  // restore target of the Top 20 focus: issue-046 — "back … I want all CPOs
+  // shown, not to return to the previous state". The Top 20 box is a VIEW
+  // toggle (show the top 20 / show everything), never a selection edit, so
+  // it never snapshots or restores a pre-check selection.
+  showAllCpos() {
+    const box = el("cpo-filter");
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => { cb.checked = true; });
+    activeCpos.clear();
+    for (const c of allChargers) activeCpos.add(c.cpo);
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
+    const topCb = box.querySelector(".cpo-top-all input");
+    const truckCb = box.querySelector(".cpo-truck-all input");
+    if (allCb) allCb.checked = true;
+    if (topCb) topCb.checked = false;
+    if (truckCb) truckCb.checked = false;
+    this.active = null;
+    this.activeType = null;
+    this.fallbackEntryBand = null;
+    this.listSnapshot = null;
+    this.topFocus = false;
+    this.truckFocus = false;
+  },
+  // Snapshot from an explicit CPO key set (instead of the live boxes). The
+  // list-driven focus path uses this: the user's click IS the mirror, so the
+  // box state at focus time already contains the focused CPO — "back" must
+  // restore the state from BEFORE the click (issue-042).
+  snapshotFromCpos(keys) {
+    const on = new Set(keys);
+    const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
+    const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
+    const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+    const rows = {};
+    for (const k of allKeys) rows[k] = on.has(k);
+    this.listSnapshot = {
+      rows,
+      all: allKeys.length > 0 && on.size === allKeys.length,
+      // Same "exactly the top 20" rule as syncMasters (issue-046): a full
+      // pre-state must not snapshot the Top 20 box as checked.
+      top: topKeys.length > 0 && on.size === topKeys.length && topKeys.every((k) => on.has(k)),
+      truck: truckKeys.length > 0 && on.size === truckKeys.length && truckKeys.every((k) => on.has(k)),
+    };
+  },
+  // Mirror a CPO selection (one or several) into the filter list: the
+  // selected boxes on, everything else off, masters in the derived state,
+  // and activeCpos := the selection. Runs when a CPO focus starts or a list
+  // edit reshapes it (issue-041/042).
+  mirrorList(cpos) {
+    const box = el("cpo-filter");
+    const on = new Set(cpos);
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => { cb.checked = on.has(cb.dataset.cpo); });
+    activeCpos.clear();
+    for (const cpo of cpos) activeCpos.add(cpo);
+    const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
+    const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
+    const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
+    const topCb = box.querySelector(".cpo-top-all input");
+    const truckCb = box.querySelector(".cpo-truck-all input");
+    if (allCb) allCb.checked = allKeys.length > 0 && on.size === allKeys.length;
+    if (topCb) topCb.checked = topKeys.length > 0 && on.size === topKeys.length
+      && topKeys.every((k) => on.has(k));
+    if (truckCb) truckCb.checked = truckKeys.length > 0 && on.size === truckKeys.length
+      && truckKeys.every((k) => on.has(k));
+  },
+  restoreList() {
+    if (!this.listSnapshot) return;
+    const box = el("cpo-filter");
+    const snap = this.listSnapshot;
+    // A true restore: the boxes go back to exactly what they held before the
+    // focus — including an empty pre-state (issue-042). The Top 20 view is
+    // different: it is a view toggle that always returns to ALL CPOs (the
+    // showAllCpos path, issue-046), which is why it never uses this.
+    box.querySelectorAll("label[data-cpo] input").forEach((cb) => { cb.checked = !!snap.rows[cb.dataset.cpo]; });
+    activeCpos.clear();
+    for (const [cpo, on] of Object.entries(snap.rows)) if (on) activeCpos.add(cpo);
+    const allCb = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
+    const topCb = box.querySelector(".cpo-top-all input");
+    const truckCb = box.querySelector(".cpo-truck-all input");
+    if (allCb) allCb.checked = snap.all;
+    if (topCb) topCb.checked = snap.top;
+    if (truckCb) truckCb.checked = snap.truck;
+    this.listSnapshot = null;
+  },
+
+  // Focus one or several CPOs on the map like a country badge: their discs
+  // (the normal cluster stage for a wide multi-focus), a back chip to the
+  // captured overview, and the CPO list mirroring the selection. The slider
+  // is untouched. (Replaces the old isolateCpo, which mutated the filters.)
+  // From the list (fromList) a focus is only created when the selection is a
+  // MINORITY of the operators (n*2 < total): unchecking one box from "all"
+  // is trimming, not a selection. The detail-card stat (focusCpo) always
+  // focuses, no matter what.
+  focusCpos(cpos, fly = true, fromList = false, topFocus = false, truckFocus = false) {
+    // The back-button rule (issue-045): unless ALL operators are shown there
+    // must be a back button — so any proper non-empty subset is a focus
+    // (chip + mirror + snapshot), not just a minority one (issue-042's
+    // n*2 < total gate hid the only way back after e.g. unchecking "Top 20").
+    // n === total (all shown) or n === 0 (nothing selected) is not a focus.
+    const total = new Set(allChargers.map((c) => c.cpo)).size;
+    if (fromList && (cpos.length === 0 || cpos.length >= total)) {
+      this.dismissCpoFocus();
+      this.pendingPre = null;
+      return;
+    }
+    if (!cpos.length) { this.dismissCpoFocus(); return; }
+    if (this.activeType === "cpo" && (this.topFocus || this.truckFocus)) {
+      // Re-shaping the Top 20 / Heavy-duty CPO (truck) focus (a row edit during it):
+      // "leaving" it always returns to ALL CPOs (issue-046), so no pre-state
+      // is recorded.
+      this.pendingPre = null;
+    } else if (this.activeType !== "cpo") {
+      // The snapshot for "back" must be the state BEFORE this focus, never
+      // the focus itself:
+      // - from the list (fromList): the click that created the focus IS the
+      //   mirror, so the live boxes already contain the focused CPO — use
+      //   pendingPre, stashed by the click-capture listener before the flip.
+      // - from the stat (focusCpo): the stat flips no box; the live list as
+      //   of the click IS the pre-focus state (the mirror runs after this).
+      // - focus switch (a CPO focus already active): keep the first snapshot
+      //   (handled above — this block is skipped).
+      // Recording the live boxes on the list path would make "back" restore
+      // into the focus (issue-041/043); a stale pendingPre on the stat path
+      // would record some earlier click's pre-state.
+      if (fromList) this.snapshotFromCpos(this.pendingPre || []);
+      else this.snapshotList();
+      this.pendingPre = null;
+    }
+    this.active = cpos.length === 1 ? cpos[0] : [...cpos];
+    const freshCpoFocus = this.activeType !== "cpo";
+    this.activeType = "cpo";
+    this.topFocus = topFocus === true;
+    this.truckFocus = truckFocus === true;
+    // Arm the band fallback (issue-048) at the slider's band when a focus is
+    // FRESHLY created (issue-057): a CPO with nothing in that band shows its
+    // highest lower band at that one position. Compositions (adding/removing
+    // CPOs while a focus is up, the strongest-exit restore) do NOT re-arm it
+    // — the armed band belongs to the focus, not to any later edit, so the
+    // view stays a pure function of (selection, slider position): moving the
+    // slider off that band makes the filter strict again, at every zoom.
+    if (freshCpoFocus) this.fallbackEntryBand = Number(el("kw-slider").value);
+    this.mirrorList(cpos);
+    if (fly) {
+      const pts = allChargers.filter((c) => cpos.includes(c.cpo));
+      if (pts.length) {
+        const bounds = L.latLngBounds(pts.map((c) => [c.lat, c.lon]));
+        const natural = map.getBoundsZoom(bounds, false, [30, 30]);
+        // Wide selections fit below the discs floor; the unclamped fit would
+        // land at zoom 4 and the ladder would read that as "badges" —
+        // dropping the focus the instant the flight starts. Clamp to the
+        // discs floor, same as country focus.
+        this.destZoom = Math.min(Math.max(natural, 6), 8);
+        this.beginFlight();
+        if (natural < 6) {
+          map.flyTo(bounds.getCenter(), 6, { duration: 0.6 });
+        } else {
+          map.flyToBounds(bounds, { padding: [30, 30], maxZoom: 8, duration: 0.6 });
+        }
+      }
+    }
+    this.sync();
+  },
+  focusCpo(cpo) { this.focusCpos([cpo], true); },
+  // Drop a CPO focus without touching the (already user-defined) selection:
+  // a list edit that empties the selection or brings it back to the whole
+  // dataset uses this — the boxes already show the right state.
+  dismissCpoFocus() {
+    this.active = null;
+    this.activeType = null;
+    this.fallbackEntryBand = null;
+    this.listSnapshot = null;
+    this.sync();
+  },
+
+  // The user's selected CPOs (all, or a subset)
+  selection() {
+    const all = new Set(allChargers.map((c) => c.cpo));
+    return activeCpos.size === all.size ? null : allChargers.filter((c) => activeCpos.has(c.cpo));
+  },
+
+  // Mark the map as mid-flight; the flight flag is dropped when the fly
+  // settles. A fly that lands on the SAME zoom fires only `moveend` (and a
+  // same-position no-op might fire neither), so both plus a short timeout
+  // clear it — a stale flag would otherwise pin the view decision to the
+  // destination zoom forever.
+  beginFlight() {
+    this.flight = true;
+    const end = () => { this.flight = false; };
+    map.once("zoomend", end);
+    map.once("moveend", end);
+    setTimeout(end, 1200);
+  },
+
+  targetView() {
+    // A stale destZoom would keep the "zoom out drops the focus" rule
+    // dead forever; it only steers the decision while a fly is in flight.
+    if (!this.flight) this.destZoom = null;
+    // during fly animations the current zoom still reports the old level;
+    // use the destination so the ladder decision can't race the flight
+    const z = Math.max(map.getZoom(), this.destZoom || 0);
+    if (this.active) {
+      // A focus survives zooming out (issue-049): the old behaviour
+      // DISCARDED it at z <= 4 (active = null), which hid the back chip while
+      // the CPO list stayed narrowed — no way back, exactly what issue-045
+      // forbids. At the badge tier the map shows the counts of the current
+      // selection (passes() already filters it) and the chip stays; "back"
+      // flies to the captured overview as before.
+      if (z <= 4) return "badges";
+      if (!Array.isArray(this.active)) {
+        // Country focus, or a single-CPO focus: discs at any zoom ≥5 (a
+        // single CPO's discs are sparse and meaningful; never swallow them
+        // into clusters at zoom 6).
+        return "discs";
+      }
+      // A multi-CPO focus follows the normal ladder (badges ≤5, clusters 6,
+      // discs 7+) so a wide selection stays legible.
+      return this.viewAt(z);
+    } else {
+      this.destZoom = null;
+    }
+    // exactly one selected CPO → its discs are sparse and meaningful;
+    // never swallow them into clusters at zoom 6
+    if (activeCpos.size === 1 && this.selection()) {
+      return z <= 5 ? "badges" : "discs";
+    }
+    return this.viewAt(z);
+  },
+
+  clearAll() {
+    for (const c of allChargers) {
+      const m = markers.get(c.id);
+      if (m && map.hasLayer(m)) map.removeLayer(m);
+    }
+    for (const b of this.bubbles.values()) if (map.hasLayer(b.marker)) map.removeLayer(b.marker);
+    if (this.clusterLayer) {
+      map.removeLayer(this.clusterLayer);
+      this.clusterLayer.clearLayers();
+    }
+  },
+
+  // The focused scope as a human-readable label (meta line and chip):
+  // CPO focus names the operator (display name, count for a multi-focus),
+  // country focus the country NAME, not the ISO code (issue-045 — "← DE" read
+  // as a code, "← Germany" is the operator you actually clicked).
+  scopeLabel(scope) {
+    if (!scope) return "";
+    if (this.activeType === "cpo") {
+      if (!Array.isArray(scope)) return cpoDisplay(scope);
+      // Exactly the top-20 set (and nothing else) reads "Top 20" — the
+      // master box's own name — instead of the bare count (issue-046).
+      // Compare against the FULL top-20 list, never the (mirrored)
+      // selection — a small focus of top-20 members must not misread as
+      // "Top 20".
+      const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
+      const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
+      if (topKeys.length > 0 && scope.length === topKeys.length
+          && topKeys.every((k) => scope.includes(k))) return "Top 20";
+      // Exactly the truck-oriented set (and nothing else) reads "Heavy-duty CPO" — the
+      // master box's own name (issue-095), not the bare count.
+      const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+      if (truckKeys.length > 0 && scope.length === truckKeys.length
+          && truckKeys.every((k) => scope.includes(k))) return "Heavy-duty CPO";
+      return scope.length + " operators";
+    }
+    if (this.activeType === "country") return this.countryName(scope);
+    return scope;
+  },
+  setMeta(n, scope) {
+    const scopeLabel = this.scopeLabel(scope);
+    const detail = scopeLabel ? ` <span class="of">· ${escapeHtml(scopeLabel)}</span>` : "";
+    el("meta").innerHTML = EV_ICON_SVG + '<span class="count">' + n + '</span><span class="of"> of ' +
+      allChargers.length + " stations</span>" + detail;
+    this.setChip();
+  },
+  // The back chip is shared by both focus kinds (and the "strongest" view);
+  // its label says which one is active and what "back" restores. Hidden only
+  // when nothing is focused — i.e. all operators are shown.
+  setChip() {
+    if (strongestFocus) {
+      // "Strongest" narrows the map: the chip stays visible and names the
+      // place "back" returns TO (043/044/045) — the captured focus when one
+      // was taken into strongest (so a chained "strongest" still points at the
+      // first capture), otherwise the strongest operator itself. Multi-focus
+      // labels by count.
+      this.backChip.style.display = "block";
+      const cap = strongestFocus.cpoFocus;
+      const label = cap
+        ? (cap.cpos.length > 1 ? cap.cpos.length + " operators" : cpoDisplay(cap.cpos[0]))
+        : cpoDisplay(strongestFocus.cpo);
+      this.backChip.textContent = "← " + escapeHtml(label) + " · all operators";
+      return;
+    }
+    this.backChip.style.display = this.active ? "block" : "none";
+    this.backChip.textContent = "← " + escapeHtml(this.active ? this.scopeLabel(this.active) : "All")
+      + " · " + (this.activeType === "cpo" ? "all operators" : "All countries");
+  },
+
+  showBadges() {
+    this.clearAll();
+    let total = 0;
+    for (const [cc, b] of this.bubbles) {
+      // passFor (not passes) so a CPO focus keeps its band fallback at the
+      // badge tier too (issue-052): the badges count the same stations the
+      // disc stage draws, one selection = one number at every zoom. (Arrow,
+      // not a bare reference: passFor reads `this`, unlike the old passes.)
+      const n = b.pts.filter((c) => this.passFor(c)).length;
+      if (!n) continue;
+      b.marker.setIcon(this.bubbleIcon(cc, n, this.active === cc));
+      map.addLayer(b.marker);
+      total += n;
+    }
+    this.setMeta(total, null);
+  },
+
+  showDiscs(scope) {
+    this.clearAll();
+    let n = 0;
+    // CPO focus: scope to one operator. Country focus (or none): the usual
+    // passes() — the original code already drew every matching disc, so the
+    // label stays exactly what the user selected.
+    const cpoScope = this.activeType === "cpo" ? scope : null;
+    for (const c of allChargers) {
+      if (!this.passFor(c, scope)) continue;
+      // scope is the raw key (single focus) or the key array (multi focus)
+      if (cpoScope && !cpoScope.includes(c.cpo)) continue;
+      if (this.activeType === "country" && scope && c.country !== scope) continue;
+      markers.get(c.id).addTo(map);
+      n++;
+    }
+    this.setMeta(n, scope);
+  },
+
+  // Pixel-grid clustering over the visible area only, so every count is
+  // provably correct: the labels cover exactly the stations on screen.
+  showClusters() {
+    this.clearAll();
+    if (!this.clusterLayer) {
+      this.clusterLayer = L.layerGroup();
+    }
+    this.clusterLayer.clearLayers();
+    map.addLayer(this.clusterLayer); // clearAll detached it; re-attach (idempotent)
+    const b = map.getBounds().pad(0.1); // margin against pan jitter
+    const z = map.getZoom();
+    const cellPx = 60;
+    const origin = map.project([b.getNorth(), b.getEast()], z);
+    const cells = new Map();
+    let n = 0;
+    const sel = this.selection();
+    // The meta reports the FULL filtered selection (independent of the zoom
+    // stage — issue-051); the cluster labels count only the in-viewport
+    // chargers (they must cover exactly what is on screen).
+    let total = 0;
+    for (const c of allChargers) {
+      // passFor (not passes): under a CPO focus the per-CPO band fallback
+      // (issue-048) must apply here too, so the cluster stage counts the
+      // same stations as the badge and disc stages (issue-052).
+      if (!this.passFor(c)) continue;
+      if (sel && !activeCpos.has(c.cpo)) continue;
+      total++;
+      if (!b.contains([c.lat, c.lon])) continue;
+      n++;
+      const p = map.project([c.lat, c.lon], z);
+      const key = Math.floor((p.x - origin.x) / cellPx) + ":" + Math.floor((p.y - origin.y) / cellPx);
+      const arr = cells.get(key);
+      if (arr) arr.push(c);
+      else cells.set(key, [c]);
+    }
+    for (const cell of cells.values()) {
+      if (cell.length === 1) {
+        this.clusterLayer.addLayer(markers.get(cell[0].id));
+      } else {
+        const lat = cell.reduce((a, c) => a + c.lat, 0) / cell.length;
+        const lon = cell.reduce((a, c) => a + c.lon, 0) / cell.length;
+        const m = L.marker([lat, lon], { icon: this.clusterIcon(cell.length) });
+        m.on("click", () => map.setView([lat, lon], Math.min(z + 2, 8)));
+        this.clusterLayer.addLayer(m);
+      }
+    }
+    this.setMeta(total, null);
+  },
+
+  // Restore the captured overview (used by the "isolate" filter button);
+  // the ladder then re-declares the view from the destination zoom.
+  resetView() {
+    if (!this.built || !this.initView) return;
+    this.destZoom = this.initView.zoom;
+    map.flyTo(this.initView.center, this.initView.zoom, { duration: 0.5 });
+  },
+
+  sync() {
+    // "Strongest for this CPO" mode owns the map directly (legacy per-marker
+    // view); the ladder must not redraw on top of it while it is active.
+    if (strongestFocus) return;
+    // A stale focus type must not outlive the focus itself.
+    if (!this.active) { this.activeType = null; this.fallbackEntryBand = null; }
+    const t = this.targetView();
+    if (t !== this.view) this.view = t;
+    if (this.view === "badges") this.showBadges();
+    else if (this.view === "clusters") this.showClusters();
+    else this.showDiscs(this.active);
+  },
+};
+
 
 const el = (id) => document.getElementById(id);
 
@@ -41,6 +738,54 @@ const el = (id) => document.getElementById(id);
 // ~12 stations (1.2% each). The index is the slider value; see index.html.
 // Zone labels show the grouped kW ranges: 300-400, 450-600, 700-1000, 1 MW-1.2 MW.
 const KW_STEPS = [300, 350, 400, 450, 500, 600, 700, 800, 1000, 1200];
+// The band a charger of `kw` sits in: the highest band threshold ≤ kw
+// (a 396 kW charger is in the 350 band; a 600 kW one in the 600 band).
+// Used to point the slider thumb at the "strongest" threshold so the thumb
+// and the kW readout agree (issue-050).
+function bandIndexForKw(kw) {
+  for (let i = KW_STEPS.length - 1; i >= 0; i--) {
+    if (kw >= KW_STEPS[i]) return i;
+  }
+  return 0;
+}
+// Per-CPO effective band (issue-048): a CPO focus must never land on an
+// empty map. If the CPO has no charger in the selected band, its effective
+// band is the highest lower band in which it has chargers — "the next
+// smaller available value". If even the highest lower band is empty (no
+// chargers at all), the selected band is kept (the view is empty either
+// way). Returns a band value usable as `c.max_kw >= band`.
+const cpoEffectiveBand = (() => {
+  const by = {}; // cpo -> band index -> charger count
+  const rebuild = () => {
+    for (const k in by) delete by[k];
+    for (const c of allChargers) {
+      const m = c.max_kw;
+      if (!m || m <= 0) continue;
+      let idx = -1;
+      for (let i = 0; i < KW_STEPS.length; i++) {
+        if (m >= KW_STEPS[i]) idx = i; else break;
+      }
+      if (idx < 0) continue;
+      (by[c.cpo] = by[c.cpo] || new Array(KW_STEPS.length).fill(0))[idx]++;
+    }
+  };
+  const forCpo = (cpo, selectedIdx) => {
+    const counts = by[cpo];
+    const selectedBand = KW_STEPS[selectedIdx];
+    if (!counts) return selectedBand; // no chargers at all — keep the band
+    // The CPO has charger(s) in (or above) the selected band: no fallback.
+    for (let i = selectedIdx; i < KW_STEPS.length; i++) {
+      if (counts[i] > 0) return selectedBand;
+    }
+    // None in the selected band: fall back to the HIGHEST lower band in
+    // which it has charger(s) ("the next smaller available value").
+    for (let i = selectedIdx - 1; i >= 0; i--) {
+      if (counts[i] > 0) return KW_STEPS[i];
+    }
+    return selectedBand; // nothing below either — the view is empty regardless
+  };
+  return { rebuild, forCpo };
+})();
 
 /**
  * Official brand spelling for a CPO key ("EnBW", "IONITY", "E.ON", …).
@@ -103,10 +848,11 @@ function logoHtml(cpo, size = 20) {
   const firstWord = key.split(/\s+/)[0];
   const entry = manifest[key] || manifest[firstWord];
   if (entry && entry.file) {
+    // data-cpo lets the delegated <img error> listener (CSP-safe: the
+    // Content-Security-Policy blocks inline onerror handlers) rebuild the
+    // letter badge when the logo 404s.
     return `<img class="cpo-logo" width="${size}" height="${size}" loading="lazy"
-      alt="" src="/${entry.file}" onerror="this.outerHTML='" +
-      escapeHtml(initialBadge(name, size)) +
-      "'" />`;
+      alt="" src="/${entry.file}" data-cpo="${escapeHtml(cpo)}" />`;
   }
   return initialBadge(name, size);
 }
@@ -114,9 +860,17 @@ function logoHtml(cpo, size = 20) {
 function initialBadge(name, size) {
   const s = String(name).trim();
   const letter = (s[0] || "?").toUpperCase();
+  // Hue badge (pluto v0.7.2 look) without inline styles: the per-operator
+  // hue hsl(Σcharcode,45%,30%) is quantized to one of 36 10° buckets and
+  // carried as a class (hb-0…hb-35, style.css), so the strict CSP stays.
+  return `<span class="cpo-logo cpo-logo-fallback ${hueClass(s)}">${escapeHtml(letter)}</span>`;
+}
+
+// Operator hue, quantized to 10° buckets → class name for the CSS rules.
+function hueClass(name) {
+  const s = String(name).trim();
   const hue = (s.length ? [...s].reduce((a, c) => a + c.charCodeAt(0), 0) : 0) % 360;
-  return `<span class="cpo-logo cpo-logo-fallback" style="width:${size}px;height:${size}px;
-    background:hsl(${hue},45%,30%);color:#fff;font-size:${Math.max(9, Math.round(size / 2))}px">${escapeHtml(letter)}</span>`;
+  return "hb-" + (Math.round(hue / 10) % 36);
 }
 
 async function load() {
@@ -126,6 +880,8 @@ async function load() {
   ]);
   if (!chargersRes.ok) throw new Error(`GET /api/chargers -> ${chargersRes.status}`);
   allChargers = await chargersRes.json();
+  refreshTruckStats(); // per-charger truck flag + per-CPO truck share (issue-095)
+  cpoEffectiveBand.rebuild(); // per-CPO band histogram for the fallback (issue-048)
   
   // Validate that we have chargers with valid coordinates before fitting bounds
   const validChargers = allChargers.filter(c => c.lat && c.lon);
@@ -134,12 +890,20 @@ async function load() {
   // Only fit bounds if we have valid chargers with coordinates
   if (validChargers.length) {
     const bounds = L.latLngBounds(validChargers.map((c) => [c.lat, c.lon]));
-    map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
+    map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6, animate: false });
+    // The whole-EU bounds fit below zoom 5 (and far below on phones); the
+    // badge/cluster ladder expects the start at zoom 5, so clamp it up.
+    // fitBounds is non-animated here so getZoom() is final when checked.
+    if (map.getZoom() < EU_ZOOM) map.setZoom(EU_ZOOM, { animate: false });
   }
   
   buildCpoFilter();
   // M2-2: no more ticks
   updateActiveBars();
+  // The zoom-ladder engine takes over the map (badges / clusters / discs)
+  // now that allChargers + markers are populated; it captures the current
+  // fit as its "overview" for the back chip, then draws the first stage.
+  viewEngine.build();
   applyFilters();
   const status = await statusRes.json().catch(() => null);
   setStatusBadge(status);
@@ -167,13 +931,30 @@ function watchRefresh() {
       for (const m of markers.values()) map.removeLayer(m);
       markers.clear();
       allChargers = d;
+      refreshTruckStats(); // keep the truck pills/chips in sync (issue-095)
+      cpoEffectiveBand.rebuild(); // refresh the per-CPO band histogram (issue-048)
       for (const c of allChargers) addMarker(c);
       // Only fit bounds if we have valid chargers with coordinates
       const validChargers = allChargers.filter(c => c.lat && c.lon);
       if (validChargers.length) {
         const bounds = L.latLngBounds(validChargers.map((c) => [c.lat, c.lon]));
-        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6 });
+        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 6, animate: false });
+        if (map.getZoom() < EU_ZOOM) map.setZoom(EU_ZOOM, { animate: false });
       }
+      // Rebuild the zoom-ladder engine on the fresh dataset (same overview
+      // view — the data-derived fit center/zoom is captured at build).
+      viewEngine.bubbles.clear();
+      if (viewEngine.backChip) viewEngine.backChip.remove();
+      viewEngine.clusterLayer = null;
+      viewEngine.built = false;
+      viewEngine.view = null;
+      viewEngine.active = null;
+      viewEngine.activeType = null;
+      viewEngine.fallbackEntryBand = null;
+      viewEngine.flight = false;
+      viewEngine.destZoom = null;
+      viewEngine.listSnapshot = null;
+      viewEngine.build();
       buildCpoFilter();
       applyFilters();
       setStatusBadge(await (await fetch("/api/status")).json().catch(() => null));
@@ -218,7 +999,7 @@ function setStatusBadge(status) {
 function buildCpoFilter() {
   const cposRaw = [...new Set(allChargers.map((c) => c.cpo))];
   cposRaw.forEach((cpo) => activeCpos.add(cpo));
-  // Order: the most recognised CPOs in the EV-driver community first (top20,
+  // Order: the largest fast-charging CPOs by EVSE count first (top20,
   // in rank order), then the rest alphabetically.
   const top = (window.CPO_TOP20 || []).filter((k) => cposRaw.includes(k));
   const restKeys = cposRaw.filter((k) => !top.includes(k)).sort();
@@ -227,7 +1008,7 @@ function buildCpoFilter() {
   box.innerHTML = "";
 
   // Select-all / deselect-all control above the list, plus a "Top 20" group
-  // box so the brand-awareness set can be toggled as one.
+  // box so the largest-by-EVSEs set can be toggled as one.
   const all = document.createElement("label");
   all.className = "cpo-all";
   const allCb = document.createElement("input");
@@ -238,40 +1019,192 @@ function buildCpoFilter() {
   topBox.className = "cpo-all cpo-top-all";
   const topCb = document.createElement("input");
   topCb.type = "checkbox";
-  topCb.checked = top.every((k) => activeCpos.has(k));
-  topCb.title = "Toggle the top 20 CPOs";
+  // Unchecked by default (issue-046): all 484 CPOs are on at load, so a
+  // derived "all top-20 are on" state read as if a filter were active. The
+  // box is a focus control — checking it is how you get "the top 20 shown".
+  topCb.checked = false;
+  topCb.title = "Show the top 20 CPOs";
+  // The Heavy-duty CPO (truck) master box (issue-095): a view toggle exactly like Top
+  // 20 — checking it shows only the truck-oriented operators (the ones
+  // wearing the truck chip in the list). Created here (before syncMasters)
+  // so the master-sync closure can reference it.
+  const truckBox = document.createElement("label");
+  truckBox.className = "cpo-all cpo-truck-all";
+  const truckCb = document.createElement("input");
+  truckCb.type = "checkbox";
+  truckCb.checked = false;
+  truckCb.title = "Show only the truck / heavy-duty transport operators";
   // Both master boxes mirror the state derived from the individual checks.
   const syncMasters = () => {
+    const truckKeys = truckOrientedKeys();
     allCb.checked = cpos.every((k) => activeCpos.has(k));
-    topCb.checked = top.length > 0 && top.every((k) => activeCpos.has(k));
+    // The Top 20 box reflects "this selection IS the top 20" (issue-046),
+    // not "all top 20 happen to be on" — the latter is true whenever the
+    // full list is on and reads as a phantom focus.
+    topCb.checked = top.length > 0 && activeCpos.size === top.length
+      && top.every((k) => activeCpos.has(k));
+    // The Heavy-duty CPO (truck) box reflects "this selection IS the truck-oriented
+    // operators" (issue-095) — same exact-set rule as Top 20.
+    truckCb.checked = truckKeys.length > 0 && activeCpos.size === truckKeys.length
+      && truckKeys.every((k) => activeCpos.has(k));
   };
+  // A list selection that is a MINORITY of the operators (n*2 < total) is a
+  // map focus: it gets the back chip, the mirrored list and the same
+  // snapshot/restore as the detail card's "N chargers" stat (issue-041/042).
+  // Unchecking one box from "all" is trimming, not a selection, so no chip.
+  // It flies to the selection only when exactly one CPO is left — the
+  // whittling-down case must not fly on every click. pendingPre carries the
+  // pre-click selection so "back" restores the state before THIS click.
+  // Returns true when a focus was created (the map is already in sync);
+  // otherwise the caller still runs applyFilters().
+  const autoFocusFromSelection = (flySingle) => {
+    if (viewEngine.activeType === "cpo") return true; // edits composed by endMapFocus
+    const n = activeCpos.size;
+    const total = new Set(allChargers.map((c) => c.cpo)).size;
+    // Back-button rule (issue-045): any non-empty PROPER subset is a focus
+    // (chip + mirror), not just a minority (issue-042's n*2 < total gate hid
+    // the only way back after unchecking e.g. "Top 20" or a single box).
+    // n === total (all shown) or n === 0 (nothing) is not a focus.
+    if (n > 0 && n < total) { viewEngine.focusCpos([...activeCpos], flySingle && n === 1, true); return true; }
+    viewEngine.pendingPre = null; // no focus created — drop the pending state
+    return false;
+  };
+  // A click on any CPO/master box (CAPTURE phase, i.e. before the box's own
+  // handler runs and before it flips the state) stashes the pre-click
+  // selection. The row/master handlers use this for their focus snapshot;
+  // the detail card's "N chargers" stat uses it too — its click fires no
+  // row `change`, so without this it would snapshot the live boxes, which
+  // already reflect the focus (issue-041/043's restore-into-focus bug).
+  box.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.matches && t.matches('input[type="checkbox"][data-cpo], .cpo-all input')) {
+      viewEngine.pendingPre = [...activeCpos];
+    }
+  }, true);
   allCb.addEventListener("change", () => {
     clearStrongestFocus();
+    if (viewEngine.editRestored || viewEngine.editHandled) {
+      viewEngine.editRestored = false;
+      viewEngine.editHandled = false;
+      viewEngine.pendingPre = null;
+      const wantAll = allCb.checked; // the user's click, before re-derivation
+      syncMasters();
+      // If the click asked for "all on" but the capture restored a partial
+      // pre-state, respect the click (select everything) — the capture's
+      // restore is only meaningful when leaving, which it already did.
+      if (wantAll) { cpos.forEach((cpo) => activeCpos.add(cpo)); syncMasters(); }
+      applyFilters();
+      return; // endMapFocus already handled this edit (issue-046)
+    }
     if (allCb.checked) cpos.forEach((cpo) => activeCpos.add(cpo));
     else cpos.forEach((cpo) => activeCpos.delete(cpo));
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
       cb.checked = allCb.checked;
     });
     syncMasters();
-    applyFilters();
+    if (!autoFocusFromSelection(false)) applyFilters();
+    viewEngine.pendingPre = null; // consumed (or unused) — never stale
   });
   topCb.addEventListener("change", () => {
     clearStrongestFocus();
-    for (const k of top) {
-      if (topCb.checked) activeCpos.add(k);
-      else activeCpos.delete(k);
+    if (viewEngine.editRestored) {
+      viewEngine.editRestored = false;
+      viewEngine.pendingPre = null;
+      syncMasters();
+      viewEngine.sync();
+      return; // the capture phase already restored the pre-focus state
     }
-    box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
-      if (top.includes(cb.dataset.cpo)) cb.checked = topCb.checked;
-    });
-    syncMasters();
-    applyFilters();
+    if (viewEngine.editHandled) {
+      // The capture phase already acted on this edit (entered/kept/entered-
+      // no-op the Top 20 view, or left it to all CPOs). Either way the boxes
+      // now hold the post-edit state, so re-derive the masters and redraw —
+      // do NOT re-apply the toggle on top of it (that would undo it).
+      viewEngine.editHandled = false;
+      viewEngine.pendingPre = null;
+      syncMasters();
+      applyFilters();
+      return;
+    }
+    // No focus is up (or a non-Top-20 one the capture left untouched): this
+    // click is a pure TOGGLE (issue-046). Checking shows exactly the top 20
+    // (a focus, with a back chip); unchecking shows all CPOs again.
+    if (topCb.checked) {
+      // Enter the Top 20 focus. Leaving it (back chip, unchecking, or any
+      // box edit) returns to ALL CPOs — the box is a view toggle, not a
+      // selection edit (issue-046).
+      for (const k of cpos) {
+        if (top.includes(k)) activeCpos.add(k); else activeCpos.delete(k);
+      }
+      box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
+        cb.checked = top.includes(cb.dataset.cpo);
+      });
+      syncMasters();
+      viewEngine.focusCpos([...top], false, true, true);
+    } else {
+      // Leave it: show ALL CPOs (issue-046). If the capture phase already
+      // left the view (focus dropped) showAllCpos is an idempotent no-op;
+      // otherwise it leaves a focus the capture didn't touch.
+      if (viewEngine.activeType === "cpo" && viewEngine.topFocus) {
+        viewEngine.showAllCpos();
+      }
+      syncMasters();
+      applyFilters();
+    }
+    // The capture click-listener stashes pendingPre on EVERY box click,
+    // focus or not — clear it so a stale value can never be consumed by a
+    // later focus creation (issue-042).
+    viewEngine.pendingPre = null; // consumed (or unused) — never stale
+  });
+  // The Heavy-duty CPO (truck) master box (issue-095): a view toggle exactly like Top
+  // 20 — checked shows only the truck-oriented operators (the ones wearing
+  // the truck chip in the list), unchecked returns to ALL CPOs. Composes with
+  // the focus engine through the same capture-phase path as topCb.
+  truckCb.addEventListener("change", () => {
+    clearStrongestFocus();
+    if (viewEngine.editRestored) {
+      viewEngine.editRestored = false;
+      viewEngine.pendingPre = null;
+      syncMasters();
+      viewEngine.sync();
+      return; // the capture phase already restored the pre-focus state
+    }
+    if (viewEngine.editHandled) {
+      viewEngine.editHandled = false;
+      viewEngine.pendingPre = null;
+      syncMasters();
+      applyFilters();
+      return;
+    }
+    const truckKeys = truckOrientedKeys();
+    if (truckCb.checked) {
+      if (!truckKeys.length) return; // nothing is oriented — no truck view
+      for (const k of cpos) {
+        if (truckKeys.includes(k)) activeCpos.add(k); else activeCpos.delete(k);
+      }
+      box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
+        cb.checked = truckKeys.includes(cb.dataset.cpo);
+      });
+      syncMasters();
+      viewEngine.focusCpos([...truckKeys], false, true, false, true);
+    } else {
+      if (viewEngine.activeType === "cpo" && viewEngine.truckFocus) {
+        viewEngine.showAllCpos();
+      }
+      syncMasters();
+      applyFilters();
+    }
+    viewEngine.pendingPre = null; // consumed (or unused) — never stale
   });
   all.append(allCb, " All");
   topBox.append(topCb, " Top 20");
+  truckBox.append(truckCb, " ");
+  const truckGlyph = document.createElement("span");
+  truckGlyph.className = "cpo-truck-badge";
+  truckGlyph.innerHTML = TRUCK_ICON_SVG;
+  truckBox.append(truckGlyph, " (beta)");
   const masters = document.createElement("div");
   masters.className = "cpo-masters";
-  masters.append(all, topBox);
+  masters.append(all, topBox, truckBox);
   box.append(masters);
 
   // Search field lives OUTSIDE the scrollable list (in its own #cpo-search
@@ -295,7 +1228,7 @@ function buildCpoFilter() {
     if (cpo === top[0] && !topStarted) {
       topHead = document.createElement("div");
       topHead.className = "cpo-section-head";
-      topHead.textContent = "Top 20 — brand awareness";
+      topHead.textContent = "Top 20 — largest by EVSE count (≥100 kW)";
       box.append(topHead);
       topStarted = true;
     }
@@ -315,10 +1248,27 @@ function buildCpoFilter() {
     cb.dataset.cpo = cpo; // so the master "All"/"Top 20" boxes can sync this box
     cb.addEventListener("change", () => {
       clearStrongestFocus();
+      if (viewEngine.editRestored || viewEngine.editHandled) {
+        viewEngine.editRestored = false;
+        viewEngine.editHandled = false;
+        viewEngine.pendingPre = null;
+        syncMasters();
+        viewEngine.sync();
+        return; // endMapFocus already restored the pre-focus state (issue-046)
+      }
       if (cb.checked) activeCpos.add(cpo);
       else activeCpos.delete(cpo);
       syncMasters();
-      applyFilters();
+      // A selection made through the list gets the same focus treatment as
+      // the detail card's "N chargers" stat — the map flies only when
+      // exactly one CPO is left. The pre-click selection was stashed in
+      // pendingPre by the click-capture listener BEFORE the flip, so the
+      // new focus snapshots it ("back" restores the state before THIS
+      // click, not the focus itself). Edits made while a focus is already
+      // active are composed by endMapFocus (capture phase) instead and keep
+      // the original snapshot.
+      if (!autoFocusFromSelection(true)) applyFilters();
+      viewEngine.pendingPre = null; // consumed (or unused) — never stale
     });
     label.append(cb);
     label.insertAdjacentHTML("beforeend", logoHtml(cpo, 14));
@@ -342,10 +1292,212 @@ function buildCpoFilter() {
       badge.textContent = "top";
       label.append(badge);
     }
+    // Truck-oriented operator chip (issue-095): a truck glyph when a large
+    // share of this CPO's >=300 kW chargers in the dataset are truck pads.
+    // refreshTruckStats() ran before buildCpoFilter(), so the share is current.
+    const tshare = truckStats[cpo];
+    if (tshare && tshare.oriented) {
+      const tb = document.createElement("span");
+      tb.className = "cpo-truck-badge";
+      tb.title = `CPO for heavy-duty transport — ${tshare.truck} of ${tshare.total} chargers in this dataset are truck pads (site names)`;
+      tb.innerHTML = TRUCK_ICON_SVG;
+      label.append(tb);
+    }
     box.append(label);
     cpoRows.push({ cpo, label, inTop: top.includes(cpo) });
   }
   searchInput.addEventListener("input", () => applyCpoSearch(searchInput.value, cpoRows, topHead, restHead));
+
+// Any CPO-filter interaction ends an active map focus (badge or detail-stat
+// focus): the user's own filters then define the normal ladder view. The
+// slider's "input" fires before "change"/"change"-driven applyFilters, so
+// the focus drops in the same tick as the new filter takes effect.
+// The box the user just toggled, and its value BEFORE this click. A real
+// user click sets `checked` but leaves `defaultChecked` at the pre-click
+// value, and the row/master `change` handler fires (bubbling) BEFORE our
+// capture-phase handler below — so at the moment we read `defaultChecked`
+// it is the pre-toggle value, and `defaultChecked !== snapshot` tells us the
+// user genuinely flipped the box (rather than re-affirming its old value).
+const endMapFocus = (e) => {
+  const t = e.target;
+  const input = (t.matches ? t : (t.closest ? t.closest('input[type="checkbox"]') : null)) || null;
+  const isBox = !!(input && input.matches('input[type="checkbox"][data-cpo], .cpo-all input'));
+  // Tapping ONE CPO from the no-focus view spotlights it (issue-055): with
+  // every box on by default, clicking a CPO used to UN-check it and focus the
+  // other operators — "I picked IONITY, why do I see Shell?" Now the tap
+  // shows exactly the CPO the user pointed at, like the detail card's "N
+  // chargers" stat; the chip / tapping it again returns to the pre-tap view.
+  // pendingPre (stashed by the click-capture listener before the flip) holds
+  // the pre-click selection; only the two "from a clean slate" row toggles
+  // qualify — unchecking one CPO from all-on, or checking one from all-off.
+  // Any other state keeps the plain filter behaviour (issue-045's subset
+  // rule). The All/Top-20 boxes carry no data-cpo, so they fall through to
+  // the normal path.
+  if (!viewEngine.active && isBox && input.hasAttribute("data-cpo") && viewEngine.pendingPre != null) {
+    const total = new Set(allChargers.map((c) => c.cpo)).size;
+    const preAll = viewEngine.pendingPre.length === total;
+    const preNone = viewEngine.pendingPre.length === 0;
+    if ((preAll && !input.checked) || (preNone && input.checked)) {
+      viewEngine.focusCpos([input.dataset.cpo], true, true);
+      viewEngine.editRestored = true; // the row handler defers to the focus
+      return;
+    }
+  }
+  if (!viewEngine.active) return;
+  const wasCpoFocus = viewEngine.activeType === "cpo";
+  // A CPO focus is a SELECTION: edits made while it is active compose it
+  // (issue-042) instead of discarding it. We run in the capture phase, BEFORE
+  // the box's own `change` handler; by now the box already holds the user's
+  // post-toggle value, so compute the resulting selection from it and hand
+  // the focus over to that selection. The box handler then finalizes the row
+  // checkboxes and the redraw with the same values — one pass, no fights.
+  if (wasCpoFocus) {
+    if (isBox) {
+      const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
+      const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
+      let next;
+      if (input.hasAttribute("data-cpo")) {
+        next = [...activeCpos];
+        if (input.checked) next.push(input.dataset.cpo); else next = next.filter((k) => k !== input.dataset.cpo);
+        if (viewEngine.topFocus && !next.length) {
+          // Removing the last CPO of the Top 20 focus is "leaving" it:
+          // return to ALL CPOs (issue-046). The box handler runs next and
+          // would re-apply the edit, so mark it handled.
+          viewEngine.showAllCpos();
+          viewEngine.editHandled = true;
+          viewEngine.sync();
+          return;
+        }
+      } else if (input.classList.contains("cpo-top-all") || (input.closest && input.closest(".cpo-top-all"))) {
+        // The Top 20 box is a VIEW TOGGLE (issue-046): checked = show the
+        // top 20 (a focus); unchecked = show ALL CPOs. It never snapshots or
+        // restores a selection — leaving the Top 20 view returns to the home
+        // view, whatever was selected before the check. (The class is on the
+        // label; the input is detected via closest().)
+        if (input.checked) {
+          if (viewEngine.topFocus) {
+            // Re-checking while the Top 20 view is up: no-op.
+            next = [...topKeys];
+            viewEngine.editHandled = true; // finalize in the box handler
+          } else {
+            next = [...topKeys];
+            viewEngine.editHandled = true; // the box handler enters the focus
+          }
+        } else {
+          // Leaving: back to ALL CPOs (the user's report, issue-046).
+          viewEngine.showAllCpos();
+          viewEngine.editHandled = true;
+          viewEngine.sync();
+          return;
+        }
+      } else if ((input.closest && input.closest(".cpo-truck-all"))) {
+        // The Heavy-duty CPO (truck) box is a VIEW TOGGLE (issue-095), handled here in
+        // the capture phase so it is never misread as the "All" master (the
+        // input carries no class; the label does). Checked shows exactly the
+        // truck-oriented operators; unchecked returns to ALL CPOs. The box's
+        // own handler then finalizes the masters/redraw and defers to this.
+        const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+        if (input.checked) {
+          if (viewEngine.truckFocus) {
+            // Re-checking while the truck view is up: no-op.
+            viewEngine.editHandled = true;
+            viewEngine.sync();
+            return;
+          }
+          if (!truckKeys.length) {
+            // Nothing is oriented — no truck view to enter.
+            viewEngine.editHandled = true;
+            viewEngine.sync();
+            return;
+          }
+          const growsToMulti = !Array.isArray(viewEngine.active) && truckKeys.length > 1;
+          viewEngine.focusCpos([...truckKeys], growsToMulti, false, false, true);
+          viewEngine.editHandled = true;
+          viewEngine.sync();
+          return;
+        }
+        // Leaving: back to ALL CPOs.
+        viewEngine.showAllCpos();
+        viewEngine.editHandled = true;
+        viewEngine.sync();
+        return;
+      } else { // the "All" master
+        if (input.checked) {
+          next = [...allKeys];
+        } else if (viewEngine.topFocus || viewEngine.truckFocus) {
+          // Deselecting everything while the Top 20 / Heavy-duty CPO (truck) view is up
+          // is "leaving" it: the box handler shows ALL CPOs (issue-046/095).
+          viewEngine.showAllCpos();
+          viewEngine.editHandled = true;
+          viewEngine.sync();
+          return;
+        } else {
+          next = [];
+        }
+      }
+      if (next.length === allKeys.length) {
+        viewEngine.dismissCpoFocus();
+      } else if (next.length === 0) {
+        // Editing down to empty is the user pressing "back": restore the
+        // pre-focus state (all CPOs when it was empty — issue-046) instead of
+        // dropping to a blank map with no way back (issue-045's rule). The
+        // box's own handler fires after us (bubble phase) and would otherwise
+        // re-apply this toggle on top of the restore — the flag makes it
+        // defer to our decision.
+        // A pre-state with NO operators selected would restore into an empty
+        // map (issue-058): "back" then goes to the home view — all CPOs —
+        // instead.
+        const snap = viewEngine.listSnapshot;
+        const preEmpty = snap && Object.values(snap.rows).every((v) => !v);
+        if (preEmpty) {
+          viewEngine.showAllCpos();
+          viewEngine.editRestored = true;
+          viewEngine.sync();
+          return;
+        }
+        viewEngine.restoreList();
+        viewEngine.active = null;
+        viewEngine.activeType = null;
+        viewEngine.fallbackEntryBand = null;
+        viewEngine.editRestored = true;
+        viewEngine.sync();
+      } else {
+        // Fly to the union only when a single-CPO focus grows into a multi;
+        // shrinking or re-mirroring an already-multi focus stays in place.
+        // The minority gate (fromList) never applies here: a focus is active,
+        // so the user's edits keep it (it is dropped only at empty/full).
+        const growsToMulti = !Array.isArray(viewEngine.active) && next.length > 1;
+        viewEngine.focusCpos(next, growsToMulti, false, viewEngine.topFocus, viewEngine.truckFocus);
+      }
+    } else {
+      // Slider/search input while a CPO focus is active: keep the focus and
+      // its chip (issue-043) — the slider changes the power band, not the
+      // selection (and can be moved back); the user is still working within
+      // the selection. (A slider move during a COUNTRY focus still ends it,
+      // as issue-039 requires — and "All"/"Top 20"/row edits are handled
+      // above, where they compose the selection.)
+      if (e.type === "input") return;
+      // Other non-box filter input: drop the focus, keep the selection.
+      viewEngine.dismissCpoFocus();
+    }
+    return;
+  }
+  // Country focus: CPO box edits end it (the user's own filters define
+  // the normal ladder view from now on) — EXCEPT the slider: moving the
+  // band is a refinement WITHIN the country (issue-063), the same way it
+  // refines a CPO focus (issue-043). Only "back", a badge re-click or
+  // another country ends the scope.
+  if (viewEngine.activeType === "country" && e.type === "input") return;
+  viewEngine.active = null;
+  viewEngine.activeType = null;
+  viewEngine.fallbackEntryBand = null;
+  viewEngine.sync();
+};
+if (!endMapFocus._bound) {
+  endMapFocus._bound = true; // buildCpoFilter re-runs on a data refresh
+  el("cpo-filter").addEventListener("change", endMapFocus, true);
+  el("kw-slider").addEventListener("input", endMapFocus);
+}
 }
 
 // Hide the CPO rows that don't match the query (checked against both the
@@ -374,24 +1526,31 @@ function applyFilters() {
     ? strongestFocus.kw
     : KW_STEPS[Number(el("kw-slider").value)];
   el("kw-value").textContent = fmtPowerNumber(minKw);
+  // Keep the slider's accessible value in kW (its raw value is a 0-9 index).
+  // In strongest mode the thumb itself was moved to the strongest's band
+  // (issue-050), so value, thumb, aria and bars all read the same number.
+  el("kw-slider").setAttribute("aria-valuetext", fmtPower(minKw));
 
-  let visibleCount = 0;
-  for (const c of allChargers) {
-    const marker = markers.get(c.id);
-    const visible = inStrongest
-      ? (c.cpo === strongestFocus.cpo && c.max_kw >= minKw)
-      : (activeCpos.has(c.cpo) && c.max_kw >= minKw);
-    if (visible) {
-      if (!map.hasLayer(marker)) marker.addTo(map);
-      visibleCount++;
-    } else if (map.hasLayer(marker)) {
-      map.removeLayer(marker);
+  if (inStrongest) {
+    // "Strongest for this CPO": the legacy per-marker view, unchanged.
+    let visibleCount = 0;
+    for (const c of allChargers) {
+      const marker = markers.get(c.id);
+      const visible = c.cpo === strongestFocus.cpo && c.max_kw >= minKw;
+      if (visible) {
+        if (!map.hasLayer(marker)) marker.addTo(map);
+        visibleCount++;
+      } else if (map.hasLayer(marker)) {
+        map.removeLayer(marker);
+      }
     }
+    const detail = ` <span class="of">· ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}</span>`;
+    el("meta").innerHTML = EV_ICON_SVG + '<span class="count">' + visibleCount + '</span><span class="of"> of ' + allChargers.length + " stations</span>" + detail;
+    return;
   }
-  const detail = inStrongest
-    ? ` <span class="of">· ${cpoDisplay(strongestFocus.cpo)} @ ${fmtPower(strongestFocus.kw)}</span>`
-    : '';
-  el("meta").innerHTML = `<i class="mdi mdi-ev-station" aria-hidden="true"></i><span class="count">${visibleCount}</span><span class="of">of ${allChargers.length} stations</span>${detail}`;
+  // Normal mode: the zoom-ladder engine owns the map (badges / clusters /
+  // discs) and the meta line; it re-reads activeCpos + the slider itself.
+  viewEngine.sync();
 }
 
 // "Strongest" focus: after clicking the strongest-power card in a CPO detail
@@ -400,16 +1559,23 @@ function applyFilters() {
 let strongestFocus = null;
 
 // The operator's website (from the CPO_LOGOS manifest), https-qualified.
-function cpoSite(cpo) {
+// `country` selects a per-country site when the manifest carries a `domains`
+// map (Eviny: eviny.de / hurtiglading.eviny.no, issue-075); the plain `domain`
+// is the fallback. A detail dialog opened from a specific charger passes that
+// charger's country, so one CPO can link to a different site per country.
+function cpoSite(cpo, country) {
   const key = String(cpo ?? "").toLowerCase();
-  const entry = (window.CPO_LOGOS || {})[key] || (window.CPO_LOGOS || {})[key.split(/\s+/)[0]];
-  if (!entry?.domain) return "";
-  return "https://" + entry.domain;
+  const entry = (window.CPO_LOGOS || {})[key] || (window.CPO_LOGOS || {})[key.split(/\s+/)[0]] || {};
+  const d = (country && entry.domains && entry.domains[country]) || entry.domain || "";
+  return d ? "https://" + d : "";
 }
 
 // In-app CPO detail view: clicking a CPO name (filter list or map popup)
 // shows the operator's brand info and its footprint in the dataset.
 let detailOpen = false;
+// Element that was focused before the CPO detail dialog opened, so focus can
+// be returned to it on close (aria-modal focus-management requirement).
+let lastFocusedBeforeDetail = null;
 // A two-letter ISO-2 code as a flag emoji ("FI" -> 🇫🇮); anything else passes
 // through escaped.
 function flagOf(cc) {
@@ -417,65 +1583,138 @@ function flagOf(cc) {
   return cc.split("").map((c) => String.fromCodePoint(127397 + c.charCodeAt(0))).join("");
 }
 
-function openCpoDetail(cpo) {
+function openCpoDetail(cpo, country) {
   const key = String(cpo ?? "").toLowerCase();
   const entry = (window.CPO_LOGOS || {})[key] || (window.CPO_LOGOS || {})[key.split(/\s+/)[0]] || {};
   const display = cpoDisplay(cpo);
   const isTop = (window.CPO_TOP20 || []).includes(key);
-  const site = cpoSite(cpo);
   // Footprint: everything this operator contributes to the current dataset.
   const mine = allChargers.filter((c) => c.cpo === cpo);
-  const countries = [...new Set(mine.map((c) => c.country))].sort();
+  const countBy = {};
+  for (const c of mine) countBy[c.country] = (countBy[c.country] || 0) + 1;
+  const countries = Object.keys(countBy).sort();
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw || 0), 0);
+  // ONE website link, never a list (issue-094). Opened from a charger's
+  // map popup we know that charger's country, so a CPO that runs different
+  // sites per country (Eviny: eviny.de / hurtiglading.eviny.no / eviny.dk)
+  // links the one the user is looking at; opened from the filter list there
+  // is no single country, so the manifest's main `domain` is shown.
+  // cpoSite resolves per-country `domains` first, then falls back to `domain`.
+  const site = cpoSite(cpo, country);
+  const sitesHtml = site
+    ? `<a class="cpd-site" href="${site}" target="_blank" rel="noopener">${escapeHtml(site.replace(/^https:\/\//, ""))} &nearr;</a>`
+    : "";
   const body = el("cpo-detail-body");
-  // The top-20 row only appears for top-20 brands (showing "no" is noise);
+  // The top-20 row only appears for the top-20 operators (showing "no" is noise);
   // countries appear once — as flags in the stats grid, codes in the tooltip.
   const stats = [
     [mine.length + " charger" + (mine.length === 1 ? "" : "s"), "in this dataset"],
     [countries.length ? countries.map(flagOf).join(" ") : "—", "countries"],
     [maxKw ? fmtPower(maxKw) : "—", "strongest"],
   ];
-  if (isTop) stats.push(["yes", "top-20 brand"]);
+  if (isTop) stats.push(["yes", "top 20 by EVSE count"]);
+  // Truck pads for this operator, counted from site names (issue-095).
+  // Shown for ANY share — "2 of 7" is an honest, useful fact for mixed
+  // fleets; the filter-row chip is what marks the strongly truck-oriented ones.
+  const tshare = truckStats[cpo];
+  if (tshare && tshare.truck > 0) {
+    // Strongly truck-oriented CPOs are presented by what they are — a CPO for
+    // heavy-duty transport; the raw share lives in the filter-row chip's
+    // tooltip, not here. Mixed fleets keep the plain count ("18 truck pads /
+    // of 120 …").
+    stats.push(tshare.oriented
+      ? ["CPO for heavy-duty transport", ""]
+      : [`${tshare.truck} truck pad${tshare.truck === 1 ? "" : "s"}`, `of ${tshare.total} in this dataset`]);
+  }
   const flagsTitle = countries.join(", ");
   body.innerHTML = `
     <div class="cpd-head">
       ${logoHtml(cpo, 44)}
       <div class="cpd-title">
-        <span class="cpd-name">${escapeHtml(display)}${isTop ? ' <span class="cpo-top-badge">top</span>' : ""}</span>
+        <span class="cpd-name">${escapeHtml(display)}</span>
         <span class="cpd-sub">Charge Point Operator</span>
       </div>
       <button class="cpd-close" type="button" aria-label="Close">&times;</button>
     </div>
-    ${site ? `<a class="cpd-site" href="${site}" target="_blank" rel="noopener">${escapeHtml(site.replace(/^https:\/\//, ""))} &nearr;</a>` : ""}
+    ${sitesHtml}
     <div class="cpd-stats">
       ${stats.map(([v, l]) => {
   // The "strongest" card is a second action: jump to this operator's most
   // powerful charger(s) and ring them. The third card (top-20) is plain info.
   const cls = l === "countries" ? " cpd-stat-flags"
     : l === "in this dataset" ? " cpd-stat-click cpd-stat-count"
-    : l === "strongest" ? " cpd-stat-click cpd-stat-strongest" : "";
+    : l === "strongest" ? " cpd-stat-click cpd-stat-strongest"
+    : l.startsWith("of ") && isTop ? " cpd-stat-wide" : "";
   const attr = cls.includes("cpd-stat-click")
     ? ` data-cpo="${escapeHtml(cpo)}" data-action="${l === "strongest" ? "strongest" : "isolate"}"`
     : "";
-  return `<div class="cpd-stat${cls}"${attr}><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span><span class="l">${escapeHtml(l)}</span></div>`;
+  return `<div class="cpd-stat${cls}"${attr}><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span>${l ? `<span class="l">${escapeHtml(l)}</span>` : ""}</div>`;
       }).join("")}
     </div>
   `;
   body.querySelector(".cpd-close").addEventListener("click", closeCpoDetail);
+  // Remember the trigger so we can return focus on close (aria-modal contract).
+  lastFocusedBeforeDetail = document.activeElement;
   el("cpo-detail").hidden = false;
   detailOpen = true;
+  // Move focus into the dialog so keyboard/screen-reader users land on it.
+  const closeBtn = body.querySelector(".cpd-close");
+  if (closeBtn) closeBtn.focus();
 }
 function closeCpoDetail() {
   el("cpo-detail").hidden = true;
   detailOpen = false;
+  // Return focus to whatever opened the dialog, if it is still in the DOM.
+  if (lastFocusedBeforeDetail && document.contains(lastFocusedBeforeDetail)) {
+    lastFocusedBeforeDetail.focus();
+  }
+  lastFocusedBeforeDetail = null;
 }
 
 function clearStrongestFocus() {
+  // Only runs when a strongest mode is actually active (early return), so
+  // typing in the search field or other no-op calls can't reset the filter
+  // list and clobber a CPO focus. It is deliberately NOT called by the
+  // "strongest" stat path (which tears down any CPO focus itself and mirrors
+  // its own one-CPO list — that reset would clobber the mirror).
   if (!strongestFocus) return;
+  const captured = strongestFocus.cpoFocus;
+  const preView = strongestFocus.view;
+  const preSlider = strongestFocus.preSlider;
+  const viaSlider = strongestFocus.viaSlider;
   strongestFocus = null;
   document.querySelectorAll(".map-cpo-wrap.strongest-ring").forEach((w) =>
     w.classList.remove("strongest-ring"));
-  // Reset CPO filter to show all chargers (not just the previously isolated one).
+  // Put the thumb back where it was before the strongest view — unless the
+  // user left BY MOVING THE SLIDER (their new position wins, issue-050).
+  if (!viaSlider && preSlider != null) {
+    el("kw-slider").value = preSlider;
+    updateActiveBars();
+  }
+  if (captured) {
+    // Strongest was entered from a CPO focus (issue-043): restore it now —
+    // selection, mirrored list, snapshot and the chip (its label comes from
+    // setMeta during the re-sync). Fly back to the pre-strongest view (the
+    // strongest jump had zoomed in hard). The slider stays where the user
+    // put it — the ladder redraws at the restored view (no re-fly otherwise).
+    viewEngine.active = captured.cpos.length === 1 ? captured.cpos[0] : [...captured.cpos];
+    viewEngine.activeType = "cpo";
+    // fallbackEntryBand is intentionally NOT touched: the focus it restores
+    // was armed at its original entry band, and strongest-exit is a restore,
+    // not a fresh creation (issue-057).
+    viewEngine.listSnapshot = captured.list;
+    viewEngine.mirrorList(captured.cpos);
+    if (captured.view) {
+      viewEngine.destZoom = captured.view.zoom; // steer the ladder decision during the fly
+      viewEngine.beginFlight();
+      map.flyTo(captured.view.center, captured.view.zoom, { duration: 0.6 });
+    }
+    viewEngine.sync();
+    resyncPowerReadouts();
+    return;
+  }
+  // No focus was captured (strongest entered from a plain selection): reset
+  // the filter to "all" on the way out (pre-existing behavior).
   activeCpos.clear();
   const allCpos = [...new Set(allChargers.map((c) => c.cpo))];
   allCpos.forEach((cpo) => activeCpos.add(cpo));
@@ -484,11 +1723,36 @@ function clearStrongestFocus() {
     box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
       cb.checked = true;
     });
-    const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+    const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
     if (allMaster) allMaster.checked = true;
-    const topMaster = box.querySelector(".cpo-top-all input");
+    const topMaster = box.querySelector(".cpo-all.cpo-top-all input");
     if (topMaster) topMaster.checked = true;
+    const truckMaster = box.querySelector(".cpo-all.cpo-truck-all input");
+    if (truckMaster) truckMaster.checked = true;
   }
+  // No focus was captured: "back" returns to the full view. Fly back to the
+  // pre-strongest view and re-render so the chip re-hides via setChip
+  // (issue-045) rather than lingering over the all-operators view.
+  if (preView) {
+    viewEngine.destZoom = preView.zoom;
+    viewEngine.beginFlight();
+    map.flyTo(preView.center, preView.zoom, { duration: 0.6 });
+  }
+  viewEngine.sync();
+  resyncPowerReadouts();
+}
+// The power card's readouts (#kw-value, aria-valuetext, bars) are derived
+// from the slider ONLY in applyFilters' normal branch; strongest mode points
+// them at the operator's max power. Leaving strongest any other way (back
+// chip, box/master, search, a chained strongest) re-renders the map via
+// sync() and would strand the readouts on the strongest kW — re-derive them
+// from the slider so the card matches the band actually in use (issue-047).
+function resyncPowerReadouts() {
+  const slider = el("kw-slider");
+  const minKw = KW_STEPS[Number(slider.value)];
+  el("kw-value").textContent = fmtPowerNumber(minKw);
+  slider.setAttribute("aria-valuetext", fmtPower(minKw));
+  updateActiveBars();
 }
 // Clicking the "strongest" card shows this CPO's most powerful charger(s)
 // only, zooms to them, rings them in gold and opens the popup of the first
@@ -496,9 +1760,43 @@ function clearStrongestFocus() {
 function showStrongest(cpo) {
   const mine = allChargers.filter((c) => c.cpo === cpo && c.max_kw > 0);
   if (!mine.length) return;
+  // "Strongest" mode owns the map directly: an active badge/CPO focus must
+  // step back — its chip hidden while the strongest view is up. A CPO focus
+  // is NOT discarded but captured (selection + list + snapshot) so that
+  // leaving strongest mode (slider move, box/master, search, another
+  // "strongest") restores it — otherwise the chip and the restore point
+  // vanish while the list stays narrowed (issue-043). A chained "strongest"
+  // (B clicked while A's strongest is up) keeps the first capture.
+  let capturedFocus = strongestFocus ? strongestFocus.cpoFocus : null;
+  if (viewEngine.activeType === "cpo") {
+    // Also capture the current map view: the strongest jump zooms in hard,
+    // so leaving strongest flies back here (a true undo of the jump).
+    capturedFocus = { cpos: Array.isArray(viewEngine.active) ? viewEngine.active : [viewEngine.active], list: viewEngine.listSnapshot, view: { center: map.getCenter(), zoom: map.getZoom() } };
+    viewEngine.active = null;
+    viewEngine.activeType = null;
+    // The list keeps showing the focus's mirror — what will be restored.
+  } else if (viewEngine.active) {
+    viewEngine.active = null;
+    viewEngine.activeType = null;
+  }
+  // Remember the pre-strongest view so "back" (chip click or any exit) can
+  // fly the user back to it (issue-045: strongest always shows the chip).
+  const preView = { center: map.getCenter(), zoom: map.getZoom() };
   const maxKw = mine.reduce((m, c) => Math.max(m, c.max_kw), 0);
   const top = mine.filter((c) => c.max_kw === maxKw && c.lat && c.lon);
-  strongestFocus = { cpo, kw: maxKw };
+  // Remember the slider's position so leaving strongest can put the thumb
+  // back (issue-050): while the strongest view is up the thumb shows the
+  // CPO's max-kW band, and the readout/aria/bars must follow it.
+  const slider = el("kw-slider");
+  const preSlider = Number(slider.value);
+  strongestFocus = { cpo, kw: maxKw, cpoFocus: capturedFocus, view: preView, preSlider,
+    viaSlider: false };
+  slider.value = bandIndexForKw(maxKw);
+  updateActiveBars();
+  // The chip stays visible for the whole strongest view — it names the
+  // operator and is the way back out (043/044/045): with a captured focus it
+  // returns to that focus, without one it returns to the full view.
+  viewEngine.setChip();
   // Mirror the isolation UI state so the filter list matches the map: only
   // this CPO on, masters off. The slider is left untouched (the meta line
   // carries the real threshold).
@@ -508,10 +1806,12 @@ function showStrongest(cpo) {
   box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
     cb.checked = cb.dataset.cpo === cpo;
   });
-  const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
+  const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
   if (allMaster) allMaster.checked = false;
   const topMaster = box.querySelector(".cpo-top-all input");
   if (topMaster) topMaster.checked = false;
+  const truckMaster = box.querySelector(".cpo-truck-all input");
+  if (truckMaster) truckMaster.checked = false;
   applyFilters();
   if (top.length === 1) {
     map.setView([top[0].lat, top[0].lon], 13);
@@ -552,47 +1852,46 @@ function showStrongest(cpo) {
 // outside the app's static tree). The filter list uses direct buttons.
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-cpo].cpo-name");
-  if (t) openCpoDetail(t.dataset.cpo);
-  // Stat cards in the CPO detail panel: "N chargers" isolates at the 400 kW
-  // default, "strongest" jumps to the CPO's most powerful charger(s).
+  if (t) openCpoDetail(t.dataset.cpo, t.dataset.country);
+  // Stat cards in the CPO detail panel: "N chargers" focuses the CPO (the
+  // slider keeps its current band), "strongest" jumps to the CPO's most
+  // powerful charger(s) and points the slider at that kW.
   const s = e.target.closest(".cpd-stat-click[data-cpo]");
   if (s) {
+    // The "strongest" path tears down any active focus itself (restoring the
+    // mirrored list and hiding the chip) and mirrors its own one-CPO state,
+    // so it does NOT call clearStrongestFocus() here — that would reset the
+    // filter to everything and clobber the mirror.
     if (s.dataset.action === "strongest") showStrongest(s.dataset.cpo);
-    else isolateCpo(s.dataset.cpo);
+    else { clearStrongestFocus(); isolateCpo(s.dataset.cpo); }
   }
 });
 // Clicking the "N charger(s) in this dataset" stat isolates that CPO: every
 // other operator is switched off so the map shows ONLY this operator's chargers
-// (and zooms to them). The kW threshold is always the default band (400 kW)
-// regardless of where the slider currently sits, so the same stat click gives
-// the same view; the slider is reset to that default so the UI matches.
+// (and zooms to them). The slider's band is left as the user set it (the
+// focus only changes which operators are shown, never the power band);
+// "strongest" is the one path that moves the slider, to the CPO's max kW.
+// The "N chargers in this dataset" stat now FOCUSES this CPO on the map
+// (only its discs, a back chip to the overview) instead of mutating the CPO
+// filter list — same behavior as clicking a country badge, so "back" is a
+// true restore of whatever the user had (issue-039). The detail card closes
+// first so its backdrop doesn't dim the focused map.
+// The "N charger(s) in this dataset" stat now FOCUSES this CPO on the map
+// (only its discs, a back chip to the overview) instead of mutating the CPO
+// filter list — same behavior as clicking a country badge (issue-039),
+// mirroring the CPO list (issue-041). The pre-click selection was stashed in
+// pendingPre by the click-capture listener at the moment of the CLICK that
+// caused this (a row/master box). A click-capture value is only trusted when
+// it does NOT contain the focused CPO — the pre-click state of a click that
+// flipped this CPO never contains it, while a stale value from an earlier
+// interaction (e.g. a row edit while a focus was active) may — using a stale
+// value would overwrite the original snapshot on a focus switch. With no
+// usable pendingPre (pure stat click, e.g. detail opened via a name button),
+// the pre-state is the live boxes minus this CPO: at rest its box is checked,
+// so "live minus it" is exactly the state the focus is replacing.
 function isolateCpo(cpo) {
-  const box = el("cpo-filter");
-  const DEFAULT_KW_INDEX = 2; // 400 kW band (the slider's default value)
-  activeCpos.clear();
-  activeCpos.add(cpo);
-  box.querySelectorAll("label[data-cpo] input").forEach((cb) => {
-    cb.checked = cb.dataset.cpo === cpo;
-  });
-  // The "All" master mirrors the individual state; with a single CPO active it
-  // must read unchecked so the user can re-select everything from there.
-  const allMaster = box.querySelector(".cpo-all:not(.cpo-top-all) input");
-  if (allMaster) allMaster.checked = false;
-  const topMaster = box.querySelector(".cpo-top-all input");
-  if (topMaster) topMaster.checked = false;
-  // Isolation replaces any "strongest" focus; the 400 kW default band applies.
-  clearStrongestFocus();
-  // Always isolate at the default power level, not the user's current filter.
-  el("kw-slider").value = String(DEFAULT_KW_INDEX);
-  applyFilters();
-  // Zoom the map to just this operator's chargers at that default level.
-  const minKw = KW_STEPS[DEFAULT_KW_INDEX];
-  const mine = allChargers.filter((c) => c.cpo === cpo && c.max_kw >= minKw && c.lat && c.lon);
-  if (mine.length) {
-    const b = L.latLngBounds(mine.map((c) => [c.lat, c.lon]));
-    map.fitBounds(b, { padding: [40, 40], maxZoom: 10 });
-  }
-  closeCpoDetail();
+  if (detailOpen) closeCpoDetail();
+  viewEngine.focusCpo(cpo);
 }
 // Close the detail view: backdrop click or Escape.
 el("cpo-detail-backdrop").addEventListener("click", closeCpoDetail);
@@ -605,18 +1904,32 @@ function popupHtml(c) {
   const statusClass = "status-" + (c.status ?? "UNKNOWN").toLowerCase();
   const kw = c.max_kw ? fmtPower(c.max_kw) : "power unknown";
   const conn = c.connectors?.length ? ` · ${c.connectors.map(prettyPlug).join(" + ")}` : "";
+  // Truck pads are signalled in the site name (no feed exposes a vehicle
+  // class); the pill makes a truck facility obvious at a glance (issue-095).
+  const truckPill = c.is_truck
+    ? `<div class="popup-truck">${TRUCK_ICON_SVG}<span>truck pad</span></div>`
+    : "";
   return `
     <div class="popup">
       <div class="popup-name">${escapeHtml(c.name)}</div>
-      <div class="popup-cpo">${logoHtml(c.cpo, 22)} <span class="cpo-name" data-cpo="${escapeHtml(c.cpo)}" title="Show operator details">${escapeHtml(cpoDisplay(c.cpo))}</span></div>
+      <div class="popup-cpo">${logoHtml(c.cpo, 22)} <span class="cpo-name" data-cpo="${escapeHtml(c.cpo)}" data-country="${escapeHtml(c.country)}" title="Show operator details">${escapeHtml(cpoDisplay(c.cpo))}</span></div>
       <div class="popup-kw">${kw}${conn}</div>
+      ${truckPill}
       <div class="popup-status ${statusClass}">${status}</div>
+      ${
+        c.access && c.access.public === false
+          ? `<div class="popup-access" title="Not open to the general public (publisher's availability data)">Access: ${escapeHtml(c.access.note || "restricted")}</div>`
+          : ""
+      }
       <div class="popup-addr">${escapeHtml([c.address, c.postal_code, c.city, c.country].filter(Boolean).join(", "))}</div>
       ${c.source && !c.is_sample ? `<div class="popup-src">source: ${escapeHtml(c.source)}</div>` : ""}
     </div>`;
 }
 
 function addMarker(charger) {
+  // Registers the marker (icon + popup) in the markers map; it is NOT added
+  // to the map here — the zoom-ladder engine (viewEngine) places it in the
+  // right stage (badges / clusters / discs) as the user zooms or filters.
   const icon = cpoIcon(charger.cpo);
   const marker = L.marker([charger.lat, charger.lon], { icon }).bindPopup(popupHtml(charger));
   markers.set(charger.id, marker);
@@ -624,21 +1937,24 @@ function addMarker(charger) {
 
 // Map marker icon: the CPO favicon on a small white disc, so the operator is
 // recognisable directly on the map. If the favicon fails to load the disc
-// turns into a coloured initial-letter badge (cpoIconError below).
+// turns into a coloured initial-letter badge (delegated <img error> handler
+// below — the CSP blocks inline onerror attributes).
 function cpoIcon(cpo) {
   const name = cpoDisplay(cpo);
   const manifest = window.CPO_LOGOS || {};
   const key = String(cpo || "").toLowerCase();
   const firstWord = key.split(/\s+/)[0];
   const entry = manifest[key] || manifest[firstWord];
-  const hue = (name.length ? [...name].reduce((a, c) => a + c.charCodeAt(0), 0) : 0) % 360;
   const letter = (name[0] || "?").toUpperCase();
   const title = escapeHtml(name);
+  // Hue disc for logo-less CPOs (pluto v0.7.2 look), CSP-safe: the hue is
+  // quantized to a 10° bucket class (hueClass) — no inline styles. Logo
+  // discs stay white; the hue distinguishes logo-less operators.
   const html = entry && entry.file
-    ? `<div class="map-cpo map-cpo-img" data-bg="hsl(${hue},45%,30%)" data-letter="${escapeHtml(letter)}" title="${title}">
-        <img width="26" height="26" loading="lazy" src="/${entry.file}" onerror="cpoIconError(this)" />
+    ? `<div class="map-cpo map-cpo-img" title="${title}">
+        <img width="26" height="26" loading="lazy" src="/${entry.file}" />
       </div>`
-    : `<div class="map-cpo map-cpo-letter" style="background:hsl(${hue},45%,30%)" title="${title}">${escapeHtml(letter)}</div>`;
+    : `<div class="map-cpo map-cpo-letter ${hueClass(name)}" title="${title}">${escapeHtml(letter)}</div>`;
   return L.divIcon({
     className: "map-cpo-wrap",
     html,
@@ -648,12 +1964,31 @@ function cpoIcon(cpo) {
   });
 }
 
-// Broken-favicon guard for map markers: swap the image for the letter badge.
-window.cpoIconError = (img) => {
-  const d = img.parentNode;
-  d.style.background = d.dataset.bg || "#888";
-  d.innerHTML = `<span>${d.dataset.letter || "?"}</span>`;
-};
+// Broken-favicon guard (delegated — CSP-safe): the Content-Security-Policy
+// blocks inline onerror handlers and inline styles, so we listen for error
+// events in the CAPTURE phase (error doesn't bubble) and rebuild with class
+// CSS only:
+//  - .map-cpo-img (map marker disc) -> dark disc with the CPO's initial
+//  - .cpo-logo (filter list / popup / detail panel) -> initial-badge span
+function cpoIconError(disc) {
+  disc.classList.remove("map-cpo-img");
+  disc.classList.add("map-cpo-letter");
+  const cpo = disc.getAttribute("title") || "?";
+  disc.classList.add(hueClass(cpo));
+  disc.textContent = (cpo[0] || "?").toUpperCase();
+}
+document.addEventListener("error", (e) => {
+  const t = e.target;
+  if (!t || t.tagName !== "IMG") return;
+  const disc = t.closest(".map-cpo-img");
+  if (disc) {
+    cpoIconError(disc);
+    return;
+  }
+  if (t.classList && t.classList.contains("cpo-logo") && t.dataset.cpo) {
+    t.outerHTML = initialBadge(cpoDisplay(t.dataset.cpo), 20);
+  }
+}, true);
 
 function prettyPlug(s) {
   return String(s).replace(/_/g, " ").replace(/\bCCS\b/i, "CCS2");
@@ -697,7 +2032,18 @@ function buildTicks() {
   box.innerHTML = Array.from({ length: n }, () => '<span class="tick"></span>').join("");
 }
 
+// Sync the power bars to the slider's default value (400 kW) the moment the
+// page is ready — before the charger data arrives. load() re-syncs later;
+// without this, a slow or failed /api/chargers left the static markup's bars
+// showing whatever the HTML said (issue-010). The static HTML already
+// declares the same default (bars 0-2 active), so this is belt-and-braces.
+updateActiveBars();
+
 el("kw-slider").addEventListener("input", () => {
+  // Leaving strongest BY MOVING THE SLIDER: the user's new thumb position is
+  // the intended one — mark the exit so clearStrongestFocus does not snap
+  // the thumb back to the pre-strongest position (issue-050).
+  if (strongestFocus) strongestFocus.viaSlider = true;
   clearStrongestFocus();
   applyFilters();
   updateActiveBars();
@@ -763,3 +2109,34 @@ if (document.readyState === 'loading') {
 }
 
 
+
+// ===== Mobile panel toggle =====
+// <=700px the layout is map-first (map top 55vh, filter panel below). The
+// "Filters" button in the header collapses the panel so the map can take the
+// full height; the chevron flips to show the panel is hidden. State lives on
+// <body class="panel-collapsed"> so the CSS alone does the reflow.
+(function () {
+  const btn = document.getElementById("panel-toggle");
+  if (!btn) return;
+  const sync = () => {
+    btn.setAttribute("aria-expanded", String(!document.body.classList.contains("panel-collapsed")));
+    btn.querySelector(".toggle-label").textContent =
+      document.body.classList.contains("panel-collapsed") ? "Show filters" : "Filters";
+    // The map's container changed size -> Leaflet must re-tile at the new
+    // dimensions (a resize listener covers rotation/resize; this covers the
+    // toggle itself).
+    setTimeout(() => map.invalidateSize(), 60);
+  };
+  btn.addEventListener("click", () => {
+    document.body.classList.toggle("panel-collapsed");
+    sync();
+  });
+  // The panel starts expanded (the map already sits on top, so the filters
+  // don't steal the map's main view); the button is there for a full-height
+  // map. A resize listener keeps Leaflet's tiles in sync when the container
+  // changes size (rotation, desktop resize across the 700px breakpoint).
+  sync();
+  window.addEventListener("resize", () => {
+    setTimeout(() => map.invalidateSize(), 120);
+  });
+})();

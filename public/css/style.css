@@ -83,6 +83,36 @@ html, body {
   color: var(--text);
 }
 
+/* ===== Donate button (issue-090) — inlined Liberapay mark, header right edge =====
+   Inlined markup (not the widget script): a plain link to liberapay.com, so no
+   third-party JS runs and the CSP is unchanged. Colours are Liberapay's brand
+   yellow + near-black for contrast on both light and dark header backgrounds. */
+#app header .donate {
+  flex: 0 0 auto;
+  margin-left: 6px;
+  position: relative;
+  display: inline-block;
+  background: #f6c915;
+  color: #1a171b;
+  border-radius: 4px;
+  font-family: "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  padding: 5px 7px 3px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .12s ease;
+}
+#app header .donate:hover { background: #fbce1a; }
+#app header .donate:focus-visible { outline: 2px solid #f6c915; outline-offset: 2px; }
+/* Pixel-for-pixel the official liberapay-btn widget: the mark is anchored
+   absolutely at 7/7 and the label starts 19px in (16px icon + 3px gap),
+   so the inlined copy reads as the official button without running their
+   script (issue-090). */
+#app header .donate svg { position: absolute; left: 7px; top: 7px; }
+#app header .donate > span { margin-left: 19px; }
+
 /* ===== SKELETON LOADING STATE (P1) ===== */
 #app header .meta .skel {
   display: inline-block;
@@ -112,10 +142,12 @@ html, body {
   color: var(--muted);
 }
 
-#app header .meta .mdi {
-  font-size: 17px;
+/* Ev-station glyph: bundled inline SVG (issue-009), no icon font/CDN. */
+#app header .meta .ev-station-icon {
+  width: 17px;
+  height: 17px;
   color: var(--accent);
-  line-height: 1;
+  flex: 0 0 auto;
 }
 
 /* Map app header — mobile: drop the tagline, keep brand + pill */
@@ -125,14 +157,7 @@ html, body {
   #app header h1 { font-size: 14px; }
   #app header img.header-icon { width: 24px !important; height: 24px !important; min-width: 24px !important; }
   #app header .meta { height: 30px; padding: 0 12px 0 8px; }
-  #app header .meta .mdi { font-size: 15px; }
-}
-
-/* Map app header — very narrow: drop the logo, keep the wordmark (it matters more) */
-@media (max-width: 400px) {
-  #app header img.header-icon { display: none; }
-  #app header .brand { gap: 0; min-width: 0; }
-  #app header h1 { white-space: normal; overflow: hidden; text-overflow: ellipsis; }
+  #app header .meta .ev-station-icon { width: 15px; height: 15px; }
 }
 
 #main {
@@ -199,7 +224,7 @@ html, body {
   padding: 0 2px;
 }
 
-/* section headers inside the CPO list (“Top 20 — brand awareness” /
+/* section headers inside the CPO list (“Top 20 — largest by EVSE count” /
    “Other operators”) — the two blocks read as distinct lists */
 #panel .cpo-card .filter-list .cpo-section-head {
   font-size: 9px;
@@ -225,10 +250,22 @@ html, body {
   line-height: 1.5;
   flex: 0 0 auto;
 }
+/* Truck-oriented operator chip (issue-095): a muted glyph next to the name,
+   mirroring the "top" chip's weight so one row can carry both. */
+#panel .cpo-card .cpo-truck-badge {
+  margin-left: 5px;
+  color: #6b7075;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+#panel .cpo-card .cpo-truck-badge:hover { color: var(--text); }
 
 /* master “All” + “Top 20” checkboxes – one sticky row at the top of the list */
 #panel .cpo-card .filter-list .cpo-masters {
   display: flex;
+  flex-wrap: wrap; /* the Heavy-duty CPO chip is wider — on a narrow panel the
+    whole chip wraps to the next line instead of breaking mid-word */
   gap: 8px;
   position: sticky;
   top: -2px;
@@ -250,12 +287,21 @@ html, body {
   border-radius: 4px;
   cursor: pointer;
   line-height: 1.4;
+  white-space: nowrap; /* a label never breaks inside itself; the row wraps */
 }
 #panel .cpo-card .cpo-masters label:hover { background: var(--hover, #dee2e6); }
-#panel .cpo-card .cpo-masters label:focus-within {
+#panel .cpo-card .cpo-masters label:focus-within { background: var(--hover, #dee2e6); }
+/* Row outline only when the checkbox has KEYBOARD focus (:focus-visible on
+   the child, not :focus-within — that fires on clicks and boxed the whole
+   row, issue-012). The checkbox itself keeps the global :focus-visible
+   outline as the primary indicator in engines without :has. */
+#panel .cpo-card .cpo-masters label:has(input:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+/* The Heavy-duty CPO (truck) master box reuses the row-chip glyph class; drop the row
+   margin so it sits flush after the checkbox like the other master chips. */
+#panel .cpo-card .cpo-masters .cpo-truck-badge { margin-left: 0; }
 
 /* Search sits outside the scrollable list so it is always usable while the
    list scrolls. min-width: 0 + border-box guards keep it inside the panel. */
@@ -309,10 +355,11 @@ html, body {
   cursor: pointer;
 }
 #panel .cpo-card .filter-list label:hover { background: var(--hover, #dee2e6); }
-#panel .cpo-card .filter-list label:focus-within {
+#panel .cpo-card .filter-list label:focus-within { background: var(--hover, #dee2e6); }
+/* Row outline only on KEYBOARD focus (issue-012) */
+#panel .cpo-card .filter-list label:has(input:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
-  background: var(--hover, #dee2e6);
 }
 #panel .cpo-card .filter-list input[type="checkbox"] {
   width: 14px;
@@ -349,19 +396,101 @@ html, body {
   width: 14px;
   height: 14px;
   border-radius: 2px;
-  background: #fff;
   object-fit: contain;
   flex: 0 0 auto;
 }
+/* the hue buckets below apply to letter badges (span.cpo-logo-fallback);
+   this id rule must not override their background, so it scopes to <img> */
+#panel .cpo-card .cpo-logo:is(img) { background: #fff; }
 
 .cpo-logo-fallback {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 2px;
+  background: #fff;
+  color: #212529;
   font-weight: 700;
   line-height: 1;
+  font-size: 10px;
 }
+
+/* Letter-badge hue buckets (pluto v0.7.2 look, CSP-safe — issue-037): the
+   per-operator hue hsl(Σcharcode,45%,30%) is quantized to 36 10° buckets
+   in JS (hueClass, app.js) and applied as a class, so the strict CSP needs
+   no style-src-attr 'unsafe-inline'. Unknown names fall back to the white
+   rule above. White bold letter on the disc. */.cpo-logo-fallback.hb-0, .map-cpo-letter.hb-0 { background: hsl(0, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-1, .map-cpo-letter.hb-1 { background: hsl(10, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-2, .map-cpo-letter.hb-2 { background: hsl(20, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-3, .map-cpo-letter.hb-3 { background: hsl(30, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-4, .map-cpo-letter.hb-4 { background: hsl(40, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-5, .map-cpo-letter.hb-5 { background: hsl(50, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-6, .map-cpo-letter.hb-6 { background: hsl(60, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-7, .map-cpo-letter.hb-7 { background: hsl(70, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-8, .map-cpo-letter.hb-8 { background: hsl(80, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-9, .map-cpo-letter.hb-9 { background: hsl(90, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-10, .map-cpo-letter.hb-10 { background: hsl(100, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-11, .map-cpo-letter.hb-11 { background: hsl(110, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-12, .map-cpo-letter.hb-12 { background: hsl(120, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-13, .map-cpo-letter.hb-13 { background: hsl(130, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-14, .map-cpo-letter.hb-14 { background: hsl(140, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-15, .map-cpo-letter.hb-15 { background: hsl(150, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-16, .map-cpo-letter.hb-16 { background: hsl(160, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-17, .map-cpo-letter.hb-17 { background: hsl(170, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-18, .map-cpo-letter.hb-18 { background: hsl(180, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-19, .map-cpo-letter.hb-19 { background: hsl(190, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-20, .map-cpo-letter.hb-20 { background: hsl(200, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-21, .map-cpo-letter.hb-21 { background: hsl(210, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-22, .map-cpo-letter.hb-22 { background: hsl(220, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-23, .map-cpo-letter.hb-23 { background: hsl(230, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-24, .map-cpo-letter.hb-24 { background: hsl(240, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-25, .map-cpo-letter.hb-25 { background: hsl(250, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-26, .map-cpo-letter.hb-26 { background: hsl(260, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-27, .map-cpo-letter.hb-27 { background: hsl(270, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-28, .map-cpo-letter.hb-28 { background: hsl(280, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-29, .map-cpo-letter.hb-29 { background: hsl(290, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-30, .map-cpo-letter.hb-30 { background: hsl(300, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-31, .map-cpo-letter.hb-31 { background: hsl(310, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-32, .map-cpo-letter.hb-32 { background: hsl(320, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-33, .map-cpo-letter.hb-33 { background: hsl(330, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-34, .map-cpo-letter.hb-34 { background: hsl(340, 45%, 30%); color: #fff; }
+
+.cpo-logo-fallback.hb-35, .map-cpo-letter.hb-35 { background: hsl(350, 45%, 30%); color: #fff; }
+
 
 .power-card h2 {
   color: var(--text);
@@ -510,8 +639,7 @@ html, body {
   border-radius: 50%;
   background: #fff;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: center;justify-content: center;
   overflow: hidden;
   
   border: 1px solid rgba(0, 0, 0, 0.25);
@@ -522,13 +650,20 @@ html, body {
   object-fit: contain;
   border-radius: 50%;
 }
+/* letter badge variants: uniform dark disc (no inline style — the CSP
+   blocks it); the initial letter distinguishes the operators. */
+.map-cpo-letter,
+.map-cpo-img {
+  /* white disc; the old per-CPO hue tint was an inline style, now forbidden
+     by the CSP — kept plain white by design (user preference) */
+}
 .map-cpo span {
   font-weight: 700;
   font-size: 13px;
   color: #fff;
   line-height: 1;
 }
-.map-cpo-letter { color: #fff; }
+.map-cpo-letter { color: #212529; }
 
 .footer-top {
   display: flex;
@@ -622,7 +757,65 @@ a.badge:hover {
 
 #map {
   flex: 1;
+  position: relative; /* anchor for the "back to overview" chip */
 }
+
+/* Country badge + cluster stages (zoom ladder, issue-033). Marker wrappers
+   are Leaflet divIcons: their className is on the outer icon element, which
+   Leaflet positions with inline left/top — the resets below use !important
+   on background/box-shadow only, so the positioning survives. Sizes ride on
+   classes (hb-* style), never inline styles, so the strict CSP holds. */
+.hm-bub-wrap, .hm-cluster-wrap {
+  background: none !important;
+  box-shadow: none !important;
+}
+.hm-bub {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(33, 37, 41, .88);
+  border: 2px solid #fff;
+  border-radius: 12px;
+  padding: 3px 11px 3px 9px;
+  color: #fff;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .4);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hm-bub b { font-size: 12.5px; }
+.hm-bub .hm-fl { font-style: normal; font-size: 16px; line-height: 1; }
+.hm-bub span { font-variant-numeric: tabular-nums; opacity: .85; font-size: 11.5px; }
+.hm-bub.active { background: rgba(22, 160, 74, .92); }
+.hm-cluster-disc {
+  background: rgba(33, 37, 41, .8);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 13px/1 system-ui, sans-serif;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .4);
+}
+.hm-cluster-disc.cd-s { width: 32px; height: 32px; }
+.hm-cluster-disc.cd-m { width: 38px; height: 38px; }
+.hm-cluster-disc.cd-l { width: 44px; height: 44px; }
+#hm-back {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  background: rgba(33, 37, 41, .92);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 15px;
+  padding: 7px 13px;
+  font: 600 12.5px/1 system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .4);
+}
+#hm-back:hover { background: rgba(22, 160, 74, .92); }
 
 /* Leaflet popup */
 .popup {
@@ -642,6 +835,16 @@ a.badge:hover {
   align-items: center;
   gap: 6px;
 }
+/* popup logos (22 px): the <img> carries the size via its width/height
+   attributes; the letter-badge fallback needs the dimensions from CSS. */
+.popup-cpo .cpo-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 2px;
+  object-fit: contain;
+  font-size: 11px;
+}
+.popup-cpo .cpo-logo:is(img) { background: #fff; }
 
 /* Clickable CPO name: in the map popup it's a span (delegated click), in the
    filter list it's a real <button>. Both open the in-app operator detail view
@@ -685,6 +888,23 @@ a.badge:hover {
   margin-top: 2px;
 }
 
+/* Truck pad (issue-095): the sources flag trucks only in the site name, so
+   the client tags those chargers; the pill (truck glyph + "truck pad") sits
+   where the status pill would, but neutral — a tag, not a status colour. */
+.popup-truck {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 1px 8px;
+  margin-top: 4px;
+  background: #e9ecef;
+  color: #495057;
+}
+.popup-truck .truck-icon { width: 15px; height: 12px; }
+
 .popup-status {
   display: inline-block;
   font-size: 13px;
@@ -701,6 +921,22 @@ a.badge:hover {
 .popup-status.status-faulted { background: #ffe3e3; color: #c92a2a; }
 .popup-status.status-unavailable { background: #ffe3e3; color: #c92a2a; }
 .popup-status.status-occupied { background: #ffe3e3; color: #c92a2a; }
+
+/* Non-public access flag (issue-076): a charger any provider marks with
+   `access: {public: false, note}` (NOBIL's Availability attribute in NO:
+   "By appointment" / "Visitors" / "Employees") shows it here. Warm amber,
+   distinct from the status colours, so it reads as a property of the site,
+   not of a charger's current state. */
+.popup-access {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 1px 8px;
+  margin-top: 4px;
+  background: #fff4d6;
+  color: #8a6d00;
+}
 
 .popup-addr {
   font-size: 12px;
@@ -745,10 +981,12 @@ a.badge:hover {
   height: 44px;
   border-radius: 8px;
   object-fit: contain;
-  background: #fff;
   flex: 0 0 auto;
+  font-size: 20px;
   
 }
+.cpd-logo:is(img),
+.cpd-head .cpo-logo:is(img) { background: #fff; }
 .cpd-logo-fallback {
   display: inline-flex;
   align-items: center;
@@ -799,6 +1037,9 @@ a.badge:hover {
   gap: 10px;
   margin-top: 14px;
 }
+/* For a top-20 CPO the stats grid already has 4 cells (2x2); the truck-pad
+   stat (issue-095) would be a lone 5th — span it full-width instead. */
+.cpd-stat.cpd-stat-wide { grid-column: 1 / -1; }
 .cpd-stat {
   background: #212a36;
   border: 1px solid var(--border);
@@ -840,10 +1081,147 @@ a.badge:hover {
   margin-bottom: 2px;
 }
 
+/* Map app header — very narrow: drop the logo, keep the wordmark (it matters more) */
+@media (max-width: 400px) {
+  #app header { padding: 0 10px; gap: 8px; }
+  #app header img.header-icon { display: none; }
+  #app header .brand { gap: 0; min-width: 0; }
+  #app header h1 { font-size: 13px; overflow-wrap: anywhere; }
+  #app header .meta { flex: 1; min-width: 0; justify-content: flex-end; height: 28px; }
+  /* Compact donate button on phones: the header already holds brand + the
+     mobile-only Filters toggle + the pill, so the CTA goes icon-forward and
+     smaller to keep the toggle→pill gap from collapsing (issue-090). */
+  #app header .donate { font-size: 12px; line-height: 18px; padding: 4px 6px 3px; margin-left: 4px; }
+  #app header .donate svg { height: 14px; width: 14px; left: 6px; top: 6px; }
+  #app header .donate > span { margin-left: 16px; }
+  #app header .meta .of { display: none; } /* keep "2910 of 10646 stations" on one line */
+  #app header .meta .skel.w2 { display: none; }
+}
+/* Panel toggle (mobile): shows/hides the filter panel so the map can go full
+   height. Desktop ignores the button (display:none); the toggle class is
+   only ever set inside the <=700px layout. */
+#panel-toggle {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  background: #1f2833;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#panel-toggle:hover { color: var(--text); border-color: var(--muted); }
+#panel-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#panel-toggle .chev { font-size: 12px; transition: transform 120ms ease; }
+body.panel-collapsed #panel-toggle .chev { transform: rotate(180deg); }
+
 @media (max-width: 700px) {
+  /* Map-first: the map is the product — it takes the top; the filter panel
+     sits beneath it (order:1), scrolls, and is fully collapsible so the map
+     can go full-height. (Previously the panel claimed the top 45vh and the
+     map got the sliver below.) */
   #main { flex-direction: column; }
-  #panel { width: 100%; height: auto; max-height: 45vh; overflow-y: auto; border-right: none; border-bottom: 1px solid var(--border); }
-  #map { flex: 1; min-height: 0; }
+  #map { order: 1; height: 55vh; min-height: 240px; flex: none; }
+  #panel {
+    order: 2;
+    width: 100%;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    /* The desktop padding/gap (14px / 18px) is ~32px of dead space in a
+       250px-tall phone panel — it pushes the first operator rows below the
+       fold and makes the panel read as empty. Tighten to a lean 8px (issue-100).
+       Desktop keeps the roomier 14px/18px. */
+    padding: 6px;
+    gap: 6px;
+  }
+  #panel-toggle { display: inline-flex; }
+  body.panel-collapsed #main #panel { display: none; }
+  body.panel-collapsed #main #map { height: 100%; }
+  /* Footer is NOT sticky here: a sticky bar sits at the same viewport
+     position as the card's search field on short phones and covers it.
+     The panel is short; the footer is one scroll away. */
+
+  /* Card order on phones: the power slider sits right under the map (the
+     one-glance control); the CPO card follows. Desktop keeps the DOM order
+     (CPO first) — only the visual order changes here. */
+  #panel .power-card { order: 1; }
+  #panel .cpo-card   { order: 2; }
+  #panel footer       { order: 3; }
+
+  /* CPO card on phones: same skin as desktop, sized to its content (the
+     panel scrolls it into view). The search field moves above the list it
+     filters — the standard search-then-results pattern — so header, search
+     and the first ~10-12 rows are all visible without any scroll. On
+     desktop the search stays below the list (unchanged). */
+  #panel .cpo-card { flex: 0 0 auto; display: flex; flex-direction: column; }
+  #panel .cpo-card h2 { order: -2; }
+  #panel .cpo-card .cpo-search { order: -1; margin-bottom: 2px; }
+  /* list cap: ~10-12 rows at 667px-tall phones, more on taller ones */
+  #panel .cpo-card .filter-list { max-height: 60vh; }
+
+  /* Mobile touch targets (issue-034 M2 / issue-035 M3). Desktop keeps the
+     dense 13px rows / 11px search; on phones a finger, not a cursor, does the
+     pointing, so both the row and the name it holds must be >=44px, and the
+     search input must be >=16px (iOS auto-zooms any focused input smaller
+     than 16px). The name button stretches to the full row height so its own
+     box — not just the 17px text — is the detail tap target; the rest of the
+     row still toggles the checkbox. Scoped to operator rows (label[data-cpo])
+     only: the "All"/"Top 20" chips in .cpo-masters are small 10px toggles and
+     must NOT be forced to 44px, or the card's chrome pushes the first operator
+     row below the fold and the panel reads as empty (issue-100). */
+  #panel .cpo-card .filter-list label[data-cpo] { min-height: 44px; padding-top: 0; padding-bottom: 0; }
+  #panel .cpo-card .filter-list .cpo-name-btn { align-self: stretch; display: flex; align-items: center; }
+
+  /* Compact the CPO card's chrome on phones so the first operator rows sit
+     within reach of the fold without scrolling (issue-100). The masters
+     toggle row and section label shrink to single-line tight bands; the card
+     heading drops a point. Desktop sizing is untouched. */
+  #panel .cpo-card h2 { font-size: 13px; margin-bottom: 4px; }
+  #panel .cpo-card { padding: 8px 10px; }
+  #panel .cpo-card .cpo-masters { padding: 1px 0 3px; margin: 0 -2px 0; gap: 10px; }
+  #panel .cpo-card .cpo-masters label { font-size: 11px; padding: 2px 5px; }
+  #panel .cpo-card .cpo-section-head { font-size: 9px; padding: 4px 0 2px; margin: -2px 0 0; }
+  #panel .cpo-card .cpo-search-input { font-size: 16px; min-height: 40px; padding: 8px 12px; }
+
+  /* Power card: on a 664px-tall phone the card is a big 80px block in a ~250px
+     panel, so it alone eats a third of the panel and pushes every operator row
+     out of sight. Shrink its mobile footprint (tighter padding/track/label gap)
+     while keeping the M2-2 look — the bands, thumb and labels all stay; only
+     the surrounding air gets smaller. Desktop keeps the 24px track (issue-100). */
+  #panel .power-card { padding: 8px 10px; }
+  #panel .power-card h2 { font-size: 12px; margin-bottom: 4px; }
+  #panel .power-card .track { height: 20px; margin-top: 5px; }
+  #panel .power-card .bar-labels { top: 15px; height: 9px; }
+  #kw-slider { height: 20px; }
+
+  /* Scroll affordance: the operator list is the long part and overflows the
+     short mobile panel. A soft fade at the list's bottom edge signals "more
+     below, swipe to scroll" so the panel doesn't look truncated (issue-100).
+     Purely decorative; it does not change the layout budget. */
+  #panel .cpo-card .filter-list { position: relative; }
+  #panel .cpo-card .filter-list::after {
+    content: "";
+    position: sticky; bottom: 0; display: block;
+    height: 24px; margin-top: -24px;
+    background: linear-gradient(to bottom, rgba(233,236,239,0), #e9ecef);
+    pointer-events: none;
+  }
+
+  /* Footer legal links (Impressum/Datenschutz) are 11px on desktop; on
+     phones a finger taps them, so bump to 13px for a more comfortable
+     target (issue-035 M3). */
+  #app footer .src-link { font-size: 13px !important; }
+  /* The "Data sources" badge is a .badge with its own !important 11px rule
+     further down; #app footer .badge.sources-link outranks it. */
+  #app footer .badge.sources-link { font-size: 13px !important; }
 }
 
 /* Footer version line - Option 5 v2 */
@@ -1056,12 +1434,21 @@ html:has(.static-page) {
 
 /* Static page layout overrides */
 body.static-page-layout,
-body.static-page-layout html {
+body.sources-page {
+  height: auto;
+  overflow: auto;
+}
+/* html is body's ancestor, so the old "body.sources-page html" part of this
+   rule could never match (html is not a descendant of body) and left
+   sources.html's viewport locked at height:100vh; overflow:hidden — the
+   page could not scroll. Selecting html from the ancestor works. (040) */
+html:has(body.sources-page) {
   height: auto;
   overflow: auto;
 }
 
-body.static-page-layout #app {
+body.static-page-layout #app,
+body.sources-page #app {
   height: auto;
   overflow: visible;
 }
@@ -1089,15 +1476,6 @@ body.static-page-layout #app {
 .sources.static-page td {
   padding: 8px 10px;
 }
-
-/* Sources content area - full width for tables */
-.sources-content {
-  max-width: none !important;
-  width: 100%;
-  padding: 20px;
-}
-
-.sources-content table}
 
 .impressum .disclaimer-link p,
 .static-page .disclaimer-link p {
@@ -1207,17 +1585,10 @@ input[type="search"] {
 }
 
 /* ===== UNSLOP REFINEMENT 4: FOCUS STATES ===== */
-/* Visible focus indicators for keyboard accessibility */
-
-/* Global focus styles */
-*:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-*:focus:not(:focus-visible) {
-  outline: none;
-}
+/* Visible focus indicators for keyboard accessibility.
+   Kept strictly on :focus-visible: :focus/:focus-within fire on plain
+   clicks too, and the :focus-visible heuristic is not reliable across
+   engines (Safari/iOS keeps the ring after a tap) — issue-012. */
 
 *:focus-visible {
   outline: 2px solid var(--accent);
@@ -1269,8 +1640,6 @@ select:focus-visible {
 .static-page .stat-number {
   font-variant-numeric: tabular-nums;
 }
-
-.mode-badge:hover,
 
 /* ===== MODE BADGE - UNSLOPPED ===== */
 /* Status indicator: green = fresh data, amber = sample/stale */
@@ -1417,9 +1786,6 @@ footer {
   background: transparent;
 }
 
-  padding-top: 12px !important;
-}
-
 /* Keep link colors readable on light background */
 #app footer .sources-link {
   background: #2f9e44;
@@ -1506,12 +1872,27 @@ main,
 
 /* ===== FIX: FOOTER VISIBLE WHEN CPO LIST LOADED ===== */
 
-/* CPO cards container - scrollable */
-#panel .cpo-card:first-child {
-  flex: 1;
-  overflow-y: auto !important; /* Allow CPO list to scroll */
-  overflow-x: hidden !important;
-  min-height: 0; /* Important for flex child scrolling */
+/* CPO card: the list fills the card and scrolls INSIDE it. The card is a
+   flex-grow box whose height is set by the panel's free space, so the list
+   must stretch (flex:1) rather than be capped by a viewport percentage
+   (36vh left a ~230px dead zone at the card's bottom; issue-008). Search
+   stays pinned at the card's bottom. Desktop-only: at <=700px the panel
+   itself scrolls and the card keeps its natural height. */
+@media (min-width: 701px) {
+  #panel .cpo-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #panel .cpo-card .filter-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    /* The base max-height (36vh) is a viewport percentage; the card's real
+       height depends on the panel's free space, so the cap can't track it
+       (issue-008). The flex allocation + card bounds constrain the list
+       anyway, and the list's own overflow makes it scroll. */
+    max-height: none;
+  }
 }
 
 /* Power slider card - fixed at bottom, above footer */
@@ -1525,11 +1906,6 @@ main,
   margin-top: 0 !important;
   flex-shrink: 0; /* Don't shrink */
   padding-top: 12px;
-}
-
-/* Ensure CPO list doesn't overflow */
-#cpo-filter {
-  max-height: none !important; /* Let parent control scrolling */
 }
 
 /* ===== MODE BADGE - Fixed to match remote ===== */
@@ -1723,6 +2099,13 @@ header a:visited,
 header a:active {
   color: #8a97a5 !important;
 }
+/* The Liberapay donate button is also an <a> in the header — the official
+   widget's text (and the currentColor mark) is near-black, so the blanket
+   gray above must not apply to it (the id makes it win the !important tie).
+   The "Back to map" link is a different element and keeps the gray. */
+#app header a.donate {
+  color: #1a171b !important;
+}
 
 /* ===== REMOVE ALL BOXES FROM BADGE AND SRC-LINK ===== */
 /* No backgrounds, no borders, no boxes - just text */
@@ -1865,13 +2248,6 @@ body.sources-page #app header h1 {
   top: 50%;
   transform: translateY(-50%);
 }
-/* On narrow viewports (<940px) the column is full-width; fall back to 20px */
-@media (max-width: 940px) {
-  body.static-page-layout #app header h1,
-  body.sources-page #app header h1 {
-    left: 20px;
-  }
-}
 /* .hdr-inner wrapper is no longer used for layout; keep it neutral */
 body.static-page-layout #app header .hdr-inner,
 body.sources-page #app header .hdr-inner {
@@ -1924,6 +2300,42 @@ body.sources-page #app header h1 {
   grid-column: 2;
 }
 
+/* On narrow viewports the title's column-left edge meets the pill's right edge
+   (at ~1136px, (W-900)/2+20 = 138), so below that the two would sit in the same
+   row and collide (the old left:20px fallback put the title directly UNDER the
+   pill). At <=1136px we therefore stop overlaying them: turn the header into a
+   flex column and stack the pill over the title, both left-aligned to the body
+   column. The pill and title are children of the display:contents .hdr-inner
+   wrapper, so they become the header's flex items directly. In a flex column
+   the base rules' grid-only `justify-self`/`grid-column` are inert, so this
+   cleanly re-arranges without fighting the absolute-positioned wide layout. */
+@media (max-width: 1136px) {
+  body.static-page-layout #app header,
+  body.sources-page #app header {
+    height: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    row-gap: 6px;
+    padding: 8px 20px;
+  }
+  body.static-page-layout #app header .src-link,
+  body.sources-page #app header .src-link {
+    position: static;
+    transform: none;
+  }
+  body.static-page-layout #app header h1,
+  body.sources-page #app header h1 {
+    position: static;
+    left: auto;
+    margin: 0;
+    transform: none;
+    grid-column: auto;
+    justify-self: flex-start;
+  }
+}
+
 .skip-to-content {
   position: absolute;
   left: -9999px;
@@ -1943,24 +2355,12 @@ body.sources-page #app header h1 {
   border-radius: 2px;
 }
 
-.skip-to-content:focus:not(:focus-visible) {
-  outline: none;
-  background: transparent;
-}
 
 /* ===== ACCESSIBILITY: FOCUS STATES ===== */
-/* Visible focus indicator for all interactive elements */
-
-a:focus,
-button:focus,
-input:focus,
-select:focus,
-textarea:focus,
-[tabindex]:focus {
-  outline: 2px solid #2f9e44;
-  outline-offset: 2px;
-  border-radius: 2px;
-}
+/* Visible focus indicator for all interactive elements. The earlier
+   a:focus/button:focus/… block (green #2f9e44) was removed — it fired on
+   every click, and its suppression relied on :focus-visible, which Safari
+   and mobile do not honor after a tap. :focus-visible covers it. */
 
 /* Subtle focus for footer links - no yellow box */
 #panel footer a:focus-visible,
@@ -1970,12 +2370,6 @@ header .src-link:focus-visible {
   border-radius: 2px;
 }
 
-/* Remove focus outline on click (only show on keyboard nav) */
-#panel footer a:focus:not(:focus-visible),
-header .src-link:focus:not(:focus-visible) {
-  outline: none;
-  background: transparent;
-}
 
 /* Simple wrapper for horizontal scroll - doesn't affect table layout */
 .sources .table-wrapper {
@@ -2055,11 +2449,9 @@ header .src-link:focus:not(:focus-visible) {
   }
 }
 
-/* Focus state for accessibility */
-.sources .table-wrapper:focus-within {
-  outline: 2px solid #2f9e44;
-  outline-offset: 2px;
-}
+/* The table-wrapper :focus-within outline was removed (issue-012): it
+   fired on any click of a link inside the table and boxed the whole
+   table. Each link already has its own :focus-visible outline. */
 
 /* Force main.sources to be 900px (unified with static pages) */
 main.sources {
@@ -2156,18 +2548,14 @@ footer .version-line,
   margin: 0 auto !important;
 }
 
-/* ===== FIX: Force footer-bottom to 900px on ALL pages ===== */
-/* Override any parent container constraints */
-/* Removed display: block - breaking flex */
-  box-sizing: border-box !important;
-}
-
 /* Also force the version-line inside to match */
 body footer .version-line,
 body .version-line {
   max-width: 900px !important;
   margin: 0 auto !important;
-  display: block !important;
+  /* display stays flex (one line) — do NOT force block here:
+     an unscoped display:block would stack the map-panel footer
+     into three lines (regression, fixed in 0.7.3) */
 }
 
 /* ===== FIX: Footer-bottom width with flex layout ===== */

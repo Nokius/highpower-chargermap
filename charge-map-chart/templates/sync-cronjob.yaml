@@ -23,14 +23,23 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: sync
-              image: "{{ $.Values.sync.image.repository }}:{{ $.Values.sync.image.tag }}"
+              image: '{{ $.Values.sync.image.repository }}:{{ $.Values.sync.image.tag }}'
               imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
+              # Runs from the app image (not the distroless -api image): the
+              # sync workers need node + /run-sync.sh.
               command: ["/run-sync.sh"]
               env:
                 - name: COUNTRY
                   value: "{{ $country }}"
                 - name: REDIS_URL
-                  value: "redis://{{ include \"charge-map.fullname\" $ }}-redis:6379"
+                  value: 'redis://{{ include "charge-map.fullname" $ }}-redis:6379'
+              {{- with $.Values.sync.env }}
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with $.Values.sync.envFrom }}
+              envFrom:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
               resources:
                 {{- toYaml $.Values.sync.resources | nindent 16 }}
 {{- end }}

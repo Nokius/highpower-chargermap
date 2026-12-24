@@ -1,8 +1,21 @@
 ---
 title: "CSS: Consolidate duplicate selector definitions"
-labels: ["enhancement", "css", "high-priority", "v0.7.3"]
+labels: ["enhancement", "css", "high-priority", "v0.7.3", "needs-design-decision"]
 assignee: "Nokius"
+status: "BLOCKED — footer !important rules are load-bearing"
 ---
+
+> **GitHub:** #61 — mirrors this file (imported 2026-12-24).
+
+> **Status (v0.7.3, Dec 2026):** Not completed. A verified A/B harness (intercepts
+> the CSS, compares computed styles of every footer element on panel + static
+> pages) showed that removing even an obviously-duplicate rule shifts rendering
+> (e.g. footer-bottom width 860→99px) — each `!important` in the later "FORCE"
+> blocks exists to suppress an earlier conflicting rule. The dead/malformed rules
+> *were* removed in `5402cf1`/`ed5279e` (brace balance restored, 2 dangling `}`
+> and the orphaned `box-sizing` block gone). A true consolidation to one rule per
+> selector is a from-scratch footer redesign that needs the target look approved
+> with before/after screenshots before it can be merged without drift.
 
 ## Problem
 Multiple definitions of the same selectors create specificity conflicts and maintenance burden.

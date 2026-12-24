@@ -1,0 +1,37 @@
+# Keep the build context lean — and keep .git OUT of the image.
+#
+# The images are built from the whole repo (Dockerfile COPYs app/ and
+# public/, the Go image COPYs api/). Without this list the build context
+# also ships the entire .git directory into the daemon on every build —
+# which would bake the full git history (including the pre-scrub state,
+# see issue-103) into a public GHCR image. .git is never needed at
+# runtime; exclude it explicitly.
+
+.git
+.gitignore
+data/
+node_modules/
+*.log
+.env
+.env.*
+SECRETS.md
+tools/scrub-values.txt
+charge-map-chart/public/
+.pi/
+api/api
+test-results/
+.github/
+docs/
+nginx.conf
+nginx-limit.conf
+docker-compose.yml
+Dockerfile
+README.md
+CHANGELOG.md
+DISCLAIMER.md
+LICENSE
+DEPLOY.md
+DATA_SOURCES.md
+API_KEYS.md
+SECRETS.example.md
+public/favicons/hex.png

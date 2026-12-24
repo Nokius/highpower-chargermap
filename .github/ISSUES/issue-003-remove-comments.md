@@ -2,7 +2,10 @@
 title: "CSS: Remove all commented code blocks"
 labels: ["cleanup", "css", "high-priority", "v0.7.3"]
 assignee: "Nokius"
+status: "DONE — no commented-out blocks remain (verified 2026-12-24)"
 ---
+
+> **GitHub:** #62 — mirrors this file (imported 2026-12-24).
 
 ## Problem
 CSS file contains 13+ commented code blocks like `/* Removed: ... */`, cluttering the codebase.

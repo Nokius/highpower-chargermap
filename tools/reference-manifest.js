@@ -79,7 +79,7 @@ window.CPO_LOGOS = {
   },
   "k auto oy": {
     "file": "logos/k-auto-oy.png",
-    "domain": "kauto.fi"
+    "domain": "k-auto.fi"
   },
   "helen oy": {
     "file": "logos/helen-oy.png",
@@ -95,7 +95,15 @@ window.CPO_LOGOS = {
   },
   "e.on drive": {
     "file": "logos/e-on-drive.png",
-    "domain": "eon-drive.com"
+    "domain": "edri.com"
+  },
+  "edp": {
+    "file": "logos/edp.png",
+    "domain": "edp.pt"
+  },
+  "in balance grid": {
+    "file": "logos/inbalance-grid.png",
+    "domain": "inbalancegrid.com"
   },
   "avia volt suisse ag": {
     "file": "logos/avia-volt-suisse-ag.png",
@@ -232,5 +240,97 @@ window.CPO_LOGOS = {
   "avia volt picoty": {
     "file": "logos/avia-volt-picoty.png",
     "domain": "avia.lt"
+  },
+  "hohe mark energie": {
+    "file": "",
+    "domain": ""
+  },
+  "graf hardenberg sportwagen": {
+    "file": "",
+    "domain": ""
+  },
+  "team energie": {
+    "file": "",
+    "domain": ""
+  },
+  "gebr. conrad": {
+    "file": "",
+    "domain": ""
+  },
+  "b. widmann": {
+    "file": "",
+    "domain": ""
+  },
+  "hs-c. hempelmann": {
+    "file": "",
+    "domain": ""
+  },
+  "kss energia": {
+    "file": "logos/kss-energia.png",
+    "domain": "kssenergia.fi"
+  },
+  "van mossel": {
+    "file": "logos/van-mossel-energy.png",
+    "domain": ""
+  },
+  "faast": {
+    "file": "logos/faast.png",
+    "domain": "faast.fi"
+  },
+  "ikrautas": {
+    "file": "logos/ikrautas.png",
+    "domain": "ikrautas.lt"
+  },
+  "ekoen": {
+    "file": "logos/ekoen.png",
+    "domain": "ekoen.pl"
+  },
+  "electrip": {
+    "file": "logos/electrip.png",
+    "domain": "electripglobal.com"
+  },
+  "eleport": {
+    "file": "logos/eleport.png",
+    "domain": "eleport.com"
+  },
+  "arinea": {
+    "file": "logos/arinea.png",
+    "domain": "arinea.pl"
+  },
+  "budimex mobility": {
+    "file": "logos/budimex.png",
+    "domain": "budimexmobility.pl"
+  },
+  "hazel": {
+    "file": "logos/hazel.png",
+    "domain": "hazel-ev.com"
+  },
+  "nexet": {
+    "file": "logos/nexet.png",
+    "domain": "nexet.pl"
+  },
+  "duda-cars": {
+    "file": "",
+    "domain": "duda-cars.pl"
+  },
+  "eliso": {
+    "file": "logos/eliso.png",
+    "domain": "eliso.io"
+  },
+  "stark energy": {
+    "file": "logos/stark.png",
+    "domain": "stark-energy.de"
+  },
+  "avia charge": {
+    "file": "logos/avia.png",
+    "domain": "aviavolt.ch"
+  },
+  "autostrom": {
+    "file": "logos/autostrom.png",
+    "domain": "autostrom.plus"
+  },
+  "eviny": {
+    "file": "logos/bilkraft.png",
+    "domain": "eviny.de"
   }
 };

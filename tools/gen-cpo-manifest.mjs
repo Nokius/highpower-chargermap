@@ -207,11 +207,24 @@ lines.push("// lowercased first word of the operator name). `display` is the off
 lines.push("// brand spelling; `file` is a local favicon (\"\" = use the initial badge);");
 lines.push("// `domain` is the operator's site (for the link).");
 lines.push("window.CPO_LOGOS = {");
+// The UI resolves the logo/domain by the RAW data key (first word of the
+// operator name, e.g. "e.on" — see logoHtml/cpoDomain in public/js/app.js),
+// while cpoDisplay() looks it up by the normalised slug ("e-on"). Emit BOTH
+// forms so brand first-words containing a dot or a diacritic (E.ON, E.Leclerc)
+// resolve to their logo instead of silently falling back to the initial badge.
+// Emitting the same object under two keys is harmless: it only adds a line for
+// the small set of keys where raw form !== slug form.
+const emittedRaw = new Set();
 for (const key of sortedKeys) {
   const normKey = slug(key) || key;
   const p = normalizedPlan[normKey];
   const e = (v) => JSON.stringify(v);
-  lines.push(`  ${e(normKey)}: { display: ${e(p.display)}, file: ${e(p.file)}, domain: ${e(p.domain)} },`);
+  const entry = `  ${e(normKey)}: { display: ${e(p.display)}, file: ${e(p.file)}, domain: ${e(p.domain)} },`;
+  lines.push(entry);
+  if (key !== normKey && !emittedRaw.has(key)) {
+    emittedRaw.add(key);
+    lines.push(`  ${e(key)}: { display: ${e(p.display)}, file: ${e(p.file)}, domain: ${e(p.domain)} },`);
+  }
 }
 lines.push("};");
 writeFileSync(`${ROOT}/public/js/cpo-logos.js`, lines.join("\n") + "\n");
@@ -222,7 +235,7 @@ console.log(`wrote public/js/cpo-logos.js with ${sortedKeys.length} keyed entrie
 // Keep the curated order from tools/cpo-top20.json; only drop keys that are
 // not present in the dataset. Never re-sort, so a re-run reproduces the list.
 const rank = top20.filter((k) => counts[k] > 0);
-const top20Js = `// Auto-generated: the CPOs most recognised in the EV-driver community, most\n// recognised first. The CPO filter list shows these at the top.\n// Source of truth: tools/cpo-top20.json (curated); this file lists the ones\n// actually present in the dataset.\nwindow.CPO_TOP20 = ${JSON.stringify(rank)};\n`;
+const top20Js = `// Auto-generated: Europe\u2019s largest fast-charging CPOs by EVSE count (>=100 kW),\n// most first — the CPO filter list shows these at the top as the "Top 20".\n// Source of truth: tools/cpo-top20.json (ChargeViz treemap, 23 European\n// countries as of 5 Dec 2026); this file lists the entries actually present\n// in the dataset (InstaVolt is not in it); "Powerdot" is keyed "power", "Eviny" is keyed "eviny" (the DE register\u2019s pre-rebrand spelling "Bilkraft" is aliased to it, issue-075), and "Iberdrola | bp pulse" is keyed "charging" (the operator string the PT Mobi.e register uses for it — the 1 MW Emaús/Lisboa Norte site); the bare "iberdrola" PT operator is AC-only / ≤180 kW and below the 300 kW threshold.\nwindow.CPO_TOP20 = ${JSON.stringify(rank)};\n`;
 writeFileSync(`${ROOT}/public/js/cpo-top20.js`, top20Js);
 console.log(`wrote public/js/cpo-top20.js with ${rank.length} entries`);
 

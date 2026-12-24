@@ -1,0 +1,39 @@
+# issue-sync — "make sure" half of the dual issue tracking (AGENTS.md):
+# local .github/ISSUES/ files <-> GitHub UI issues, checked daily.
+# The script is read-only in report mode; the workflow only manages its own
+# "[sync]" alert issues (which the script excludes from its unfiled scan).
+name: issue-sync
+on:
+  schedule:
+    - cron: "17 06 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  issues: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Check local <-> GitHub issue parity
+        id: check
+        run: node tools/sync-issues.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Raise a [sync] alert when out of step
+        if: failure()
+        run: |
+          open=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq '[.[]|select(.pull_request|not)|select(.title|startswith("[sync]"))]|length')
+          if [ "$open" = "0" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues" \
+              -f title="[sync] issue tracker out of sync (local files vs GitHub UI)" \
+              -f body="The daily issue-sync check failed: external issues have no local file, or a file's status disagrees with its GitHub issue. Run \`node tools/sync-issues.mjs\` to see the list, reconcile, then close this issue (or wait — it closes itself when clean)."
+          fi
+      - name: Close stale [sync] alerts when clean again
+        if: success()
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq '[.[]|select(.pull_request|not)|select(.title|startswith("[sync]"))|.number][]' | while read -r n; do
+            [ -n "$n" ] && gh issue close "$n" -c "Auto-closed: the issue-sync check is clean again." || true
+          done
