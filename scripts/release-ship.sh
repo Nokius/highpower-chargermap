@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# release-ship.sh — finish a release AFTER its PR was merged to main:
+# tag the merged commit, wait for CI images, make sure the GitHub Release
+# (the "What's new" source of truth) exists, then upgrade the cluster.
+#
+#   scripts/release-ship.sh 0.7.6
+#
+# Run from the repo root. Requires gh, kubectl, helm; the GHCR pull token
+# (GHCR_TOKEN env, or the cluster's ghcr-pull secret) to verify the images.
+# A failure at any point leaves the previous version running.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+VERSION="${1:-}"
+[ -n "$VERSION" ] || { echo "usage: scripts/release-ship.sh <version>"; echo "  e.g. scripts/release-ship.sh 0.7.6"; exit 2; }
+VERSION="${VERSION#v}"
+TAG="v${VERSION}"
+
+REPO="Nokius/highpower-chargermap"
+IMG="ghcr.io/nokius/highpower-chargermap"          # lowercase — GHCR image names must be
+NS="chargermap"
+
+for c in gh kubectl helm node; do command -v $c >/dev/null || { echo "✗ '$c' not found"; exit 1; }; done
+
+# --- 0. GHCR pull token (explicit env wins; else read the cluster secret) ----
+if [ -z "${GHCR_TOKEN:-}" ]; then
+  GHCR_TOKEN="$(kubectl -n "$NS" get secret ghcr-pull -o jsonpath='{.data.\.dockerconfigjson}' 2>/dev/null \
+    | base64 -d 2>/dev/null \
+    | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).auths["ghcr.io"].password||"")}catch(e){}}')"
+fi
+[ -n "$GHCR_TOKEN" ] || {
+  echo "✗ no GHCR token — set GHCR_TOKEN or create the cluster's ghcr-pull secret."
+  echo "  (You can still tag; just verify the images by hand before deploying.)"
+  exit 1;
+}
+
+# --- 1. guards ---------------------------------------------------------------
+git fetch origin main -q
+ahead=$(git rev-list origin/main --count --not dev)
+[ "$ahead" -eq 0 ] || { echo "✗ origin/main is $ahead commit(s) ahead of dev — merge the release PR first (and pull dev to it)."; exit 1; }
+if git rev-parse "refs/tags/$TAG" >/dev/null 2>&1; then
+  echo "✗ tag $TAG already exists — not moving it."
+  echo "  To re-cut: git tag -d $TAG && git push origin :refs/tags/$TAG   (and delete the release if wrong)"
+  exit 1
+fi
+
+# the notes must exist in the tree the tag will point at — check with the
+# same extractor the workflow uses (HPCM_ROOT points at the tagged file)
+tmpdir=$(mktemp -d)
+git show origin/main:CHANGELOG.md > "$tmpdir/CHANGELOG.md" || { echo "✗ could not read CHANGELOG.md at origin/main"; rm -rf "$tmpdir"; exit 1; }
+if ! HPCM_ROOT="$tmpdir" node tools/release-notes.mjs "$VERSION" > "$tmpdir/notes.md" 2>/dev/null; then
+  echo "✗ the [${VERSION}] section on origin/main has no '### For users' notes — the release would ship with no What's new content."
+  echo "  Add the subsection (3–6 plain-language bullets) to CHANGELOG.md, re-merge, then re-run."
+  rm -rf "$tmpdir"
+  exit 1
+fi
+echo "✓ origin/main carries the [${VERSION}] For-users notes (preview):"
+sed 's/^/    /' "$tmpdir/notes.md"
+rm -rf "$tmpdir"
+
+# --- 2. tag + push (CI builds the images from this commit) -------------------
+echo "Tagging $(git rev-parse --short origin/main) as $TAG and pushing…"
+git tag "$TAG" origin/main
+git push origin "$TAG"
+echo "✓ $TAG pushed — CI is building: $IMG:$TAG, $IMG-api:$TAG, $IMG-frontend:$TAG"
+
+# --- 3. wait for the images ---------------------------------------------------
+image_exists() {
+  gh api -H "Authorization: Bearer $GHCR_TOKEN" "ghcr/v2/$1/manifests/$2" >/dev/null 2>&1
+}
+echo "Waiting for the three images on GHCR (≤15 min)…"
+for i in $(seq 1 60); do
+  if image_exists "$IMG" "$TAG" \
+     && image_exists "$IMG-api" "$TAG" \
+     && image_exists "$IMG-frontend" "$TAG"; then
+    echo "✓ all three images are on GHCR (~$((i * 15)) s)"; break
+  fi
+  if [ "$i" -eq 60 ]; then
+    echo "✗ images not on GHCR after 15 min — check the build workflow:"
+    echo "  gh run list --workflow build-image.yml --repo $REPO --limit 3"
+    exit 1
+  fi
+  sleep 15
+done
+
+# --- 4. the GitHub Release (the What's new source of truth) -------------------
+if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+  echo "✓ GitHub Release $TAG already exists (created by the workflow)"
+else
+  echo "The workflow didn't create the release — creating it from the tagged tree…"
+  tmpdir=$(mktemp -d)
+  git show "refs/tags/$TAG:CHANGELOG.md" > "$tmpdir/CHANGELOG.md"
+  body="$(HPCM_ROOT="$tmpdir" node tools/release-notes.mjs "$VERSION")"
+  rm -rf "$tmpdir"
+  [ -n "$body" ] || { echo "✗ no For-users body in the tagged tree — cannot create the release"; exit 1; }
+  gh release create "$TAG" --title "$VERSION" --notes-file <(printf '%s\n' "$body") --repo "$REPO"
+  echo "✓ GitHub Release $TAG created"
+fi
+gh release view "$TAG" --repo "$REPO" --json url -q .url
+rel_body="$(gh release view "$TAG" --repo "$REPO" --json body -q .body)"
+[ -n "$rel_body" ] || { echo "✗ the release body is empty — the What's new section would render nothing"; exit 1; }
+echo "✓ release body non-empty — the sources page will render it"
+
+# --- 5. sync dev back to main -------------------------------------------------
+git checkout -q dev
+git merge -q origin/main
+git push -q origin dev
+echo "✓ dev synced to main (clean base for the next release)"
+
+# --- 6. deploy -----------------------------------------------------------------
+echo
+echo "Deploying to '$NS' (pre-flight pull first)…"
+GHCR_TOKEN="***" bash tools/preflight-pull.sh -n "$NS" -f deploy/values.yaml
+helm upgrade "$NS" ./charge-map-chart -f deploy/values.yaml -n "$NS"
+kubectl -n "$NS" rollout status deploy/$NS-charge-map-frontend --timeout=120s \
+  || { echo "✗ frontend rollout did not finish — kubectl -n $NS get pods; helm rollback $NS -n $NS"; exit 1; }
+kubectl -n "$NS" rollout status deploy/$NS-charge-map-api --timeout=120s 2>/dev/null || true
+echo
+kubectl -n "$NS" get pods -o wide
+echo
+echo "Live smoke: open https://hpcm.nokius.net/sources.html → 'What's new $TAG' under Support the project."
+echo "Done: v${VERSION} is live."
