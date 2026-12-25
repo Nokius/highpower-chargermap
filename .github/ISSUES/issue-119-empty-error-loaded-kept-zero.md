@@ -2,7 +2,7 @@
 
 # Issue 119 — sync worker prints an empty error when a provider loads fine but keeps 0 chargers
 
-* Status: open
+* Status: resolved (shipped in v0.7.4)
 * Owner: Nokius
 * Area: `app/sync-country.js`
 

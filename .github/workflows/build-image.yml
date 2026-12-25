@@ -191,7 +191,7 @@ jobs:
           [ "$GITHUB_REF_TYPE" = tag ] || version="sha-$(git rev-parse --short HEAD)"
           commit="$(git rev-parse HEAD)"
           build_date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          args="{"version":"$version","commit":"$commit","buildDate":"$build_date"}"
+          args='{"version":"'$version'","commit":"'$commit'","buildDate":"'$build_date'"}'
           printf '%s' "$args" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>JSON.parse(s))'
           echo "args=$args" >> "$GITHUB_OUTPUT"
           echo "build_date=$build_date" >> "$GITHUB_OUTPUT"
