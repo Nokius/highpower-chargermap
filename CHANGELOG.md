@@ -7,9 +7,13 @@
   OCPI mapper (it can't drift from the other four UK OCPI feeds), reads
   the `{locations:[…]}` envelope, registered as a sixth GB source (daily
   tier). Until the key is supplied it fails cleanly and the other UK
-  sources run; with a key it lands under CPO **Gridserve** (no alias).
-  Compose/chart passthrough, the usual docs, and a token-free mapping
-  contract test included. Live fetch pending the maintainer's key.
+  sources run. Verified live (2026-12-25, maintainer key): 225 locations,
+  102 DC ≥300 kW markers, 300–400 kW — 98 under CPO **Gridserve** (the
+  feed stamps operator "GRIDSERVE-GRD"/"Gridserve Electric Freightway";
+  one alias merges them) plus a handful of partner-operated chargers
+  (GXO, Yusen, Nissan) kept under their own CPOs. Compose/chart
+  passthrough, the usual docs, and a token-free mapping contract test
+  included.
 - **139** The "What's new" section on the sources page lost its
   "Full changelog" footer link on the real v0.7.6 notes: the
   renderer suppresses the link when the notes already mention the

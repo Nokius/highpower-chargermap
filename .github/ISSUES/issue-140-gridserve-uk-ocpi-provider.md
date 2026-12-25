@@ -1,7 +1,7 @@
 # Issue 140 — UK: Gridserve own OCPI open-data API (ec-subscription-key)
 
 > **GitHub:** #214
-> **Status:** open (provider + wiring on dev; live fetch + key pending)
+> **Status:** done on dev (live fetch verified 2026-12-25 with the maintainer key)
 > **Area:** providers (GB), deployment, docs
 > **Date:** 2026-12-25
 
@@ -42,12 +42,24 @@ the API key can be added to `.env`.
 - `.env` (git-ignored) — a commented `GB_GRIDSERVE_API_KEY=` placeholder for
   the maintainer to paste the key into.
 
+## Live verification (2026-12-25, maintainer key)
+
+`load()` against `api.gridserve.com/ocpi/v1/locations`: **225 locations**
+mapped, **102** survive the DC ≥300 kW rule (300–400 kW),
+publishedAt 2026-12-25T03:00Z. Operator strings: `GRIDSERVE-GRD` (93 —
+the party id, stamped as the name), `Gridserve Electric Freightway` (5),
+plus partner-operated chargers listed in the network: GXO (1), Yusen (2),
+Nissan (1). The first two first-word to `gridserve`/`gridserve-grd` — one
+alias (`gridserve-grd` → `gridserve`) merges all 98 into the Gridserve CPO;
+the partner operators are deliberately NOT aliased (they are the charger's
+real operator, and labelling them "Gridserve" would be guessing against the
+98% intent rule).
+
 ## Remaining
 
-- The maintainer pastes the key into `.env` (local) / the k8s Secret (prod);
-  a local `node app/sync-country.js` (COUNTRY=GB) then verifies counts and
-  the CPO string against the live feed.
+- Ship: the key goes into the k8s Secret for prod (local `.env` is set);
+  the next release carries the provider.
 - A Gridserve logo (until then the app shows the initial badge).
-- The doc's own example is self-inconsistent (London post code with
-  longitude −126 ≈ Alaska) — the test uses a real London coordinate; a live
-  fetch is the real check that coordinates are plausible.
+- The doc's example record is self-inconsistent (London post code with
+  longitude −126 ≈ Alaska) — the test uses a real London coordinate; the
+  live fetch above is the real plausibility check and all 225 sit in GB.

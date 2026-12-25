@@ -303,7 +303,7 @@ export function providerForCountry(country) {
 // Go shape diverged from the Node shape and half the CPO Top 20 / many logos
 // never matched a data key (issue-125).
 
-const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging", "charg-electra": "electra" };
+const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging", "charg-electra": "electra", "gridserve-grd": "gridserve" }; // the Gridserve feed stamps operator "GRIDSERVE-GRD" (party id) — same CPO as "Gridserve" / "Gridserve Electric Freightway" (issue-140)
 
 /**
  * Normalise a CPO/operator name to its canonical first-word brand key:
