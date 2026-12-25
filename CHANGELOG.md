@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Unreleased]
+- **Release tooling** `release-ship.sh` now fails loudly at the door when
+  `kubectl` cannot reach the cluster (missing `KUBECONFIG` in the invoking
+  shell): before, the ghcr-pull read failed silently behind a `2>/dev/null`
+  and the script exited with the misleading "no GHCR token" message after
+  nothing had been done — exactly what the v0.7.7 ship hit.
 
 ## [0.7.8] - 2026-12-26 — Hotfix: the data refresh stopped after a cluster upgrade
 - **151/#226** After the hosting cluster moved to Kubernetes v1.36, every sync
