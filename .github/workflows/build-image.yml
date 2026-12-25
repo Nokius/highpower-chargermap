@@ -113,10 +113,12 @@ jobs:
       - name: Create the release
         if: steps.notes.outputs.ok == 'true'
         run: |
+          # no --verify: it is not a flag of `gh release create` in the gh
+          # shipped on the runner ("unknown flag: --verify" aborts the job);
+          # the `gh release view` below is the verification.
           gh release create "${GITHUB_REF_NAME}" \
             --title "${GITHUB_REF_NAME#v}" \
-            --notes-file release-notes.md \
-            --verify
+            --notes-file release-notes.md
           gh release view "${GITHUB_REF_NAME}" --json url -q .url
 
   # The Go API is a separate, much smaller image built from api/ (distroless).

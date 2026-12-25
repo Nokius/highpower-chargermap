@@ -1,6 +1,17 @@
 # Changelog
 
 ## [Unreleased]
+- **138/#210** Release tooling: first live run (v0.7.6) exposed two
+  defects, now fixed. `build-image.yml` passed `--verify` to
+  `gh release create` — a flag the runner's gh does not have, so the
+  `create-release` job aborted and the v0.7.6 release was created by
+  hand; the flag is dropped (the `gh release view` below it was already
+  the verification). `scripts/release-ship.sh`'s image-wait probe sent
+  the GHCR token straight as `Authorization: Bearer <pat>` on the
+  manifest endpoint — a form GHCR answers with 404 (the kubelet
+  exchanges it first), so the wait timed out although all three images
+  were present; the probe now performs the same token dance as
+  `tools/preflight-pull.sh`. Next release ships unaided end-to-end.
 ## [0.7.6] - 2026-12-25 — HDV view, license column, release tooling
 - **136** Sync CronJobs now pin `timeZone: UTC` (chart 0.3.13). Without it
   the control plane used its own local time — on IONOS mk8s that is
