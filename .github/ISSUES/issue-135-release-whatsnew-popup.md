@@ -73,3 +73,28 @@
   block) → deleted: duplication, two writing moments, a second file to
   remember. Replaced by the "For users" subsection + Release + runtime
   fetch.
+
+## Release tooling (2026-12-25)
+
+The per-release action is exactly the writing moment the flow already
+performs, wrapped in two scripts (see DEPLOY.md "Releasing"):
+
+- `scripts/release-prepare.sh <ver> [desc]` — on dev, with the release
+  section finished. Verifies the "For users" notes first (and previews
+  them), runs the full test gate, and only then closes Unreleased as
+  [ver] (content stays with its section), bumps package.json/lock/
+  values.yaml image tags/Chart.yaml + the local deploy overlay, commits.
+  A missing-notes failure exits before touching anything (clean tree).
+- `scripts/release-ship.sh <ver>` — after the PR merged to main. Tags the
+  merged commit, waits for the three GHCR images, ensures the GitHub
+  Release exists (creating it from the tagged tree if the workflow
+  didn't), verifies the body is non-empty, syncs dev back to main, then
+  pre-flight + helm upgrade + rollout check. A failure at any step leaves
+  the previous version running.
+- `node tools/release-notes.mjs <ver|unreleased>` previews exactly what
+  the release (and the sources page) will show.
+
+Both scripts were validated end-to-end in a stubbed simulation (real git
+remote, stubbed gh/curl/kubectl/helm): the prepare success + clean-failure
+paths, and the full ship lifecycle — tag → images → release body captured
+byte-for-byte equal to the For-users lines → deploy.
