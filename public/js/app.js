@@ -35,6 +35,25 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
 
 const markers = new Map(); // charger id -> marker
 let allChargers = [];
+// Debug probe for automated QA (enabled by ?debug): counts exactly what the
+// map would render under the current (selection, slider) state — passFor is
+// the single source of truth for "what the user sees".
+if (new URLSearchParams(location.search).has("debug")) {
+  window.__hpcm = {
+    cpo: () => [...activeCpos],
+    count: () => allChargers.filter((c) => viewEngine.passFor(c)).length,
+    countTruck: () => allChargers.filter((c) => viewEngine.passFor(c) && c.is_truck).length,
+    truckCount: () => allChargers.filter((c) => c.is_truck).length,
+    truckKeys: () => truckOrientedKeys(),
+    slider: () => Number(document.getElementById("kw-slider").value),
+    setSlider: (i) => {
+      const s = document.getElementById("kw-slider");
+      s.value = i;
+      s.dispatchEvent(new Event("input"));
+      s.dispatchEvent(new Event("change"));
+    },
+  };
+}
 const activeCpos = new Set();
 
 /* ------------------------------------------------------------------ *\\
