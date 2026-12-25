@@ -30,6 +30,7 @@
 // a deployment whose sync jobs never ran (a site that loads but is empty).
 import { test, expect } from "@playwright/test";
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
@@ -199,7 +200,12 @@ test("the CPO filter narrows the displayed set", async ({ page }) => {
 // both the happy path (release exists → rendered) and the failure paths
 // (404 / network error → the section stays hidden, the page is unaffected).
 if (!IS_LIVE) {
-  const API = "https://api.github.com/repos/Nokius/highpower-chargermap/releases/tags/v0.7.5";
+  // The local server reports package.json's version via /api/status, and the
+  // page requests the release for *that* tag — so the mock must serve it too.
+  // (A hardcoded tag goes stale every release: the fetch 404s and the
+  // section renders the real/other release or stays hidden.)
+  const VER = "v" + JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
+  const API = "https://api.github.com/repos/Nokius/highpower-chargermap/releases/tags/" + VER;
   const FAKE_BODY =
     "- **New:** the heavy view\n- [Full notes](https://github.com/Nokius/highpower-chargermap) and **bold** too\n- plain line";
 
@@ -216,7 +222,7 @@ if (!IS_LIVE) {
     const text = await page.locator("section.rn").textContent();
     expect(text).toContain("the heavy view");
     expect(text).toContain("Full notes");
-    expect(text).toContain("v0.7.5"); // version chip
+    expect(text).toContain(VER); // version chip = the tag the server reports
     const links = await page.locator("section.rn a[href^=\"https://github.com/\"]").count();
     expect(links).toBeGreaterThan(0);
 
