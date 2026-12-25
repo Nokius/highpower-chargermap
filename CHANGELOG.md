@@ -1,5 +1,7 @@
 # Changelog
+
 ## [Unreleased]
+## [0.7.6] - 2026-12-25 — HDV view, license column, release tooling
 - **136** Sync CronJobs now pin `timeZone: UTC` (chart 0.3.13). Without it
   the control plane used its own local time — on IONOS mk8s that is
   Europe/Berlin, which shifted every slot one hour off its UTC label (the
