@@ -119,14 +119,15 @@ export const SOURCES = {
     license: "CC BY 4.0",
     tier: "daily",
   },
-  "se-trafficdata": {
+  "se-nobil": {
     country: "SE",
-    publisher: "Trafikverket",
-    source: "Public charging infrastructure (DATEX II, AFIR)",
-    url: "https://trafficdata.se/dataset/public-charging-infrastructure-datex-ii-afir-from-eco-movement",
-    format: "DATEX II",
-    desc: "Currently TEST data — Trafikverket's catalogue labels the feed 'TEST - Eco-Movement Charging infrastructure data - Static' (a snapshot, no live status). The resource URL is resolved via the TrafficData.SE catalogue.",
-    license: "CC Attribution",
+    countryLabel: "Sweden",
+    publisher: "NOBIL (Svea Vägen) — national charging register (CC BY 4.0)",
+    source: "NOBIL charging stations (nobil.no, datadump API, API key)",
+    url: "https://info.nobil.no/api",
+    format: "JSON",
+    desc: "Sweden's national register is run by NOBIL (Svea Vägen) — the same operator and datadump API as Norway's register, with the same API key (issue-142). Replaces the old Trafikverket Eco-Movement feed, which was labelled 'TEST' in the catalogue and had no live status. The register includes non-public locations (fleet, depot and truck chargers) — all of them appear here.",
+    license: "CC BY 4.0",
     tier: "daily",
   },
   "cy-traffic4cyprus": {

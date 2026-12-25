@@ -37,7 +37,7 @@ stale-cache path when the variable is unset.
 | `GB_GRIDSERVE_API_KEY` | Gridserve (UK) — value of the `ec-subscription-key` header | `app/providers/gb-gridserve.js` | env / k8s | — | not yet configured (local .env placeholder only) |
 | `DK_ECO_MOVEMENT_TOKEN` | Eco-Movement NAP (Denmark) | `app/providers/dk-danish-nap.js` | env / k8s | — | clean (never in history) |
 | `BE_ECO_MOVEMENT_TOKEN` | Eco-Movement NAP (Belgium) | `app/providers/be-eco-nap.js` | env / k8s | — | clean (never in history) |
-| Sweden (SE) | Eco-Movement DATEX-II via trafficdata.se | `app/providers/se-trafficdata.js` | **none — keyless catalogue lookup** | — | the old committed fallback token was **public data** (identical to the value trafficdata.se's public CKAN API hands to anyone); code now resolves it fresh per refresh, stores no copy |
+| Sweden (SE) | NOBIL national register (same API as Norway) | `app/providers/se-nobil.js` | `NO_NOBIL_API_KEY` | **shared with Norway** | Sweden's register is run by NOBIL (Svea Vägen) — one key covers both countries (issue-142) |
 
 > A keyless source needs no row here — if there is no credential, there is
 > nothing to track. SE was keyless except for a committed rotating token, which

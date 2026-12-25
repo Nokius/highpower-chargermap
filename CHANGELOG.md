@@ -1,6 +1,21 @@
 # Changelog
 
 ## [Unreleased]
+- **142** Sweden now pulls the **real national register**, not test data:
+  the Energimyndigheten developer page shows the Swedish charging
+  register is run by **NOBIL** (Svea Vägen) — the same operator, API and
+  key as Norway's register. `no-nobil.js` became a shared per-country core
+  (`makeNobil(cfg)`); Norway keeps its exact config, and new `se-nobil.js`
+  wraps the same core with `countrycode=SWE`. One `NO_NOBIL_API_KEY` covers
+  both countries. The old `se-trafficdata` provider (Trafikverket's
+  Eco-Movement feed, catalogue-labelled “TEST … Static”, ~16 markers, no
+  live status) is deleted. Verified live 2026-12-25 with the shared key:
+  10,741 stations (10,631 marked public), updated through today —
+  1,106 DC ≥300 kW markers (max 1,300 kW), re-counted independently
+  from the raw dump. `Vehicle type` is present on every station, so
+  the heavy-transport mark works from the register itself.
+  The “test data” hint on /sources is replaced; docs and the Go status
+  fixture follow.
 - **140/#214** New UK source: **Gridserve's own OCPI open-data API**
   (PCPR, `api.gridserve.com/ocpi/v1`), gated by a single
   `ec-subscription-key` header (`GB_GRIDSERVE_API_KEY`). Reuses the shared

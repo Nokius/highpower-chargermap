@@ -208,12 +208,12 @@
       "error": ""
     },
     "SE": {
-      "provider": "Public charging infrastructure (DATEX II, AFIR)",
+      "provider": "NOBIL charging stations (nobil.no, datadump API, API key)",
       "country": "SE",
-      "publisher": "Trafikverket, via TrafficData.SE (Eco-Movement)",
-      "source": "Public charging infrastructure (DATEX II, AFIR)",
-      "url": "https://trafficdata.se/dataset/public-charging-infrastructure-datex-ii-afir-from-eco-movement",
-      "desc": "Live resource resolved via the TrafficData.SE catalogue",
+      "publisher": "NOBIL (Svea Vägen) — national charging register (CC BY 4.0)",
+      "source": "NOBIL charging stations (nobil.no, datadump API, API key)",
+      "url": "https://info.nobil.no/api",
+      "desc": "Sweden's national register, same NOBIL API + key as Norway",
       "tier": "daily",
       "fetchedAt": "2026-12-21T10:51:11.675Z",
       "publishedAt": "",

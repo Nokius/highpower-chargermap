@@ -267,7 +267,7 @@ app/providers/        one module per national source, each: load() -> {chargers}
   pl-eipa.js          PL  UDT EIPA register
   lt-vialietuva.js    LT  data.gov.lt / ev.vialietuva.lt DATEX II
   de-bundesnetz.js    DE  Bundesnetzagentur Ladesäulenregister CSV
-  se-trafficdata.js   SE  TrafficData.SE CKAN -> Eco-Movement DATEX-II XML
+  se-nobil.js         SE  NOBIL national register (countrycode=SWE) — shared key with NO
   cy-traffic4cyprus.js CY fixcyprus.cy DATEX-II XML
   pt-mobie.js         PT  Mobi.e MOBI.Data (NAP) stations.json, live status
   es-ripree.js        ES  MITECO RIPREE national register (datos.gob.es)

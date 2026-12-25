@@ -12,7 +12,7 @@
  *   PL -> pl-eipa       (UDT EIPA register, eipa.udt.gov.pl)
  *   LT -> lt-vialietuva (data.gov.lt / ev.vialietuva.lt, DATEX2 publication)
  *   DE -> de-bundesnetz (Bundesnetzagentur Ladesäulenregister CSV)
- *   SE -> se-trafficdata (TrafficData.SE CKAN -> Eco-Movement DATEX-II XML)
+ *   SE -> se-nobil        (NOBIL national register, countrycode=SWE, shared key)
  *   CY -> cy-traffic4cyprus (fixcyprus.cy DATEX-II XML)
  *   PT -> pt-mobie    (MOBI.Data national access point)
  *   ES -> es-ripree   (MITECO RIPREE national register, datos.gob.es, keyless daily export)
@@ -48,7 +48,7 @@ import { load as loadFrance } from "./providers/fr-irve.js";
 import { load as loadPoland } from "./providers/pl-eipa.js";
 import { load as loadLithuania } from "./providers/lt-vialietuva.js";
 import { load as loadGermany } from "./providers/de-bundesnetz.js";
-import { load as loadSweden } from "./providers/se-trafficdata.js";
+import { load as loadSweden } from "./providers/se-nobil.js";
 import { load as loadCyprus } from "./providers/cy-traffic4cyprus.js";
 import { load as loadPortugal } from "./providers/pt-mobie.js";
 import { load as loadSpain } from "./providers/es-ripree.js";
@@ -224,7 +224,7 @@ export const OWNERSHIP = {
   PL: "pl-eipa",
   LT: "lt-vialietuva",
   DE: "de-bundesnetz",
-  SE: "se-trafficdata",
+  SE: "se-nobil",
   CY: "cy-traffic4cyprus",
   PT: "pt-mobie",
   ES: "es-ripree", // MITECO RIPREE national register (datos.gob.es, keyless daily export)
@@ -247,7 +247,7 @@ export const PROVIDERS = {
   "pl-eipa": { load: loadPoland, countries: ["PL"] },
   "lt-vialietuva": { load: loadLithuania, countries: ["LT"] },
   "de-bundesnetz": { load: loadGermany, countries: ["DE"] },
-  "se-trafficdata": { load: loadSweden, countries: ["SE"] },
+  "se-nobil": { load: loadSweden, countries: ["SE"] },
   "cy-traffic4cyprus": { load: loadCyprus, countries: ["CY"] },
   "pt-mobie": { load: loadPortugal, countries: ["PT"] },
   "es-ripree": { load: loadSpain, countries: ["ES"] },

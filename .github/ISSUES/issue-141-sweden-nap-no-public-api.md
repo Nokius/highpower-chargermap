@@ -1,7 +1,7 @@
 # Issue 141 — Sweden: the NAP has no public API; data can only be pulled from the NAP itself
 
 > **GitHub:** #215 (scrubbed)
-> **Status:** tracked (open question for the maintainer — no code change possible yet)
+> **Status:** resolved 2026-12-25 — the Swedish register turned out to be NOBIL's (the Energimyndigheten developer page points at NOBIL), so real data is available after all: see issue-142 (se-nobil) which replaces the old test-data feed
 > **Area:** SE data source, upstream outreach
 > **Date:** 2026-12-25
 

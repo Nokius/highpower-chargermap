@@ -125,6 +125,7 @@ services:
     command: ["node", "app/sync-country.js"]
     environment:
       COUNTRY: "SE"
+      NO_NOBIL_API_KEY: ${NO_NOBIL_API_KEY:-}   # Sweden's register is NOBIL's (shared with NO)
       REDIS_URL: "redis://redis:6379"
     depends_on:
       - redis

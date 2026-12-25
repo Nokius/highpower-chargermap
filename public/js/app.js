@@ -150,6 +150,7 @@ const HDV_REASON = {
   anomaly: (c) => `register lists ${(c.connectors || []).join(", ")}, but ${fmtPower(c.max_kw)} is only possible on a 1 MW (MCS) gun`,
   hdv_only: (c) => `${cpoDisplay(c.cpo)} operates a heavy-duty-only network — every site is a truck facility`,
   "no-nobil": (c) => `NOBIL register classifies the points for ${c.hdv_class === "bus" ? "buses" : "trucks"}`,
+  "se-nobil": (c) => `NOBIL register classifies the points for ${c.hdv_class === "bus" ? "buses" : "trucks"}`,
 };
 function hdvReason(c) {
   const r = HDV_REASON[c.hdv_source];
@@ -1878,7 +1879,7 @@ function openCpoDetail(cpo, country) {
     // Per-signal breakdown (the "why" behind each marked site).
     const by = {};
     for (const c of mine) if (c.is_truck) { const s = c.hdv_source || "name"; by[s] = (by[s] || 0) + 1; }
-    const labels = { name: "site name", mcs: "1 MW cabling", anomaly: "1 MW power", hdv_only: "HDV-only operator", "no-nobil": "operator data" };
+    const labels = { name: "site name", mcs: "1 MW cabling", anomaly: "1 MW power", hdv_only: "HDV-only operator", "no-nobil": "operator data", "se-nobil": "operator data" };
     const breakdown = Object.entries(by).map(([s, n]) => `${labels[s] || s} ×${n}`).join(" · ");
     const note = tier && tier.hdv === "only"
       ? "Operator serves heavy vehicles only — every site is a truck facility."
