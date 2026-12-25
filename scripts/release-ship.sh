@@ -24,9 +24,11 @@ for c in gh kubectl helm node curl; do command -v $c >/dev/null || { echo "✗ '
 
 # --- 0. GHCR pull token (explicit env wins; else read the cluster secret) ----
 if [ -z "${GHCR_TOKEN:-}" ]; then
-  GHCR_TOKEN="$(kubectl -n "$NS" get secret ghcr-pull -o jsonpath='{.data.\.dockerconfigjson}' 2>/dev/null \
-    | base64 -d 2>/dev/null \
-    | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).auths["ghcr.io"].password||"")}catch(e){}}')"
+  # One physical line on purpose: inside $( ) a backslash-newline does NOT
+  # continue the line, so wrapping the pipeline would truncate node's -e
+  # argument mid-expression ("missing ) after argument list"), which then
+  # reads as "no GHCR token" even though the secret is fine.
+  GHCR_TOKEN="$(kubectl -n "$NS" get secret ghcr-pull -o jsonpath='{.data.\.dockerconfigjson}' 2>/dev/null | base64 -d 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).auths["ghcr.io"].password||"")}catch(e){}})')"
 fi
 [ -n "$GHCR_TOKEN" ] || {
   echo "✗ no GHCR token — set GHCR_TOKEN or create the cluster's ghcr-pull secret."
