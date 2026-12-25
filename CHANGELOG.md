@@ -1,5 +1,8 @@
 # Changelog
 ## [Unreleased]
+- **134** Fix: the `sources.html` meta description (the search-engine
+  snippet) still said "18 europäische Länder" — now 20, matching the page
+  and the registry. The only remaining stale country count (GH #205).
 - **133** Fix: in the Heavy-duty CPO view, clicking a country badge no longer
   shows non-HDV sites — the `is_truck` gate now holds through the country
   drill (was 373 German stations, now the 20 HDV ones). Back from a country
