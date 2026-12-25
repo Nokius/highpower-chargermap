@@ -2,7 +2,7 @@
 
 # Issue 118 — Note on the sources page: Malta reports no charger over 300 kW at the moment
 
-* Status: open
+* Status: resolved (shipped in v0.7.4)
 * Owner: Nokius
 * Area: `public/sources.html`, `tools/gen-sources-table.mjs` (note placement), `app/source-meta.js`
 
