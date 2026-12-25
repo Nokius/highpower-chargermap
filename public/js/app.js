@@ -652,10 +652,20 @@ const viewEngine = {
     if (!scope) return "";
     if (this.activeType === "cpo") {
       if (!Array.isArray(scope)) {
-        // A single CPO: the display name, with "HDV only" appended when the
-        // focus is the truck icon's HDV-only view (issue-129) — the chip must
-        // name what the user got (only the truck sites), not the whole fleet.
-        return cpoDisplay(scope) + (this.truckFocus ? " · HDV only" : "");
+        // A single CPO: the display name, with a tier-aware qualifier when the
+        // focus came from the truck icon (issue-129) — the chip must name what
+        // the user got (only the truck sites), not the whole fleet. The phrase
+        // is tier-aware (mirroring the detail-card badge) so "HDV-only" is
+        // NEVER used for a mixed operator: Uno-X/Q8/St1 run truck facilities
+        // among car chargers and must read as HDV *sites of* that operator,
+        // not as an HDV-only network (that phrase is reserved for Milence/
+        // ElectroFleet/nanuq, whose whole fleet is truck facilities).
+        if (this.truckFocus) {
+          const t = hdvTier(scope);
+          const qual = t ? (t.hdv === "only" ? "HDV-only network" : "verified HDV sites") : "truck sites";
+          return cpoDisplay(scope) + " · " + qual;
+        }
+        return cpoDisplay(scope);
       }
       // Exactly the top-20 set (and nothing else) reads "Top 20" — the
       // master box's own name — instead of the bare count (issue-046).
