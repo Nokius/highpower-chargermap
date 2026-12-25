@@ -26,6 +26,8 @@ import { redis } from "./redis-client.js";
 import { PROVIDERS, COUNTRY_TO_PROVIDER, providerForCountry, providersForCountry, passesDataRule, dedupeChargers, ensureUniqueIds, normalizeCPO, MIN_KW } from "./merge.js";
 import { sourceForProvider } from "./source-meta.js";
 import { failureReason } from "./sync-reasons.js";
+import { appendHdvHistory } from "./hdv-history.js";
+import { stampHdvCpoTiers } from "./hdv-cpos.mjs";
 
 const COUNTRY = (process.env.COUNTRY || "").toUpperCase();
 if (!COUNTRY) {
@@ -122,6 +124,9 @@ const final = ensureUniqueIds(dedupeChargers(combined)).map((c) => {
   if (c.cpo === "borenco") c.cpo = "5sarj";
   return c;
 });
+// F/E (issue-095): mark HDV sites in the exact set we are about to persist,
+// so /api/chargers serves the flag and the history below counts what is live.
+stampHdvCpoTiers(final);
 
 // Per-provider freshness metadata for the data-sources page / /api/status:
 // when we last fetched, when the publisher last published, the tier,
@@ -172,6 +177,9 @@ for (const c of final) {
   await redis.hSet(key, c.id, JSON.stringify(c));
 }
 await redis.hSet("metadata:refresh", COUNTRY, new Date().toISOString());
+// F (issue-095): one HDV sample per UTC day, from the exact set just written.
+// A day with no successful sync writes nothing — an honest gap, not a zero.
+await appendHdvHistory(redis, COUNTRY, final);
 for (const p of perProvider) {
   if (p.newRetained && Object.keys(p.newRetained).length) {
     await redis.set(`retained:${COUNTRY}:${p.name}`, JSON.stringify(p.newRetained));

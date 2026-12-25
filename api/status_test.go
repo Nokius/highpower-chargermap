@@ -92,7 +92,39 @@ func TestBuildStatusResponseContract(t *testing.T) {
 		},
 	}
 
-	resp := buildStatusResponse(meta, sources, time.Date(2025, 1, 1, 6, 0, 0, 0, time.UTC))
+	// hdv: an empty map here — the pre-F fleet has no hdv:history:* keys, so
+	// /api/status must NOT carry hdvHistory (optional-presence contract).
+	resp := buildStatusResponse(meta, sources, map[string][]hdvSample{}, time.Date(2025, 1, 1, 6, 0, 0, 0, time.UTC))
+	if _, present := resp["hdvHistory"]; present {
+		t.Error("hdvHistory must be absent when no HDV series is stored")
+	}
+	// With a series present: keyed by CC, date-ascending, hdv<=total.
+	respWith := buildStatusResponse(meta, sources, map[string][]hdvSample{
+		"NO": {{D: "2026-12-24", Hdv: 31, Total: 811}, {D: "2026-12-25", Hdv: 39, Total: 812}},
+	}, time.Date(2025, 1, 1, 6, 0, 0, 0, time.UTC))
+	hdv, ok := respWith["hdvHistory"].(map[string][]hdvSample)
+	if !ok {
+		t.Fatal("respWith[\"hdvHistory\"] must be an object when a series is stored")
+	}
+	for cc, list := range hdv {
+		if len(list) == 0 {
+			t.Errorf("hdvHistory.%s must not be empty", cc)
+		}
+		var prev string
+		for _, s := range list {
+			if s.D == "" {
+				t.Errorf("hdvHistory.%s has an empty d", cc)
+			}
+			if s.D <= prev {
+				t.Errorf("hdvHistory.%s must be date-ascending, deduped (%s then %s)", cc, prev, s.D)
+			}
+			prev = s.D
+			if s.Hdv > s.Total {
+				t.Errorf("hdvHistory.%s.%s hdv(%d) > total(%d)", cc, s.D, s.Hdv, s.Total)
+			}
+		}
+	}
+	resp = respWith // remaining assertions run against the richer, still-valid shape
 
 	// Top level: sources + tiers must be present.
 	// Top level: sources + tiers must be present. resp["sources"] is a map

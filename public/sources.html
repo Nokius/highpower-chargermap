@@ -221,6 +221,31 @@
       catalogue labels as “TEST – Eco-Movement Charging infrastructure data – Static”:
       a snapshot with no live status. Only the chargers ≥300 kW (~16) make it onto the map.</p>
 
+      <section id="hdv" class="freshness">
+        <h2>Heavy-duty transport <span class="badge beta">beta</span></h2>
+        <p class="lead">Where our data says a location is <strong>designed for heavy trucks</strong> —
+        and how that network grows over time. The map marks those locations with a
+        heavy-duty flag; this section shows the numbers behind the flag, per country,
+        with the development since the series started.</p>
+        <div id="hdv-table"></div>
+        <p class="hint"><strong>How we decide:</strong> a site is marked when one of three intent
+        signals is present — (1) the national register classifies the charger for trucks
+        or buses (Norway NOBIL, Finland AFIR, Cyprus), (2) the site name or registered
+        address says so ("Milence Truck Charging Station", "LKW Parkplatz", "Poids
+        lourds"), or (3) the site has 1&nbsp;MW (MCS) cabling that only heavy vehicles use.
+        A truck could physically fit at any CCS connector — so plain power or connector
+        type never marks a site, and capability notes like "trucks possible" are
+        rejected. The list is deliberately small and audited: if we cannot tell that a
+        site is for heavy-duty transport, it stays unmarked (precision over coverage).</p>
+        <p class="hint"><strong>Reading the trend:</strong> the history starts on the day this
+        feature shipped — there is no backfill, so early months show fewer sites partly
+        because more countries were added to the map later. A missing day means that
+        country's sync did not run; nothing is zero-filled. One sample per UTC day
+        (last successful sync of the day). <span class="badge beta">beta</span> — the
+        operator vehicle-class signal currently exists for NO, FI and CY; the other
+        countries rely on names and MCS cabling.</p>
+      </section>
+
       <section id="freshness" class="freshness">
         <h2>Data freshness</h2>
         <div id="freshness-table"></div>
@@ -338,5 +363,6 @@
   <script src="js/version-footer.js" defer></script>
 
   <script src="js/sources-freshness.js"></script>
+  <script src="js/hdv-trend.js"></script>
 </body>
 </html>

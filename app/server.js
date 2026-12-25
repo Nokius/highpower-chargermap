@@ -37,6 +37,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mergeAll, providerNames } from "./merge.js";
+import { makeHdvEntry, upsertHdvDayMap } from "./hdv-history.js";
 import { TIERS, SOURCES } from "./source-meta.js";
 
 
@@ -130,6 +131,7 @@ const state = {
   chargers: null, // last good charger list
   retained: {}, // per-provider retained state (e.g. Swiss status map)
   sourceInfo: {}, // per-source freshness: { name: { country, publisher, …, fetchedAt, publishedAt, error } }
+  hdvHistory: {}, // F (issue-095): { CC: [{d, hdv, total}] } — one sample per UTC day
   error: null,
   stats: {},
 };
@@ -143,6 +145,8 @@ async function loadCacheFile() {
       state.chargers = parsed.chargers;
       state.retained = parsed.retained || {};
       state.sourceInfo = parsed.sourceInfo || {};
+      state.hdvHistory =
+        parsed.hdvHistory && typeof parsed.hdvHistory === "object" ? parsed.hdvHistory : {};
     }
   } catch {
     /* no cache yet */
@@ -159,6 +163,7 @@ async function saveCacheFile() {
       chargers: state.chargers,
       retained: state.retained,
       sourceInfo: state.sourceInfo,
+      hdvHistory: state.hdvHistory,
     }),
   );
 }
@@ -202,6 +207,16 @@ function scheduleRefresh() {
         state.error = null;
         state.stats = result.stats;
         if (result.sourceInfo) state.sourceInfo = result.sourceInfo;
+        // F (issue-095): one HDV sample per UTC day per country, from the exact
+        // merged set now served (same source of truth as the k8s worker; the
+        // file-backed cache stores the series here). A failed refresh appends
+        // nothing — the series shows an honest gap, never a fake zero.
+        for (const cc of new Set(state.chargers.map((c) => c.country))) {
+          state.hdvHistory = upsertHdvDayMap(
+            state.hdvHistory, cc,
+            makeHdvEntry(state.chargers.filter((c) => c.country === cc)),
+          );
+        }
         // persist asynchronously — the cache write must never block requests
         saveCacheFile().catch((e) => console.error("cache write failed:", e.message));
         console.log(`synced ${result.chargers.length} chargers from ${providerNames().join(", ")} (${JSON.stringify(result.stats)})`);
@@ -474,6 +489,7 @@ const server = http.createServer(async (req, res) => {
         tiers: Object.fromEntries(
           Object.entries(TIERS).map(([k, v]) => [k, { label: v.label, intervalMs: v.intervalMs }]),
         ),
+        hdvHistory: state.hdvHistory, // { CC: [{d, hdv, total}] } — F, issue-095 (optional field: Go omits when empty)
         error: state.error,
         providers: providerNames(),
         version: versionInfo.version,

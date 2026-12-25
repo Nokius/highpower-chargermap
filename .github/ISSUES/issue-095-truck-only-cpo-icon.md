@@ -2,10 +2,23 @@
 
 > **GitHub:** #157 — mirrors this file (imported 2026-12-24).
 
-**Status:** Phase 1 DONE — Phase 2 raw-feed audit DONE (2026-12-25, all 23 feeds
-audited on raw bytes): **correction issued** — NOBIL and FI *do* carry structured
+**Status:** **A+E+F+G implemented on dev (2026-12-25)** — the full HDV signal
+stack (operator vehicle-class field / name+address / 1 MW MCS cabling / the
+mislabel power anomaly / HDV-only CPO tier) is stamped by the sync and served
+by both APIs; the popup shows the per-signal reason line, the CPO detail card
+shows the HDV profile (HDV-only vs verified HDV operator), and /api/status +
+/sources carry the (beta) development-over-time series.
+**One showstopper from live QA, now fixed: issue-129 / GitHub #200** — the
+truck filter was showing *all* sites of a mixed HDV operator, not just the HDV
+ones (Uno-X dumped all 120, only 18 HDV). `passFor()` now requires `is_truck`
+in truck view (verified live: 67 HDV sites shown instead of 203 in-band).
+Blocking bringing the updated beta to live until the PR is reviewed/merged.
+
+**Phase 2 raw-feed audit DONE (2026-12-25, all 23 feeds audited on raw
+bytes): correction issued — NOBIL and FI do carry structured
 vehicle-class data. Goal restated by user (2026-12-25): visualize which
-locations are usable for heavy-duty transport + show its development over time.
+locations are DESIGNED for heavy-duty transport + show its development over
+time (precision over coverage: "a truck could fit" ≠ "for trucks").
 **Decision options A/B/E/F/G below — awaiting user pick**
 **Source:** user idea (2026-12-23): "mark some CPO as Truck only by showing a
 mdi:truck, similar to what we do with mdi:ev-station"
@@ -270,6 +283,15 @@ Consequence for the UI wording: **"designed for heavy-duty transport"** (not
 (see E) is what keeps the label honest.
 
 ## Decisions taken (from the original sketch)
+
+> **Showstopper found in live QA (2026-12-25, tracked):** the Heavy-duty CPO
+> (truck) filter was showing **all** sites of a mixed HDV operator, not only
+> the HDV ones — e.g. Uno-X dumped all 120 sites (only 18 HDV) into the truck
+> view. `viewEngine.passFor()` applied the plain power-band rule with no HDV
+> condition. Fixed by requiring `is_truck` in truck view (verified live: 67
+> HDV sites shown instead of 203 in-band). See **issue-129 / GitHub #200** —
+> blocked bringing the updated beta to live until resolved.
+
 
 - **Share-aware display, not a binary**: chip for the strongly oriented
   (≥25 %), raw "N of M" stat in the detail card for everyone else.

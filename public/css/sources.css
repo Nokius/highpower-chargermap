@@ -215,3 +215,26 @@
 .sources h2 + .lead + ul li a:hover {
   text-decoration: underline;
 }
+
+/* Heavy-duty transport section (issue-095 F): beta badge + trend cells */
+.sources .badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 1px 6px 2px;
+  border-radius: 6px;
+  border: 1px solid var(--line, #333);
+  color: var(--muted, #888);
+  vertical-align: 2px;
+}
+.sources .badge.beta { border-color: var(--accent, #3a7); color: var(--accent, #3a7); }
+.sources .hdv-summary { margin: 10px 0 6px; font-size: 14px; }
+.sources .hdv-spark { vertical-align: -2px; color: var(--accent, #3a7); }
+.sources .hdv-up { color: #2a7; }
+.sources .hdv-down { color: #c55; }
+.sources #hdv .hint { font-size: 12px; margin-top: 8px; }
+@media (max-width: 480px) {
+  .sources-table .hdv-spark { display: none; } /* keep "39 ▲6 vs Jul 25" only */
+}

@@ -113,6 +113,19 @@ export function plugFromNobil(t) {
  * @param {object} rec  {csmd, attr} as in the dump
  * @returns {object|null} the charger, or null when unusable (no coords)
  */
+// NOBIL's per-EVSE "Vehicle type" attribute -> HDV class (issue-095 E). The
+// raw dump is a closed 8-value vocabulary (2026-12-25 audit); anything not
+// listed — cars and vans, all vehicles, van, boats, biogas, empty — is
+// deliberately NOT flagged (fail-closed: a future new value never marks).
+const NOBIL_HDV = {
+  "rechargeable medium or heavy truck": "truck",
+  "rechargeable buses and trucks": "truck",
+  "rechargeable buses": "bus",
+};
+export function hdvClassFromNobilTrans(trans) {
+  return NOBIL_HDV[String(trans || "").trim().toLowerCase()] || null;
+}
+
 export function toCharger(rec) {
   const cs = rec?.csmd;
   if (!cs) return null;
@@ -122,6 +135,7 @@ export function toCharger(rec) {
   const connectors = new Set();
   const evseIds = [];
   let best = 0;
+  let hdvClass = null; // truck | bus — from the per-EVSE "Vehicle type" attr
   for (const group of Object.values(rec.attr?.conn || {})) {
     let plug = null;
     let kw = 0;
@@ -134,6 +148,13 @@ export function toCharger(rec) {
         hasDC = /DC/i.test(a.trans || "");
       }
       if (a.attrname === "EVSE UID" && a.attrval) evseIds.push(a.attrval);
+      // The Vehicle type entry lives in the same conn group (per EVSE); a
+      // station is HDV when any EVSE is classified for trucks/buses. truck
+      // beats bus (a site serving both is a truck site for our purposes).
+      if (a.attrname === "Vehicle type" && a.trans) {
+        const cls = hdvClassFromNobilTrans(a.trans);
+        if (cls && (hdvClass === "bus" || hdvClass == null)) hdvClass = cls;
+      }
     }
     if (plug) connectors.add(plug);
     // A biogas-only column carries no electric power; ignore its "capacity".
@@ -162,6 +183,14 @@ export function toCharger(rec) {
     status: "unknown", // the register has no live availability in this dump
     connectors: [...connectors],
     evse_ids: evseIds,
+    // E (issue-095): the NOBIL register classifies EVSEs by vehicle type
+    // ("Rechargeable medium or heavy truck", "…buses and trucks"); a station
+    // with at least one truck-class EVSE is designed for HDV. hdv_source
+    // names the signal for the client reason line; hdv_class distinguishes
+    // truck from bus (the client shows "for heavy trucks" either way).
+    ...(hdvClass
+      ? { hdv: true, hdv_source: "no-nobil", hdv_class: hdvClass }
+      : {}),
     // Not every station is open to the general public (NOBIL's typed
     // "Availability" attribute: Public / By appointment / Visitors /
     // Employees). Non-public sites carry a generic `access` flag the client
