@@ -23,12 +23,18 @@ NS="chargermap"
 for c in gh kubectl helm node curl; do command -v $c >/dev/null || { echo "✗ '$c' not found"; exit 1; }; done
 
 # --- 0. GHCR pull token (explicit env wins; else read the cluster secret) ----
+GHCR_USER=""
+if [ -n "${GHCR_TOKEN:-}" ] && [[ "$GHCR_TOKEN" == *:* ]]; then
+  GHCR_USER="${GHCR_TOKEN%%:*}"; GHCR_TOKEN="${GHCR_TOKEN#*:}"
+fi
 if [ -z "${GHCR_TOKEN:-}" ]; then
   # One physical line on purpose: inside $( ) a backslash-newline does NOT
   # continue the line, so wrapping the pipeline would truncate node's -e
   # argument mid-expression ("missing ) after argument list"), which then
   # reads as "no GHCR token" even though the secret is fine.
-  GHCR_TOKEN="$(kubectl -n "$NS" get secret ghcr-pull -o jsonpath='{.data.\.dockerconfigjson}' 2>/dev/null | base64 -d 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).auths["ghcr.io"].password||"")}catch(e){}})')"
+  PARSED="$(kubectl -n "$NS" get secret ghcr-pull -o jsonpath='{.data.\.dockerconfigjson}' 2>/dev/null | base64 -d 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const a=JSON.parse(s).auths["ghcr.io"]||{};console.log((a.username||"")+"\\n"+(a.password||""))}catch(e){}})')"
+  GHCR_USER="${PARSED%%$'\n'*}"
+  GHCR_TOKEN="${PARSED#*$'\n'}"
 fi
 [ -n "$GHCR_TOKEN" ] || {
   echo "✗ no GHCR token — set GHCR_TOKEN or create the cluster's ghcr-pull secret."
@@ -68,14 +74,39 @@ git push origin "$TAG"
 echo "✓ $TAG pushed — CI is building: $IMG:$TAG, $IMG-api:$TAG, $IMG-frontend:$TAG"
 
 # --- 3. wait for the images ---------------------------------------------------
+# Same token dance the kubelet performs (tools/preflight-pull.sh): a classic
+# PAT must NOT be sent straight as "Authorization: Bearer <pat>" on
+# /v2/.../manifests — GHCR exchanges it first (Basic user:token + ?account),
+# and the raw-PAT form just 404s, which reads as "images never arrived".
 image_exists() {
-  # GHCR (not api.github.com): HEAD the manifest with the pull token.
-  local code
-  code=$(curl -sI -o /dev/null -w '%{http_code}' \
-    -H "Authorization: Bearer $GHCR_TOKEN" \
-    -H "Accept: application/vnd.oci.image.manifest.v1+json" \
-    "https://ghcr.io/v2/$1/manifests/$2" 2>/dev/null) || return 1
-  [ "$code" = "200" ]
+  HPCM_USER="$GHCR_USER" HPCM_TOKEN="$GHCR_TOKEN" HPCM_PKG="$1" HPCM_TAG="$2" node -e '
+    const pkg = process.env.HPCM_PKG, tag = process.env.HPCM_TAG;
+    const user = process.env.HPCM_USER || "", tok = process.env.HPCM_TOKEN;
+    const enc = (x) => x.replace(/:/g, "%3A").replace(/\//g, "%2F");
+    (async () => {
+      let t = "";
+      if (tok) {
+        const ex = async (mode) => {
+          const url = "https://ghcr.io/token?" +
+            (user ? "account=" + encodeURIComponent(user) + "&" : "") +
+            "scope=" + enc("repository:" + pkg + ":pull") + "&service=ghcr.io";
+          const r = await fetch(url, { headers: { Authorization: mode === "basic"
+            ? "Basic " + Buffer.from(user + ":" + tok).toString("base64")
+            : "Bearer " + tok } });
+          const b = await r.text();
+          if (r.status !== 200) return "";
+          try { return JSON.parse(b).token || ""; } catch { return ""; }
+        };
+        t = user ? (await ex("basic")) : (await ex("bearer"));
+        if (!t && user) t = await ex("bearer");
+      }
+      const m = await fetch("https://ghcr.io/v2/" + pkg + "/manifests/" + tag, {
+        headers: { Authorization: "Bearer " + (t || "none"),
+                   Accept: "application/vnd.oci.image.index.v1+json" },
+      });
+      process.exit(m.status === 200 ? 0 : 1);
+    })();
+  '
 }
 echo "Waiting for the three images on GHCR (≤15 min)…"
 for i in $(seq 1 60); do
