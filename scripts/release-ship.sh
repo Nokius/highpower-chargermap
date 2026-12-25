@@ -36,6 +36,17 @@ if [ -z "${GHCR_TOKEN:-}" ]; then
   GHCR_USER="${PARSED%%$'\n'*}"
   GHCR_TOKEN="${PARSED#*$'\n'}"
 fi
+# kubectl must actually reach the cluster: a missing KUBECONFIG in the
+# invoking shell makes the ghcr-pull read fail *silently* (2>/dev/null),
+# which then reads as "no GHCR token" and exits after nothing was done —
+# the failure the v0.7.7 ship hit (2026-12-25). Fail at the door instead.
+if ! kubectl -n "$NS" get secret ghcr-pull >/dev/null 2>&1; then
+  echo "✗ kubectl cannot read the '$NS/ghcr-pull' secret."
+  echo "  Is KUBECONFIG set for this shell? (kubectl silently falls back to"
+  echo "  ~/.kube/config, which may not be the hpcm cluster.)"
+  exit 1;
+fi
+
 [ -n "$GHCR_TOKEN" ] || {
   echo "✗ no GHCR token — set GHCR_TOKEN or create the cluster's ghcr-pull secret."
   echo "  (You can still tag; just verify the images by hand before deploying.)"
