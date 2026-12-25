@@ -204,19 +204,40 @@ async function fetchDump(apiKey, fromDate, attempt) {
   );
   if (!res.ok) throw new Error(`datadump.php(fromdate=${fromDate}) -> HTTP ${res.status}`);
   const text = await res.text();
-  if (!text.trim()) return null;
-  // Completeness check: the dump must end with the chargerstations array
-  // closed and the object closed. A cut-off body (mid-record) fails here
-  // and is treated as "incomplete" rather than a partial dataset.
+  const body = parseDump(text);
+  if (!body) return null; // truncated / incomplete -> caller retries or falls back
+  return body;
+}
+
+/**
+ * Parse a NOBIL datadump body, returning the object or null if it is not a
+ * complete, well-formed dump.
+ *
+ * Completeness: a real dump is `{ "chargerstations": [ … ] }`, so the body
+ * must end with the chargerstations array closed (`]`) and then the wrapper
+ * object closed (`}`). That means the final `]` sits BEFORE the final `}`.
+ * The original check tested the opposite order (`lastIndexOf("]") >
+ * lastIndexOf("}")`), which is false for every valid body, so a complete
+ * dump was always rejected as "truncated" and the date-chunk fallback —
+ * which has the same shape — was rejected too, leaving NO with zero markers
+ * on every deployment (issue-116). A body cut off mid-record fails
+ * JSON.parse or the endsWith/Array checks and is treated as incomplete
+ * rather than a partial dataset.
+ */
+export function parseDump(text) {
+  if (!text) return null;
   const trimmed = text.trim();
-  const looksComplete = trimmed.endsWith("}") && trimmed.lastIndexOf("]") > trimmed.lastIndexOf("}");
+  if (!trimmed) return null;
+  if (!trimmed.endsWith("}")) return null;
   let body;
   try {
     body = JSON.parse(trimmed);
   } catch {
     return null; // truncated JSON -> incomplete
   }
-  if (!looksComplete || !Array.isArray(body?.chargerstations)) return null;
+  if (!body || !Array.isArray(body.chargerstations)) return null;
+  // The closing array bracket must precede the closing object bracket.
+  if (trimmed.lastIndexOf("]") >= trimmed.lastIndexOf("}") ) return null;
   return body;
 }
 

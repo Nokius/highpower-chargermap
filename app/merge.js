@@ -292,6 +292,54 @@ export function providerForCountry(country) {
   return name ? { name, provider: PROVIDERS[name] } : null;
 }
 
+// CPO brand normalization — module scope (not inside mergeAll) so BOTH merge
+// paths apply it: the single-container merge (mergeAll) and the k8s per-country
+// sync worker (sync-country.js), which writes the Redis hashes the Go API
+// serves. The k8s path originally skipped this step and wrote raw operator
+// names ("circle k", "mercedes-benz high-power charging") into Redis, so the
+// Go shape diverged from the Node shape and half the CPO Top 20 / many logos
+// never matched a data key (issue-125).
+
+const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging", "charg-electra": "electra" };
+
+/**
+ * Normalise a CPO/operator name to its canonical first-word brand key:
+ * lowercase, drop a trailing ISO-2 country token, keep the brand word
+ * (re-joining hyphenated continuations), strip glued punctuation, remove
+ * diacritics, then apply CPO_ALIASES. Idempotent — safe to run at write
+ * time (sync) and again at merge time without drift. Falsy input passes
+ * through; an operator named after a country ("AT") keeps its own key.
+ */
+export const normalizeCPO = (cpo) => {
+  if (!cpo) return cpo;
+  // Lower‑case the whole string and strip any trailing country/region token.
+  let parts = cpo.toLowerCase().split(/\s+/);
+  const possibleCountry = parts[parts.length - 1].toUpperCase();
+  // Drop the last token if it matches a known ISO‑2 country code — but only
+  // when there is a brand word left (an operator named after a country,
+  // e.g. "AT", must keep its key rather than collapse to undefined).
+  if (Object.keys(OWNERSHIP).includes(possibleCountry) && parts.length > 1) {
+    parts = parts.slice(0, -1);
+  }
+  let first = parts[0];
+  // Some feeds break hyphenated brands on the space ("Mercedes- Benz AG")
+  // — re-join continuation tokens while the brand word is pending them.
+  for (const t of parts.slice(1)) {
+    if (first.endsWith("-")) first += t;
+    else break;
+  }
+  // "Eleport, UAB" leaves a trailing comma glued to the first word — strip
+  // it so "eleport" and "eleport," collapse to one CPO.
+  first = first.replace(/[;,]+$/, "");
+  // Normalize Unicode: decompose (NFD) and remove combining diacritical marks.
+  // This handles Turkish dotted İ (U+0130) which lowercases to i+combining dot,
+  // and other accented characters (ö, ü, ş, ç, etc.) -> o, u, s, c.
+  first = first.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  // Return the first word (brand) – this collapses "Allego FR" and "Allego".
+  first = CPO_ALIASES[first] || first;
+  return first;
+};
+
 /**
  * @param {Object} opts
  * @param {Object} opts.retained  retained state from previous refresh:
@@ -351,38 +399,6 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
   //   which the electra manifest entry (key "electra") never matches. Alias it
   //   to "electra" so the merged dataset only ever carries the "electra" key
   //   and the filter shows one row with the logo + go-electra.com (issue-099).
-  const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging", "charg-electra": "electra" };
-
-  // Helper to normalise CPO names: case‑insensitive, strip trailing country/region tokens.
-  const normalizeCPO = (cpo) => {
-    if (!cpo) return cpo;
-    // Lower‑case the whole string and strip any trailing country/region token.
-    let parts = cpo.toLowerCase().split(/\s+/);
-    const possibleCountry = parts[parts.length - 1].toUpperCase();
-    // Drop the last token if it matches a known ISO‑2 country code — but only
-    // when there is a brand word left (an operator named after a country,
-    // e.g. "AT", must keep its key rather than collapse to undefined).
-    if (Object.keys(OWNERSHIP).includes(possibleCountry) && parts.length > 1) {
-      parts = parts.slice(0, -1);
-    }
-    let first = parts[0];
-    // Some feeds break hyphenated brands on the space ("Mercedes- Benz AG")
-    // — re-join continuation tokens while the brand word is pending them.
-    for (const t of parts.slice(1)) {
-      if (first.endsWith("-")) first += t;
-      else break;
-    }
-    // "Eleport, UAB" leaves a trailing comma glued to the first word — strip
-    // it so "eleport" and "eleport," collapse to one CPO.
-    first = first.replace(/[;,]+$/, "");
-    // Normalize Unicode: decompose (NFD) and remove combining diacritical marks.
-    // This handles Turkish dotted İ (U+0130) which lowercases to i+combining dot,
-    // and other accented characters (ö, ü, ş, ç, etc.) -> o, u, s, c.
-    first = first.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    // Return the first word (brand) – this collapses "Allego FR" and "Allego".
-    first = CPO_ALIASES[first] || first;
-    return first;
-  };
 
   // Refresh cadence: by default re-fetch only the sources whose tier says it
   // is due (live feeds every 6 h, static registers every 24 h) and reuse the

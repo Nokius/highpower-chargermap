@@ -1,5 +1,125 @@
 # Changelog
-## [0.7.3] - 2026-12-24
+## [0.7.4] - 2026-12-24 — live (v0.7.3) deployment hardening, part 2 (chart 0.3.12)
+
+### 🖥 Live-vs-dev UI comparison follow-ups (issues 121–122, 124–125)
+- **121** "sample data" badge on the Go-API shape — shape-agnostic derivation
+  in `public/js/status-badge.js` (Node-shape labels unchanged).
+- **124** Footer showed `dev` on tagged release images: the Go shape has no
+  `version` field. `version-footer.js` now prefers `/api/status` values and
+  falls back to a `version.json` **baked into the front-end image at build
+  time** (CI build arg, validated as JSON; no Go toolchain needed). `index.html`
+  uses the shared script (the inline copy in `app.js` is gone). One
+  implementation serves the map page and all four static pages.
+- **125** Live CPO Top 20 was effectively empty: the k8s sync path wrote RAW operator names ("Circle K", "Q8H") to Redis while the Node merge normalized them ("circle", "q8") — and the Go API serves Redis verbatim. `normalizeCPO` is now shared from `merge.js` and applied at write time in `sync-country.js`, so both shapes carry the same keys. The curated top-20 list now carries `powerdot` (was `power`, which normalization never produces) — the Node build was missing the Powerdot row too.
+- **122** (no code) Live `GB_ECO_MOVEMENT_TOKENS` secret is not a JSON array;
+  operator fixes the value, runbook in the vault.
+
+### 🛠 Helm chart fixed for real clusters (issues 108–113)
+Five latent faults surfaced by the first live deployment (IONOS mk8s), each
+individually plausible-looking and only fatal in combination:
+1. `values.yaml` carried Go template strings as image repository values —
+   values files are never evaluated, so every image ref rendered as the
+   literal `{{ … }}` text (`InvalidImageName`). Registry is now composed in
+   the templates.
+2. The documented `sync.envFrom` shape was the kustomize form
+   (`- secretRef: name`); the pod spec needs `secretRef: {name: …}`.
+   Runbook + values hint corrected.
+3. The per-country CronJob loop emitted **no `---` between documents**, so
+   all 20 cronjobs parsed as one mangled object (helm applied 1 of 20).
+4. Nine template files lacked trailing newlines — the same class of join
+   bug at the file level.
+5. The sync command pointed at `/run-sync.sh` (and the wrapper at
+   `/app/sync-country.js`) while the image layout puts both under `/app/` —
+   exit 127 / MODULE_NOT_FOUND with an empty log. The wrapper is now
+   deleted (option B): chart and compose run `node app/sync-country.js`
+   directly, matching the server's proven convention.
+**A CI render gate** (`helm template` + real YAML parse + image-ref regex +
+entrypoint-path check) now runs on every PR — it fails on all five of the
+above; `helm lint` and grep catch none of them.
+
+### 🛠 CI: the helm render gate no longer scrapes the releases API (issue 126)
+- Helm v4\u2019s \u201clatest\u201d release publishes only signature files as assets (binaries moved to get.helm.sh), so the gate\u2019s asset filter came up empty and every PR failed at \u201cInstall Helm\u201d. The workflow now pulls a pinned helm 3.21.0 from the official mirror, with the archive path explicit. Verified against the pinned binary: 3/3.
+
+### 📚 Runbook & repo hygiene (issues 109, 110, 112, 114)
+- `deploy/` (the local values overlay) is now git-ignored; the stray
+  `kubectl.sha256` is gone (`*.sha256` ignored).
+- `DEPLOY.md` reworked around what the real deployment hit: how to find
+  your IngressClass (wrong class = silently empty ADDRESS = 404s), GHCR
+  **package** visibility vs repo visibility, the pull-secret pairing rule
+  (a listed-but-missing secret fails *all* pulls), secret recreation after
+  a namespace wipe (the empty-log `CreateContainerConfigError`), and the
+  `create job --from=cronjob` naming quirk. The credential section now
+  matches the providers: Osprey's token mode vs the three-variable login
+  mode (the URL is required for the latter), the BE/DK NAP fallback
+  aliases, and the correct "eight variables, five countries" count —
+  mirrored in `SECRETS.example.md`.
+
+### 🐛 Norway sync fixed (issue 116)
+The NOBIL dump completeness check had its predicate inverted: a complete
+body ends in `]}` — the array closes **before** the wrapper object — so the
+check that tested the opposite rejected *every* valid dump as "truncated"
+and Norway synced zero markers on every deployment. `parseDump` now accepts
+complete bodies and still rejects truncated or wrong-shape ones (hermetic
+test covers both).
+
+### 🇲🇹 Malta: the "sync failure" explained, sources page annotated (issues 117–119)
+- **Issue 117** — the first-deploy MT job failure was neither a network
+  outage nor a user-agent block (a one-shot pod with the provider's own
+  client confirmed the REWS KML fetch is healthy from inside the cluster
+  under *both* UAs). It is expected behaviour: Malta has no charger ≥ 300 kW
+  (strongest DC ~60 kW), so the dataset rule keeps 0 of the 32 pillars and
+  the worker reports the country as failed. Decision: live with 0 Malta
+  markers for now — a ≥ 300 kW charger appears automatically when the
+  register gains one.
+- **Issue 118** — the sources page now explains this directly below the
+  Live countries table (outside the generated block, so the table generator
+  can't clobber it).
+- **Issue 119** — the worker could no longer print an empty failure reason:
+  a provider that loaded fine but kept nothing below the dataset minimum now
+  logs `mt-rews: loaded 32 chargers, none above 300 kW DC (the map's
+  minimum)` instead of `failed (all providers):` with nothing after it. The
+  freshness table's `error` field still reserves red for genuine fetch
+  failures, so healthy Malta is not shown as "outdated".
+
+### 🇳🇱 Netherlands sync: the 63-minute zombie explained and fixed (issue 120)
+The NL job hung at 0 CPU with an empty log. The `/proc` walk inside the pod
+proved the fetch had **finished** — the full 17.48 MB gzip body was received
+and the NDW socket was already closed — but the close had been signalled as
+a stream **error** (a TCP reset instead of a clean FIN), and
+`Readable.fromWeb(…).pipe(createGunzip())` never propagates that into the
+piped reader, so the parser waited forever. Fixed at every layer:
+- `ndw-ocpi.js`: body consumption is now `consumeGzippedJson()`, which
+  answers a source error deterministically — all `content-length` bytes in
+  hand → end the gunzip and **keep the full dataset** (verified in-pod: 100%
+  recovered); incomplete → fail loudly. Stage logging plus a 30 s byte
+  heartbeat make the next stall a one-line diagnosis.
+- `fr-irve.js`: the same latent hang class (131 MB body) is closed — its
+  guard now destroys the reader on a source error and heartbeats every 30 s.
+- `redis-client.js`: `commandTimeout: 30 s` — node-redis v4 otherwise waits
+  indefinitely on a dropped reply.
+- cronjobs: `activeDeadlineSeconds: 900` — a stuck worker is killed and the
+  job reports Failed instead of blocking the next run.
+- `test/ndw-stream-error.test.mjs`: three hermetic tests drive the real
+  consumer with a synthetic response (recover / reject / happy path);
+  mutation-checked against the pre-fix handler.
+
+### 🏷 Live site no longer mislabels itself "sample data" (issue 121)
+A live-vs-dev comparison (Playwright, Go-API shape vs Node shape) caught the
+index badge showing **"sample data" on the production site**. `app.js`
+switched on `status.mode`, which the Node server emits but the **Go API does
+not** — so every visitor to `hpcm.nokius.net` saw the sample-data badge while
+the real registers were serving. The badge derivation now lives in
+`public/js/status-badge.js` and handles both shapes from the shared-contract
+fields (per-source `fetchedAt` + `tier`); the Node labels are unchanged and
+the fix is tested against the recorded Go fixture.
+
+The same comparison also found **issue 122** (no code change): the live UK
+owner fleet is dark because the cluster `GB_ECO_MOVEMENT_TOKENS` secret is a
+list of objects **without the enclosing `[ ]`** — invalid JSON at runtime.
+The provider is correct; the stored value needs brackets (operator fix,
+runbook in the issue).
+
+## [0.7.3] - 2026-12-24 - 2026-12-24
 
 ### 🐳 CI image build repaired (three latent faults, all in the image pipeline)
 The `build-image.yml` workflow had been **parser-broken** — every run since

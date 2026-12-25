@@ -34,6 +34,13 @@ redis:
 sync:
   enabled: true
   schedule: "0 3 * * *"   # daily at 03:00 UTC – adjust as needed
+  # Hard cap per sync attempt (issue-120). The biggest sources (FR 131 MB,
+  # NL 19 MB gz) need several minutes; 900 s leaves headroom. Without a
+  # deadline a worker stuck on a silently-dead connection (a dropped reply
+  # on an ESTABLISHED socket — no retry, no crash) runs forever and, under
+  # concurrencyPolicy: Forbid, blocks the next cron slot too. The deadline
+  # turns that into a visible Failed job that the next run replaces.
+  activeDeadlineSeconds: 900
   # Live-tier sources (availability feeds) refresh more often than the static
   # registers. List the countries to put on `liveSchedule` instead of the
   # daily `schedule` above. Leave empty to run everything on `schedule`.
@@ -51,8 +58,8 @@ sync:
     - GR   # live status overlay (issue-015)
     - FR   # live status re-join; the 131 MB register stays on the daily cadence (issue-016)
   image:
-    repository: "{{ .Values.global.registry }}/nokius/highpower-chargermap"
-    tag: "v0.7.3"
+    repository: "nokius/highpower-chargermap"
+    tag: "v0.7.4"
   # Extra environment for every sync worker. Leave empty in the repo — fill it
   # in your own overlay. Credentials (e.g. AT_LADESTELLEN_API_KEY, NO_NOBIL_API_KEY,
   # DK_ECO_MOVEMENT_TOKEN (the Danish NAP Bearer token), and
@@ -64,13 +71,17 @@ sync:
   env: []
   #   - name: AT_LADESTELLEN_API_KEY
   #     valueFrom:
+  # envFrom: Kubernetes envFrom shape — the secret's name goes inside the
+  #   secretRef map:
+  #   - secretRef:
+  #       name: chargemap-sync-secrets
   #       secretKeyRef: { name: chargemap-at-key, key: apikey }
   # Reference whole Secret/ConfigMap objects (recommended for credentials):
   envFrom: []
   #   - secretRef: chargemap-sync-secrets
   # List every country you want a sync job for (one owner each; the full
   # list of supported country codes is in app/merge.js COUNTRY_TO_PROVIDER).
-  # The job will be created once per country, each running `run-sync.sh`.
+  # The job will be created once per country, each running `node app/sync-country.js`.
   countries:
     - CH
     - FI
@@ -107,8 +118,8 @@ api:
   enabled: true
   replicaCount: 2
   image:
-    repository: "{{ .Values.global.registry }}/nokius/highpower-chargermap-api"
-    tag: "v0.7.3"
+    repository: "nokius/highpower-chargermap-api"
+    tag: "v0.7.4"
   service:
     type: ClusterIP
     port: 8080
@@ -130,8 +141,8 @@ frontend:
     # Built by CI: nginx with the static assets baked in from the app image
     # (frontend/Dockerfile, job build-and-push-frontend in
     # .github/workflows/build-image.yml).
-    repository: "{{ .Values.global.registry }}/nokius/highpower-chargermap-frontend"
-    tag: "v0.7.3"
+    repository: "nokius/highpower-chargermap-frontend"
+    tag: "v0.7.4"
   service:
     type: LoadBalancer   # change to ClusterIP if you expose via Ingress
     port: 80

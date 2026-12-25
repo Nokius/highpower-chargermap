@@ -1,5 +1,6 @@
 {{- if .Values.sync.enabled }}
 {{- range $idx, $country := .Values.sync.countries }}
+---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -15,19 +16,27 @@ spec:
   concurrencyPolicy: Forbid
   jobTemplate:
     spec:
+      # Hard per-attempt cap (issue-120): a worker stuck on a silently-dead
+      # connection is killed and the job reports Failed instead of blocking
+      # the next cron slot (concurrencyPolicy: Forbid) forever.
+      activeDeadlineSeconds: {{ $.Values.sync.activeDeadlineSeconds }}
       template:
         metadata:
           labels:
             job-name: {{ include "charge-map.fullname" $ }}-sync-{{ lower $country }}
         spec:
           restartPolicy: OnFailure
+          {{- with $.Values.global.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           containers:
             - name: sync
-              image: '{{ $.Values.sync.image.repository }}:{{ $.Values.sync.image.tag }}'
+              image: '{{ $.Values.global.registry }}/{{ $.Values.sync.image.repository }}:{{ $.Values.sync.image.tag }}'
               imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
               # Runs from the app image (not the distroless -api image): the
-              # sync workers need node + /run-sync.sh.
-              command: ["/run-sync.sh"]
+              # sync worker is node + app/sync-country.js (WORKDIR /app).
+              command: ["node", "app/sync-country.js"]
               env:
                 - name: COUNTRY
                   value: "{{ $country }}"
