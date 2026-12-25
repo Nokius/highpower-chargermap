@@ -68,6 +68,36 @@ test("every image ref is a valid registry/name:tag", () => {
   }
 });
 
+test("every image-consuming pod spec carries imagePullSecrets when configured", () => {
+  // Regression guard (issue-127): the api and frontend Deployments used to
+  // omit imagePullSecrets entirely, so their kubelets pulled the (private)
+  // images anonymously and died with 403 mid-rollout. When the value IS
+  // configured — as in every real deploy overlay — every pod that pulls a
+  // built image must carry it. Render with the secret set and check all
+  // four consumers: 2 Deployments (api, frontend), 1 StatefulSet (redis),
+  // 20 CronJobs (sync).
+  const raw = execFileSync(
+    "helm",
+    ["template", "chargermap", chart, "-n", "chargermap", "--set", "global.imagePullSecrets[0].name=ghcr-pull"],
+    { encoding: "utf8", maxBuffer: 10 ** 7 },
+  );
+  const docs = [...yaml.loadAll(raw)].filter((d) => d && typeof d === "object");
+  const podSpecs = [];
+  for (const d of docs) {
+    if (d.kind === "Deployment" || d.kind === "StatefulSet") {
+      podSpecs.push([d.metadata.name, d.spec.template.spec]);
+    } else if (d.kind === "CronJob") {
+      podSpecs.push([d.metadata.name, d.spec.jobTemplate.spec.template.spec]);
+    }
+  }
+  assert.equal(podSpecs.length, 23, `expected 23 image-consuming pod specs, found ${podSpecs.length}`);
+  for (const [name, spec] of podSpecs) {
+    const ips = spec.imagePullSecrets;
+    assert.ok(Array.isArray(ips) && ips.some((s) => s.name === "ghcr-pull"),
+      `pod spec of ${name} lacks the configured imagePullSecrets — its image pulls anonymously and fails on private packages`);
+  }
+});
+
 test("sync container entrypoints exist in the image layout", () => {
   const docs = [...yaml.loadAll(render())].filter((d) => d && typeof d === "object");
   // The app image uses WORKDIR /app and COPY app ./app, so a relative path

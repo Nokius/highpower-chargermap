@@ -1,0 +1,67 @@
+* Status: in progress
+* GitHub: #196
+* Deploy / image pull / chart
+
+# Deploy: image pull 403/401 — no credential wired, package not pullable
+
+Deploying v0.7.4 (helm rev 11) left the Go API pods in `ImagePullBackOff`
+while the frontend rolled out fine.
+
+## What happened
+
+- kubelet error: `failed to fetch anonymous token: 401` for
+  `ghcr.io/nokius/highpower-chargermap-api:v0.7.4` — the pod spec carried **no
+  `imagePullSecrets`**, so the pull was anonymous, and the package is not
+  public (anonymous manifest → 403).
+- `highpower-chargermap-frontend` **is** public → anonymous pull → 200 → the
+  frontend pods were fine. Same registry, different package visibility.
+- The cluster secret `ghcr-pull` holds a fine-grained PAT for the account —
+  it can pull `frontend` (public, no read grant needed) but gets **401 on
+  token exchange** for `highpower-chargermap` and `highpower-chargermap-api`,
+  and cannot list them either. The operator's classic PAT (scopes
+  admin:org, delete:packages, repo, workflow, write:packages) 401s too.
+
+## Root cause (two layers)
+
+1. **Chart gap:** only `sync-cronjob.yaml` and `redis-statefulset.yaml`
+   attach `global.imagePullSecrets` to the pod spec. The `api-deployment.yaml`
+   and `frontend-deployment.yaml` pod specs do not — so api and frontend pull
+   anonymously and work only while their packages happen to be public.
+2. **Access gap:** the app/api image packages are not visible to or pullable
+   by the account's own tokens, although CI pushes them fine (`GITHUB_TOKEN`
+   has the write grant). They do not appear in `/users/Nokius/packages?
+   package_type=container` for either token — only `frontend` does.
+
+Same failure class as the v0.7.3 "helm applied 1 of 20 cronjobs" event
+(issue 108): image gated, workload has no usable credential, failure surfaces
+late (in the rollout) instead of at pre-flight.
+
+## Fix (v0.7.5)
+
+- Chart: `global.imagePullSecrets` on the api + frontend Deployment pod specs
+  (now all four image consumers: api, frontend, redis, sync).
+- Render gate: `test/chart-render.test.mjs` asserts `imagePullSecrets` on all
+  four pod specs — a chart that drops it from any one fails CI.
+- Runbook (DEPLOY.md + `tools/preflight-pull.sh`): before `helm upgrade`,
+  verify every `image:tag` in the target values resolves with the deploy
+  credential (GHCR token exchange → manifest 200). Fails loudly and early
+  instead of during rollout.
+- Docs: DEPLOY.md states the credential rule explicitly — the pull credential
+  needs read on **all three** image packages (or the packages are public).
+
+## Open question (live fix)
+
+Which account/namespace **owns** `highpower-chargermap` +
+`highpower-chargermap-api` and can pull them? Options:
+1. They are private under the account and the tokens simply lack
+   `packages: read` → add the scope to the `ghcr-pull` token (or a classic
+   PAT with that scope).
+2. They live under a different owner (e.g. an old org/account from before the
+   rebrand) → point the chart values at the real reference, or re-push.
+3. Interim: set both packages **Public** (matching `frontend` — the repo is
+   public, the images carry no secrets; credentials are injected at runtime).
+
+Until one of these lands, the `ghcr-pull` secret cannot pull them, and the
+chart fix alone cannot heal a live pull. The pre-flight check is what turns
+"found out 5 minutes after the upgrade, API in backoff" into "refused before
+the upgrade".

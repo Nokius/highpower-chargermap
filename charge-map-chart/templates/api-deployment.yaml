@@ -15,6 +15,10 @@ spec:
       labels:
         app.kubernetes.io/name: {{ include "charge-map.fullname" . }}-api
     spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: api
           image: "{{ .Values.global.registry }}/{{ .Values.api.image.repository }}:{{ .Values.api.image.tag }}"

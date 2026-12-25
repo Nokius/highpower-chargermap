@@ -332,28 +332,42 @@ curl -sI https://hpcm.nokius.net/ | head -3   # 200, valid cert for the host
   populate immediately.
 - **Redis is empty at first.** The api serves what Redis holds; nothing there
   = sample markers. That is expected and self-resolves as sync jobs land.
-- **The frontend image tag must exist on GHCR** before the pods pull it
-  (`ghcr.io/nokius/highpower-chargermap-frontend:<tag>`). If you're testing a
-  branch where the frontend job hasn't run, the pods will `ImagePullBackOff`.
+- **Every image the chart references must be pullable** before the pods can
+  start (app, `-api`, `-frontend`, redis, sync — one image each). A missing
+  or *unreadable* tag means `ImagePullBackOff`. The image package must be
+  public **or** the deploy's `ghcr-pull` token must be able to read it — a
+  fine-grained token only reads packages its account can see, and a private
+  package the token cannot list will 401 at pull time. Run the pre-flight
+  (below) before every upgrade; it catches this in seconds instead of after
+  the rollout.
 - **Redis PVC**: on first deploy the PVC is provisioned from your
   StorageClass. If the class is missing the Redis pod stays `Pending`.
 
 ## Upgrade / rollback
 
 ```sh
+# 1. Pre-flight: every image in the target values resolves with the pull
+#    credential (reads the cluster's ghcr-pull secret, or set GHCR_TOKEN).
+#    Fails loudly on a missing or unreadable image — do NOT upgrade when red.
+GHCR_TOKEN="***" bash tools/preflight-pull.sh -n chargermap -f deploy/values.yaml
+
+# 2. Upgrade (release is 'chargermap', NOT 'chargemap').
 helm upgrade chargermap ./charge-map-chart -f deploy/values.yaml -n chargermap
-# to roll back:
-helm rollback chargemap -n chargermap
+
+# 3. Watch the rollouts; a pod in ImagePullBackOff means the pre-flight was
+#    skipped or the secret changed since. The render gate (npm run test:chart)
+#    asserts every image-consuming pod spec carries imagePullSecrets.
+helm rollback chargermap -n chargermap
 ```
 
 Bump the `*.image.tag` values to the new release tag when you cut it. The
 `Test` workflow must be green (it pins the `/api/status` contract shared by
-the Node and Go shapes) before you tag a release.
+the Node and Go shapes, and the chart render gate) before you tag a release.
 
 ## Tear down
 
 ```sh
-helm uninstall chargemap -n chargermap
+helm uninstall chargermap -n chargermap
 kubectl -n chargermap delete pvc --all     # drops the Redis data volume
 ```
 
@@ -361,7 +375,7 @@ kubectl -n chargermap delete pvc --all     # drops the Redis data volume
 
 | Symptom | Likely cause / fix |
 |---|---|
-| frontend pods `ImagePullBackOff` | the `-frontend` image tag isn't on GHCR; build it via CI (merge to main / tag) or build locally and push. |
+| frontend pods `ImagePullBackOff` | the `-frontend` image tag isn't on GHCR, or the image package isn't public and the `ghcr-pull` token can't read it. Run `bash tools/preflight-pull.sh` to see exactly which image/tag fails and why; make the package public or fix the token. |
 | api pods crash-loop | check `kubectl logs deploy/chargemap-api`; a bad `REDIS_URL` or a Redis that isn't up yet. |
 | `/api/status` has no sources | no sync job has run yet — force one (see above). |
 | a country shows 0 chargers | its credential is missing from `chargemap-sync-secrets` (token-gated: AT, NO, DK, BE, GB). Add it. |
