@@ -61,6 +61,21 @@ register) is a separate system operated by Eco-Movement, and — per their
 reply — it has no API/endpoint yet. The link resolves to the wrong feed;
 nothing to implement from it.
 
+## Probed: dataportal.se (2026-12-25)
+
+Also checked, per user suggestion. dataportal.se is the **national open-data
+catalog** (Digg/PTS "Sveriges Dataportal") — an *aggregator of metadata* from
+Swedish public bodies, not a data source in itself. Searching it for
+charging data returns only **municipal** "Laddstationer/Laddstolpar" sets
+(Malmö, Huddinge, Tomelilla, Gävle, Ystad, Umeå …) plus national
+*statistics* (counts per 1000 EVs, "supersnabbladdare antal") — each a
+small local CSV/geo shapefile published by one town. **None of it is the
+national AFIR NAP register**, and the catalogue's own "Laddstationer" hit
+links back to Energimyndigheten's register page (the same NAP that has no
+public endpoint). So dataportal.se doesn't give us the national dataset
+either; it would at best be a patchwork of municipal snapshots. Consistent
+with Eco-Movement's answer — the NAP data must come from the NAP operator.
+
 ## Status / implication
 
 - The /sources "test data" note (issue-097) stays — it is now confirmed
