@@ -1,5 +1,10 @@
 # Changelog
 ## [Unreleased]
+- **133** Fix: in the Heavy-duty CPO view, clicking a country badge no longer
+  shows non-HDV sites — the `is_truck` gate now holds through the country
+  drill (was 373 German stations, now the 20 HDV ones). Back from a country
+  drilled in from the truck view returns to the truck view; the chip reads
+  "Germany · Heavy-duty CPO" (GH #204).
 - **132/#203** The "Heavy-duty CPO" checkbox now selects **every operator
   with at least one HDV-marked EVSE** — the exact set whose rows wear the
   per-row truck icon (box and chips now agree; 52 operators / 143 sites

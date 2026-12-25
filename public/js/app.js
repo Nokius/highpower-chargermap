@@ -43,6 +43,34 @@ if (new URLSearchParams(location.search).has("debug")) {
     cpo: () => [...activeCpos],
     count: () => allChargers.filter((c) => viewEngine.passFor(c)).length,
     countTruck: () => allChargers.filter((c) => viewEngine.passFor(c) && c.is_truck).length,
+    // What the disc stage would actually render under the current focus — the
+    // same predicate showDiscs() uses (passFor + the CPO/country scope), so
+    // QA measures the user-visible number, not the global selection.
+    focusCount: () => {
+      let n = 0;
+      for (const c of allChargers) {
+        if (!viewEngine.passFor(c, viewEngine.active)) continue;
+        if (viewEngine.activeType === "cpo") {
+          const s = Array.isArray(viewEngine.active) ? viewEngine.active : [viewEngine.active];
+          if (!s.includes(c.cpo)) continue;
+        }
+        if (viewEngine.activeType === "country" && viewEngine.active && c.country !== viewEngine.active) continue;
+        n++;
+      }
+      return n;
+    },
+    focus: () => ({ type: viewEngine.activeType, active: viewEngine.active, truckFocus: viewEngine.truckFocus, topFocus: viewEngine.topFocus }),
+    zoomTo: (z) => { map.setView(map.getCenter(), z); },
+    traceOn: () => {
+      window.__calls = window.__calls || [];
+      if (window.__calls.wired) return;
+      window.__calls.wired = true;
+      for (const fn of ["focusCpos", "showAllCpos", "dismissCpoFocus", "restoreList"]) {
+        const o = viewEngine[fn];
+        viewEngine[fn] = function (...a) { window.__calls.push({ fn, args: a.slice(0, 4).map((x) => Array.isArray(x) ? `[${x.length}]` : x) }); return o.apply(this, a); };
+      }
+    },
+    calls: () => window.__calls || [],
     truckCount: () => allChargers.filter((c) => c.is_truck).length,
     truckKeys: () => truckHdvKeys(),
     slider: () => Number(document.getElementById("kw-slider").value),
@@ -258,8 +286,18 @@ const viewEngine = {
   // in which it has chargers.
   passFor(c, scope) {
     // Without a CPO focus this is exactly passes() — the fallback must not
-    // touch the all-operators or country views.
-    if (this.activeType !== "cpo") return this.passes(c);
+    // touch the all-operators view. Exception (issue-132/#204): a COUNTRY
+    // focus entered from the Heavy-duty CPO (truck) view composes with the
+    // view's HDV gate — the gate is a property of the view, not of the CPO
+    // focus, so clicking the Germany badge while the truck box is checked
+    // must show Germany's HDV sites, not its whole ≥400 kW fleet (which
+    // used to fly there: 373 instead of 20).
+    if (this.activeType !== "cpo") {
+      if (this.activeType === "country" && this.truckFocus) {
+        return this.passes(c) && c.is_truck;
+      }
+      return this.passes(c);
+    }
     if (!activeCpos.has(c.cpo)) return false;
     // The Top 20 view is a strict band filter ACROSS its operators — the
     // per-CPO fallback must not apply there (issue-053), or at the 1 MW
@@ -387,6 +425,20 @@ const viewEngine = {
         // The Top 20 / Heavy-duty CPO (truck) views return to the home view — ALL CPOs —
         // regardless of what was selected before they were checked (issue-046).
         this.showAllCpos();
+      } else if (this.activeType === "country" && this.truckFocus) {
+        // A country focus drilled in FROM the truck view: back goes up one
+        // level — to the truck view (the box stays checked), not home
+        // (issue-132/#204: the gate is a view property; the country drill is
+        // a refinement inside it, like the slider is).
+        const keys = truckHdvKeys();
+        if (keys.length) {
+          this.active = null;
+          this.activeType = null;
+          this.fallbackEntryBand = null;
+          this.focusCpos(keys, true, false, false, true);
+          return;
+        }
+        this.showAllCpos();
       } else {
         const wasCpo = this.activeType === "cpo";
         this.active = null;
@@ -423,7 +475,9 @@ const viewEngine = {
   focusCountry(cc) {
     this.active = cc;
     this.activeType = "country"; // vs "cpo" — one focus at a time
-    const pts = this.bubbles.get(cc).pts.filter(this.passes);
+    // passFor, not passes: under the truck view the fly-to bounds are the
+    // country's HDV sites (issue-132/#204); otherwise passFor IS passes.
+    const pts = this.bubbles.get(cc).pts.filter((c) => this.passFor(c));
     if (pts.length) {
       const bounds = L.latLngBounds(pts.map((c) => [c.lat, c.lon]));
       this.destZoom = Math.min(Math.max(map.getBoundsZoom(bounds, false, [30, 30]), 6), 8);
@@ -757,8 +811,10 @@ const viewEngine = {
       return;
     }
     this.backChip.style.display = this.active ? "block" : "none";
+    const suffix = this.activeType === "cpo" ? "all operators"
+      : this.truckFocus ? "Heavy-duty CPO" : "All countries";
     this.backChip.textContent = "← " + escapeHtml(this.active ? this.scopeLabel(this.active) : "All")
-      + " · " + (this.activeType === "cpo" ? "all operators" : "All countries");
+      + " · " + suffix;
   },
 
   showBadges() {
@@ -1647,6 +1703,28 @@ const endMapFocus = (e) => {
   // refines a CPO focus (issue-043). Only "back", a badge re-click or
   // another country ends the scope.
   if (viewEngine.activeType === "country" && e.type === "input") return;
+  // #204: a box edit while the truck view is composed into a country focus
+  // LEAVES the truck view — a plain drop below would null the focus but keep
+  // truckFocus armed and let the re-derived box re-check itself (contradiction).
+  // Re-checking the truck box re-enters the truck view; anything else goes home
+  // (issue-046's leave-to-home rule).
+  if (viewEngine.activeType === "country" && viewEngine.truckFocus) {
+    const isTruck = input && (input.classList.contains("cpo-truck-all")
+      || (input.closest && input.closest(".cpo-truck-all")));
+    if (isTruck && input.checked) {
+      viewEngine.active = null;
+      viewEngine.activeType = null;
+      viewEngine.fallbackEntryBand = null;
+      viewEngine.focusCpos(truckHdvKeys(), true, false, false, true);
+      viewEngine.editHandled = true;
+      viewEngine.sync();
+      return;
+    }
+    viewEngine.showAllCpos();
+    viewEngine.editHandled = true;
+    viewEngine.sync();
+    return;
+  }
   viewEngine.active = null;
   viewEngine.activeType = null;
   viewEngine.fallbackEntryBand = null;
