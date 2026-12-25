@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Unreleased]
+- **Release tooling** `release-ship.sh` now fails loudly at the door when
+  `kubectl` cannot reach the cluster (missing `KUBECONFIG` in the invoking
+  shell): before, the ghcr-pull read failed silently behind a `2>/dev/null`
+  and the script exited with the misleading "no GHCR token" message after
+  nothing had been done — exactly what the v0.7.7 ship hit.
 
 ## [0.7.7] - 2026-12-25 — Sweden national register (NOBIL), UK Gridserve, HDV truck detection, volume canary
 - **142** Sweden now pulls the **real national register**, not test data:
