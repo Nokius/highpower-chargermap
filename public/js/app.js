@@ -116,13 +116,13 @@ const EV_ICON_SVG = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17"
 // false-matching. This string is the single source of truth —
 // test/truck-detect.test.mjs reads it back from here, and app/hdv-history.js
 // asserts the sync-side copy is byte-identical.
-const TRUCK_NAME_RE = /\b(truck|trucks|lkw|lastbil|lasten|lastwagen|camions|camion|poids[ -]lourds|tungtransport)\b/i;
+const TRUCK_NAME_RE = /\b(truck|trucks|lkw|lastbil\w*|lasten|lastwagen|camions|camion|poids[ -]lourds|tungtransport)\b/i;
 // Address fallback: only DEDICATED truck-area wording marks a site (the name
 // is a bare operator label but the registered address says "LKW Parkplatz").
 // (a) unambiguous truck words, or (b) truck/camion + a parking/depot/stop
 // word — and capability notes ("trucks possible" / "möglich") are rejected:
 // "a truck could fit" is not "designed for trucks" (2 NL sites, 2026-12-25).
-const TRUCK_ADDR_DEDICATED = /\b(lkw|lastwagen|lastbil|poids[ -]lourds|tungtransport)\b/i;
+const TRUCK_ADDR_DEDICATED = /\b(lkw|lastwagen|lastbil\w*|poids[ -]lourds|tungtransport)\b/i;
 const TRUCK_ADDR_AREA = /\b(truck|trucks|camion)\b/i;
 const TRUCK_ADDR_ZONE = /\b(parking|parkplatz|stellplatz|depot|stop|zone|aire|hal|b[åa]sen)\b/i;
 const TRUCK_ADDR_NOT = /\b(truck|trucks|lkw)\s*(possible|m\u00f6glich|mogelijk|mulig)\b/i;

@@ -19,8 +19,8 @@
 // ---- name/address signal — MUST stay byte-identical to public/js/app.js ----
 // app.js writes the å as a literal character; keep that here (the parity test
 // compares the raw line text).
-const TRUCK_NAME_RE = /\b(truck|trucks|lkw|lastbil|lasten|lastwagen|camions|camion|poids[ -]lourds|tungtransport)\b/i;
-const TRUCK_ADDR_DEDICATED = /\b(lkw|lastwagen|lastbil|poids[ -]lourds|tungtransport)\b/i;
+const TRUCK_NAME_RE = /\b(truck|trucks|lkw|lastbil\w*|lasten|lastwagen|camions|camion|poids[ -]lourds|tungtransport)\b/i;
+const TRUCK_ADDR_DEDICATED = /\b(lkw|lastwagen|lastbil\w*|poids[ -]lourds|tungtransport)\b/i;
 const TRUCK_ADDR_AREA = /\b(truck|trucks|camion)\b/i;
 const TRUCK_ADDR_ZONE = /\b(parking|parkplatz|stellplatz|depot|stop|zone|aire|hal|båsen)\b/i;
 const TRUCK_ADDR_NOT = /\b(truck|trucks|lkw)\s*(possible|m\u00f6glich|mogelijk|mulig)\b/i;
