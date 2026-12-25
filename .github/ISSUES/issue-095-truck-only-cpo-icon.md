@@ -2,8 +2,8 @@
 
 > **GitHub:** #157 — mirrors this file (imported 2026-12-24).
 
-**Status:** Phase 1 DONE (2026-12-23) — Phase 2 (walk every CPO/source for
-truck orientation) tracked below, still open
+**Status:** Phase 1 DONE — Phase 2 investigation done (2026-12-25, live v0.7.5):
+**awaiting user decision** — see "Challenge & decision" below
 **Source:** user idea (2026-12-23): "mark some CPO as Truck only by showing a
 mdi:truck, similar to what we do with mdi:ev-station"
 
@@ -82,6 +82,106 @@ in suggested order:
 4. **Re-derive the share table** after each new country ships; revisit
    `TRUCK_ORIENTED_MIN_SHARE` / `TRUCK_ORIENTED_MIN_COUNT` if the picture
    changes (they're module constants at the top of the detection block).
+
+## Investigation — which providers mark trucks, and where (2026-12-25, live v0.7.5, 13,279 chargers)
+
+**Q1 — Do any providers mark CPOs or EVSEs as truck/heavy-duty in a
+structured field?** **No.** All 22 providers were scanned for a
+vehicle-class / heavy-duty / equipment-constraint field. The *only* truck
+signal in the entire pipeline is the **site name string**: no feed exposes a
+structured vehicle class, and the merged schema (`merge.js`) keeps none. One
+real but dead candidate: OCPI 2.2 can carry `evse.attributes` (category /
+allowed vehicle types) — probed the Be.EV/Fuuse feed from inside the cluster:
+**254 EVSEs, 0 attributes populated**. Unusable. BNetzA's DATEX II CSV has no
+vehicle-constraint column either.
+
+**Q2 — Which providers contain truck-name sites today?** 10 of 22:
+dk-danish-nap, se-trafficdata, no-nobil, fr-irve, ndw-ocpi, at-ladestellen,
+pl-eipa, be-eco-nap, finland-afir, swiss-ocpi. (They contribute *pads* with
+trucks in the name; none contributes a *truck-only* flag.)
+
+**Full CPO list with ≥1 truck-named pad (live, shipped regex):**
+
+| CPO | truck/total | share | countries | chip today? |
+|---|---|---|---|---|
+| milence | 17/33 | 52 % | DK/FR/NL/BE/DE | ✅ |
+| evn | 12/34 | 35 % | AT | ✅ |
+| g&v | 2/6 | 33 % | BE | ✅ (2/6 — fragile, see C3) |
+| powerup | 2/11 | 18 % | CH | no |
+| uno-x | 18/120 | 15 % | NO | no |
+| e-flux | 7/52 | 13 % | NL | no |
+| eviny / st1 / neste / q8 / totalenergies / greenway / shell / circle | 1–4 each | ≤ 4 % | — | no (correctly) |
+| enerjump, eponet, varo | 1 pad | 50–100 % | FR/CH/NL | no (correctly — n=1) |
+| "Vattenfall - Lastbil - …" ×2 | 1/1 | 100 % | SE | no — **these are 2 fake CPOs, see C2** |
+
+## Challenge & decision (2026-12-25)
+
+Challenging the Phase 1 result against the live data. Four findings, then the
+actual open question.
+
+**C1 — The regex misses the plural. Real bug.** `\btruck\b` does not match
+"Trucks". The FR feed contains **6 ENGIE "Vianeo Camions – Trucks Only"
+stations** that are currently untagged. Adding `trucks` + `camions|camion`
+moves the count 80 → **99 pads** and flips g&v from 2/6 to 3/6 (50 %). No new
+CPO crosses the chip threshold — but the counts the chip tooltip quotes are
+understated. Cheap fix, clearly correct.
+
+**C2 — SE Vattenfall: the CPO falls back to the *site name*. Real bug.**
+`se-trafficdata.js` uses the operator tag, else the site name, as the CPO — so
+all 12 Vattenfall sites in SE are 12 distinct one-charger "CPOs"
+("Vattenfall - Lastbil - Iduns väg 102" is a CPO key). This breaks CPO
+aggregation *and* makes truck aggregation garbage (the two truck pads become
+two fake 100 %-oriented CPOs). Fix: the site-name fallback should collapse to
+a neutral operator ("Vattenfall") or be dropped; alias/normalize it.
+
+**C3 — The 25 %-share rule is fragile at small denominators.** g&v earns its
+chip on 2 of 6 (now 3/6). A single pad added or removed at a 6-charger CPO
+flips the chip. Options: raise `TRUCK_ORIENTED_MIN_COUNT` to 3 (would kill the
+g&v chip; keep milence 17, evn 12), or leave it and accept small-CPO wobble.
+This is a taste call, not a correctness call.
+
+**C4 — Name-only detection has a hard ceiling: 80/13,279 = 0.6 %.** Truck
+pads at motorway rest areas that don't say "truck/LKW" in the name are
+invisible to us, and no structured field exists to fix it (Phase 2.3 is a
+dead end for every feed we use). The only remaining lever is the manual
+location-context pass (Phase 2.2: rest areas / distribution parks), which is
+unbounded manual work with low confidence per hit.
+
+**What the user asked — "track CPOs or *also* EVSE locations?"** We already
+track both, at different layers: each **pad** is tagged `is_truck` (popup
+pill) and the **CPO chip** is *derived from* the pads (≥25 % share). So the
+granularity exists. What does **not** exist is a *view over the pads*
+themself: the Heavy-duty master box filters by truck-*oriented CPOs*, which
+hides truck pads run by non-chipped CPOs — e.g. **Uno-X's 18 truck pads (15 %
+share, no chip)** and EVINY's 4 vanish from the truck view even though they
+are real truck locations. So the real decision is a *view* decision, not a
+storage one.
+
+### Decision options (pick, or mix)
+
+- **A — Bug fixes only (recommended baseline).** Fix C1 (plural +
+  camions) and C2 (SE site-name CPOs). Keep the current CPO chip + pad pill
+  as-is. Small, safe, data stays honest. No new surface.
+- **B — A + vocabulary pass (Phase 2.1).** Also extend the regex with the
+  per-country list. Measured against live data it adds **nothing but
+  camions** (already in A): vrachtwagen, caminhão, ciężarówka, φορτηγ, kamyon,
+  kuorma… match 0 sites today. Pure future-proofing for countries not yet in
+  the dataset — cheap, word-bounded, zero visible change now.
+- **C — A + a "Truck pads" master box (the "also track EVSE locations" answer,
+  for real).** A third→fourth master box next to All / Top 20 / Heavy-duty
+  CPO that shows **all truck-named pads** (99 after A) regardless of CPO —
+  the per-EVSE view. Reuses `is_truck` + the existing focus engine (same
+  pattern as the 2026-12-24 Heavy-duty box). Trade-off: two overlapping truck
+  views (CPO-oriented vs pad-level) that users may conflate; the pad view
+  mixes 12,000 mixed-fleet operators with genuine truck stops. The label can
+  keep them apart: "Heavy-duty CPO" = operators built for trucks; "Truck
+  pads" = individual truck-capable locations.
+- **D — Skip C4 entirely** (recommended): no manual location-context
+  annotation pass. 0.6 % coverage with an honest "(site names)" tooltip beats
+  a confident-looking manual overlay we'd have to maintain by hand.
+
+**My recommendation: A + D now; C if the user wants the pad-level view
+(separate, shippable); B only if a new country is added.**
 
 ## Decisions taken (from the original sketch)
 
