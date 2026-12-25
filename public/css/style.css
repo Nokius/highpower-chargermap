@@ -2514,6 +2514,11 @@ header .src-link:focus-visible {
   background: rgba(255, 255, 255, 0.02);
 }
 
+/* License column: "No license published" is honest emptiness, not a grant — mute it */
+#live-table td.license-none {
+  color: var(--muted);
+}
+
 /* Hover state for row tracking */
 .sources table.sources-table tbody tr:hover {
   background: rgba(47, 158, 68, 0.05);

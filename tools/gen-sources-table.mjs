@@ -9,8 +9,11 @@
  *   Country   – registry country code + name + flag
  *   Provider  – registry `publisher` (human-readable, NO URL/domain in it)
  *   Data Type – registry `format`
- *   Link      – registry `url`, displayed as its hostname; the URL is the
- *               row link, so it appears exactly once per row.
+ *   License   – registry `license` (audited; "No license published" when the
+ *               source states none — never guessed). The registry `url` is NOT
+ *               a visible column here; it rides in the cell's `title` tooltip,
+ *               because most raw-feed links are not human-readable and several
+ *               are behind authentication (issue-131).
  *
  * This exists because the hand-maintained table drifted from the registry
  * (URLs leaked into the Provider column — issue-011). Regenerate after any
@@ -37,32 +40,27 @@ const flag = (cc) =>
 
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
-const displayHost = (url) => {
-  try {
-    let h = new URL(url).hostname;
-    return h.startsWith("www.") ? h.slice(4) : h;
-  } catch {
-    return url;
-  }
-};
-
 // Alphabetical by country name so the table reads like a directory.
 const rows = Object.entries(SOURCES)
   .map(([name, s]) => ({ name, ...s }))
   .sort((a, b) => (COUNTRY[a.country] || a.country).localeCompare(COUNTRY[b.country] || b.country))
   .map(
-    (s) => `          <tr>
+    (s) => {
+      const lic = s.license || "No license published";
+      const cls = lic === "No license published" ? ' class="license-none"' : "";
+      return `          <tr>
             <td>${flag(s.country)} ${esc(s.countryLabel || COUNTRY[s.country] || s.country)}</td>
             <td>${esc(s.publisher)}</td>
             <td>${esc(s.format)}</td>
-            <td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(displayHost(s.url))}</a></td>
-          </tr>`
+            <td${cls} title="${esc(s.url)}">${esc(lic)}</td>
+          </tr>`;
+    }
   )
   .join("\n");
 
 const TABLE = `<table class="sources-table" id="live-table">
         <thead>
-          <tr><th>Country</th><th>Provider</th><th>Data Type</th><th>Link</th></tr>
+          <tr><th>Country</th><th>Provider</th><th>Data Type</th><th>License</th></tr>
         </thead>
         <tbody>
 ${rows}

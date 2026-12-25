@@ -1,4 +1,12 @@
 # Changelog
+## [Unreleased]
+- **131** Sources page: the "Live countries" table's **Link** column is
+  replaced by a **License** column (issue #202). 24 sources audited: 9 now
+  carry a recorded license (DE/IE/ES/GR/LT/BE/DK/NO = CC BY 4.0, FR =
+  Open Licence 2.0, SE = CC Attribution); the rest read "No license
+  published" — never guessed, muted in the UI. The source URL remains in
+  the cell's tooltip.
+
 ## [0.7.4] - 2026-12-24 — live (v0.7.3) deployment hardening, part 2 (chart 0.3.12)
 
 ### 🖥 Live-vs-dev UI comparison follow-ups (issues 121–122, 124–125)
