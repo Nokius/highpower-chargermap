@@ -44,7 +44,7 @@ if (new URLSearchParams(location.search).has("debug")) {
     count: () => allChargers.filter((c) => viewEngine.passFor(c)).length,
     countTruck: () => allChargers.filter((c) => viewEngine.passFor(c) && c.is_truck).length,
     truckCount: () => allChargers.filter((c) => c.is_truck).length,
-    truckKeys: () => truckOrientedKeys(),
+    truckKeys: () => truckHdvKeys(),
     slider: () => Number(document.getElementById("kw-slider").value),
     setSlider: (i) => {
       const s = document.getElementById("kw-slider");
@@ -144,7 +144,9 @@ function refreshTruckStats() {
     if (c.is_truck) s.truck++;
     // The committed HDV tier table (issue-095 G) states the operator identity:
     // "only" CPOs are 100 % truck by definition; "operator" CPOs carry a
-    // verified badge. Both set `oriented` so the filter-row chip shows.
+    // verified badge. Both keep `oriented` so the per-row chip stays dense —
+    // the master box no longer reads this flag (it selects every CPO with a
+    // single HDV-marked site, truckHdvKeys, issue-132/#203 refinement).
     const t = hdvTier(c.cpo);
     if (t) s.hdvTier = t.hdv;
   }
@@ -177,11 +179,17 @@ function hdvTier(cpo) {
 // is a stroke icon that fills in as a black blob at 13 px, so the FA variant,
 // whose cab/wheels stay legible, is the one we ship). Same pattern as the
 // ev-station icon: inlined, CSP-safe, sized by class. Issue-095.
-// The CPOs currently wearing the truck chip (the "Heavy-duty CPO" master box selects
-// exactly this set). Derived from truckStats, which refreshTruckStats() keeps
-// current after every /api/chargers load.
-function truckOrientedKeys() {
-  return Object.keys(truckStats).filter((k) => truckStats[k].oriented);
+// The CPOs with HDV-marked chargers (the "Heavy-duty CPO" master box selects
+// exactly this set, via truckHdvKeys()). Derived from truckStats, which
+// refreshTruckStats() keeps current after every /api/chargers load.
+// The master box's selection set (issue-095, refined 2026-12-25 per #203):
+// EVERY operator with at least one HDV-marked charger — the exact set whose
+// rows wear the per-row truck icon. The box and the chips must agree, or the
+// list advertises an operator the box refuses to select. `oriented` (the
+// >=2-sites / >=25%-share rule) still steers the per-row chip, not the master
+// box: a CPO with a single verified HDV hub is still an HDV CPO.
+function truckHdvKeys() {
+  return Object.keys(truckStats).filter((k) => truckStats[k].truck > 0);
 }
 const TRUCK_ICON_SVG = `<svg class="truck-icon" viewBox="0 0 640 512" width="15" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M624 352h-16V243.9c0-12.7-5.1-24.9-14.1-33.9L494 110.1c-9-9-21.2-14.1-33.9-14.1H416V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48v320c0 26.5 21.5 48 48 48h16c0 53 43 96 96 96s96-43 96-96h128c0 53 43 96 96 96s96-43 96-96h48c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16zM160 464c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm320 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm80-208H416V144h44.1l99.9 99.9V256z"/></svg>`;
 
@@ -472,7 +480,7 @@ const viewEngine = {
     const on = new Set(keys);
     const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
     const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
-    const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+    const truckKeys = truckHdvKeys().filter((k) => allKeys.includes(k));
     const rows = {};
     for (const k of allKeys) rows[k] = on.has(k);
     this.listSnapshot = {
@@ -496,7 +504,7 @@ const viewEngine = {
     for (const cpo of cpos) activeCpos.add(cpo);
     const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
     const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
-    const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+    const truckKeys = truckHdvKeys().filter((k) => allKeys.includes(k));
     const allCb = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
     const topCb = box.querySelector(".cpo-top-all input");
     const truckCb = box.querySelector(".cpo-truck-all input");
@@ -713,9 +721,9 @@ const viewEngine = {
       const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
       if (topKeys.length > 0 && scope.length === topKeys.length
           && topKeys.every((k) => scope.includes(k))) return "Top 20";
-      // Exactly the truck-oriented set (and nothing else) reads "Heavy-duty CPO" — the
+      // Exactly the HDV set (and nothing else) reads "Heavy-duty CPO" — the
       // master box's own name (issue-095), not the bare count.
-      const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+      const truckKeys = truckHdvKeys().filter((k) => allKeys.includes(k));
       if (truckKeys.length > 0 && scope.length === truckKeys.length
           && truckKeys.every((k) => scope.includes(k))) return "Heavy-duty CPO";
       return scope.length + " operators";
@@ -1164,7 +1172,7 @@ function buildCpoFilter() {
   truckCb.title = "Show only the truck / heavy-duty transport operators";
   // Both master boxes mirror the state derived from the individual checks.
   const syncMasters = () => {
-    const truckKeys = truckOrientedKeys();
+    const truckKeys = truckHdvKeys();
     allCb.checked = cpos.every((k) => activeCpos.has(k));
     // The Top 20 box reflects "this selection IS the top 20" (issue-046),
     // not "all top 20 happen to be on" — the latter is true whenever the
@@ -1303,9 +1311,9 @@ function buildCpoFilter() {
       applyFilters();
       return;
     }
-    const truckKeys = truckOrientedKeys();
+    const truckKeys = truckHdvKeys();
     if (truckCb.checked) {
-      if (!truckKeys.length) return; // nothing is oriented — no truck view
+      if (!truckKeys.length) return; // no HDV sites anywhere — no truck view
       for (const k of cpos) {
         if (truckKeys.includes(k)) activeCpos.add(k); else activeCpos.delete(k);
       }
@@ -1547,7 +1555,7 @@ const endMapFocus = (e) => {
         // input carries no class; the label does). Checked shows exactly the
         // truck-oriented operators; unchecked returns to ALL CPOs. The box's
         // own handler then finalizes the masters/redraw and defers to this.
-        const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+        const truckKeys = truckHdvKeys().filter((k) => allKeys.includes(k));
         if (input.checked) {
           if (viewEngine.truckFocus) {
             // Re-checking while the truck view is up: no-op.

@@ -1,5 +1,11 @@
 # Changelog
 ## [Unreleased]
+- **132/#203** The "Heavy-duty CPO" checkbox now selects **every operator
+  with at least one HDV-marked EVSE** — the exact set whose rows wear the
+  per-row truck icon (box and chips now agree; 52 operators / 143 sites
+  instead of 11 / 71). QA confirmed no car sites leak (the `is_truck` gate
+  holds for all operators at every slider band) and unchecking is unchanged
+  (all CPOs, identical to the Top 20 box).
 - **131** Sources page: the "Live countries" table's **Link** column is
   replaced by a **License** column (issue #202). 24 sources audited: 9 now
   carry a recorded license (DE/IE/ES/GR/LT/BE/DK/NO = CC BY 4.0, FR =

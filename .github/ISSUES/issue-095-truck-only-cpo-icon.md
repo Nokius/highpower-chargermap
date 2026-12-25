@@ -2,6 +2,16 @@
 
 > **GitHub:** #157 — mirrors this file (imported 2026-12-24).
 
+**2026-12-25 refinement (after #203 QA, see issue-132):** the master box now
+selects **every operator with at least one HDV-marked EVSE**
+(`truckHdvKeys()` = `truckStats[k].truck > 0`) instead of only the 11
+"truck-oriented" ones (≥2 sites **and** ≥25 % share). Previously the box and
+the per-row truck icon disagreed — 52 operators advertised "show this
+operator's HDV locations" while the box only selected 11 of them. The box and
+the chips now describe the same set (verified: box selection == chip set,
+every passing site `is_truck`). The `oriented` flag remains, but only steers
+the per-row chip density. Box selection = "all HDV-related EVSEs".
+
 **Status:** **A+E+F+G implemented on dev (2026-12-25)** — the full HDV signal
 stack (operator vehicle-class field / name+address / 1 MW MCS cabling / the
 mislabel power anomaly / HDV-only CPO tier) is stamped by the sync and served

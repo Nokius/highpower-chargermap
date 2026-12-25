@@ -1,5 +1,5 @@
 > **GitHub:** #203
-* Status: done — QA found no defect; scope decision 2026-12-25: **keep the superset** (tier table + data-verified operators)
+* Status: done — no defect found; scope refined 2026-12-25: the master box selects **every operator with ≥1 HDV EVSE** (box == the per-row chip set)
 * Area: `public/js/app.js` (truck box handlers + `passFor` HDV gate + `?debug` probe)
 
 # Issue 132 — CPO-list truck box QA: HDV-only + provider scope, and Top-20-like uncheck
@@ -67,10 +67,17 @@ adds the *sites*.
 ## Resolution
 
 QA complete: the box behaves as intended and the uncheck path is byte-identical
-to Top 20's. Scope decision (2026-12-25, with the user): **keep the superset** —
-the master box selects the full truck-oriented set (HDV-only + HDV-provider +
-data-verified operators). Rationale: the data-verified three (yaway, g&v, evn)
-clear the same 98% intent-signal bar as the per-row truck chip, and their HDV
-sites are exactly what a heavy-duty driver needs; the tier table stays the badge
-/ identity layer, the data rule the site layer. Docs already state this
-(issue-095 option A). No code change. #203 closed.
+to Top 20's. Scope decision (2026-12-25, with the user), **refined the same
+day**: the user asked why the box shouldn't show *all* HDV-related EVSEs —
+right, and the audit exposed a real inconsistency: **52 operators wear a
+per-row truck icon** (each promising "show only this operator's HDV
+locations") while the box selected only **11** (`oriented` = ≥2 HDV sites
+**and** ≥25 % share). Box and chips disagreed.
+
+**Fix (shipped):** the master box now selects `truckHdvKeys()` — every
+operator with **at least one HDV-marked charger** — the exact set whose rows
+wear the truck icon. `oriented` is no longer read by the box; it still steers
+the per-row chip. Tier table = badge/identity layer; data rule = both the
+chip and the box. Verified: box selection == chip set (52), 143 HDV sites
+shown (was 71), every passing site `is_truck` at every slider band, uncheck
+still == Top 20 semantics (all CPOs, full view). #203 closed.
