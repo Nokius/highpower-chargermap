@@ -122,3 +122,26 @@ now runs only for logo/manifest research changes.
 delisting test updated so ORLEN now expects an `operator` tier). Go build +
 status tests pass. Playwright: master box, per-row icon, detail card, and the
 CSP-clean share bar all verified against the live local build; no page errors.
+
+---
+
+## 129e — HDV focus labelled "HDV only" for HDV *operators* (label bug)
+
+After a–d shipped, QA feedback: "the HDV filter shows only HDV-only, not HDV
+operators with their locations." The filter was in fact correct — the master
+box shows HDV-only **and** HDV-operator sites (71 sites / 11 operators:
+Milence 33, Uno-X 18, St1 6, ORLEN 4, G&V 3, Q8 2, …), and the per-CPO truck
+icon shows that operator's HDV sites. The defect: `scopeLabel()` stamped
+**every** truck focus "· HDV only" — the phrase reserved for the HDV-only
+operator tier (Milence) — so a driver clicking Uno-X read "Uno-X · HDV only"
+and concluded the filter excludes HDV operators. The detail card already said
+"VERIFIED HDV NETWORK" for Uno-X, contradicting the chip.
+
+**Fix:** tier-aware qualifier mirroring the card badge — "HDV-only network"
+(tier `only`), "verified HDV sites" (tier `operator`), "truck sites"
+(non-tiered with HDV marks). Verified live: Milence → "HDV-only network",
+Uno-X/Q8/ORLEN → "verified HDV sites". Data unchanged; labels only.
+
+Also committed: `tools/classify-hdv.mjs`, the data-driven re-verification aid
+(the "ORLEN logic" formalized) that re-derives tier candidates from the
+dataset with confidence grades for the next bulk human review pass.
