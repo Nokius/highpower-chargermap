@@ -6,7 +6,7 @@
   "main": "app/server.js",
   "scripts": {
     "start": "node app/server.js",
-    "test": "node --test test/httputil.test.mjs test/cpo-aliases.test.mjs test/status-contract.mjs test/unique-ids.test.mjs test/gb-mapping.test.mjs test/nobil-mapping.test.mjs test/nobil-parse-dump.test.mjs test/coverage-strings.test.mjs test/truck-detect.test.mjs test/hdv-cpos.test.mjs test/sync-reasons.test.mjs test/status-badge.test.mjs test/ndw-stream-error.test.mjs test/version-footer.test.mjs test/cpo-normalize.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "test:ui": "playwright test --config=playwright.config.mjs",
     "test:chart": "node --test test/chart-render.test.mjs"
   },
