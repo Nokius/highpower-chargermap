@@ -61,6 +61,7 @@ import { load as loadMFG } from "./providers/gb-mfg.js";
 import { load as loadFastnedUK } from "./providers/gb-fastned.js";
 import { load as loadBeEV } from "./providers/gb-be-ev.js";
 import { load as loadOspreyUK } from "./providers/gb-osprey.js";
+import { load as loadGridserveUK } from "./providers/gb-gridserve.js";
 import { load as loadNoNobil } from "./providers/no-nobil.js";
 import { sourceForProvider, tierForProvider } from "./source-meta.js";
 
@@ -259,6 +260,7 @@ export const PROVIDERS = {
   "gb-fastned": { load: loadFastnedUK, countries: ["GB"] },
   "gb-be-ev": { load: loadBeEV, countries: ["GB"] },
   "gb-osprey": { load: loadOspreyUK, countries: ["GB"] },
+  "gb-gridserve": { load: loadGridserveUK, countries: ["GB"] },
   "no-nobil": { load: loadNoNobil, countries: ["NO"] },
 };
 

@@ -1,6 +1,15 @@
 # Changelog
 
 ## [Unreleased]
+- **140/#214** New UK source: **Gridserve's own OCPI open-data API**
+  (PCPR, `api.gridserve.com/ocpi/v1`), gated by a single
+  `ec-subscription-key` header (`GB_GRIDSERVE_API_KEY`). Reuses the shared
+  OCPI mapper (it can't drift from the other four UK OCPI feeds), reads
+  the `{locations:[…]}` envelope, registered as a sixth GB source (daily
+  tier). Until the key is supplied it fails cleanly and the other UK
+  sources run; with a key it lands under CPO **Gridserve** (no alias).
+  Compose/chart passthrough, the usual docs, and a token-free mapping
+  contract test included. Live fetch pending the maintainer's key.
 - **139** The "What's new" section on the sources page lost its
   "Full changelog" footer link on the real v0.7.6 notes: the
   renderer suppresses the link when the notes already mention the

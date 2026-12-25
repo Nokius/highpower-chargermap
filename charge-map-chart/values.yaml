@@ -65,7 +65,8 @@ sync:
   # DK_ECO_MOVEMENT_TOKEN (the Danish NAP Bearer token), and
   # GB_ECO_MOVEMENT_TOKENS — a JSON list, one token per UK CPO — and
   # GB_FASTNED_HEADER_KEY / GB_FASTNED_HEADER_VALUE (the auth header pair
-  # Fastned issued) — belong in a k8s Secret
+  # Fastned issued) and GB_GRIDSERVE_API_KEY (Gridserve's `ec-subscription-key`
+  # header value) — belong in a k8s Secret
   # referenced via `envFrom`, not as a literal here
   # (AGENTS.md rule).
   env: []

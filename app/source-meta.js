@@ -254,6 +254,17 @@ export const SOURCES = {
     license: "No license published",
     tier: "daily",
   },
+  "gb-gridserve": {
+    country: "GB",
+    countryLabel: "United Kingdom (Gridserve)",
+    publisher: "Gridserve",
+    source: "Gridserve charge points (api.gridserve.com, OCPI 2.2, ec-subscription-key auth)",
+    url: "https://api.gridserve.com/ocpi/v1/locations",
+    format: "OCPI",
+    desc: "Gridserve's own OCPI open-data API (PCPR, api.gridserve.com), key-gated — a single `ec-subscription-key` header (GB_GRIDSERVE_API_KEY). Contributes markers only when the key is set; the other UK sources run either way. Pulled once a day.",
+    license: "No license published",
+    tier: "daily",
+  },
   "no-nobil": {
     country: "NO",
     countryLabel: "Norway",

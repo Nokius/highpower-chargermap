@@ -34,6 +34,7 @@ stale-cache path when the variable is unset.
 | `GB_FASTNED_HEADER_KEY` / `_VALUE` | Fastned | `app/providers/gb-fastned.js` | env / k8s | — | clean (never in history) |
 | `GB_OSPREY_TOKEN` (mode 1) **or** `GB_OSPREY_TOKEN_URL` + `GB_OSPREY_USERNAME` / `_PASSWORD` (mode 2 — all three; the URL is the login endpoint) | Osprey | `app/providers/gb-osprey.js` | env / k8s | — | the token takes precedence when set. History: password never in history; username (a contact mailbox) scrubbed in Phase 2 |
 | `NO_NOBIL_API_KEY` | NOBIL (Norway) | `app/providers/no-nobil.js` | env / k8s | — | clean (never in history) |
+| `GB_GRIDSERVE_API_KEY` | Gridserve (UK) — value of the `ec-subscription-key` header | `app/providers/gb-gridserve.js` | env / k8s | — | not yet configured (local .env placeholder only) |
 | `DK_ECO_MOVEMENT_TOKEN` | Eco-Movement NAP (Denmark) | `app/providers/dk-danish-nap.js` | env / k8s | — | clean (never in history) |
 | `BE_ECO_MOVEMENT_TOKEN` | Eco-Movement NAP (Belgium) | `app/providers/be-eco-nap.js` | env / k8s | — | clean (never in history) |
 | Sweden (SE) | Eco-Movement DATEX-II via trafficdata.se | `app/providers/se-trafficdata.js` | **none — keyless catalogue lookup** | — | the old committed fallback token was **public data** (identical to the value trafficdata.se's public CKAN API hands to anyone); code now resolves it fresh per refresh, stores no copy |

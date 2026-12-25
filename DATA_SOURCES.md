@@ -65,6 +65,7 @@ merge.js  (ownership + de-dup backstop + per-provider fallback)
  ├─ gb-fastned     GB   Fastned UK own API (custom-header auth)
  ├─ gb-be-ev       GB   Be.EV via the Fuuse open-data proxy (keyless)
  ├─ gb-osprey      GB   Osprey Charging own API (HTTP Basic)
+ ├─ gb-gridserve   GB   Gridserve own API (ec-subscription-key) — sixth GB provider, key-gated
  └─ no-nobil       NO   NOBIL national register datadump (API key)
 ```
 
