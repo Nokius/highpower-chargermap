@@ -74,6 +74,13 @@ dominates the old one: real vs test-labelled data, 155 vs 16 markers,
 live availability + vehicle type vs none. Keeping the old feed would only
 add stale, duplicate markers to the same country.
 
+## Follow-up
+
+- **Issue 143 (#217)** — the register stamps the operator `BEV_R CHARGE`
+  for 22 1,300 kW MCS truck hubs; the brand is **Z-kW** (LIR Teknik,
+  lirteknik.se). A `bev_r` → `z-kw` CPO alias keeps them under a
+  recognizable name.
+
 ## Deployment note
 
 Production picks this up with the next release; the cluster's shared sync

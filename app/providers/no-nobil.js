@@ -128,16 +128,19 @@ export function makeNobil(cfg) {
     if (!connectors.size) return null; // no connector info at all
 
     const id = cs.International_id || `cs${cs.id}`;
-    const name = cs.name || cs.Operator || "NOBIL station";
+    // The register HTML-escapes its text fields ("RE&amp;GO AB", "Park &amp;
+    // Charge") — decode before use so names display and CPO keys stay clean
+    // (issue-143).
+    const name = decodeEntities(cs.name) || decodeEntities(cs.Operator) || "NOBIL station";
     const addressParts = [];
-    if (cs.Street) addressParts.push(cs.House_number ? `${cs.Street} ${cs.House_number}` : cs.Street);
-    if (cs.Zipcode && cs.City) addressParts.push(`${cs.Zipcode} ${cs.City}`);
+    if (cs.Street) addressParts.push(cs.House_number ? `${decodeEntities(cs.Street)} ${cs.House_number}` : decodeEntities(cs.Street));
+    if (cs.Zipcode && cs.City) addressParts.push(`${cs.Zipcode} ${decodeEntities(cs.City)}`);
     const access = availability(rec); // null for public / unmarked sites
 
     return {
       id: `${cfg.idPrefix}${id}`,
       name,
-      cpo: cs.Operator || "unknown",
+      cpo: decodeEntities(cs.Operator) || "unknown",
       address: addressParts.join(", "),
       postal_code: cs.Zipcode != null ? String(cs.Zipcode) : "",
       city: cs.City || "",
@@ -287,6 +290,23 @@ export function makeNobil(cfg) {
   }
 
   return { load, toCharger };
+}
+
+/**
+ * Decode the HTML entities NOBIL leaves in its text fields (&amp; &lt; &gt;
+ * &quot; &#39; &nbsp;). The Swedish register carries them in several operator
+ * names ("RE&amp;GO AB"); without this the CPO key becomes "re&amp;go" and
+ * the marker name shows a literal "&amp;" (issue-143).
+ */
+export function decodeEntities(s) {
+  if (typeof s !== "string") return s;
+  return s
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ");
 }
 
 /**

@@ -81,3 +81,27 @@ jobs:
         env:
           HPCM_URL: https://hpcm.nokius.net
         run: node tools/canary-freshness.mjs
+      # Data volume — freshness cannot see a deploy that CHANGES the data a
+      # user sees (fewer markers in a country, an HDV mark that disappears,
+      # a country that vanishes). This compares each new version's
+      # per-country counts against the previous version's record. The state
+      # lives in the runner cache (runners are ephemeral): restored before,
+      # saved after; if the cache is cold it re-baselines silently.
+      - name: Restore volume baseline
+        if: steps.pre.outputs.deployed == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/.canary-volume-state.json
+          key: hpcm-canary-volume
+          restore-keys: hpcm-canary-volume
+      - name: Check data volume (per-country, per-version)
+        if: steps.pre.outputs.deployed == 'true'
+        env:
+          HPCM_URL: https://hpcm.nokius.net
+        run: node tools/canary-volume.mjs
+      - name: Save volume baseline
+        if: steps.pre.outputs.deployed == 'true' && always()
+        uses: actions/cache/save@v4
+        with:
+          path: tools/.canary-volume-state.json
+          key: hpcm-canary-volume

@@ -12,10 +12,15 @@ const LOGOS = `${ROOT}/public/logos`;
 if (!existsSync(LOGOS)) mkdirSync(LOGOS, { recursive: true });
 
 // ---- load data keys ----
+// The keys must match what the k8s per-country sync writes: normalizeCPO'd
+// first words (sync-country.js normalizes at write time). The local file
+// cache may predate that (raw "Eways KGK" etc.), so normalize here too —
+// otherwise the manifest is keyed to spellings that never appear live.
+import { normalizeCPO } from "../app/merge.js";
 const cache = JSON.parse(readFileSync(`${ROOT}/data/cache.json`, "utf8"));
 const counts = {};
 for (const ch of cache.chargers) {
-  const k = (ch.cpo || "").trim();
+  const k = normalizeCPO((ch.cpo || "").trim());
   if (!k) continue;
   counts[k] = (counts[k] || 0) + 1;
 }

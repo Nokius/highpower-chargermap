@@ -1,1 +1,2585 @@
-{"cpoMap":{"avia":{"display":"AVIA Charge","domain":"aviavolt.ch","confidence":"high","file":"logos/avia.png","note":"the CH/DE/FR AVIA fast-charging brand — the group's general domain avia.com is the wrong link; the charging business runs aviavolt.ch"},"lidl":{"display":"Lidl","domain":"lidl.com","confidence":"high"},"stark":{"display":"Stark Energy","domain":"stark-energy.de","confidence":"high","file":"logos/stark.png"},"salzburg":{"display":"Salzburg AG","domain":"salzburg-ag.at","confidence":"high"},"tango":{"display":"Tango","domain":"","confidence":"low"},"eliso":{"display":"Eliso","domain":"eliso.io","confidence":"high","file":"logos/eliso.png"},"greenman":{"display":"Greenman","domain":"","confidence":"low"},"mvv":{"display":"MVV","domain":"mvv.de","confidence":"high"},"power":{"display":"Powerdot","domain":"powerdot.eu","confidence":"high","file":"logos/powerdot.png"},"tanx":{"display":"Tanx","domain":"","confidence":"low"},"nxt50five":{"display":"NXT50five","domain":"","confidence":"low"},"green":{"display":"Green","domain":"","confidence":"low"},"freshmile":{"display":"Freshmile","domain":"freshmile.com","confidence":"high"},"spie":{"display":"SPIE","domain":"spie.com","confidence":"high"},"ads-tec":{"display":"ads-tec Energy","domain":"ads-tec-energy.com","confidence":"high","file":"logos/ads-tec.png"},"audi":{"display":"Audi","domain":"audi.com","confidence":"high"},"faast":{"display":"Faast","domain":"faast.fi","confidence":"high","file":"logos/faast.png","note":"Finnish charging brand (faast.fi); official spelling is 'Faast', not 'FaaSt'"},"lichtblick":{"display":"LichtBlick","domain":"lichtblick.de","confidence":"high"},"wels":{"display":"Stadtwerke Wels","domain":"stadtwerke-wels.at","confidence":"high"},"dei":{"display":"ΔΕΗ","domain":"dei.gr","confidence":"high"},"tank":{"display":"Tank","domain":"","confidence":"low"},"lother":{"display":"Lother","domain":"lother.de","file":"logos/lother.png","confidence":"high"},"leikermoser":{"display":"Leikermoser","domain":"","confidence":"low"},"illwerke":{"display":"Illwerke","domain":"illwerkevkw.at","confidence":"high","note":"Vorarlberger Illwerke / illwerke vkw"},"autohaus":{"display":"Autohaus","domain":"","confidence":"low"},"nxt":{"display":"NXT","domain":"","confidence":"low"},"polenergia":{"display":"Polenergia","domain":"polenergia.pl","confidence":"high"},"enio":{"display":"Enio","domain":"","confidence":"low"},"elektrum":{"display":"Elektrum","domain":"elektrum.lt","confidence":"high"},"obornes":{"display":"Obornes","domain":"","confidence":"low"},"mblty":{"display":"MBLty","domain":"","confidence":"low"},"westfalen":{"display":"Westfalen","domain":"westfalen.de","confidence":"high","note":"Westfalen AG"},"mainova":{"display":"Mainova","domain":"mainova.de","confidence":"high"},"esb":{"display":"ESB","domain":"esb.ie","confidence":"high"},"incharge":{"display":"InCharge","domain":"incharge.gr","confidence":"low","file":"logos/incharge.png"},"robert":{"display":"Robert","domain":"","confidence":"low"},"galp":{"display":"Galp","domain":"galp.com","confidence":"high"},"ignitis":{"display":"Ignitis","domain":"ignitis.lv","confidence":"high","file":"logos/ignitis.png","note":"Ignitis (ignitis.lv); official favicon via Google service rendered to 32×32 PNG"},"eldrive":{"display":"Eldrive","domain":"eldrive.eu","confidence":"high"},"süc":{"display":"SÜC","domain":"","confidence":"low"},"energielösung":{"display":"Energielösung","domain":"","confidence":"low"},"ew":{"display":"EW","domain":"","confidence":"low"},"moon":{"display":"Moon","domain":"","confidence":"low"},"ecarup":{"display":"eCarUp","domain":"ecarup.com","confidence":"high"},"wien":{"display":"Wien Energie","domain":"wienenergie.at","confidence":"high"},"qovoltis":{"display":"Qovoltis","domain":"qovoltis.com","confidence":"high"},"enefit,":{"display":"Enefit","domain":"enefit.com","confidence":"high","note":"feed key has trailing comma"},"georg":{"display":"Georg","domain":"","confidence":"low"},"yaway":{"display":"Yaway","domain":"yaway-recharge.eu","confidence":"high","file":"logos/yaway.png","note":"Yaway (yaway-recharge.eu), official cropped-Group-53-32x32 favicon"},"alterna":{"display":"Alterna","domain":"","confidence":"low"},"autorecharge":{"display":"AutoRecharge","domain":"","confidence":"low"},"driveco":{"display":"Driveco","domain":"driveco.com","confidence":"high"},"fraport":{"display":"Fraport","domain":"fraport.com","confidence":"high"},"q1":{"display":"Q1","domain":"q1autostrom.de","confidence":"high","file":"logos/q1.png","note":"Q1 Autostrom (q1autostrom.de); 8 chargers in DE from Bundesnetzagentur"},"chargeforce":{"display":"CUT POWER AG","domain":"cut-power.com","confidence":"high","file":"logos/chargeforce.png","note":"CUT POWER AG (cut-power.com); data key is 'ChargeForce' (product name)"},"ekoen":{"display":"Ekoen","domain":"ekoen.pl","confidence":"high","file":"logos/ekoen.png"},"home":{"display":"Home","domain":"","confidence":"low"},"lew":{"display":"LEW","domain":"lew.de","confidence":"high","note":"Lechwerke"},"energieversorgung":{"display":"Energieversorgung","domain":"","confidence":"low"},"sachsenenergie":{"display":"SachsenEnergie","domain":"sachsenenergie.de","confidence":"high"},"enable":{"display":"Enable","domain":"","confidence":"low"},"mota-engil":{"display":"Mota-Engil","domain":"mota-engil.pt","confidence":"high"},"strombox":{"display":"Strombox","domain":"strombox.at","confidence":"high"},"e-laden":{"display":"E-Laden","domain":"","confidence":"low"},"e-sprit":{"display":"E-Sprit","domain":"","confidence":"low"},"in":{"display":"In Balance grid","domain":"inbalancegrid.com","confidence":"high","file":"logos/inbalance-grid.png","note":"LT grid operator (feed: 'In Balance grid, UAB'); the first-word CPO normaliser chopped the brand to 'in'. Official inbalancegrid.com favicon."},"powergo":{"display":"PowerGo","domain":"powergo.eu","confidence":"high"},"ev":{"display":"EV","domain":"","confidence":"low"},"stawag":{"display":"STAWAG","domain":"stawag.de","confidence":"high"},"beletron":{"display":"Beletron","domain":"","confidence":"low"},"eichberger":{"display":"Eichberger","domain":"","confidence":"low"},"heinrich":{"display":"Heinrich","domain":"","confidence":"low"},"enercity":{"display":"enercity","domain":"enercity.de","confidence":"high"},"mercedes-benz":{"display":"Mercedes-Benz","domain":"mercedes-benz.com","confidence":"high"},"präg":{"display":"Präg","domain":"","confidence":"low"},"e-con":{"display":"e-con","domain":"","confidence":"low"},"helen":{"display":"Helen","domain":"helen.fi","confidence":"high"},"tessol":{"display":"Tessol","domain":"","confidence":"low"},"new":{"display":"New","domain":"","confidence":"low"},"applegreen":{"display":"Applegreen","domain":"applegreen.ie","confidence":"high","file":"logos/applegreen.png"},"og":{"display":"OG","domain":"","confidence":"low"},"mercedes-":{"display":"Mercedes-Benz","domain":"mercedes-benz.com","confidence":"low","note":"likely truncated 'Mercedes-Benz'"},"evry":{"display":"Evry","domain":"","confidence":"low"},"esel.cab":{"display":"Esel.cab","domain":"","confidence":"low"},"kelag":{"display":"KELAG","domain":"kelag.at","confidence":"high"},"alva":{"display":"Alva","domain":"","confidence":"low"},"chargepool":{"display":"ChargePool","domain":"","confidence":"low"},"electrip":{"display":"Electrip","domain":"electripglobal.com","confidence":"high","file":"logos/electrip.png","note":"present in both the PL and GR feeds"},"rüdinger":{"display":"Rüdinger","domain":"","confidence":"low"},"e-merge":{"display":"E-Merge","domain":"","confidence":"low"},"rödl":{"display":"Rödl","domain":"","confidence":"low"},"echo":{"display":"Echo","domain":"","confidence":"low"},"cut!":{"display":"CUT!","domain":"","confidence":"low"},"schwerter":{"display":"Schwerter","domain":"","confidence":"low"},"ps":{"display":"PS","domain":"","confidence":"low"},"road":{"display":"Road","domain":"","confidence":"low"},"sportwagen":{"display":"Sportwagen","domain":"","confidence":"low"},"glinicke":{"display":"Glinicke","domain":"glinicke.de","confidence":"high"},"zap":{"display":"ZAP","domain":"zaptaxiclub.gr","confidence":"high"},"z-e-n":{"display":"Z-E-N","domain":"","confidence":"low"},"em2":{"display":"EM2","domain":"","confidence":"low"},"backcharge":{"display":"BackCharge","domain":"","confidence":"low"},"ago":{"display":"AGO","domain":"","confidence":"low"},"watthub":{"display":"WattHub","domain":"watthub.nl","confidence":"high"},"bump":{"display":"Bump","domain":"","confidence":"low"},"chargepoly":{"display":"ChargePoly","domain":"chargepoly.com","confidence":"high"},"budimex":{"display":"Budimex Mobility","domain":"budimexmobility.pl","confidence":"high","file":"logos/budimex.png","note":"the charging division of the Budimex group — the plain budimex.pl domain is the construction company; the charger operator runs budimexmobility.pl"},"minera":{"display":"Minera","domain":"","confidence":"low"},"raiffeisen-warengenossenschaft":{"display":"Raiffeisen-Warengenossenschaft","domain":"","confidence":"low"},"2a":{"display":"2A","domain":"","confidence":"low"},"august":{"display":"August","domain":"","confidence":"low"},"hölkemeier":{"display":"Hölkemeier","domain":"","confidence":"low"},"otto":{"display":"Otto","domain":"","confidence":"low"},"herbert":{"display":"Herbert","domain":"","confidence":"low"},"via":{"display":"Via","domain":"","confidence":"low"},"aae":{"display":"AAE","domain":"","confidence":"low"},"virta":{"display":"Virta","domain":"virta.fi","confidence":"high"},"izivia":{"display":"Izivia","domain":"izivia.com","file":"logos/izivia.png","confidence":"high"},"soregies":{"display":"SOREGIES","domain":"soregies.fr","confidence":"high"},"raben":{"display":"Raben","domain":"","confidence":"low"},"elpefuture":{"display":"ElpeFuture","domain":"elpefuture.gr","confidence":"high"},"avp":{"display":"AVP","domain":"","confidence":"low"},"eleport,":{"display":"Eleport","domain":"eleport.com","confidence":"high","note":"feed key has trailing comma"},"ecowerk":{"display":"EcoWerk","domain":"","confidence":"low"},"allgäuer":{"display":"Allgäuer","domain":"","confidence":"low"},"auto":{"display":"Auto","domain":"","confidence":"low"},"volkswagen":{"display":"Volkswagen","domain":"volkswagen.com","confidence":"high"},"univers":{"display":"Univers","domain":"","confidence":"low"},"sonnenstrom":{"display":"Sonnenstrom","domain":"","confidence":"low"},"ella":{"display":"Ella","domain":"","confidence":"low"},"esg":{"display":"ESG","domain":"esg-solar.de","confidence":"high","file":"logos/esg.png","note":"dedicated E-LKW charging solutions page (esg-solar.de/ladeinfrastruktur) — checked 2026-12-25 (issue-095 G)","truck":true},"lanova":{"display":"Lanova","domain":"","confidence":"low"},"greenflux":{"display":"GreenFlux","domain":"greenflux.com","confidence":"high"},"sonnenwende":{"display":"Sonnenwende","domain":"","confidence":"low"},"eviigo":{"display":"Eviigo","domain":"","confidence":"low"},"arinea":{"display":"Arinea","domain":"arinea.pl","confidence":"high","file":"logos/arinea.png"},"ritter":{"display":"Ritter","domain":"","confidence":"low"},"oest":{"display":"OEST","domain":"","confidence":"low"},"ernst":{"display":"Ernst","domain":"","confidence":"low"},"eswe":{"display":"ESWE","domain":"eswe-versorgung.de","confidence":"high"},"kirchner":{"display":"Kirchner","domain":"","confidence":"low"},"wernsing":{"display":"Wernsing","domain":"","confidence":"low"},"ladesonne":{"display":"Ladesonne","domain":"","confidence":"low"},"terhalle":{"display":"Terhalle","domain":"","confidence":"low"},"jütten":{"display":"Jütten","domain":"","confidence":"low"},"tanke":{"display":"Tanke","domain":"","confidence":"low"},"flensburger":{"display":"Flensburger","domain":"","confidence":"low"},"eisenacher":{"display":"Eisenacher","domain":"","confidence":"low"},"siva":{"display":"Siva","domain":"","confidence":"low"},"?":{"display":"?","domain":"","confidence":"low"},"varo":{"display":"Varo","domain":"","confidence":"low"},"van":{"display":"Van Mossel","domain":"","confidence":"high"},"lemon":{"display":"Lemon","domain":"","confidence":"low"},"swo":{"display":"SWO","domain":"","confidence":"low"},"kamps":{"display":"Kamps","domain":"","confidence":"low"},"pz":{"display":"PZ","domain":"","confidence":"low"},"ea":{"display":"EA","domain":"","confidence":"low"},"gottfried":{"display":"Gottfried","domain":"","confidence":"low"},"graf":{"display":"Graf Hardenberg","domain":"","confidence":"high"},"continente":{"display":"Continente","domain":"continente.pt","confidence":"high"},"laadnet":{"display":"Laadnet","domain":"","confidence":"low"},"enefit":{"display":"Enefit","domain":"enefit.com","confidence":"high"},"nexet":{"display":"Nexet","domain":"nexet.pl","confidence":"high","file":"logos/nexet.png","note":"Polish telco (Rzeszów); the favicon is an SVG, rasterised to a 32x32 PNG"},"ladepark":{"display":"Ladepark","domain":"","confidence":"low"},"hohe":{"display":"Hohe Mark","domain":"","confidence":"high"},"löhr":{"display":"Löhr","domain":"","confidence":"low"},"e-mobilitätszentrum":{"display":"E-Mobilitätszentrum","domain":"","confidence":"low"},"evota":{"display":"Evota","domain":"","confidence":"low"},"kss":{"display":"KSS Energia","domain":"kssenergia.fi","confidence":"high","file":"logos/kss-energia.png","note":"KSS Energia Oy (FI) — old domain kss.fi was wrong/stale; official site is kssenergia.fi"},"geeve":{"display":"Geeve","domain":"","confidence":"low"},"duda-cars":{"display":"Duda-Cars","domain":"duda-cars.pl","confidence":"high","note":"Mercedes-Benz dealership (Wrocław region); the site has a 'DC'-star favicon but the CPO keeps the letter badge in the filter (on request)"},"hoba":{"display":"Hoba","domain":"","confidence":"low"},"regioladen+":{"display":"Regioladen+","domain":"","confidence":"low"},"maier":{"display":"Maier","domain":"","confidence":"low"},"beu":{"display":"Beu","domain":"","confidence":"low"},"mayr":{"display":"Mayr","domain":"","confidence":"low"},"meygo":{"display":"Meygo","domain":"","confidence":"low"},"leea":{"display":"Leea","domain":"","confidence":"low"},"osnabrücker":{"display":"Osnabrücker","domain":"","confidence":"low"},"gartenwelt":{"display":"Gartenwelt","domain":"","confidence":"low"},"emergy":{"display":"Emergy","domain":"","confidence":"low"},"3w":{"display":"3W","domain":"","confidence":"low"},"walter":{"display":"Walter","domain":"","confidence":"low"},"hallewestfalen.net":{"display":"Hallewestfalen.net","domain":"","confidence":"low"},"frank":{"display":"Frank","domain":"","confidence":"low"},"bew":{"display":"BEW","domain":"","confidence":"low"},"rhenag":{"display":"Rhenag","domain":"rhenag.de","confidence":"high"},"mumme":{"display":"Mumme","domain":"","confidence":"low"},"dex":{"display":"Dex","domain":"","confidence":"low"},"brennholzwerk":{"display":"Brennholzwerk","domain":"","confidence":"low"},"sonnenladen":{"display":"Sonnenladen","domain":"","confidence":"low"},"electrofleet":{"display":"ElectroFleet","domain":"electrofleet.com","confidence":"high","file":"logos/electrofleet.png","note":"company tagline: builds and operates charging infrastructure for e-LKW — checked 2026-12-25 (issue-095 G)","truck":true},"nanuq":{"display":"Nanuq","domain":"nanuq.tech","file":"logos/nanuq.png","confidence":"high","truck":true,"note":"company tagline: partner for LKW electromobility — checked 2026-12-25 (issue-095 G)"},"energieberatung":{"display":"Energieberatung","domain":"","confidence":"low"},"eiffage":{"display":"Eiffage","domain":"eiffage.com","confidence":"high"},"r:loaded":{"display":"R:loaded","domain":"","confidence":"low"},"pevna":{"display":"Pevna","domain":"pevna.pl","confidence":"low","file":"logos/pevna.png"},"zarząd":{"display":"Zarząd","domain":"","confidence":"low"},"peha":{"display":"Peha","domain":"","confidence":"low"},"dachser":{"display":"Dachser","domain":"dachser.com","confidence":"high"},"fleet":{"display":"Fleet","domain":"","confidence":"low"},"mobilize":{"display":"Mobilize","domain":"mobilize.com","confidence":"high","note":"Renault Mobilize"},"enerjump":{"display":"Enerjump","domain":"","confidence":"low"},"bouygues":{"display":"Bouygues","domain":"bouygues.com","confidence":"high"},"zetra":{"display":"Zetra","domain":"","confidence":"low"},"elocity":{"display":"Elocity","domain":"","confidence":"low"},"beready2go":{"display":"BeReady2Go","domain":"","confidence":"low"},"hazel":{"display":"Hazel","domain":"hazel-ev.com","confidence":"high","file":"logos/hazel.png"},"eleport":{"display":"Eleport","domain":"eleport.com","confidence":"high","file":"logos/eleport.png","note":"international site eleport.com; active in both the PL and LT feeds. The favicon is an SVG — rendered to a 32x32 PNG (the repo's logo standard)."},"technische":{"display":"Technische","domain":"","confidence":"low"},"julian":{"display":"Julian","domain":"","confidence":"low"},"abfallwirtschaft":{"display":"Abfallwirtschaft","domain":"","confidence":"low"},"swm":{"display":"SWM","domain":"swm.de","confidence":"high","note":"Stadtwerke München"},"tankstelle":{"display":"Tankstelle","domain":"","confidence":"low"},"em1":{"display":"EM1","domain":"","confidence":"low"},"ilzhöfer":{"display":"Ilzhöfer","domain":"","confidence":"low"},"hermann":{"display":"Hermann","domain":"","confidence":"low"},"baywa":{"display":"BayWa","domain":"baywa.de","confidence":"high"},"berger":{"display":"Berger","domain":"","confidence":"low"},"steil":{"display":"Steil","domain":"","confidence":"low"},"suntec":{"display":"Suntec","domain":"","confidence":"low"},"alfred":{"display":"Alfred","domain":"","confidence":"low"},"voltpark":{"display":"Voltpark","domain":"voltpark.de","confidence":"high"},"autostadt":{"display":"Autostadt","domain":"autostadt.de","confidence":"high"},"gs":{"display":"GS","domain":"","confidence":"low"},"vilsa-brunnen":{"display":"Vilsa-Brunnen","domain":"","confidence":"low"},"feldhaus":{"display":"Feldhaus","domain":"","confidence":"low"},"horstmann":{"display":"Horstmann","domain":"","confidence":"low"},"eichsfelder":{"display":"Eichsfelder","domain":"","confidence":"low"},"werner":{"display":"Werner","domain":"","confidence":"low"},"ds":{"display":"DS","domain":"","confidence":"low"},"hs-c.":{"display":"HS-C. Hempelmann","domain":"","confidence":"high"},"wessels":{"display":"Wessels","domain":"","confidence":"low"},"railand":{"display":"Railand","domain":"","confidence":"low"},"hofladen":{"display":"Hofladen","domain":"","confidence":"low"},"wind2move":{"display":"Wind2Move","domain":"","confidence":"low"},"cfl":{"display":"CFL","domain":"","confidence":"low"},"a.":{"display":"A.","domain":"","confidence":"low"},"grünstrom":{"display":"Grünstrom","domain":"","confidence":"low"},"fischer":{"display":"Fischer","domain":"","confidence":"low"},"crämerschmäling":{"display":"Crämerschmäling","domain":"","confidence":"low"},"senger":{"display":"Senger","domain":"","confidence":"low"},"dortmunder":{"display":"Dortmunder","domain":"","confidence":"low"},"essener":{"display":"Essener","domain":"","confidence":"low"},"energie-":{"display":"Energie-","domain":"","confidence":"low"},"swt":{"display":"SWT","domain":"","confidence":"low"},"westerwälder":{"display":"Westerwälder","domain":"","confidence":"low"},"boie":{"display":"Boie","domain":"","confidence":"low"},"gewoba":{"display":"GEWOBA","domain":"gewoba.de","confidence":"high"},"ekgatan":{"display":"Ekgatan","domain":"","confidence":"low"},"grusåsvägen":{"display":"Grusåsvägen","domain":"","confidence":"low"},"helexia":{"display":"Helexia","domain":"helexia.com","confidence":"high"},"energiedirect":{"display":"Energiedirect","domain":"","confidence":"low"},"stromquelle":{"display":"Stromquelle","domain":"","confidence":"low"},"kia":{"display":"Kia","domain":"kia.com","confidence":"high"},"mick-e":{"display":"Mick-e","domain":"","confidence":"low"},"kaufland":{"display":"Kaufland","domain":"kaufland.de","confidence":"high"},"load":{"display":"Load","domain":"","confidence":"low"},"local":{"display":"Local","domain":"","confidence":"low"},"ikrautas":{"display":"Įkrautas","domain":"ikrautas.lt","confidence":"high","file":"logos/ikrautas.png","note":"Lithuanian charging operator (ikrautas.lt); the feed's raw name is 'Įkrautas, UAB' — the research key is the normalised data key (the earlier 'įkrautas,' key with diacritic + trailing comma never matched the generator's data key)"},"esslinger":{"display":"Esslinger","domain":"","confidence":"low"},"meyer's":{"display":"Meyer's","domain":"","confidence":"low"},"w.hass":{"display":"W.Hass","domain":"","confidence":"low"},"kuster":{"display":"Kuster","domain":"","confidence":"low"},"fortisis":{"display":"Fortisis","domain":"fortisis.gr","confidence":"high"},"sportwagenvertriebsgesellschaft":{"display":"Sportwagenvertriebsgesellschaft","domain":"","confidence":"low"},"lundbygatan":{"display":"Lundbygatan","domain":"","confidence":"low"},"silesia":{"display":"Silesia","domain":"","confidence":"low"},"b.":{"display":"B. Widmann","domain":"","confidence":"high"},"seitz":{"display":"Seitz","domain":"","confidence":"low"},"haslach":{"display":"Haslach","domain":"","confidence":"low"},"heitz":{"display":"Heitz","domain":"","confidence":"low"},"kiem":{"display":"Kiem","domain":"","confidence":"low"},"agravis":{"display":"AGRAVIS","domain":"agravis.de","confidence":"high"},"bernd":{"display":"Bernd","domain":"","confidence":"low"},"immoka":{"display":"Immoka","domain":"","confidence":"low"},"kim":{"display":"Kim","domain":"","confidence":"low"},"fleischhauer":{"display":"Fleischhauer","domain":"","confidence":"low"},"tölke":{"display":"Tölke","domain":"","confidence":"low"},"knubel":{"display":"Knubel","domain":"","confidence":"low"},"viktor":{"display":"Viktor","domain":"","confidence":"low"},"scherer":{"display":"Scherer","domain":"","confidence":"low"},"greeninfra":{"display":"GreenInfra","domain":"","confidence":"low"},"powerstation":{"display":"PowerStation","domain":"","confidence":"low"},"sintio":{"display":"Sintio","domain":"","confidence":"low"},"velian":{"display":"Velian","domain":"","confidence":"low"},"electricité":{"display":"Electricité","domain":"","confidence":"low"},"e.leclerc":{"display":"E.Leclerc","domain":"e.leclerc","confidence":"high"},"be.ev":{"display":"Be.EV","domain":"be-ev.co.uk","file":"logos/be-ev.png","confidence":"high","note":"UK CPO (be-ev.co.uk), keyless OCPI feed via the Fuuse open-data proxy (issue-070). Dotted brand name -> CPO key be.ev; logo is the site's favicon.","keys":["be.ev","be-ev"]},"evyve":{"display":"evyve","domain":"evyve.co.uk","file":"logos/evyve.png","confidence":"high","note":"UK CPO (evyve.co.uk), fleet served via the Eco-Movement PCPR like IONITY (CPO-scoped token, same gb-eco-movement provider); logo is the site's favicon."},"ekleo":{"display":"Ekleo","domain":"","confidence":"low"},"easycharge":{"display":"EasyCharge","domain":"","confidence":"low"},"eoliberty":{"display":"EoLiberty","domain":"","confidence":"low"},"e-charge50":{"display":"E-Charge50","domain":"","confidence":"low"},"phoenix":{"display":"Phoenix","domain":"","confidence":"low"},"przedsiębiorstwo":{"display":"Przedsiębiorstwo","domain":"","confidence":"low"},"podkowa":{"display":"Podkowa","domain":"","confidence":"low"},"focuscar":{"display":"FocusCar","domain":"","confidence":"low"},"tm":{"display":"TM","domain":"","confidence":"low"},"stadtwerk":{"display":"Stadtwerk","domain":"","confidence":"low"},"oel-heimburger":{"display":"Oel-Heimburger","domain":"","confidence":"low"},"swlb":{"display":"SWLB","domain":"","confidence":"low"},"neue":{"display":"Neue","domain":"","confidence":"low"},"pts-prüftechnik":{"display":"PTS-Prüftechnik","domain":"","confidence":"low"},"günter":{"display":"Günter","domain":"","confidence":"low"},"swu":{"display":"SWU","domain":"swu.de","confidence":"high","note":"Stadtwerke Ulm/Neu-Ulm"},"hardy":{"display":"Hardy","domain":"","confidence":"low"},"henrici":{"display":"Henrici","domain":"","confidence":"low"},"infra":{"display":"Infra","domain":"","confidence":"low"},"peter":{"display":"Peter","domain":"","confidence":"low"},"schwaba":{"display":"Schwaba","domain":"","confidence":"low"},"rea":{"display":"REA","domain":"","confidence":"low"},"metzgerei":{"display":"Metzgerei","domain":"","confidence":"low"},"anton":{"display":"Anton","domain":"","confidence":"low"},"brothaus":{"display":"Brothaus","domain":"","confidence":"low"},"schlossfeld":{"display":"Schlossfeld","domain":"","confidence":"low"},"schöler":{"display":"Schöler","domain":"","confidence":"low"},"elektro":{"display":"Elektro","domain":"","confidence":"low"},"üwr":{"display":"ÜWR","domain":"","confidence":"low"},"m-power":{"display":"M-Power","domain":"","confidence":"low"},"sanus":{"display":"Sanus","domain":"","confidence":"low"},"johann":{"display":"Johann","domain":"","confidence":"low"},"vwew":{"display":"VWEW","domain":"","confidence":"low"},"airport":{"display":"Airport","domain":"","confidence":"low"},"müller":{"display":"Müller","domain":"","confidence":"low"},"wolfgang":{"display":"Wolfgang","domain":"","confidence":"low"},"comoly":{"display":"Comoly","domain":"","confidence":"low"},"brand-e":{"display":"Brand-E","domain":"","confidence":"low"},"maintal-werke":{"display":"Maintal-Werke","domain":"","confidence":"low"},"lehala":{"display":"Lehala","domain":"","confidence":"low"},"rhg":{"display":"RHG","domain":"","confidence":"low"},"svo":{"display":"SVO","domain":"","confidence":"low"},"lambers":{"display":"Lambers","domain":"","confidence":"low"},"raming":{"display":"Raming","domain":"","confidence":"low"},"bzn":{"display":"BZN","domain":"","confidence":"low"},"ensev":{"display":"Ensev","domain":"","confidence":"low"},"agrarenergie":{"display":"Agrarenergie","domain":"","confidence":"low"},"christian":{"display":"Christian","domain":"","confidence":"low"},"wilhelm":{"display":"Wilhelm","domain":"","confidence":"low"},"baubedarf":{"display":"Baubedarf","domain":"","confidence":"low"},"insoccerform":{"display":"InSoccerForm","domain":"","confidence":"low"},"tischlerei":{"display":"Tischlerei","domain":"","confidence":"low"},"hempelmann":{"display":"Hempelmann","domain":"","confidence":"low"},"biogas":{"display":"Biogas","domain":"","confidence":"low"},"geise":{"display":"Geise","domain":"","confidence":"low"},"dorfenergiegenossenschaft":{"display":"Dorfenergiegenossenschaft","domain":"","confidence":"low"},"netzservice":{"display":"Netzservice","domain":"","confidence":"low"},"energieservice-ratingen":{"display":"Energieservice Ratingen","domain":"","confidence":"low"},"scheibling":{"display":"Scheibling","domain":"","confidence":"low"},"pirk":{"display":"Pirk","domain":"","confidence":"low"},"epping":{"display":"Epping","domain":"","confidence":"low"},"hertener":{"display":"Hertener","domain":"","confidence":"low"},"gebr.":{"display":"Gebr. Conrad","domain":"","confidence":"high"},"kingsfield":{"display":"Kingsfield","domain":"","confidence":"low"},"rheinbacher":{"display":"Rheinbacher","domain":"","confidence":"low"},"ewv":{"display":"EWV","domain":"","confidence":"low"},"obi":{"display":"OBI","domain":"obi.de","confidence":"high"},"kippenbrock":{"display":"Kippenbrock","domain":"","confidence":"low"},"carl":{"display":"Carl","domain":"","confidence":"low"},"e-regio":{"display":"e-regio","domain":"e-regio.de","confidence":"high"},"mark-e":{"display":"Mark-E","domain":"mark-e.de","confidence":"high"},"julius":{"display":"Julius","domain":"","confidence":"low"},"duvenbeck":{"display":"Duvenbeck","domain":"duvenbeck.de","confidence":"high"},"ladestationen":{"display":"Ladestationen","domain":"","confidence":"low"},"sss":{"display":"SSS","domain":"","confidence":"low"},"moselcharge":{"display":"MoselCharge","domain":"","confidence":"low"},"gas-":{"display":"Gas-","domain":"","confidence":"low"},"biosphären":{"display":"Biosphären","domain":"","confidence":"low"},"heos":{"display":"HEOS","domain":"","confidence":"low"},"wolff":{"display":"Wolff","domain":"","confidence":"low"},"albatrosservicegesellschaft":{"display":"Albatrosservicegesellschaft","domain":"","confidence":"low"},"blunk":{"display":"Blunk","domain":"","confidence":"low"},"jevenauer":{"display":"Jevenauer","domain":"","confidence":"low"},"ara":{"display":"ARA","domain":"","confidence":"low"},"prokon":{"display":"Prokon","domain":"prokon.de","confidence":"high"},"swn":{"display":"SWN","domain":"","confidence":"low"},"bft":{"display":"BFT","domain":"","confidence":"low"},"petrolina":{"display":"Petrolina (pcharge)","domain":"pcharge.com.cy","confidence":"high"},"protergia":{"display":"Protergia","domain":"protergiacharge.gr","confidence":"high"},"salzachsonne":{"display":"Salzachsonne","domain":"","confidence":"low"},"windkraft":{"display":"Windkraft","domain":"","confidence":"low"},"öamtc":{"display":"ÖAMTC","domain":"oeamtc.at","confidence":"high"},"zes":{"display":"ZES","domain":"zes.net","file":"logos/zes.png","confidence":"high"},"astor":{"display":"Astor","domain":"astoras.com.tr","file":"logos/astor.png","confidence":"high"},"doğuş":{"display":"Doğuş","domain":"powersarj.com","file":"logos/dogus.png","confidence":"high"},"en":{"display":"Mercedes-Benz (En Yakıt)","domain":"enyakit.com.tr","file":"logos/en.png","confidence":"high"},"trugo":{"display":"Trugo","domain":"trugo.com.tr","file":"logos/trugo.png","confidence":"high"},"gi̇oev":{"display":"GIOEV","domain":"gioev.com","confidence":"high"},"eşarj":{"display":"Eşarj","domain":"esarj.com.tr","file":"","confidence":"low"},"otojet":{"display":"OTOJET","domain":"","file":"","confidence":"low"},"aksa":{"display":"AKSA","domain":"aksa.com.tr","file":"logos/aksa.png","confidence":"high"},"wat":{"display":"WAT","domain":"watmobilite.com","confidence":"high"},"lumhouse":{"display":"Lumhouse","domain":"","file":"","confidence":"low"},"di̇cle":{"display":"Dicle Kök Enerji","domain":"","file":"","confidence":"low"},"bladeco":{"display":"Bladeco","domain":"","file":"","confidence":"low"},"kalyon":{"display":"Kalyon Enerji","domain":"kalyon.com.tr","file":"","confidence":"low"},"neva":{"display":"Neva","domain":"","file":"","confidence":"low"},"i̇spi̇rli̇":{"display":"İspirli","domain":"","file":"","confidence":"low"},"tunçmati̇k":{"display":"Tunçmatik","domain":"tuncmatik.com.tr","file":"","confidence":"low"},"hunat":{"display":"Hunat","domain":"","file":"","confidence":"low"},"white":{"display":"White Rose Motor","domain":"","file":"","confidence":"low"},"minus":{"display":"Minus","domain":"","file":"","confidence":"low"},"elari̇s":{"display":"ELARİS","domain":"","file":"","confidence":"low"},"eka":{"display":"EKA","domain":"","file":"","confidence":"low"},"geri̇li̇m":{"display":"Gerilim","domain":"","file":"","confidence":"low"},"ultrametri̇k":{"display":"Ultrametri̇k","domain":"","file":"","confidence":"low"},"voltrun":{"display":"Voltrun","domain":"voltrun.com","confidence":"high"},"tedy":{"display":"TEDY","domain":"","file":"","confidence":"low"},"ayhan":{"display":"Ayhan","domain":"","file":"","confidence":"low"},"pgd":{"display":"PGD","domain":"","file":"","confidence":"low"},"global":{"display":"Global","domain":"","file":"","confidence":"low"},"5sarj":{"display":"5 Şarj","domain":"5sarj.com","confidence":"high"},"anwim":{"display":"Moya Energia","domain":"moya-energia.pl","confidence":"high"},"mfg":{"display":"MFG EV Power","domain":"www.motorfuelgroup.com","file":"logos/mfg.png","confidence":"high","note":"UK motor-fuel group's EV charging division; keyless OCPI feed at opendata.motorfuelgroup.net (issue-067). No logo file — the initial badge is used."},"osprey":{"display":"Osprey Charging","domain":"ospreycharging.co.uk","file":"logos/osprey.png","confidence":"high","note":"UK CPO (ospreycharging.co.uk), own OCPI 2.2.1 open-data API on apigw.ospreycharging.co.uk with Bearer-token auth issued against a username/password (issue-073); logo is the site's favicon."},"eviny":{"display":"Eviny","file":"logos/bilkraft.png","domain":"eviny.de","domains":{"DE":"eviny.de","NO":"hurtiglading.eviny.no","DK":"eviny.dk"},"confidence":"high","note":"one company in three registers: the DE feed spells it 'Bilkraft' (aliased to eviny, issue-075), NOBIL (NO) 'Eviny', and the Danish NAP 'Eviny' (issue-091). Per-country websites: eviny.de / hurtiglading.eviny.no / eviny.dk — the manifest `domains` map lists all three in the detail card. Icon: the German mark (all parts share it)."},"uno-x":{"display":"Uno-X","domain":"uno-x.no","confidence":"high","file":"logos/uno-x.png","note":"operates a dedicated truck brand (Uno-X Truck); homepage links the truck network — checked 2026-12-25 (issue-095 G)","truck":true},"kople":{"display":"Kople","domain":"kople.no","confidence":"medium","file":"logos/kople.png","note":"Kople AS (NOBIL, issue-074)"},"fastcharge":{"display":"FastCharge","domain":"fastcharge.no","confidence":"medium","file":"logos/fastcharge.png","note":"Fastcharge (NOBIL, issue-074). Icon: the chevron from the site logo — the favicon is a blank blue circle, so the real mark came from the wordmark (issue-077)."},"supercharge":{"display":"SG Supercharge","domain":"supercharge.no","confidence":"medium","file":"logos/supercharge.png","note":"Supercharge — SG Energi's fast-charging network (NOBIL, issue-074; the register keys these stations under 'Supercharge'). Icon: the site's lightning-bolt favicon (issue-077)."},"emes":{"display":"EMES","domain":"emes.no","confidence":"medium","file":"logos/emes.png","note":"EMES (Electrified Mobility Energy Systems) — Norwegian CPO (NOBIL, issue-074)"},"posten":{"display":"Posten","domain":"posten.no","confidence":"medium","file":"logos/posten.png","note":"Posten Bring AS — the Norwegian postal service, runs a small EVSE fleet (NOBIL, issue-074)"},"stella":{"display":"Stella","domain":"stellaenergy.com","file":"logos/stella.png","confidence":"low","note":"Stella Energy Norway AS — energy services group (NOBIL, issue-074); site stellaenergy.com"},"asko":{"display":"Asko","domain":"asko.no","confidence":"low","file":"logos/asko.png","note":"multiple ASKO AS regional energy companies (Oslofjord, Oppland, Agder…) (NOBIL, issue-074)"},"avinor":{"display":"Avinor","domain":"avinor.no","confidence":"high","file":"logos/avinor.png","note":"Avinor — the Norwegian airport operator; runs charging at Oslo / Sola / Værnes (NOBIL, issue-074). Icon: the site favicon (issue-077)."},"clever":{"display":"Clever","file":"logos/clever.png","domain":"clever.dk","confidence":"high","note":"largest DK >=300 kW fleet in the Eco-Movement Danish NAP (212 sites); website clever.dk (favicon, vector) — issue-092"},"spirii":{"display":"Spirii","file":"logos/spirii.png","domain":"spirii.com","confidence":"high","note":"DK >=300 kW fleet in the Eco-Movement Danish NAP (27 sites); website spirii.com (site's 256px app icon) — issue-092"},"q8":{"display":"Q8","file":"logos/q8.png","domain":"q8.dk","confidence":"high","note":"operates the Q8 Truck network (iaccount.q8.com); q8truck logo on q8.com — checked 2026-12-25 (issue-095 G)","domains":{"DK":"q8.dk","BE":"q8.be"},"truck":true},"q8h":{"display":"Q8","file":"logos/q8.png","domain":"q8.dk","confidence":"high","note":"dual key: the register spells the Horsens truck station 'Q8H' — same company as q8 (issue-093)","domains":{"DK":"q8.dk","BE":"q8.be"}},"easy":{"display":"EasyCharger","file":"logos/easy-energy-elec.png","domain":"easycharger.be","confidence":"high","note":"BE (issue-098): Easy Energy Elec / EasyCharger, site easycharger.be"},"sparki":{"display":"Sparki","file":"logos/sparki.png","domain":"sparki.be","confidence":"high","note":"BE (issue-098): Belgian energy supplier, site sparki.be"},"g&v":{"display":"G&V","file":"logos/g-v.png","domain":"g-v.be","confidence":"high","note":"homepage: charging stations for passenger cars, vans, trucks and trains — checked 2026-12-25 (issue-095 G)","truck":true},"g-v":{"display":"G&V","file":"logos/g-v.png","domain":"g-v.be","confidence":"high","note":"BE (issue-098): normalised lookup key for G&V (see g&v)"},"mobilityplus":{"display":"MobilityPlus","file":"logos/mobilityplus.png","domain":"mobilityplus.be","confidence":"high","note":"BE (issue-098): site mobilityplus.be (no <link rel=icon> in head; used the /favicon.ico fallback)"},"gabriels":{"display":"Gabriëls","file":"logos/gabriels.png","domain":"gabriels.be","confidence":"high","note":"BE (issue-098): Gabriëls EV / Madic Benelux, site gabriels.be"},"dats":{"display":"DATS 24","file":"logos/dats-24.png","domain":"dats24.be","confidence":"high","note":"BE (issue-098): DATS 24 fuel+charging, site dats24.be"},"novoeco":{"display":"NovoEco","file":"logos/novoeco.png","domain":"novoeco.be","confidence":"medium","note":"BE (issue-098): novoeco | recharge (BayWa) — novoeco.be resolves to BayWa r.e.; used the BayWa mark"},"blink":{"display":"Blink Charging","file":"logos/blink.png","domain":"blinkcharging.com","confidence":"high","note":"BE (issue-098): Blink Charging"},"plugincompany":{"display":"Plugin","file":"logos/plugin.png","domain":"plugin.be","confidence":"medium","note":"BE (issue-098): Plugin / PluginCompany — plugincompany.be is parked; used plugin.be (same brand)"},"deconinck":{"display":"Deconinck","file":"logos/deconinck-mobility.png","domain":"deconinck.be","confidence":"high","note":"BE (issue-098): Deconinck Mobility, site deconinck.be"},"powerdot":{"display":"Powerdot","file":"logos/powerdot.png","domain":"powerdot.eu","confidence":"high","note":"BE (issue-098): Powerdot — logo asset pre-existed; the PT/FR/PL registers spell the operator \"Power Dot\" (a space -> key power), aliased to powerdot via CPO_ALIASES so one row covers all countries"},"endesa":{"display":"Endesa","domain":"endesa.com","file":"logos/endesa.png","confidence":"high","note":"ES (issue-099): Endesa - ENDESA X WAY; site endesa.com. Logo: the site favicon.ico (16x16, upscaled to 32x32)."},"wenea":{"display":"Wenea","domain":"wenea.com","file":"logos/wenea.png","confidence":"high","note":"ES (issue-099): Wenea (Wenea Services Spain, S.L.), site wenea.com. Logo: the site W favicon (32x32). The earlier NXDOMAIN reading was a typo (weneya)."},"repsol":{"display":"Repsol","domain":"repsol.com","file":"logos/repsol.png","confidence":"high","note":"ES (issue-099): Repsol Soluciones Energéticas; site repsol.com (favicon 96x96 PNG resized to 32x32)."},"remo":{"display":"Remo","domain":"me-remo.com","file":"logos/remo.png","confidence":"high","note":"ES (issue-099): Remo (Remo Sustainable Mobility, Mota-Engil); site me-remo.com. Logo: the site favicon (32x32)."},"electrotruck":{"display":"Electrotruck","domain":"electrotruckpower.com","file":"logos/electrotruck.png","confidence":"high","note":"ES CPO (electrotruckpower.com, Odoo site); the real favicon is at /web/image/website/1/favicon (16x16 BMP-in-ICO) — /favicon.ico serves an HTML error page. Extracted and upscaled to the 32x32 standard (issue-128)."},"kempower":{"display":"kempower","domain":"","confidence":"low","truck":true,"note":"flagship product is the Megawatt Charging System (MCS) for heavy-duty — checked 2026-12-25 (issue-095 G)"},"milence":{"display":"milence","domain":"","confidence":"low","truck":true,"note":"homepage tagline: pan-European charging network for heavy-duty transport — checked 2026-12-25 (issue-095 G)"}}}
+{
+  "cpoMap": {
+    "avia": {
+      "display": "AVIA Charge",
+      "domain": "aviavolt.ch",
+      "confidence": "high",
+      "file": "logos/avia.png",
+      "note": "the CH/DE/FR AVIA fast-charging brand — the group's general domain avia.com is the wrong link; the charging business runs aviavolt.ch"
+    },
+    "lidl": {
+      "display": "Lidl",
+      "domain": "lidl.com",
+      "confidence": "high"
+    },
+    "stark": {
+      "display": "Stark Energy",
+      "domain": "stark-energy.de",
+      "confidence": "high",
+      "file": "logos/stark.png"
+    },
+    "salzburg": {
+      "display": "Salzburg AG",
+      "domain": "salzburg-ag.at",
+      "confidence": "high"
+    },
+    "tango": {
+      "display": "Tango",
+      "domain": "",
+      "confidence": "low"
+    },
+    "eliso": {
+      "display": "Eliso",
+      "domain": "eliso.io",
+      "confidence": "high",
+      "file": "logos/eliso.png"
+    },
+    "greenman": {
+      "display": "Greenman",
+      "domain": "",
+      "confidence": "low"
+    },
+    "mvv": {
+      "display": "MVV",
+      "domain": "mvv.de",
+      "confidence": "high"
+    },
+    "power": {
+      "display": "Powerdot",
+      "domain": "powerdot.eu",
+      "confidence": "high",
+      "file": "logos/powerdot.png"
+    },
+    "tanx": {
+      "display": "Tanx",
+      "domain": "",
+      "confidence": "low"
+    },
+    "nxt50five": {
+      "display": "NXT50five",
+      "domain": "",
+      "confidence": "low"
+    },
+    "green": {
+      "display": "Green",
+      "domain": "",
+      "confidence": "low"
+    },
+    "freshmile": {
+      "display": "Freshmile",
+      "domain": "freshmile.com",
+      "confidence": "high"
+    },
+    "spie": {
+      "display": "SPIE",
+      "domain": "spie.com",
+      "confidence": "high"
+    },
+    "ads-tec": {
+      "display": "ads-tec Energy",
+      "domain": "ads-tec-energy.com",
+      "confidence": "high",
+      "file": "logos/ads-tec.png"
+    },
+    "audi": {
+      "display": "Audi",
+      "domain": "audi.com",
+      "confidence": "high"
+    },
+    "faast": {
+      "display": "Faast",
+      "domain": "faast.fi",
+      "confidence": "high",
+      "file": "logos/faast.png",
+      "note": "Finnish charging brand (faast.fi); official spelling is 'Faast', not 'FaaSt'"
+    },
+    "lichtblick": {
+      "display": "LichtBlick",
+      "domain": "lichtblick.de",
+      "confidence": "high"
+    },
+    "wels": {
+      "display": "Stadtwerke Wels",
+      "domain": "stadtwerke-wels.at",
+      "confidence": "high"
+    },
+    "dei": {
+      "display": "ΔΕΗ",
+      "domain": "dei.gr",
+      "confidence": "high"
+    },
+    "tank": {
+      "display": "Tank",
+      "domain": "",
+      "confidence": "low"
+    },
+    "lother": {
+      "display": "Lother",
+      "domain": "lother.de",
+      "file": "logos/lother.png",
+      "confidence": "high"
+    },
+    "leikermoser": {
+      "display": "Leikermoser",
+      "domain": "",
+      "confidence": "low"
+    },
+    "illwerke": {
+      "display": "Illwerke",
+      "domain": "illwerkevkw.at",
+      "confidence": "high",
+      "note": "Vorarlberger Illwerke / illwerke vkw"
+    },
+    "autohaus": {
+      "display": "Autohaus",
+      "domain": "",
+      "confidence": "low"
+    },
+    "nxt": {
+      "display": "NXT",
+      "domain": "",
+      "confidence": "low"
+    },
+    "polenergia": {
+      "display": "Polenergia",
+      "domain": "polenergia.pl",
+      "confidence": "high"
+    },
+    "enio": {
+      "display": "Enio",
+      "domain": "",
+      "confidence": "low"
+    },
+    "elektrum": {
+      "display": "Elektrum",
+      "domain": "elektrum.lt",
+      "confidence": "high"
+    },
+    "obornes": {
+      "display": "Obornes",
+      "domain": "",
+      "confidence": "low"
+    },
+    "mblty": {
+      "display": "MBLty",
+      "domain": "",
+      "confidence": "low"
+    },
+    "westfalen": {
+      "display": "Westfalen",
+      "domain": "westfalen.de",
+      "confidence": "high",
+      "note": "Westfalen AG"
+    },
+    "mainova": {
+      "display": "Mainova",
+      "domain": "mainova.de",
+      "confidence": "high"
+    },
+    "esb": {
+      "display": "ESB",
+      "domain": "esb.ie",
+      "confidence": "high"
+    },
+    "incharge": {
+      "display": "InCharge",
+      "domain": "incharge.gr",
+      "confidence": "low",
+      "file": "logos/incharge.png"
+    },
+    "robert": {
+      "display": "Robert",
+      "domain": "",
+      "confidence": "low"
+    },
+    "galp": {
+      "display": "Galp",
+      "domain": "galp.com",
+      "confidence": "high"
+    },
+    "ignitis": {
+      "display": "Ignitis",
+      "domain": "ignitis.lv",
+      "confidence": "high",
+      "file": "logos/ignitis.png",
+      "note": "Ignitis (ignitis.lv); official favicon via Google service rendered to 32×32 PNG"
+    },
+    "eldrive": {
+      "display": "Eldrive",
+      "domain": "eldrive.eu",
+      "confidence": "high"
+    },
+    "süc": {
+      "display": "SÜC",
+      "domain": "",
+      "confidence": "low"
+    },
+    "energielösung": {
+      "display": "Energielösung",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ew": {
+      "display": "EW",
+      "domain": "",
+      "confidence": "low"
+    },
+    "moon": {
+      "display": "Moon",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ecarup": {
+      "display": "eCarUp",
+      "domain": "ecarup.com",
+      "confidence": "high"
+    },
+    "wien": {
+      "display": "Wien Energie",
+      "domain": "wienenergie.at",
+      "confidence": "high"
+    },
+    "qovoltis": {
+      "display": "Qovoltis",
+      "domain": "qovoltis.com",
+      "confidence": "high"
+    },
+    "enefit,": {
+      "display": "Enefit",
+      "domain": "enefit.com",
+      "confidence": "high",
+      "note": "feed key has trailing comma"
+    },
+    "georg": {
+      "display": "Georg",
+      "domain": "",
+      "confidence": "low"
+    },
+    "yaway": {
+      "display": "Yaway",
+      "domain": "yaway-recharge.eu",
+      "confidence": "high",
+      "file": "logos/yaway.png",
+      "note": "Yaway (yaway-recharge.eu), official cropped-Group-53-32x32 favicon"
+    },
+    "alterna": {
+      "display": "Alterna",
+      "domain": "",
+      "confidence": "low"
+    },
+    "autorecharge": {
+      "display": "AutoRecharge",
+      "domain": "",
+      "confidence": "low"
+    },
+    "driveco": {
+      "display": "Driveco",
+      "domain": "driveco.com",
+      "confidence": "high"
+    },
+    "fraport": {
+      "display": "Fraport",
+      "domain": "fraport.com",
+      "confidence": "high"
+    },
+    "q1": {
+      "display": "Q1",
+      "domain": "q1autostrom.de",
+      "confidence": "high",
+      "file": "logos/q1.png",
+      "note": "Q1 Autostrom (q1autostrom.de); 8 chargers in DE from Bundesnetzagentur"
+    },
+    "chargeforce": {
+      "display": "CUT POWER AG",
+      "domain": "cut-power.com",
+      "confidence": "high",
+      "file": "logos/chargeforce.png",
+      "note": "CUT POWER AG (cut-power.com); data key is 'ChargeForce' (product name)"
+    },
+    "ekoen": {
+      "display": "Ekoen",
+      "domain": "ekoen.pl",
+      "confidence": "high",
+      "file": "logos/ekoen.png"
+    },
+    "home": {
+      "display": "Home",
+      "domain": "",
+      "confidence": "low"
+    },
+    "lew": {
+      "display": "LEW",
+      "domain": "lew.de",
+      "confidence": "high",
+      "note": "Lechwerke"
+    },
+    "energieversorgung": {
+      "display": "Energieversorgung",
+      "domain": "",
+      "confidence": "low"
+    },
+    "sachsenenergie": {
+      "display": "SachsenEnergie",
+      "domain": "sachsenenergie.de",
+      "confidence": "high"
+    },
+    "enable": {
+      "display": "Enable",
+      "domain": "",
+      "confidence": "low"
+    },
+    "mota-engil": {
+      "display": "Mota-Engil",
+      "domain": "mota-engil.pt",
+      "confidence": "high"
+    },
+    "strombox": {
+      "display": "Strombox",
+      "domain": "strombox.at",
+      "confidence": "high"
+    },
+    "e-laden": {
+      "display": "E-Laden",
+      "domain": "",
+      "confidence": "low"
+    },
+    "e-sprit": {
+      "display": "E-Sprit",
+      "domain": "",
+      "confidence": "low"
+    },
+    "in": {
+      "display": "In Balance grid",
+      "domain": "inbalancegrid.com",
+      "confidence": "high",
+      "file": "logos/inbalance-grid.png",
+      "note": "LT grid operator (feed: 'In Balance grid, UAB'); the first-word CPO normaliser chopped the brand to 'in'. Official inbalancegrid.com favicon."
+    },
+    "powergo": {
+      "display": "PowerGo",
+      "domain": "powergo.eu",
+      "confidence": "high"
+    },
+    "ev": {
+      "display": "EV",
+      "domain": "",
+      "confidence": "low"
+    },
+    "stawag": {
+      "display": "STAWAG",
+      "domain": "stawag.de",
+      "confidence": "high"
+    },
+    "beletron": {
+      "display": "Beletron",
+      "domain": "",
+      "confidence": "low"
+    },
+    "eichberger": {
+      "display": "Eichberger",
+      "domain": "",
+      "confidence": "low"
+    },
+    "heinrich": {
+      "display": "Heinrich",
+      "domain": "",
+      "confidence": "low"
+    },
+    "enercity": {
+      "display": "enercity",
+      "domain": "enercity.de",
+      "confidence": "high"
+    },
+    "mercedes-benz": {
+      "display": "Mercedes-Benz",
+      "domain": "mercedes-benz.com",
+      "confidence": "high"
+    },
+    "präg": {
+      "display": "Präg",
+      "domain": "",
+      "confidence": "low"
+    },
+    "e-con": {
+      "display": "e-con",
+      "domain": "",
+      "confidence": "low"
+    },
+    "helen": {
+      "display": "Helen",
+      "domain": "helen.fi",
+      "confidence": "high"
+    },
+    "tessol": {
+      "display": "Tessol",
+      "domain": "",
+      "confidence": "low"
+    },
+    "new": {
+      "display": "New",
+      "domain": "",
+      "confidence": "low"
+    },
+    "applegreen": {
+      "display": "Applegreen",
+      "domain": "applegreen.ie",
+      "confidence": "high",
+      "file": "logos/applegreen.png"
+    },
+    "og": {
+      "display": "OG",
+      "domain": "",
+      "confidence": "low"
+    },
+    "mercedes-": {
+      "display": "Mercedes-Benz",
+      "domain": "mercedes-benz.com",
+      "confidence": "low",
+      "note": "likely truncated 'Mercedes-Benz'"
+    },
+    "evry": {
+      "display": "Evry",
+      "domain": "",
+      "confidence": "low"
+    },
+    "esel.cab": {
+      "display": "Esel.cab",
+      "domain": "",
+      "confidence": "low"
+    },
+    "kelag": {
+      "display": "KELAG",
+      "domain": "kelag.at",
+      "confidence": "high"
+    },
+    "alva": {
+      "display": "Alva",
+      "domain": "",
+      "confidence": "low"
+    },
+    "chargepool": {
+      "display": "ChargePool",
+      "domain": "",
+      "confidence": "low"
+    },
+    "electrip": {
+      "display": "Electrip",
+      "domain": "electripglobal.com",
+      "confidence": "high",
+      "file": "logos/electrip.png",
+      "note": "present in both the PL and GR feeds"
+    },
+    "rüdinger": {
+      "display": "Rüdinger",
+      "domain": "",
+      "confidence": "low"
+    },
+    "e-merge": {
+      "display": "E-Merge",
+      "domain": "",
+      "confidence": "low"
+    },
+    "rödl": {
+      "display": "Rödl",
+      "domain": "",
+      "confidence": "low"
+    },
+    "echo": {
+      "display": "Echo",
+      "domain": "",
+      "confidence": "low"
+    },
+    "cut!": {
+      "display": "CUT!",
+      "domain": "",
+      "confidence": "low"
+    },
+    "schwerter": {
+      "display": "Schwerter",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ps": {
+      "display": "PS",
+      "domain": "",
+      "confidence": "low"
+    },
+    "road": {
+      "display": "Road",
+      "domain": "",
+      "confidence": "low"
+    },
+    "sportwagen": {
+      "display": "Sportwagen",
+      "domain": "",
+      "confidence": "low"
+    },
+    "glinicke": {
+      "display": "Glinicke",
+      "domain": "glinicke.de",
+      "confidence": "high"
+    },
+    "zap": {
+      "display": "ZAP",
+      "domain": "zaptaxiclub.gr",
+      "confidence": "high"
+    },
+    "z-e-n": {
+      "display": "Z-E-N",
+      "domain": "",
+      "confidence": "low"
+    },
+    "em2": {
+      "display": "EM2",
+      "domain": "",
+      "confidence": "low"
+    },
+    "backcharge": {
+      "display": "BackCharge",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ago": {
+      "display": "AGO",
+      "domain": "",
+      "confidence": "low"
+    },
+    "watthub": {
+      "display": "WattHub",
+      "domain": "watthub.nl",
+      "confidence": "high"
+    },
+    "bump": {
+      "display": "Bump",
+      "domain": "",
+      "confidence": "low"
+    },
+    "chargepoly": {
+      "display": "ChargePoly",
+      "domain": "chargepoly.com",
+      "confidence": "high"
+    },
+    "budimex": {
+      "display": "Budimex Mobility",
+      "domain": "budimexmobility.pl",
+      "confidence": "high",
+      "file": "logos/budimex.png",
+      "note": "the charging division of the Budimex group — the plain budimex.pl domain is the construction company; the charger operator runs budimexmobility.pl"
+    },
+    "minera": {
+      "display": "Minera",
+      "domain": "",
+      "confidence": "low"
+    },
+    "raiffeisen-warengenossenschaft": {
+      "display": "Raiffeisen-Warengenossenschaft",
+      "domain": "",
+      "confidence": "low"
+    },
+    "2a": {
+      "display": "2A",
+      "domain": "",
+      "confidence": "low"
+    },
+    "august": {
+      "display": "August",
+      "domain": "",
+      "confidence": "low"
+    },
+    "hölkemeier": {
+      "display": "Hölkemeier",
+      "domain": "",
+      "confidence": "low"
+    },
+    "otto": {
+      "display": "Otto",
+      "domain": "",
+      "confidence": "low"
+    },
+    "herbert": {
+      "display": "Herbert",
+      "domain": "",
+      "confidence": "low"
+    },
+    "via": {
+      "display": "Via",
+      "domain": "",
+      "confidence": "low"
+    },
+    "aae": {
+      "display": "AAE",
+      "domain": "",
+      "confidence": "low"
+    },
+    "virta": {
+      "display": "Virta",
+      "domain": "virta.global",
+      "file": "logos/virta.png",
+      "confidence": "high",
+      "note": "the operator key comes from the SE NOBIL register (issue-142): the feed spells it \"Virta Global Sweden\" -> first word virta (75 sites >=300 kW). The company site is virta.global (the older virta.fi entry domain was the Finnish subsidiary spelling); icon is the official V-logo from the site header."
+    },
+    "izivia": {
+      "display": "Izivia",
+      "domain": "izivia.com",
+      "file": "logos/izivia.png",
+      "confidence": "high"
+    },
+    "soregies": {
+      "display": "SOREGIES",
+      "domain": "soregies.fr",
+      "confidence": "high"
+    },
+    "raben": {
+      "display": "Raben",
+      "domain": "",
+      "confidence": "low"
+    },
+    "elpefuture": {
+      "display": "ElpeFuture",
+      "domain": "elpefuture.gr",
+      "confidence": "high"
+    },
+    "avp": {
+      "display": "AVP",
+      "domain": "",
+      "confidence": "low"
+    },
+    "eleport,": {
+      "display": "Eleport",
+      "domain": "eleport.com",
+      "confidence": "high",
+      "note": "feed key has trailing comma"
+    },
+    "ecowerk": {
+      "display": "EcoWerk",
+      "domain": "",
+      "confidence": "low"
+    },
+    "allgäuer": {
+      "display": "Allgäuer",
+      "domain": "",
+      "confidence": "low"
+    },
+    "auto": {
+      "display": "Auto",
+      "domain": "",
+      "confidence": "low"
+    },
+    "volkswagen": {
+      "display": "Volkswagen",
+      "domain": "volkswagen.com",
+      "confidence": "high"
+    },
+    "univers": {
+      "display": "Univers",
+      "domain": "",
+      "confidence": "low"
+    },
+    "sonnenstrom": {
+      "display": "Sonnenstrom",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ella": {
+      "display": "Ella",
+      "domain": "",
+      "confidence": "low"
+    },
+    "esg": {
+      "display": "ESG",
+      "domain": "esg-solar.de",
+      "confidence": "high",
+      "file": "logos/esg.png",
+      "note": "dedicated E-LKW charging solutions page (esg-solar.de/ladeinfrastruktur) — checked 2026-12-25 (issue-095 G)",
+      "truck": true
+    },
+    "lanova": {
+      "display": "Lanova",
+      "domain": "",
+      "confidence": "low"
+    },
+    "greenflux": {
+      "display": "GreenFlux",
+      "domain": "greenflux.com",
+      "confidence": "high"
+    },
+    "sonnenwende": {
+      "display": "Sonnenwende",
+      "domain": "",
+      "confidence": "low"
+    },
+    "eviigo": {
+      "display": "Eviigo",
+      "domain": "",
+      "confidence": "low"
+    },
+    "arinea": {
+      "display": "Arinea",
+      "domain": "arinea.pl",
+      "confidence": "high",
+      "file": "logos/arinea.png"
+    },
+    "ritter": {
+      "display": "Ritter",
+      "domain": "",
+      "confidence": "low"
+    },
+    "oest": {
+      "display": "OEST",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ernst": {
+      "display": "Ernst",
+      "domain": "",
+      "confidence": "low"
+    },
+    "eswe": {
+      "display": "ESWE",
+      "domain": "eswe-versorgung.de",
+      "confidence": "high"
+    },
+    "kirchner": {
+      "display": "Kirchner",
+      "domain": "",
+      "confidence": "low"
+    },
+    "wernsing": {
+      "display": "Wernsing",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ladesonne": {
+      "display": "Ladesonne",
+      "domain": "",
+      "confidence": "low"
+    },
+    "terhalle": {
+      "display": "Terhalle",
+      "domain": "",
+      "confidence": "low"
+    },
+    "jütten": {
+      "display": "Jütten",
+      "domain": "",
+      "confidence": "low"
+    },
+    "tanke": {
+      "display": "Tanke",
+      "domain": "",
+      "confidence": "low"
+    },
+    "flensburger": {
+      "display": "Flensburger",
+      "domain": "",
+      "confidence": "low"
+    },
+    "eisenacher": {
+      "display": "Eisenacher",
+      "domain": "",
+      "confidence": "low"
+    },
+    "siva": {
+      "display": "Siva",
+      "domain": "",
+      "confidence": "low"
+    },
+    "?": {
+      "display": "?",
+      "domain": "",
+      "confidence": "low"
+    },
+    "varo": {
+      "display": "Varo",
+      "domain": "",
+      "confidence": "low"
+    },
+    "van": {
+      "display": "Van Mossel",
+      "domain": "",
+      "confidence": "high"
+    },
+    "lemon": {
+      "display": "Lemon",
+      "domain": "",
+      "confidence": "low"
+    },
+    "swo": {
+      "display": "SWO",
+      "domain": "",
+      "confidence": "low"
+    },
+    "kamps": {
+      "display": "Kamps",
+      "domain": "",
+      "confidence": "low"
+    },
+    "pz": {
+      "display": "PZ",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ea": {
+      "display": "EA",
+      "domain": "",
+      "confidence": "low"
+    },
+    "gottfried": {
+      "display": "Gottfried",
+      "domain": "",
+      "confidence": "low"
+    },
+    "graf": {
+      "display": "Graf Hardenberg",
+      "domain": "",
+      "confidence": "high"
+    },
+    "continente": {
+      "display": "Continente",
+      "domain": "continente.pt",
+      "confidence": "high"
+    },
+    "laadnet": {
+      "display": "Laadnet",
+      "domain": "",
+      "confidence": "low"
+    },
+    "enefit": {
+      "display": "Enefit",
+      "domain": "enefit.com",
+      "confidence": "high"
+    },
+    "nexet": {
+      "display": "Nexet",
+      "domain": "nexet.pl",
+      "confidence": "high",
+      "file": "logos/nexet.png",
+      "note": "Polish telco (Rzeszów); the favicon is an SVG, rasterised to a 32x32 PNG"
+    },
+    "ladepark": {
+      "display": "Ladepark",
+      "domain": "",
+      "confidence": "low"
+    },
+    "hohe": {
+      "display": "Hohe Mark",
+      "domain": "",
+      "confidence": "high"
+    },
+    "löhr": {
+      "display": "Löhr",
+      "domain": "",
+      "confidence": "low"
+    },
+    "e-mobilitätszentrum": {
+      "display": "E-Mobilitätszentrum",
+      "domain": "",
+      "confidence": "low"
+    },
+    "evota": {
+      "display": "Evota",
+      "domain": "",
+      "confidence": "low"
+    },
+    "kss": {
+      "display": "KSS Energia",
+      "domain": "kssenergia.fi",
+      "confidence": "high",
+      "file": "logos/kss-energia.png",
+      "note": "KSS Energia Oy (FI) — old domain kss.fi was wrong/stale; official site is kssenergia.fi"
+    },
+    "geeve": {
+      "display": "Geeve",
+      "domain": "",
+      "confidence": "low"
+    },
+    "duda-cars": {
+      "display": "Duda-Cars",
+      "domain": "duda-cars.pl",
+      "confidence": "high",
+      "note": "Mercedes-Benz dealership (Wrocław region); the site has a 'DC'-star favicon but the CPO keeps the letter badge in the filter (on request)"
+    },
+    "hoba": {
+      "display": "Hoba",
+      "domain": "",
+      "confidence": "low"
+    },
+    "regioladen+": {
+      "display": "Regioladen+",
+      "domain": "",
+      "confidence": "low"
+    },
+    "maier": {
+      "display": "Maier",
+      "domain": "",
+      "confidence": "low"
+    },
+    "beu": {
+      "display": "Beu",
+      "domain": "",
+      "confidence": "low"
+    },
+    "mayr": {
+      "display": "Mayr",
+      "domain": "",
+      "confidence": "low"
+    },
+    "meygo": {
+      "display": "Meygo",
+      "domain": "",
+      "confidence": "low"
+    },
+    "leea": {
+      "display": "Leea",
+      "domain": "",
+      "confidence": "low"
+    },
+    "osnabrücker": {
+      "display": "Osnabrücker",
+      "domain": "",
+      "confidence": "low"
+    },
+    "gartenwelt": {
+      "display": "Gartenwelt",
+      "domain": "",
+      "confidence": "low"
+    },
+    "emergy": {
+      "display": "Emergy",
+      "domain": "",
+      "confidence": "low"
+    },
+    "3w": {
+      "display": "3W",
+      "domain": "",
+      "confidence": "low"
+    },
+    "walter": {
+      "display": "Walter",
+      "domain": "",
+      "confidence": "low"
+    },
+    "hallewestfalen.net": {
+      "display": "Hallewestfalen.net",
+      "domain": "",
+      "confidence": "low"
+    },
+    "frank": {
+      "display": "Frank",
+      "domain": "",
+      "confidence": "low"
+    },
+    "bew": {
+      "display": "BEW",
+      "domain": "",
+      "confidence": "low"
+    },
+    "rhenag": {
+      "display": "Rhenag",
+      "domain": "rhenag.de",
+      "confidence": "high"
+    },
+    "mumme": {
+      "display": "Mumme",
+      "domain": "",
+      "confidence": "low"
+    },
+    "dex": {
+      "display": "Dex",
+      "domain": "",
+      "confidence": "low"
+    },
+    "brennholzwerk": {
+      "display": "Brennholzwerk",
+      "domain": "",
+      "confidence": "low"
+    },
+    "sonnenladen": {
+      "display": "Sonnenladen",
+      "domain": "",
+      "confidence": "low"
+    },
+    "electrofleet": {
+      "display": "ElectroFleet",
+      "domain": "electrofleet.com",
+      "confidence": "high",
+      "file": "logos/electrofleet.png",
+      "note": "company tagline: builds and operates charging infrastructure for e-LKW — checked 2026-12-25 (issue-095 G)",
+      "truck": true
+    },
+    "nanuq": {
+      "display": "Nanuq",
+      "domain": "nanuq.tech",
+      "file": "logos/nanuq.png",
+      "confidence": "high",
+      "truck": true,
+      "note": "company tagline: partner for LKW electromobility — checked 2026-12-25 (issue-095 G)"
+    },
+    "energieberatung": {
+      "display": "Energieberatung",
+      "domain": "",
+      "confidence": "low"
+    },
+    "eiffage": {
+      "display": "Eiffage",
+      "domain": "eiffage.com",
+      "confidence": "high"
+    },
+    "r:loaded": {
+      "display": "R:loaded",
+      "domain": "",
+      "confidence": "low"
+    },
+    "pevna": {
+      "display": "Pevna",
+      "domain": "pevna.pl",
+      "confidence": "low",
+      "file": "logos/pevna.png"
+    },
+    "zarząd": {
+      "display": "Zarząd",
+      "domain": "",
+      "confidence": "low"
+    },
+    "peha": {
+      "display": "Peha",
+      "domain": "",
+      "confidence": "low"
+    },
+    "dachser": {
+      "display": "Dachser",
+      "domain": "dachser.com",
+      "confidence": "high"
+    },
+    "fleet": {
+      "display": "Fleet",
+      "domain": "",
+      "confidence": "low"
+    },
+    "mobilize": {
+      "display": "Mobilize",
+      "domain": "mobilize.com",
+      "confidence": "high",
+      "note": "Renault Mobilize"
+    },
+    "enerjump": {
+      "display": "Enerjump",
+      "domain": "",
+      "confidence": "low"
+    },
+    "bouygues": {
+      "display": "Bouygues",
+      "domain": "bouygues.com",
+      "confidence": "high"
+    },
+    "zetra": {
+      "display": "Zetra",
+      "domain": "",
+      "confidence": "low"
+    },
+    "elocity": {
+      "display": "Elocity",
+      "domain": "",
+      "confidence": "low"
+    },
+    "beready2go": {
+      "display": "BeReady2Go",
+      "domain": "",
+      "confidence": "low"
+    },
+    "hazel": {
+      "display": "Hazel",
+      "domain": "hazel-ev.com",
+      "confidence": "high",
+      "file": "logos/hazel.png"
+    },
+    "eleport": {
+      "display": "Eleport",
+      "domain": "eleport.com",
+      "confidence": "high",
+      "file": "logos/eleport.png",
+      "note": "international site eleport.com; active in both the PL and LT feeds. The favicon is an SVG — rendered to a 32x32 PNG (the repo's logo standard)."
+    },
+    "technische": {
+      "display": "Technische",
+      "domain": "",
+      "confidence": "low"
+    },
+    "julian": {
+      "display": "Julian",
+      "domain": "",
+      "confidence": "low"
+    },
+    "abfallwirtschaft": {
+      "display": "Abfallwirtschaft",
+      "domain": "",
+      "confidence": "low"
+    },
+    "swm": {
+      "display": "SWM",
+      "domain": "swm.de",
+      "confidence": "high",
+      "note": "Stadtwerke München"
+    },
+    "tankstelle": {
+      "display": "Tankstelle",
+      "domain": "",
+      "confidence": "low"
+    },
+    "em1": {
+      "display": "EM1",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ilzhöfer": {
+      "display": "Ilzhöfer",
+      "domain": "",
+      "confidence": "low"
+    },
+    "hermann": {
+      "display": "Hermann",
+      "domain": "",
+      "confidence": "low"
+    },
+    "baywa": {
+      "display": "BayWa",
+      "domain": "baywa.de",
+      "confidence": "high"
+    },
+    "berger": {
+      "display": "Berger",
+      "domain": "",
+      "confidence": "low"
+    },
+    "steil": {
+      "display": "Steil",
+      "domain": "",
+      "confidence": "low"
+    },
+    "suntec": {
+      "display": "Suntec",
+      "domain": "",
+      "confidence": "low"
+    },
+    "alfred": {
+      "display": "Alfred",
+      "domain": "",
+      "confidence": "low"
+    },
+    "voltpark": {
+      "display": "Voltpark",
+      "domain": "voltpark.de",
+      "confidence": "high"
+    },
+    "autostadt": {
+      "display": "Autostadt",
+      "domain": "autostadt.de",
+      "confidence": "high"
+    },
+    "gs": {
+      "display": "GS",
+      "domain": "",
+      "confidence": "low"
+    },
+    "vilsa-brunnen": {
+      "display": "Vilsa-Brunnen",
+      "domain": "",
+      "confidence": "low"
+    },
+    "feldhaus": {
+      "display": "Feldhaus",
+      "domain": "",
+      "confidence": "low"
+    },
+    "horstmann": {
+      "display": "Horstmann",
+      "domain": "",
+      "confidence": "low"
+    },
+    "eichsfelder": {
+      "display": "Eichsfelder",
+      "domain": "",
+      "confidence": "low"
+    },
+    "werner": {
+      "display": "Werner",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ds": {
+      "display": "DS",
+      "domain": "",
+      "confidence": "low"
+    },
+    "hs-c.": {
+      "display": "HS-C. Hempelmann",
+      "domain": "",
+      "confidence": "high"
+    },
+    "wessels": {
+      "display": "Wessels",
+      "domain": "",
+      "confidence": "low"
+    },
+    "railand": {
+      "display": "Railand",
+      "domain": "",
+      "confidence": "low"
+    },
+    "hofladen": {
+      "display": "Hofladen",
+      "domain": "",
+      "confidence": "low"
+    },
+    "wind2move": {
+      "display": "Wind2Move",
+      "domain": "",
+      "confidence": "low"
+    },
+    "cfl": {
+      "display": "CFL",
+      "domain": "",
+      "confidence": "low"
+    },
+    "a.": {
+      "display": "A.",
+      "domain": "",
+      "confidence": "low"
+    },
+    "grünstrom": {
+      "display": "Grünstrom",
+      "domain": "",
+      "confidence": "low"
+    },
+    "fischer": {
+      "display": "Fischer",
+      "domain": "",
+      "confidence": "low"
+    },
+    "crämerschmäling": {
+      "display": "Crämerschmäling",
+      "domain": "",
+      "confidence": "low"
+    },
+    "senger": {
+      "display": "Senger",
+      "domain": "",
+      "confidence": "low"
+    },
+    "dortmunder": {
+      "display": "Dortmunder",
+      "domain": "",
+      "confidence": "low"
+    },
+    "essener": {
+      "display": "Essener",
+      "domain": "",
+      "confidence": "low"
+    },
+    "energie-": {
+      "display": "Energie-",
+      "domain": "",
+      "confidence": "low"
+    },
+    "swt": {
+      "display": "SWT",
+      "domain": "",
+      "confidence": "low"
+    },
+    "westerwälder": {
+      "display": "Westerwälder",
+      "domain": "",
+      "confidence": "low"
+    },
+    "boie": {
+      "display": "Boie",
+      "domain": "",
+      "confidence": "low"
+    },
+    "gewoba": {
+      "display": "GEWOBA",
+      "domain": "gewoba.de",
+      "confidence": "high"
+    },
+    "ekgatan": {
+      "display": "Ekgatan",
+      "domain": "",
+      "confidence": "low"
+    },
+    "grusåsvägen": {
+      "display": "Grusåsvägen",
+      "domain": "",
+      "confidence": "low"
+    },
+    "helexia": {
+      "display": "Helexia",
+      "domain": "helexia.com",
+      "confidence": "high"
+    },
+    "energiedirect": {
+      "display": "Energiedirect",
+      "domain": "",
+      "confidence": "low"
+    },
+    "stromquelle": {
+      "display": "Stromquelle",
+      "domain": "",
+      "confidence": "low"
+    },
+    "kia": {
+      "display": "Kia",
+      "domain": "kia.com",
+      "confidence": "high"
+    },
+    "mick-e": {
+      "display": "Mick-e",
+      "domain": "",
+      "confidence": "low"
+    },
+    "kaufland": {
+      "display": "Kaufland",
+      "domain": "kaufland.de",
+      "confidence": "high"
+    },
+    "load": {
+      "display": "Load",
+      "domain": "",
+      "confidence": "low"
+    },
+    "local": {
+      "display": "Local",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ikrautas": {
+      "display": "Įkrautas",
+      "domain": "ikrautas.lt",
+      "confidence": "high",
+      "file": "logos/ikrautas.png",
+      "note": "Lithuanian charging operator (ikrautas.lt); the feed's raw name is 'Įkrautas, UAB' — the research key is the normalised data key (the earlier 'įkrautas,' key with diacritic + trailing comma never matched the generator's data key)"
+    },
+    "esslinger": {
+      "display": "Esslinger",
+      "domain": "",
+      "confidence": "low"
+    },
+    "meyer's": {
+      "display": "Meyer's",
+      "domain": "",
+      "confidence": "low"
+    },
+    "w.hass": {
+      "display": "W.Hass",
+      "domain": "",
+      "confidence": "low"
+    },
+    "kuster": {
+      "display": "Kuster",
+      "domain": "",
+      "confidence": "low"
+    },
+    "fortisis": {
+      "display": "Fortisis",
+      "domain": "fortisis.gr",
+      "confidence": "high"
+    },
+    "sportwagenvertriebsgesellschaft": {
+      "display": "Sportwagenvertriebsgesellschaft",
+      "domain": "",
+      "confidence": "low"
+    },
+    "lundbygatan": {
+      "display": "Lundbygatan",
+      "domain": "",
+      "confidence": "low"
+    },
+    "silesia": {
+      "display": "Silesia",
+      "domain": "",
+      "confidence": "low"
+    },
+    "b.": {
+      "display": "B. Widmann",
+      "domain": "",
+      "confidence": "high"
+    },
+    "seitz": {
+      "display": "Seitz",
+      "domain": "",
+      "confidence": "low"
+    },
+    "haslach": {
+      "display": "Haslach",
+      "domain": "",
+      "confidence": "low"
+    },
+    "heitz": {
+      "display": "Heitz",
+      "domain": "",
+      "confidence": "low"
+    },
+    "kiem": {
+      "display": "Kiem",
+      "domain": "",
+      "confidence": "low"
+    },
+    "agravis": {
+      "display": "AGRAVIS",
+      "domain": "agravis.de",
+      "confidence": "high"
+    },
+    "bernd": {
+      "display": "Bernd",
+      "domain": "",
+      "confidence": "low"
+    },
+    "immoka": {
+      "display": "Immoka",
+      "domain": "",
+      "confidence": "low"
+    },
+    "kim": {
+      "display": "Kim",
+      "domain": "",
+      "confidence": "low"
+    },
+    "fleischhauer": {
+      "display": "Fleischhauer",
+      "domain": "",
+      "confidence": "low"
+    },
+    "tölke": {
+      "display": "Tölke",
+      "domain": "",
+      "confidence": "low"
+    },
+    "knubel": {
+      "display": "Knubel",
+      "domain": "",
+      "confidence": "low"
+    },
+    "viktor": {
+      "display": "Viktor",
+      "domain": "",
+      "confidence": "low"
+    },
+    "scherer": {
+      "display": "Scherer",
+      "domain": "",
+      "confidence": "low"
+    },
+    "greeninfra": {
+      "display": "GreenInfra",
+      "domain": "",
+      "confidence": "low"
+    },
+    "powerstation": {
+      "display": "PowerStation",
+      "domain": "",
+      "confidence": "low"
+    },
+    "sintio": {
+      "display": "Sintio",
+      "domain": "",
+      "confidence": "low"
+    },
+    "velian": {
+      "display": "Velian",
+      "domain": "",
+      "confidence": "low"
+    },
+    "electricité": {
+      "display": "Electricité",
+      "domain": "",
+      "confidence": "low"
+    },
+    "e.leclerc": {
+      "display": "E.Leclerc",
+      "domain": "e.leclerc",
+      "confidence": "high"
+    },
+    "be.ev": {
+      "display": "Be.EV",
+      "domain": "be-ev.co.uk",
+      "file": "logos/be-ev.png",
+      "confidence": "high",
+      "note": "UK CPO (be-ev.co.uk), keyless OCPI feed via the Fuuse open-data proxy (issue-070). Dotted brand name -> CPO key be.ev; logo is the site's favicon.",
+      "keys": [
+        "be.ev",
+        "be-ev"
+      ]
+    },
+    "evyve": {
+      "display": "evyve",
+      "domain": "evyve.co.uk",
+      "file": "logos/evyve.png",
+      "confidence": "high",
+      "note": "UK CPO (evyve.co.uk), fleet served via the Eco-Movement PCPR like IONITY (CPO-scoped token, same gb-eco-movement provider); logo is the site's favicon."
+    },
+    "ekleo": {
+      "display": "Ekleo",
+      "domain": "",
+      "confidence": "low"
+    },
+    "easycharge": {
+      "display": "EasyCharge",
+      "domain": "",
+      "confidence": "low"
+    },
+    "eoliberty": {
+      "display": "EoLiberty",
+      "domain": "",
+      "confidence": "low"
+    },
+    "e-charge50": {
+      "display": "E-Charge50",
+      "domain": "",
+      "confidence": "low"
+    },
+    "phoenix": {
+      "display": "Phoenix",
+      "domain": "",
+      "confidence": "low"
+    },
+    "przedsiębiorstwo": {
+      "display": "Przedsiębiorstwo",
+      "domain": "",
+      "confidence": "low"
+    },
+    "podkowa": {
+      "display": "Podkowa",
+      "domain": "",
+      "confidence": "low"
+    },
+    "focuscar": {
+      "display": "FocusCar",
+      "domain": "",
+      "confidence": "low"
+    },
+    "tm": {
+      "display": "TM",
+      "domain": "",
+      "confidence": "low"
+    },
+    "stadtwerk": {
+      "display": "Stadtwerk",
+      "domain": "",
+      "confidence": "low"
+    },
+    "oel-heimburger": {
+      "display": "Oel-Heimburger",
+      "domain": "",
+      "confidence": "low"
+    },
+    "swlb": {
+      "display": "SWLB",
+      "domain": "",
+      "confidence": "low"
+    },
+    "neue": {
+      "display": "Neue",
+      "domain": "",
+      "confidence": "low"
+    },
+    "pts-prüftechnik": {
+      "display": "PTS-Prüftechnik",
+      "domain": "",
+      "confidence": "low"
+    },
+    "günter": {
+      "display": "Günter",
+      "domain": "",
+      "confidence": "low"
+    },
+    "swu": {
+      "display": "SWU",
+      "domain": "swu.de",
+      "confidence": "high",
+      "note": "Stadtwerke Ulm/Neu-Ulm"
+    },
+    "hardy": {
+      "display": "Hardy",
+      "domain": "",
+      "confidence": "low"
+    },
+    "henrici": {
+      "display": "Henrici",
+      "domain": "",
+      "confidence": "low"
+    },
+    "infra": {
+      "display": "Infra",
+      "domain": "",
+      "confidence": "low"
+    },
+    "peter": {
+      "display": "Peter",
+      "domain": "",
+      "confidence": "low"
+    },
+    "schwaba": {
+      "display": "Schwaba",
+      "domain": "",
+      "confidence": "low"
+    },
+    "rea": {
+      "display": "REA",
+      "domain": "",
+      "confidence": "low"
+    },
+    "metzgerei": {
+      "display": "Metzgerei",
+      "domain": "",
+      "confidence": "low"
+    },
+    "anton": {
+      "display": "Anton",
+      "domain": "",
+      "confidence": "low"
+    },
+    "brothaus": {
+      "display": "Brothaus",
+      "domain": "",
+      "confidence": "low"
+    },
+    "schlossfeld": {
+      "display": "Schlossfeld",
+      "domain": "",
+      "confidence": "low"
+    },
+    "schöler": {
+      "display": "Schöler",
+      "domain": "",
+      "confidence": "low"
+    },
+    "elektro": {
+      "display": "Elektro",
+      "domain": "",
+      "confidence": "low"
+    },
+    "üwr": {
+      "display": "ÜWR",
+      "domain": "",
+      "confidence": "low"
+    },
+    "m-power": {
+      "display": "M-Power",
+      "domain": "",
+      "confidence": "low"
+    },
+    "sanus": {
+      "display": "Sanus",
+      "domain": "",
+      "confidence": "low"
+    },
+    "johann": {
+      "display": "Johann",
+      "domain": "",
+      "confidence": "low"
+    },
+    "vwew": {
+      "display": "VWEW",
+      "domain": "",
+      "confidence": "low"
+    },
+    "airport": {
+      "display": "Airport",
+      "domain": "",
+      "confidence": "low"
+    },
+    "müller": {
+      "display": "Müller",
+      "domain": "",
+      "confidence": "low"
+    },
+    "wolfgang": {
+      "display": "Wolfgang",
+      "domain": "",
+      "confidence": "low"
+    },
+    "comoly": {
+      "display": "Comoly",
+      "domain": "",
+      "confidence": "low"
+    },
+    "brand-e": {
+      "display": "Brand-E",
+      "domain": "",
+      "confidence": "low"
+    },
+    "maintal-werke": {
+      "display": "Maintal-Werke",
+      "domain": "",
+      "confidence": "low"
+    },
+    "lehala": {
+      "display": "Lehala",
+      "domain": "",
+      "confidence": "low"
+    },
+    "rhg": {
+      "display": "RHG",
+      "domain": "",
+      "confidence": "low"
+    },
+    "svo": {
+      "display": "SVO",
+      "domain": "",
+      "confidence": "low"
+    },
+    "lambers": {
+      "display": "Lambers",
+      "domain": "",
+      "confidence": "low"
+    },
+    "raming": {
+      "display": "Raming",
+      "domain": "",
+      "confidence": "low"
+    },
+    "bzn": {
+      "display": "BZN",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ensev": {
+      "display": "Ensev",
+      "domain": "",
+      "confidence": "low"
+    },
+    "agrarenergie": {
+      "display": "Agrarenergie",
+      "domain": "",
+      "confidence": "low"
+    },
+    "christian": {
+      "display": "Christian",
+      "domain": "",
+      "confidence": "low"
+    },
+    "wilhelm": {
+      "display": "Wilhelm",
+      "domain": "",
+      "confidence": "low"
+    },
+    "baubedarf": {
+      "display": "Baubedarf",
+      "domain": "",
+      "confidence": "low"
+    },
+    "insoccerform": {
+      "display": "InSoccerForm",
+      "domain": "",
+      "confidence": "low"
+    },
+    "tischlerei": {
+      "display": "Tischlerei",
+      "domain": "",
+      "confidence": "low"
+    },
+    "hempelmann": {
+      "display": "Hempelmann",
+      "domain": "",
+      "confidence": "low"
+    },
+    "biogas": {
+      "display": "Biogas",
+      "domain": "",
+      "confidence": "low"
+    },
+    "geise": {
+      "display": "Geise",
+      "domain": "",
+      "confidence": "low"
+    },
+    "dorfenergiegenossenschaft": {
+      "display": "Dorfenergiegenossenschaft",
+      "domain": "",
+      "confidence": "low"
+    },
+    "netzservice": {
+      "display": "Netzservice",
+      "domain": "",
+      "confidence": "low"
+    },
+    "energieservice-ratingen": {
+      "display": "Energieservice Ratingen",
+      "domain": "",
+      "confidence": "low"
+    },
+    "scheibling": {
+      "display": "Scheibling",
+      "domain": "",
+      "confidence": "low"
+    },
+    "pirk": {
+      "display": "Pirk",
+      "domain": "",
+      "confidence": "low"
+    },
+    "epping": {
+      "display": "Epping",
+      "domain": "",
+      "confidence": "low"
+    },
+    "hertener": {
+      "display": "Hertener",
+      "domain": "",
+      "confidence": "low"
+    },
+    "gebr.": {
+      "display": "Gebr. Conrad",
+      "domain": "",
+      "confidence": "high"
+    },
+    "kingsfield": {
+      "display": "Kingsfield",
+      "domain": "",
+      "confidence": "low"
+    },
+    "rheinbacher": {
+      "display": "Rheinbacher",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ewv": {
+      "display": "EWV",
+      "domain": "",
+      "confidence": "low"
+    },
+    "obi": {
+      "display": "OBI",
+      "domain": "obi.de",
+      "confidence": "high"
+    },
+    "kippenbrock": {
+      "display": "Kippenbrock",
+      "domain": "",
+      "confidence": "low"
+    },
+    "carl": {
+      "display": "Carl",
+      "domain": "",
+      "confidence": "low"
+    },
+    "e-regio": {
+      "display": "e-regio",
+      "domain": "e-regio.de",
+      "confidence": "high"
+    },
+    "mark-e": {
+      "display": "Mark-E",
+      "domain": "mark-e.de",
+      "confidence": "high"
+    },
+    "julius": {
+      "display": "Julius",
+      "domain": "",
+      "confidence": "low"
+    },
+    "duvenbeck": {
+      "display": "Duvenbeck",
+      "domain": "duvenbeck.de",
+      "confidence": "high"
+    },
+    "ladestationen": {
+      "display": "Ladestationen",
+      "domain": "",
+      "confidence": "low"
+    },
+    "sss": {
+      "display": "SSS",
+      "domain": "",
+      "confidence": "low"
+    },
+    "moselcharge": {
+      "display": "MoselCharge",
+      "domain": "",
+      "confidence": "low"
+    },
+    "gas-": {
+      "display": "Gas-",
+      "domain": "",
+      "confidence": "low"
+    },
+    "biosphären": {
+      "display": "Biosphären",
+      "domain": "",
+      "confidence": "low"
+    },
+    "heos": {
+      "display": "HEOS",
+      "domain": "",
+      "confidence": "low"
+    },
+    "wolff": {
+      "display": "Wolff",
+      "domain": "",
+      "confidence": "low"
+    },
+    "albatrosservicegesellschaft": {
+      "display": "Albatrosservicegesellschaft",
+      "domain": "",
+      "confidence": "low"
+    },
+    "blunk": {
+      "display": "Blunk",
+      "domain": "",
+      "confidence": "low"
+    },
+    "jevenauer": {
+      "display": "Jevenauer",
+      "domain": "",
+      "confidence": "low"
+    },
+    "ara": {
+      "display": "ARA",
+      "domain": "",
+      "confidence": "low"
+    },
+    "prokon": {
+      "display": "Prokon",
+      "domain": "prokon.de",
+      "confidence": "high"
+    },
+    "swn": {
+      "display": "SWN",
+      "domain": "",
+      "confidence": "low"
+    },
+    "bft": {
+      "display": "BFT",
+      "domain": "",
+      "confidence": "low"
+    },
+    "petrolina": {
+      "display": "Petrolina (pcharge)",
+      "domain": "pcharge.com.cy",
+      "confidence": "high"
+    },
+    "protergia": {
+      "display": "Protergia",
+      "domain": "protergiacharge.gr",
+      "confidence": "high"
+    },
+    "salzachsonne": {
+      "display": "Salzachsonne",
+      "domain": "",
+      "confidence": "low"
+    },
+    "windkraft": {
+      "display": "Windkraft",
+      "domain": "",
+      "confidence": "low"
+    },
+    "öamtc": {
+      "display": "ÖAMTC",
+      "domain": "oeamtc.at",
+      "confidence": "high"
+    },
+    "zes": {
+      "display": "ZES",
+      "domain": "zes.net",
+      "file": "logos/zes.png",
+      "confidence": "high"
+    },
+    "astor": {
+      "display": "Astor",
+      "domain": "astoras.com.tr",
+      "file": "logos/astor.png",
+      "confidence": "high"
+    },
+    "doğuş": {
+      "display": "Doğuş",
+      "domain": "powersarj.com",
+      "file": "logos/dogus.png",
+      "confidence": "high"
+    },
+    "en": {
+      "display": "Mercedes-Benz (En Yakıt)",
+      "domain": "enyakit.com.tr",
+      "file": "logos/en.png",
+      "confidence": "high"
+    },
+    "trugo": {
+      "display": "Trugo",
+      "domain": "trugo.com.tr",
+      "file": "logos/trugo.png",
+      "confidence": "high"
+    },
+    "gi̇oev": {
+      "display": "GIOEV",
+      "domain": "gioev.com",
+      "confidence": "high"
+    },
+    "eşarj": {
+      "display": "Eşarj",
+      "domain": "esarj.com.tr",
+      "file": "",
+      "confidence": "low"
+    },
+    "otojet": {
+      "display": "OTOJET",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "aksa": {
+      "display": "AKSA",
+      "domain": "aksa.com.tr",
+      "file": "logos/aksa.png",
+      "confidence": "high"
+    },
+    "wat": {
+      "display": "WAT",
+      "domain": "watmobilite.com",
+      "confidence": "high"
+    },
+    "lumhouse": {
+      "display": "Lumhouse",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "di̇cle": {
+      "display": "Dicle Kök Enerji",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "bladeco": {
+      "display": "Bladeco",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "kalyon": {
+      "display": "Kalyon Enerji",
+      "domain": "kalyon.com.tr",
+      "file": "",
+      "confidence": "low"
+    },
+    "neva": {
+      "display": "Neva",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "i̇spi̇rli̇": {
+      "display": "İspirli",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "tunçmati̇k": {
+      "display": "Tunçmatik",
+      "domain": "tuncmatik.com.tr",
+      "file": "",
+      "confidence": "low"
+    },
+    "hunat": {
+      "display": "Hunat",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "white": {
+      "display": "White Rose Motor",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "minus": {
+      "display": "Minus",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "elari̇s": {
+      "display": "ELARİS",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "eka": {
+      "display": "EKA",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "geri̇li̇m": {
+      "display": "Gerilim",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "ultrametri̇k": {
+      "display": "Ultrametri̇k",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "voltrun": {
+      "display": "Voltrun",
+      "domain": "voltrun.com",
+      "confidence": "high"
+    },
+    "tedy": {
+      "display": "TEDY",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "ayhan": {
+      "display": "Ayhan",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "pgd": {
+      "display": "PGD",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "global": {
+      "display": "Global",
+      "domain": "",
+      "file": "",
+      "confidence": "low"
+    },
+    "5sarj": {
+      "display": "5 Şarj",
+      "domain": "5sarj.com",
+      "confidence": "high"
+    },
+    "anwim": {
+      "display": "Moya Energia",
+      "domain": "moya-energia.pl",
+      "confidence": "high"
+    },
+    "mfg": {
+      "display": "MFG EV Power",
+      "domain": "www.motorfuelgroup.com",
+      "file": "logos/mfg.png",
+      "confidence": "high",
+      "note": "UK motor-fuel group's EV charging division; keyless OCPI feed at opendata.motorfuelgroup.net (issue-067). No logo file — the initial badge is used."
+    },
+    "osprey": {
+      "display": "Osprey Charging",
+      "domain": "ospreycharging.co.uk",
+      "file": "logos/osprey.png",
+      "confidence": "high",
+      "note": "UK CPO (ospreycharging.co.uk), own OCPI 2.2.1 open-data API on apigw.ospreycharging.co.uk with Bearer-token auth issued against a username/password (issue-073); logo is the site's favicon."
+    },
+    "eviny": {
+      "display": "Eviny",
+      "file": "logos/bilkraft.png",
+      "domain": "eviny.de",
+      "domains": {
+        "DE": "eviny.de",
+        "NO": "hurtiglading.eviny.no",
+        "DK": "eviny.dk"
+      },
+      "confidence": "high",
+      "note": "one company in three registers: the DE feed spells it 'Bilkraft' (aliased to eviny, issue-075), NOBIL (NO) 'Eviny', and the Danish NAP 'Eviny' (issue-091). Per-country websites: eviny.de / hurtiglading.eviny.no / eviny.dk — the manifest `domains` map lists all three in the detail card. Icon: the German mark (all parts share it)."
+    },
+    "uno-x": {
+      "display": "Uno-X",
+      "domain": "uno-x.no",
+      "confidence": "high",
+      "file": "logos/uno-x.png",
+      "note": "operates a dedicated truck brand (Uno-X Truck); homepage links the truck network — checked 2026-12-25 (issue-095 G)",
+      "truck": true
+    },
+    "kople": {
+      "display": "Kople",
+      "domain": "kople.no",
+      "confidence": "medium",
+      "file": "logos/kople.png",
+      "note": "Kople AS (NOBIL, issue-074)"
+    },
+    "fastcharge": {
+      "display": "FastCharge",
+      "domain": "fastcharge.no",
+      "confidence": "medium",
+      "file": "logos/fastcharge.png",
+      "note": "Fastcharge (NOBIL, issue-074). Icon: the chevron from the site logo — the favicon is a blank blue circle, so the real mark came from the wordmark (issue-077)."
+    },
+    "supercharge": {
+      "display": "SG Supercharge",
+      "domain": "supercharge.no",
+      "confidence": "medium",
+      "file": "logos/supercharge.png",
+      "note": "Supercharge — SG Energi's fast-charging network (NOBIL, issue-074; the register keys these stations under 'Supercharge'). Icon: the site's lightning-bolt favicon (issue-077)."
+    },
+    "emes": {
+      "display": "EMES",
+      "domain": "emes.no",
+      "confidence": "medium",
+      "file": "logos/emes.png",
+      "note": "EMES (Electrified Mobility Energy Systems) — Norwegian CPO (NOBIL, issue-074)"
+    },
+    "posten": {
+      "display": "Posten",
+      "domain": "posten.no",
+      "confidence": "medium",
+      "file": "logos/posten.png",
+      "note": "Posten Bring AS — the Norwegian postal service, runs a small EVSE fleet (NOBIL, issue-074)"
+    },
+    "stella": {
+      "display": "Stella",
+      "domain": "stellaenergy.com",
+      "file": "logos/stella.png",
+      "confidence": "low",
+      "note": "Stella Energy Norway AS — energy services group (NOBIL, issue-074); site stellaenergy.com"
+    },
+    "asko": {
+      "display": "Asko",
+      "domain": "asko.no",
+      "confidence": "low",
+      "file": "logos/asko.png",
+      "note": "multiple ASKO AS regional energy companies (Oslofjord, Oppland, Agder…) (NOBIL, issue-074)"
+    },
+    "avinor": {
+      "display": "Avinor",
+      "domain": "avinor.no",
+      "confidence": "high",
+      "file": "logos/avinor.png",
+      "note": "Avinor — the Norwegian airport operator; runs charging at Oslo / Sola / Værnes (NOBIL, issue-074). Icon: the site favicon (issue-077)."
+    },
+    "clever": {
+      "display": "Clever",
+      "file": "logos/clever.png",
+      "domain": "clever.dk",
+      "confidence": "high",
+      "note": "largest DK >=300 kW fleet in the Eco-Movement Danish NAP (212 sites); website clever.dk (favicon, vector) — issue-092"
+    },
+    "spirii": {
+      "display": "Spirii",
+      "file": "logos/spirii.png",
+      "domain": "spirii.com",
+      "confidence": "high",
+      "note": "DK >=300 kW fleet in the Eco-Movement Danish NAP (27 sites); website spirii.com (site's 256px app icon) — issue-092"
+    },
+    "q8": {
+      "display": "Q8",
+      "file": "logos/q8.png",
+      "domain": "q8.dk",
+      "confidence": "high",
+      "note": "operates the Q8 Truck network (iaccount.q8.com); q8truck logo on q8.com. Per-country sites: DK q8.dk, BE q8.be, SE q8.se (the SE NOBIL register spells the truck arm \"Heavy Duty OKQ8 SE\", aliased heavy -> q8, issue-143)",
+      "domains": {
+        "DK": "q8.dk",
+        "BE": "q8.be",
+        "SE": "q8.se"
+      },
+      "truck": true
+    },
+    "q8h": {
+      "display": "Q8",
+      "file": "logos/q8.png",
+      "domain": "q8.dk",
+      "confidence": "high",
+      "note": "dual key: the register spells the Horsens truck station 'Q8H' — same company as q8 (issue-093)",
+      "domains": {
+        "DK": "q8.dk",
+        "BE": "q8.be"
+      }
+    },
+    "easy": {
+      "display": "EasyCharger",
+      "file": "logos/easy-energy-elec.png",
+      "domain": "easycharger.be",
+      "confidence": "high",
+      "note": "BE (issue-098): Easy Energy Elec / EasyCharger, site easycharger.be"
+    },
+    "sparki": {
+      "display": "Sparki",
+      "file": "logos/sparki.png",
+      "domain": "sparki.be",
+      "confidence": "high",
+      "note": "BE (issue-098): Belgian energy supplier, site sparki.be"
+    },
+    "g&v": {
+      "display": "G&V",
+      "file": "logos/g-v.png",
+      "domain": "g-v.be",
+      "confidence": "high",
+      "note": "homepage: charging stations for passenger cars, vans, trucks and trains — checked 2026-12-25 (issue-095 G)",
+      "truck": true
+    },
+    "g-v": {
+      "display": "G&V",
+      "file": "logos/g-v.png",
+      "domain": "g-v.be",
+      "confidence": "high",
+      "note": "BE (issue-098): normalised lookup key for G&V (see g&v)"
+    },
+    "mobilityplus": {
+      "display": "MobilityPlus",
+      "file": "logos/mobilityplus.png",
+      "domain": "mobilityplus.be",
+      "confidence": "high",
+      "note": "BE (issue-098): site mobilityplus.be (no <link rel=icon> in head; used the /favicon.ico fallback)"
+    },
+    "gabriels": {
+      "display": "Gabriëls",
+      "file": "logos/gabriels.png",
+      "domain": "gabriels.be",
+      "confidence": "high",
+      "note": "BE (issue-098): Gabriëls EV / Madic Benelux, site gabriels.be"
+    },
+    "dats": {
+      "display": "DATS 24",
+      "file": "logos/dats-24.png",
+      "domain": "dats24.be",
+      "confidence": "high",
+      "note": "BE (issue-098): DATS 24 fuel+charging, site dats24.be"
+    },
+    "novoeco": {
+      "display": "NovoEco",
+      "file": "logos/novoeco.png",
+      "domain": "novoeco.be",
+      "confidence": "medium",
+      "note": "BE (issue-098): novoeco | recharge (BayWa) — novoeco.be resolves to BayWa r.e.; used the BayWa mark"
+    },
+    "blink": {
+      "display": "Blink Charging",
+      "file": "logos/blink.png",
+      "domain": "blinkcharging.com",
+      "confidence": "high",
+      "note": "BE (issue-098): Blink Charging"
+    },
+    "plugincompany": {
+      "display": "Plugin",
+      "file": "logos/plugin.png",
+      "domain": "plugin.be",
+      "confidence": "medium",
+      "note": "BE (issue-098): Plugin / PluginCompany — plugincompany.be is parked; used plugin.be (same brand)"
+    },
+    "deconinck": {
+      "display": "Deconinck",
+      "file": "logos/deconinck-mobility.png",
+      "domain": "deconinck.be",
+      "confidence": "high",
+      "note": "BE (issue-098): Deconinck Mobility, site deconinck.be"
+    },
+    "powerdot": {
+      "display": "Powerdot",
+      "file": "logos/powerdot.png",
+      "domain": "powerdot.eu",
+      "confidence": "high",
+      "note": "BE (issue-098): Powerdot — logo asset pre-existed; the PT/FR/PL registers spell the operator \"Power Dot\" (a space -> key power), aliased to powerdot via CPO_ALIASES so one row covers all countries"
+    },
+    "endesa": {
+      "display": "Endesa",
+      "domain": "endesa.com",
+      "file": "logos/endesa.png",
+      "confidence": "high",
+      "note": "ES (issue-099): Endesa - ENDESA X WAY; site endesa.com. Logo: the site favicon.ico (16x16, upscaled to 32x32)."
+    },
+    "wenea": {
+      "display": "Wenea",
+      "domain": "wenea.com",
+      "file": "logos/wenea.png",
+      "confidence": "high",
+      "note": "ES (issue-099): Wenea (Wenea Services Spain, S.L.), site wenea.com. Logo: the site W favicon (32x32). The earlier NXDOMAIN reading was a typo (weneya)."
+    },
+    "repsol": {
+      "display": "Repsol",
+      "domain": "repsol.com",
+      "file": "logos/repsol.png",
+      "confidence": "high",
+      "note": "ES (issue-099): Repsol Soluciones Energéticas; site repsol.com (favicon 96x96 PNG resized to 32x32)."
+    },
+    "remo": {
+      "display": "Remo",
+      "domain": "me-remo.com",
+      "file": "logos/remo.png",
+      "confidence": "high",
+      "note": "ES (issue-099): Remo (Remo Sustainable Mobility, Mota-Engil); site me-remo.com. Logo: the site favicon (32x32)."
+    },
+    "electrotruck": {
+      "display": "Electrotruck",
+      "domain": "electrotruckpower.com",
+      "file": "logos/electrotruck.png",
+      "confidence": "high",
+      "note": "ES CPO (electrotruckpower.com, Odoo site); the real favicon is at /web/image/website/1/favicon (16x16 BMP-in-ICO) — /favicon.ico serves an HTML error page. Extracted and upscaled to the 32x32 standard (issue-128)."
+    },
+    "kempower": {
+      "display": "kempower",
+      "domain": "",
+      "confidence": "low",
+      "truck": true,
+      "note": "flagship product is the Megawatt Charging System (MCS) for heavy-duty — checked 2026-12-25 (issue-095 G)"
+    },
+    "milence": {
+      "display": "milence",
+      "domain": "",
+      "confidence": "low",
+      "truck": true,
+      "note": "homepage tagline: pan-European charging network for heavy-duty transport — checked 2026-12-25 (issue-095 G)"
+    },
+    "rifil": {
+      "display": "Rifil",
+      "domain": "rifil.se",
+      "file": "logos/rifil.png",
+      "confidence": "high",
+      "note": "SE CPO (7 sites, the NOBIL register, issue-142); site rifil.se — icon is the site favicon (the 32x32 green mark)."
+    },
+    "z-kw": {
+      "display": "Z-kW",
+      "domain": "lirteknik.se",
+      "file": "logos/z-kw.png",
+      "confidence": "high",
+      "note": "SE truck-charging brand (issue-143): the NOBIL register spells it \"LIR Teknik AB / Z-kW …\" (10 stations, aliased lir -> z-kw) and bare \"Z-kW\" (2); site lirteknik.se (LIR Teknik). 1,300 kW MCS hubs (Brunflo, Strömsund, Jönköping…). Icon: the site favicon."
+    },
+    "cheap": {
+      "display": "Cheap Charge",
+      "domain": "cheapcharge.eu",
+      "file": "logos/cheap.png",
+      "confidence": "high",
+      "note": "SE CPO: 68 stations in the NOBIL register (issue-142): the feed spells the operator \"Cheap Charge\" -> first word cheap; site cheapcharge.eu — icon is the site favicon."
+    },
+    "chargenode": {
+      "display": "ChargeNode",
+      "domain": "chargenode.eu",
+      "file": "logos/chargenode.png",
+      "confidence": "high",
+      "note": "SE CPO: 1,468 stations in the NOBIL register (issue-142): the feed spells the operator \"ChargeNode\"; site chargenode.eu — icon is the site favicon."
+    },
+    "monta": {
+      "display": "Monta",
+      "domain": "monta.com",
+      "file": "logos/monta.png",
+      "confidence": "high",
+      "note": "Nordic CPO in BOTH NOBIL registers (issue-142): the SE feed spells it \"Monta\" (451 stations) and the NO feed \"Monta ApS\" (the DK-registered entity) — one company, one key, site monta.com. Icon: the site favicon."
+    },
+    "kwatt": {
+      "display": "kWatt",
+      "domain": "kwatt.se",
+      "file": "logos/kwatt.png",
+      "confidence": "high",
+      "note": "SE CPO: 37 stations in the NOBIL register (issue-142): the feed spells the operator \"kWatt AB\" -> first word kwatt; site kwatt.se — icon is the site favicon."
+    },
+    "heavy": {
+      "display": "Q8",
+      "domain": "q8.se",
+      "file": "logos/q8.png",
+      "confidence": "high",
+      "note": "dual key: the SE NOBIL register (issue-142) lists the Q8 truck network under the operator \"Heavy Duty OKQ8 SE\" (first word heavy, 35 stations) — the Swedish arm of the same Q8 as q8.dk / the DK NAP \"Q8H\" (issue-093). Aliased heavy -> q8 so all spellings share one branded row + logo. q8.se is the SE site (DNS resolves; not fetchable from the build box, so the q8.com mark is reused)."
+    },
+    "bev_r": {
+      "display": "BEV_r",
+      "domain": "bevr.se",
+      "file": "logos/bev_r.png",
+      "confidence": "high",
+      "note": "SE CPO: 22 stations in the NOBIL register (issue-142): operator \"BEV_R CHARGE\" — the freight-charging platform BEV_r (bevr.se, \"the intelligent layer of electric freight\"). Own CPO, deliberately not merged with Z-kW (issue-143). The site serves no favicon — icon is the B glyph cropped from the site's inline SVG wordmark."
+    },
+    "ebb": {
+      "display": "EBB Charge",
+      "domain": "ebbcharge.se",
+      "file": "logos/ebb.png",
+      "confidence": "high",
+      "note": "SE CPO: 41 stations in the NOBIL register (issue-142): operator \"EBB Charge\" — laddinfrastruktur och batterilager, site ebbcharge.se. Icon: the site favicon."
+    },
+    "scania": {
+      "display": "Scania",
+      "domain": "scania.com",
+      "file": "logos/scania.png",
+      "confidence": "high",
+      "note": "SE CPO: 10 stations in the NOBIL register (issue-142): operators \"Scania Sverige AB\" / \"Scania Dealers Workshops Sweden\" (fleet + dealer workshop chargers). Icon: the official scandia.com favicon (user-supplied URL)."
+    },
+    "lir": {
+      "display": "Z-kW",
+      "domain": "lirteknik.se",
+      "file": "logos/z-kw.png",
+      "confidence": "high",
+      "note": "dual key: the NOBIL register spells the Z-kW brand (LIR Teknik, lirteknik.se) as \"LIR Teknik AB / Z-kW …\" (first word lir, 10 stations) — aliased lir -> z-kw (issue-143)"
+    },
+    "gito": {
+      "display": "GITO",
+      "domain": "gito.se",
+      "file": "logos/gito.png",
+      "confidence": "high",
+      "note": "SE CPO: 20 stations in the NOBIL register (issue-142): operator \"GITO\" — site gito.se, self-described \"Laddstationer där tunga transporter behöver dem\" (charging where heavy transport needs it) — HDV candidate for the operator-tier list (issue-095 G). Icon: the site favicon."
+    },
+    "nima": {
+      "display": "Nima",
+      "domain": "nima-energy.com",
+      "file": "logos/nima.png",
+      "confidence": "high",
+      "note": "SE CPO: 16 stations in the NOBIL register (issue-142): operator \"Nima Energy\"; site nima-energy.com. Icon: the site favicon (matte-black N)."
+    },
+    "preem": {
+      "display": "Preem",
+      "domain": "preem.se",
+      "file": "logos/preem.png",
+      "confidence": "high",
+      "note": "SE CPO: 15 stations in the NOBIL register (issue-142): operator \"Preem\" (fuel-station network, truck chargers included); site preem.se. Icon: the site favicon (SVG, rasterized to the 32x32 standard)."
+    },
+    "voltiva": {
+      "display": "Voltiva",
+      "domain": "voltivacharging.com",
+      "file": "logos/voltiva.png",
+      "confidence": "high",
+      "note": "SE CPO: 611 stations in the NOBIL register (issue-142; mostly residential BRF/HSB hubs — few map markers >=300 kW): operator \"Voltiva\"; site voltivacharging.com. Icon: the site favicon (served as SVG in a .ico)."
+    },
+    "eways": {
+      "display": "Eways",
+      "domain": "eways.se",
+      "file": "logos/eways.png",
+      "confidence": "high",
+      "note": "SE CPO: 161 stations in the NOBIL register (issue-142; the feed spells one variant \"Eways KGK\" — same company, first word eways): \"El till alla bilar\"; site eways.se. Icon: the site favicon."
+    },
+    "erinion": {
+      "display": "Erinion",
+      "domain": "erinioncharge.com",
+      "file": "logos/erinion.png",
+      "confidence": "high",
+      "note": "SE CPO: 3 sites in the NOBIL register (issue-142): Erinion — telematics/fleet charging, all three sites at Scania locations (Borås, Södertälje, Oskarshamn); site erinioncharge.com. Icon: the site favicon. HDV candidate for the operator-tier list (issue-095 G)."
+    },
+    "einride": {
+      "display": "Einride",
+      "domain": "einride.tech",
+      "file": "logos/einride.png",
+      "confidence": "high",
+      "note": "SE CPO: 6 stations in the NOBIL register (issue-142): Einride — the autonomous electric truck company; every site is an \"Einride Station\" (Markaryd, Ljungby, Borås, …). Icon: the site icon (8-color monochrome mark). HDV candidate for the operator-tier list (issue-095 G)."
+    },
+    "hedin": {
+      "display": "Hedin Supercharge",
+      "domain": "hedinsupercharge.com",
+      "file": "logos/hedin.png",
+      "confidence": "high",
+      "note": "SE CPO: 49 stations in the NOBIL register (issue-142): the Hedin car-group fast-charging brand; site hedinsupercharge.com. Icon: the site favicon (32x32 frame of the .ico)."
+    },
+    "hemfosa": {
+      "display": "Hemfosa",
+      "domain": "hemfosagt.se",
+      "file": "logos/hemfosa.png",
+      "confidence": "high",
+      "note": "SE CPO (4 sites in the NOBIL register, issue-142): operator \"Hemfosa Charge AB\" — the COOP (Hemfosa) charging brand; site hemfosagt.se (Hemfosa Greentech). Icon: the site favicon (served as SVG in a .png)."
+    },
+    "re&go": {
+      "display": "RE&GO",
+      "domain": "reandgo.com",
+      "file": "logos/reandgo.png",
+      "confidence": "high",
+      "note": "SE CPO: 230 stations in the NOBIL register (issue-142) — the register HTML-escapes the ampersand (\"RE&amp;GO AB\"); the NOBIL parser decodes entities so the operator reads RE&GO and the key is re&go (issue-143). \"Laddtjänst med hjärta o hjärna\", site reandgo.com. Icon: the site favicon."
+    },
+    "re&amp;go": {
+      "display": "RE&GO",
+      "domain": "reandgo.com",
+      "file": "logos/reandgo.png",
+      "confidence": "high",
+      "note": "dual key: the escaped spelling \"re&amp;go\" (pre-decode caches; 1 pre-decode cache entry \"Re&Go.\" with a stray period); aliased to re&go (issue-143)"
+    },
+    "alfredsson": {
+      "display": "Alfredsson Energy",
+      "domain": "alfredsson.energy",
+      "file": "logos/alfredsson.png",
+      "confidence": "high",
+      "note": "SE CPO: stations in the NOBIL register (issue-142); site alfredsson.energy. Icon: user-supplied favicon."
+    }
+  }
+}
