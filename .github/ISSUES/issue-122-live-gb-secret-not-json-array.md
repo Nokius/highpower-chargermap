@@ -5,7 +5,7 @@
 
 # Issue 122 — Live UK owner fleet dark: the cluster `GB_ECO_MOVEMENT_TOKENS` secret is not a JSON array
 
-* Status: open — code is correct; needs the cluster secret value fixed (operator action, no repo change)
+* Status: resolved (2026-12-25, operator action on the live cluster)
 * Owner: Nokius
 * Area: the sync-credentials k8s secret (see DEPLOY.md for its name), `app/providers/gb-eco-movement.js` (correct, no change)
 
@@ -78,3 +78,18 @@ the repo is private, and the exposed detail is a path, not a credential.)
 Issue-121 (the "sample data" badge) comes from the same live-vs-dev
 comparison. That one is a code fix (done); this one is a deployment-value
 fix.
+## Resolution (2026-12-25)
+
+The live cluster secret was patched as runbooked: the value was three
+comma-separated `{label, token}` objects missing only the **leading** `[`
+(the diagnosis said "brackets" — it was specifically the front one), so the
+fix was to prepend `[`. Verified by `JSON.parse` before and after (structure
+only: 3 entries, keys `label`+`token`, labels IONITY / evyve / Shell
+Recharge — no token content was ever printed). A one-off GB sync then wrote
+392 chargers (exit 0; Shell Recharge 429s absorbed by the provider backoff)
+and the live `GB` status row is `error: null, kept: 149`.
+
+Close conditions met:
+- [x] `GB_ECO_MOVEMENT` live row error-free with `kept > 0` (149)
+- [x] secret value is a valid JSON array (verified by `JSON.parse`)
+- [x] no token content committed or pasted into the issue
