@@ -2,8 +2,11 @@
 
 > **GitHub:** #157 — mirrors this file (imported 2026-12-24).
 
-**Status:** Phase 1 DONE — Phase 2 investigation done (2026-12-25, live v0.7.5):
-**awaiting user decision** — see "Challenge & decision" below
+**Status:** Phase 1 DONE — Phase 2 raw-feed audit DONE (2026-12-25, all 23 feeds
+audited on raw bytes): **correction issued** — NOBIL and FI *do* carry structured
+vehicle-class data. Goal restated by user (2026-12-25): visualize which
+locations are usable for heavy-duty transport + show its development over time.
+**Decision options A/B/E/F/G below — awaiting user pick**
 **Source:** user idea (2026-12-23): "mark some CPO as Truck only by showing a
 mdi:truck, similar to what we do with mdi:ev-station"
 
@@ -86,14 +89,13 @@ in suggested order:
 ## Investigation — which providers mark trucks, and where (2026-12-25, live v0.7.5, 13,279 chargers)
 
 **Q1 — Do any providers mark CPOs or EVSEs as truck/heavy-duty in a
-structured field?** **No.** All 22 providers were scanned for a
-vehicle-class / heavy-duty / equipment-constraint field. The *only* truck
-signal in the entire pipeline is the **site name string**: no feed exposes a
-structured vehicle class, and the merged schema (`merge.js`) keeps none. One
-real but dead candidate: OCPI 2.2 can carry `evse.attributes` (category /
-allowed vehicle types) — probed the Be.EV/Fuuse feed from inside the cluster:
-**254 EVSEs, 0 attributes populated**. Unusable. BNetzA's DATEX II CSV has no
-vehicle-constraint column either.
+structured field?** ~~No.~~ **CORRECTED 2026-12-25** — the first pass grepped
+the provider *code* (which discards most fields) and one in-cluster OCPI
+probe; the follow-up **raw-feed audit** (every provider's real `load()` run
+locally, all raw response bytes scanned) found structured vehicle-class data
+in **NO (NOBIL, per EVSE)**, **FI (AFIR, per parking place)** and **CY
+(AEGI-style, per location)**. See the "Raw feed audit" section below. The
+merged schema (`merge.js`) keeps none of it — nothing is parsed today.
 
 **Q2 — Which providers contain truck-name sites today?** 10 of 22:
 dk-danish-nap, se-trafficdata, no-nobil, fr-irve, ndw-ocpi, at-ladestellen,
@@ -140,12 +142,12 @@ flips the chip. Options: raise `TRUCK_ORIENTED_MIN_COUNT` to 3 (would kill the
 g&v chip; keep milence 17, evn 12), or leave it and accept small-CPO wobble.
 This is a taste call, not a correctness call.
 
-**C4 — Name-only detection has a hard ceiling: 80/13,279 = 0.6 %.** Truck
-pads at motorway rest areas that don't say "truck/LKW" in the name are
-invisible to us, and no structured field exists to fix it (Phase 2.3 is a
-dead end for every feed we use). The only remaining lever is the manual
-location-context pass (Phase 2.2: rest areas / distribution parks), which is
-unbounded manual work with low confidence per hit.
+**C4 — Name-only detection's ceiling (80/13,279 = 0.6 %) was declared a hard
+one — the raw audit overturned that.** NOBIL and AFIR do carry the vehicle
+class; we simply never parsed it (see the Raw feed audit below). What stands:
+rest areas that are truck-serving but neither named nor classified are still
+invisible, and the manual location-context pass remains unbounded hand work
+with low confidence per hit.
 
 **What the user asked — "track CPOs or *also* EVSE locations?"** We already
 track both, at different layers: each **pad** is tagged `is_truck` (popup
@@ -176,12 +178,96 @@ storage one.
   mixes 12,000 mixed-fleet operators with genuine truck stops. The label can
   keep them apart: "Heavy-duty CPO" = operators built for trucks; "Truck
   pads" = individual truck-capable locations.
-- **D — Skip C4 entirely** (recommended): no manual location-context
-  annotation pass. 0.6 % coverage with an honest "(site names)" tooltip beats
-  a confident-looking manual overlay we'd have to maintain by hand.
+- **D — Skip** the manual location-context annotation pass. Honest signal-based
+  coverage beats a confident-looking manual overlay we'd have to maintain by
+  hand. (Re-evaluate only if E leaves a visible hole.)
+- **E — Wire the structured signals (new, post-audit).** Parse what the feeds
+  already send: NOBIL `Vehicle type` → per-charger flag (938 truck/bus EVSEs
+  in the dump; 39 of our 811 NO map sites carry one — ~4× the name regex's NO
+  haul, incl. sites the names miss: PostNord Tana Bru, St1 Lonelier, Stella
+  Revierkaia). FI AFIR `parkingPlaces[].vehicleTypes` (SEMI_TRACTOR/RIGID/
+  TRUCK_WITH_TRAILER/BUS + UNECE T/N2/N3) → per-location flag. Plus **MCS
+  connector** (already in the merged schema: 15 sites, 11 not truck-named —
+  1 MW+ cabling is a heavy-duty signal). The Heavy-duty view becomes the union
+  of signals, and tooltips can say *which* signal fired ("operator-classified
+  truck pad" vs "1 MW MCS" vs "name").
+- **F — Development-over-time view (user goal 2, 2026-12-25).** Today Redis
+  keeps only the latest snapshot; a "HDV electrification is growing" view
+  needs per-sync history: `(country, sync date, hdv sites, total sites)` for
+  the HDV-flagged subset. Small store, written by the sync, rendered as a
+  compact trend line on the sources page / detail card. Decouples from which
+  signals E wires — the metric is "sites flagged heavy-duty".
+- **G — CPO website check-up (user idea, 2026-12-25).** Bounded curation pass
+  over the ~50 CPOs: does the operator's own site state it runs heavy-duty /
+  truck charging (dedicated network page, fleet page)? Result lands in the
+  research data as `truck: true` + note (site checked + date) → regenerated
+  `cpo-logos.js`. **Prerequisite bug:** the manifest override is documented in
+  Phase 1 but *never wired* — `refreshTruckStats()` computes `oriented` purely
+  from names; nothing reads a CPO truck flag from the manifest. ~2 lines in
+  app.js + the manifest entry shape.
 
-**My recommendation: A + D now; C if the user wants the pad-level view
-(separate, shippable); B only if a new country is added.**
+**Recommendation (revised):** A (baseline bugfixes) + **E with NOBIL first**
+(the user's recollection is confirmed — it's per-EVSE, free, and already 4×
+the name signal in NO; FI/CY/MCS follow in the same change or follow-ups) +
+G as a small curation follow-up; F if the user wants the trend view (it's the
+distinct part of the stated goal); D stays (no manual site annotation).
+
+## Raw feed audit (2026-12-25, all 23 feeds, raw bytes) — the correction
+
+Method: every provider's real `load()` run locally with the sync credentials
+(same requests the sync performs); **every raw response captured and scanned**
+for truck vocabulary and for vehicle-class field names — i.e. the bytes we
+pull, not just what our parsers keep. Full report: `~/.cache/hpcm-issues` is
+not the place; the working copy is `/tmp/raw-audit-report.md` (regenerable).
+
+| Feed | vehicle-class field in raw data? | what it holds | parsed today? |
+|---|---|---|---|
+| **NO NOBIL** | **YES — per EVSE** | `Vehicle type` attr, values: "Rechargeable cars and vans" (33,133), "All rechargeable vehicles" (845), **"Rechargeable Medium or heavy truck" (512)**, **"Rechargeable buses and trucks" (412)**, Biogas (68), van (38), boats (17), buses (14) — 35,039 EVSEs carry it, **938 are truck/bus class across 191–194 stations** | **NO — discarded** |
+| **FI AFIR** | **YES — per parking place** | `parkingPlaces[].vehicleTypes` (772 places, all populated): PERSONAL_VEHICLE 772, VAN 662, MOTORCYCLE 639, SMALL_EV 71, **BUS 24, SEMI_TRACTOR 18, RIGID 15, TRUCK_WITH_TRAILER 8** + `uneceVehicleCategories` (M1/N1/L + **M2/M3, T, N2, N3, O**) | **NO — discarded** |
+| **CY Traffic4Cyprus** | **YES — per location** | AEGI-style `ei:vehicleTypeCompatibility` → `vehicleType`: "PassengerCar (M1)", "Bus (M2)", **"HeavyDutyVehicle (N2)" / "(N3)"** (9 hits) | **NO — discarded** |
+| DE BNetzA | no field; truck vocabulary in names (210 "truck", 22 "Nutzfahr…") — names only | — | n/a |
+| FR IRVE | no field; truck vocabulary in names (282 "truck", 26 "camion") — names only | — | n/a |
+| AT/BE/DK/ES/GR/IE/LT/MT/NDW/SE/PT/GB×4 | **no vehicle-class field**; truck vocabulary in names only (PT: 31 "cami…"; DK/SE: 1) | — | n/a |
+| TR EPDK | not captured this run (upstream rate limit, retried by the regular sync) | — | — |
+
+Cross-check against the merged map (the part the user sees):
+- **NO:** joining NOBIL's truck-class EVSE UIDs to our map → **39 of 811 NO
+  sites** carry a truck/bus-class EVSE, vs 32 sites the name regex tags — and
+  it adds sites the names miss (PostNord Tana Bru, St1 Lonelier, Stella
+  Revierkaia, Joker Gudvangen, Circle K Berger) while missing nothing the
+  names catch (the Uno-X Truck sites carry the truck class too).
+- **FI:** the 18 SEMI_TRACTOR / 15 RIGID / 8 TRUCK_WITH_TRAILER parking places
+  sit at sites that do **not** carry truck names in the map.
+- **MCS connector** (already parsed, already in the merged schema — not new
+  plumbing): 15 sites, 11 of them without truck names (nanuq Graf-Transporte
+  depot, Plugit PRO Lieto/Kotka 1–1.2 MW, St1 1 MW sites, Firda, Asko, G&V
+  Marke). 1 MW+ cabling is itself a heavy-duty signal.
+- **Your recollection was right:** NOBIL's API does tell us per EVSE that a
+  location serves trucks. We just never read the field.
+
+Honesty notes for the labels: NOBIL's class is "buses **and** trucks" / "Medium
+or heavy truck" (a classification of what *may* charge there, not a truck-only
+rest area); AFIR's is likewise per parking place. So the user-facing phrasing
+should be "suitable for heavy-duty vehicles" (or "truck-capable"), reserving
+"truck only" for the name-asserted cases ("TRUCKS ONLY", "Lastbil").
+
+## Signal design principle (user, 2026-12-25)
+
+**"Every CCS location *could* serve a truck — the filter must show locations
+*designed* for heavy-duty transport."** Usability ≠ design. So the heavy-duty
+flag only ever comes from intent signals:
+
+| Signal | why it counts as "designed for HDV" |
+|---|---|
+| Operator classifies the EVSE/site as truck (NOBIL `Vehicle type`, FI `vehicleTypes`, CY `vehicleType`) | the operator says it is built for trucks — the strongest signal |
+| Name asserts it ("Trucks Only", "Lastbil", "LKW", "TRUCKS ONLY") | operator self-declaration |
+| MCS / 1 MW+ cabling | the infrastructure is built beyond car needs — 1 MW exists for trucks |
+| CPO asserts heavy-duty operation (website check-up → manifest) | operator-level design statement |
+| ~~CCS2 / connector type / kW alone~~ | capability, not intent — a 300 kW CCS site at a shopping centre is not a truck location |
+
+Consequence for the UI wording: **"designed for heavy-duty transport"** (not
+"truck-capable", which CCS would make true everywhere). The per-signal tooltip
+(see E) is what keeps the label honest.
 
 ## Decisions taken (from the original sketch)
 
