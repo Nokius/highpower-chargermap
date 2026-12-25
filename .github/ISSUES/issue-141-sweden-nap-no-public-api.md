@@ -39,6 +39,28 @@ So the production endpoint's URL/shape could not be established from here;
 the catalogue evidence alone already answers the question: the only
 machine-readable SE data in the official catalogue IS the test snapshot.
 
+## Probed: trafikverket.se "Datex II — trafikinformation väg i realtid" (2026-12-25)
+
+Suggested as a possible data path. It is **not** it:
+
+- The docs (data.trafikverket.se/documentation/datacache/data-model, read in a
+  real browser — the pages are a JS SPA) list the complete object-type
+  catalogue of the feed at `api.trafikinfo.trafikverket.se/v2` (POST JSON):
+  **road** (RoadData, PavementData, RoadCondition, TravelTime, TrafficFlow,
+  Situation, Parking, cameras…), **rail** (TrainPosition, RailwayEvent, …).
+  **No energy-infrastructure / charging object type exists in the catalogue.**
+- Live sample: the endpoint answers (auth-free read, POST-only; an unlisted
+  `ChargingPoint` type is not even a recognised request member) — the feed is
+  pure road/rail traffic information.
+- Context on the same index page: the three platforms are API, Datex II and
+  Lastkajen (bulk packages). None of them is the AFIR NAP. The "charging
+  station" hit in the page bundle is a Font Awesome icon name, not a dataset.
+
+So: Trafikverket runs road-traffic Datex II; the AFIR NAP (the charging
+register) is a separate system operated by Eco-Movement, and — per their
+reply — it has no API/endpoint yet. The link resolves to the wrong feed;
+nothing to implement from it.
+
 ## Status / implication
 
 - The /sources "test data" note (issue-097) stays — it is now confirmed
