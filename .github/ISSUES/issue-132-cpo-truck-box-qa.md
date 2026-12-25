@@ -1,5 +1,5 @@
 > **GitHub:** #203
-* Status: open — QA done, no defect; one scope decision flagged (data-verified superset vs tier-table-only)
+* Status: done — QA found no defect; scope decision 2026-12-25: **keep the superset** (tier table + data-verified operators)
 * Area: `public/js/app.js` (truck box handlers + `passFor` HDV gate + `?debug` probe)
 
 # Issue 132 — CPO-list truck box QA: HDV-only + provider scope, and Top-20-like uncheck
@@ -67,4 +67,10 @@ adds the *sites*.
 ## Resolution
 
 QA complete: the box behaves as intended and the uncheck path is byte-identical
-to Top 20's. Open item is the scope decision above.
+to Top 20's. Scope decision (2026-12-25, with the user): **keep the superset** —
+the master box selects the full truck-oriented set (HDV-only + HDV-provider +
+data-verified operators). Rationale: the data-verified three (yaway, g&v, evn)
+clear the same 98% intent-signal bar as the per-row truck chip, and their HDV
+sites are exactly what a heavy-duty driver needs; the tier table stays the badge
+/ identity layer, the data rule the site layer. Docs already state this
+(issue-095 option A). No code change. #203 closed.
