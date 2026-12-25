@@ -60,6 +60,9 @@ if (new URLSearchParams(location.search).has("debug")) {
       return n;
     },
     focus: () => ({ type: viewEngine.activeType, active: viewEngine.active, truckFocus: viewEngine.truckFocus, topFocus: viewEngine.topFocus }),
+    // Where the map currently points (for QA: verify a focus centred on the
+    // chargers' real positions with no drift). null while the view is undefined.
+    center: () => { const c = map.getCenter(); return { lat: c.lat, lng: c.lng, zoom: map.getZoom() }; },
     zoomTo: (z) => { map.setView(map.getCenter(), z); },
     traceOn: () => {
       window.__calls = window.__calls || [];
