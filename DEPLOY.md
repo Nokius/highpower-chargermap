@@ -2,13 +2,13 @@
 
 This repo ships a Helm chart (`charge-map-chart/`) that runs the app as a
 microservice stack. This file is the runbook: what the pieces are, what has
-been verified here, and the exact commands to get it live.
+been verified, and the exact commands to get it live and to keep it healthy.
 
 ## The stack
 
 ```
                      ┌─────────────────────────────────────────────┐
-   hpcm.nokius.net ──┤  Ingress (TLS)  →  frontend (nginx)         │
+   <host>          ──┤  Ingress (TLS)  →  frontend (nginx)         │
                      │        /api/*  →  api (Go)  ×2 replicas     │
                      └─────────────────────────────────────────────┘
                                           │ reads
@@ -21,14 +21,18 @@ been verified here, and the exact commands to get it live.
 
 - **redis** — shared cache + pub/sub. StatefulSet, persistence on a PVC.
 - **api** — tiny Go service (2 replicas) that reads Redis and serves
-  `/api/chargers`, `/api/status`, `/healthz`. Distroless image.
+  `/api/chargers`, `/api/status`, `/healthz`. Distroless image. A sync write
+  publishes a refresh message; the api pods invalidate their in-memory
+  cache on it — new data is served within seconds, **no pod restart needed**.
 - **frontend** — nginx serving the static app; proxies `/api/*` to the api
   service. Static assets are **baked into the image** (see "Images" below).
 - **sync-<cc>** — one CronJob per country (20 of them). Each runs the Node
   sync worker for that country: fetches the upstream register, writes
-  `chargers:<CC>` hashes + `metadata:sources:<key>` to Redis, and publishes a
-  refresh message so the api pods drop their in-memory cache. Live-tier
+  `chargers:<CC>` hashes + `metadata:sources:<key>` to Redis, and publishes
+  a refresh message so the api pods drop their in-memory cache. Live-tier
   countries (CH, FI, BE, DK, IE, PT, GR, FR) run 6-hourly; the rest daily.
+  Every CronJob pins `timeZone: UTC` (issue 136) so the slot labels are true
+  UTC regardless of the control plane's local timezone.
 
 The **single-container** form (the Node `Dockerfile`) is the alternative that
 serves everything from one container with a disk cache — fine on a small VPS
@@ -51,11 +55,12 @@ You do **not** build images locally for a normal deploy. CI builds them when
 you merge to `main` / cut a `vX.Y.Z` tag. For a dev-branch test deploy you can
 point `*.image.tag` at a branch commit SHA tag if CI has pushed one.
 
-> Verified here: `helm lint` passes and `helm template` renders all 27
-> objects (2 Deployments, 3 Services, 1 StatefulSet, 2 ConfigMaps, 20
-> CronJobs) cleanly. **A live `helm install` was not run in this
-> environment (no cluster access)** — the steps below are what to execute on
-> your cluster.
+> Verified: `helm lint` passes and `helm template` renders all 31 objects
+> (2 Deployments, 3 Services, 1 StatefulSet, 2 ConfigMaps, 20 CronJobs,
+> Ingress, cert-manager objects) cleanly — pinned by `npm run test:chart`.
+> The chart is deployed in production (see "Install") and watched by the
+> `live-canary` workflow (every 30 min, including a per-source data-freshness
+> check since issue 136).
 
 ## Prerequisites on the cluster
 
@@ -164,42 +169,111 @@ authorise that:
   `imagePullSecrets` reference (and vice versa), or pulls of *every* image
   break. Rotate the token before its expiry, or the same failure returns.
 
-## Install
+## Install (a clean deployment from scratch)
 
-Create a values overlay (do not edit the chart's `values.yaml` directly):
+The full flow, in order. Each gate must be green before the next step; one
+red gate means stop and fix that stage, not press on.
+
+1. **Prerequisites** (above): kubectl context, StorageClass, the
+   `chargemap-sync-secrets` Secret, image pull access, the ingress class
+   name.
+2. **Write the overlay** `deploy/values.yaml` (below) and run `helm install`.
+3. **Come-up gates:**
+
+   ```sh
+   kubectl -n chargermap get pods,svc,ingress     # pods Ready; ingress has an ADDRESS
+   kubectl -n chargermap logs deploy/chargermap-charge-map-api   # "API listening on :8080"
+   curl -sI https://<host>/ | head -3             # 200 through TLS
+   curl -s  https://<host>/api/status | python3 -m json.tool | head
+   ```
+
+4. **Force the first sync** so the map isn't empty while waiting for the
+   03:00 slot. The job must carry the **same name** as its cronjob — the pod
+   template pins a `job-name` label and the API rejects a mismatch:
+
+   ```sh
+   kubectl -n chargermap create job chargermap-charge-map-sync-de \
+     --from cronjob/chargermap-charge-map-sync-de
+   kubectl -n chargermap logs -f job/chargermap-charge-map-sync-de   # ends with the synced count
+   ```
+
+5. **Confirm the data landed:** `/api/status` now shows `fetchedAt` for that
+   source, and `/api/chargers` returns the merged set:
+
+   ```sh
+   curl -s https://<host>/api/status | python3 -c 'import json,sys
+   for k,v in list(json.load(sys.stdin)["sources"].items()): print(k, v["fetchedAt"], v["error"] or "")'
+   curl -s https://<host>/api/chargers | head -c 200; echo
+   ```
+
+6. **Let the canary take over.** The `live-canary` workflow runs every
+   30 min against the live URL: page loads, ≥1000 stations, and (issue 136)
+   per-source data freshness against each tier's own window — a live-tier
+   feed older than its cadence + slack fails the run and names the source.
+   That is your standing "is the deployment healthy" check; nothing else is
+   scheduled.
+
+### The values overlay
+
+Create `deploy/values.yaml` (do **not** edit the chart's `values.yaml`
+directly). The overlay is local configuration — keep it **git-ignored**; the
+chart's committed `values.yaml` holds the generic defaults:
 
 ```yaml
-# deploy/values.yaml
+# deploy/values.yaml  (git-ignored)
 global:
-  registry: ghcr.io            # or your mirror
+  registry: ghcr.io
+  imagePullSecrets:
+    - name: ghcr-pull            # see "Image pull access"
 redis:
   persistence:
-    storageClass: ""           # your default class, or a name
+    storageClass: ""             # your default class, or a name
 api:
   image:
-    tag: "v0.7.3"
+    tag: "v0.7.5"                # release tag — bumped by the release scripts
+frontend:
+  image:
+    tag: "v0.7.5"
+  service:
+    type: ClusterIP              # ← expose via Ingress, not a LoadBalancer
 sync:
   image:
-    tag: "v0.7.3"
+    tag: "v0.7.5"
   envFrom:
     - secretRef:
         name: chargemap-sync-secrets
-frontend:
-  image:
-    tag: "v0.7.3"
-  service:
-    type: ClusterIP            # ← important: expose via Ingress, not LB:80
+  countries:                     # one owner per country; all 20 supported
+    - CH
+    - FI
+    - NL
+    - BE
+    - IE
+    - FR
+    - PL
+    - LT
+    - DE
+    - SE
+    - CY
+    - PT
+    - ES
+    - GR
+    - MT
+    - AT
+    - TR
+    - GB
+    - "NO"           # quoted: bare NO parses as boolean false (YAML 1.1)
+    - DK
 ingress:
   enabled: true
-  className: "nginx"           # the NAME from `kubectl get ingressclass` — not a guess
+  className: "nginx"             # the NAME from `kubectl get ingressclass` — not a guess
   hosts:
-    - host: hpcm.nokius.net
+    - host: <host>
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: chargemap-tls   # a TLS secret with the cert for the host
-      hosts: [hpcm.nokius.net]
+    - secretName: chargemap-tls  # a TLS secret with the cert for the host
+      hosts: [<host>]
   annotations:
     # HSTS belongs at the TLS edge (issue-101 M4); this is the standard
     # nginx-ingress annotation for it.
@@ -209,41 +283,14 @@ ingress:
 Then:
 
 ```sh
-# optional: create the TLS secret (or use cert-manager)
+# optional: create the TLS secret (or use cert-manager, option B)
 kubectl create secret tls chargemap-tls \
-  --cert=./hpcm.nokius.net.crt --key=./hpcm.nokius.net.key
+  --cert=./<host>.crt --key=./<host>.key -n chargermap
 
 helm install chargermap ./charge-map-chart \
   -f deploy/values.yaml \
   -n chargermap --create-namespace
 ```
-
-Watch it come up:
-
-```sh
-kubectl -n chargermap get pods,svc,ingress
-kubectl -n chargermap logs deploy/chargermap-charge-map-api   # "API listening on :8080"
-kubectl -n chargermap logs -l app.kubernetes.io/name=chargermap-charge-map-redis
-# the sync CronJobs run on schedule; force one now to see data flow.
-# The job must carry the SAME name as the cronjob: the pod template has a
-# job-name label pinned to the cronjob name, and the API rejects a mismatch
-# (spec.template.metadata.labels[job-name] must equal the job name).
-# Or patch the label off the cronjob first, then any name works:
-kubectl -n chargermap create job chargermap-charge-map-sync-de \
-  --from cronjob/chargermap-charge-map-sync-de
-```
-
-Smoke-test:
-
-```sh
-# through the ingress (TLS):
-curl -sI https://hpcm.nokius.net/            | head -3
-curl -s  https://hpcm.nokius.net/api/status  | python3 -m json.tool | head
-curl -s  https://hpcm.nokius.net/api/chargers | head -c 200; echo
-```
-
-`/api/status` should list the sources with `fetchedAt` once at least one sync
-job has run; `/api/chargers` should start returning the merged set.
 
 ## TLS, option A / B
 
@@ -257,7 +304,7 @@ you already use) and import it:
 
 ```sh
 kubectl create secret tls chargemap-tls \
-  --cert=./hpcm.nokius.net.crt --key=./hpcm.nokius.net.key -n chargermap
+  --cert=./<host>.crt --key=./<host>.key -n chargermap
 ```
 
 …then set `ingress.tls` in your overlay. The private key touches your
@@ -280,20 +327,20 @@ secret name consistent:
 ```yaml
 certManager:
   enabled: true
-  email: "foss@nokius.net"    # ACME contact (renewal-failure notices)
+  email: "you@example.org"       # ACME contact (renewal-failure notices)
   ingressClass: "nginx"
   secretName: "chargemap-tls"
 ingress:
   enabled: true
   className: "nginx"
   hosts:
-    - host: hpcm.nokius.net
+    - host: <host>
       paths:
         - path: /
           pathType: Prefix
   tls:
     - secretName: chargemap-tls   # same name as certManager.secretName
-      hosts: [hpcm.nokius.net]
+      hosts: [<host>]
 ```
 
 `helm install` (or `upgrade`) then provisions an ACME Issuer and a
@@ -308,7 +355,7 @@ Verify after ~1 minute:
 ```sh
 kubectl -n chargermap get certificate          # READY should turn true
 kubectl -n chargermap get secret chargemap-tls # tls.crt / tls.key present
-curl -sI https://hpcm.nokius.net/ | head -3   # 200, valid cert for the host
+curl -sI https://<host>/ | head -3             # 200, valid cert for the host
 ```
 
 ### What stays private in both options
@@ -321,17 +368,18 @@ curl -sI https://hpcm.nokius.net/ | head -3   # 200, valid cert for the host
   about the *public* half is sensitive — but we still don't commit it,
   because it rotates every 90 days and a committed copy would rot.
 - The only deploy-time inputs are the host name, the secret name, and the
-  ACME contact email — all already in the values overlay, all non-secret.
+  ACME contact email — all in the values overlay, all non-secret.
 
 ## First-run notes
 
 - **Data appears after the first sync run.** The CronJobs fire on their
-  schedule (daily 03:00 UTC / 6-hourly for live tiers), so a fresh cluster
-  shows sample/empty data until the next fire. Force one job per country with
-  `kubectl create job <name>-now --from=cronjob/<cronjob>` (as above) to
-  populate immediately.
-- **Redis is empty at first.** The api serves what Redis holds; nothing there
-  = sample markers. That is expected and self-resolves as sync jobs land.
+  schedule (daily 03:00 UTC / 6-hourly for live tiers — true UTC, since
+  `timeZone: UTC` is pinned on every job, issue 136), so a fresh cluster
+  shows sample/empty data until the next fire. Force one job per country
+  (see Install, step 4) to populate immediately.
+- **Redis is empty at first.** The api serves what Redis holds; nothing
+  there = sample markers. That is expected and self-resolves as sync jobs
+  land.
 - **Every image the chart references must be pullable** before the pods can
   start (app, `-api`, `-frontend`, redis, sync — one image each). A missing
   or *unreadable* tag means `ImagePullBackOff`. The image package must be
@@ -345,24 +393,69 @@ curl -sI https://hpcm.nokius.net/ | head -3   # 200, valid cert for the host
 
 ## Upgrade / rollback
 
-```sh
-# 1. Pre-flight: every image in the target values resolves with the pull
-#    credential (reads the cluster's ghcr-pull secret, or set GHCR_TOKEN).
-#    Fails loudly on a missing or unreadable image — do NOT upgrade when red.
-GHCR_TOKEN="***" bash tools/preflight-pull.sh -n chargermap -f deploy/values.yaml
+The normal path is the two-command release (below) — `release-ship.sh` runs
+exactly this sequence with waits and verification at each step. The manual
+form, for upgrading by hand:
 
-# 2. Upgrade (release is 'chargermap', NOT 'chargemap').
+```sh
+# 0. Note the current revision — it is the rollback target:
+helm list -n chargermap
+
+# 1. Pre-flight: every image in the target values resolves with the pull
+#    credential (reads the cluster's ghcr-pull secret, or set GHCR_TOKEN
+#    in your shell). Fails loudly on a missing or unreadable image — do
+#    NOT upgrade when red.
+bash tools/preflight-pull.sh -n chargermap -f deploy/values.yaml
+
+# 2. Upgrade. The release name is 'chargermap' (not 'chargemap').
 helm upgrade chargermap ./charge-map-chart -f deploy/values.yaml -n chargermap
 
-# 3. Watch the rollouts; a pod in ImagePullBackOff means the pre-flight was
-#    skipped or the secret changed since. The render gate (npm run test:chart)
-#    asserts every image-consuming pod spec carries imagePullSecrets.
-helm rollback chargermap -n chargermap
+# 3. Watch BOTH rollouts to completion. A pod in ImagePullBackOff means the
+#    pre-flight was skipped or the secret changed since. The render gate
+#    (npm run test:chart) asserts every image-consuming pod spec carries
+#    imagePullSecrets.
+helm status chargermap -n chargermap
+kubectl -n chargermap rollout status deploy/chargermap-charge-map-frontend
+kubectl -n chargermap rollout status deploy/chargermap-charge-map-api
+
+# 4. Verify the NEW build is actually serving (not the old one still up):
+curl -s https://<host>/version.json     # version/commit = the release you cut
+
+# 5. Verify the data is fresh — the same check the canary runs (issue 136):
+#    per-source age vs. its own tier's window; a live-tier breach is red.
+node tools/canary-freshness.mjs        # HPCM_URL defaults to the live host
 ```
 
-Bump the `*.image.tag` values to the new release tag when you cut it. The
-`Test` workflow must be green (it pins the `/api/status` contract shared by
-the Node and Go shapes, and the chart render gate) before you tag a release.
+**Roll back** (old pods' image refs stay in the Helm release history; the
+old overlay is whatever you had before step 1):
+
+```sh
+helm rollback chargermap -n chargermap <revision>   # the revision from step 0
+kubectl -n chargermap rollout status deploy/chargermap-charge-map-frontend
+kubectl -n chargermap rollout status deploy/chargermap-charge-map-api
+```
+
+A rollback restores the **code, not the data**: Redis keeps whatever the
+sync jobs wrote, and the old api pods simply re-read it. If the upgrade is
+healthy but a sync slot misbehaved, do not roll back — re-run the affected
+country's sync job (Install, step 4) and let the canary's freshness check
+confirm recovery.
+
+Notes:
+
+- Bump the `*.image.tag` values in the overlay to the release tag; the
+  release scripts do this. The `Test` workflow must be green (it pins the
+  `/api/status` contract shared by the Node and Go shapes, and the chart
+  render gate) before you tag a release.
+- **Sync CronJobs pick up chart changes via this upgrade** — nothing else.
+  `helm upgrade` patches the CronJob objects in place; the next scheduled
+  slot already runs the new spec, and no pod restart is involved. This is
+  how the issue-136 `timeZone: UTC` pin reaches a running deployment: on
+  a managed cluster whose control plane keeps a local timezone, the slot
+  labels fired an hour off ("03:00" ran at 02:00 UTC) until the upgrade.
+- If you changed the image **tags** in the overlay, the api and frontend
+  roll; the sync CronJobs are stateless about the image tag in the same
+  way — the next slot uses the new image.
 
 ## Releasing (two commands)
 
@@ -408,15 +501,17 @@ kubectl -n chargermap delete pvc --all     # drops the Redis data volume
 | Symptom | Likely cause / fix |
 |---|---|
 | frontend pods `ImagePullBackOff` | the `-frontend` image tag isn't on GHCR, or the image package isn't public and the `ghcr-pull` token can't read it. Run `bash tools/preflight-pull.sh` to see exactly which image/tag fails and why; make the package public or fix the token. |
-| api pods crash-loop | check `kubectl logs deploy/chargemap-api`; a bad `REDIS_URL` or a Redis that isn't up yet. |
-| `/api/status` has no sources | no sync job has run yet — force one (see above). |
+| api pods crash-loop | check `kubectl logs deploy/chargermap-charge-map-api`; a bad `REDIS_URL` or a Redis that isn't up yet. |
+| `/api/status` has no sources | no sync job has run yet — force one (see Install, step 4). |
 | a country shows 0 chargers | its credential is missing from `chargemap-sync-secrets` (token-gated: AT, NO, DK, BE, GB). Add it. |
 | sync pod `CreateContainerConfigError`, **empty log** | the `chargemap-sync-secrets` secret is missing from the namespace (fresh cluster / namespace recreated). Recreate it — see "Create the sync secrets". |
 | ingress object exists but `ADDRESS` empty; site 404s | `ingress.className` matches no IngressClass, so the controller never claims it. `kubectl get ingressclass` → fix the className → `helm upgrade`. |
 | sync jobs fail pulling `highpower-chargermap` / `-api` but frontend is fine | those GHCR *packages* are still private (frontend is public) — flip the package visibility, or use the pull-secret path. Mixed visibility is the usual cause. |
 | `ErrImagePull` on every image after deleting a pull secret | a pod spec still lists the now-missing `imagePullSecrets` entry. Remove the reference (values overlay) and re-apply, or recreate the secret. |
-| ingress 404 on `/api/*` | the frontend nginx config must proxy `/api/` to the api service — it does by default; confirm the api Service is named `chargemap-api` in the same namespace. |
-| TLS warnings / no HSTS | set the ingress `annotations` (see values overlay) or let cert-manager + an ingress controller add them. |
+| ingress 404 on `/api/*` | the frontend nginx config must proxy `/api/` to the api service — it does by default; confirm the api Service is named `chargermap-charge-map-api` in the same namespace. |
+| live feeds older than 6 h (or any feed older than its tier window) | a sync slot was missed or a source keeps failing — the canary's freshness check flags the exact source; re-run that country's sync job and read its log. |
+| sync slots run an hour off their label (the "03:00" sync lands ~02:00 UTC) | the CronJobs had no `timeZone` set, so the control plane's local timezone applied (issue 136 — a managed cluster keeps a local timezone). Upgrade with the current chart; it pins `timeZone: UTC` on every sync CronJob and the next slot is correct. |
+| TLS warnings / no HSTS | set the ingress `annotations` (see the values overlay) or let cert-manager + an ingress controller add them. |
 
 ## What this runbook does NOT cover
 
