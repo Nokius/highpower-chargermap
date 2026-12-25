@@ -57,10 +57,18 @@ jobs:
         uses: actions/checkout@v4
       - name: Install Helm
         run: |
-          HELM_TGZ=$(curl -sL https://api.github.com/repos/helm/helm/releases/latest |
-            python3 -c "import json,sys;[print(a['browser_download_url']) for a in json.load(sys.stdin)['assets'] if a['name'].endswith('-linux-amd64.tar.gz')]")
-          curl -sL "$HELM_TGZ" | tar xz ./helm
-          sudo mv ./helm /usr/local/bin/
+          # Pinned + explicit mirror: the release gate used to scrape the
+          # GitHub releases API for the "latest" binary, but Helm v4's
+          # releases publish only signature files (.asc/.sha256) as assets —
+          # the binary tarballs moved to get.helm.sh — so the
+          # "-linux-amd64.tar.gz" filter matched nothing, curl ran with a
+          # blank URL, and the gate failed on every PR (issue-126). The
+          # get.helm.sh archives also nest the binary under `linux-amd64/`
+          # (the old GitHub tarballs used `helm/`), so the extract path is
+          # explicit. Pinning a version keeps the gate reproducible; bump
+          # deliberately.
+          curl -sL https://get.helm.sh/helm-v3.21.0-linux-amd64.tar.gz | tar xz linux-amd64/helm
+          sudo mv linux-amd64/helm /usr/local/bin/
           helm version
       - name: Setup Node
         uses: actions/setup-node@v4

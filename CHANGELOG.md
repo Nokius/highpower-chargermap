@@ -37,6 +37,9 @@ individually plausible-looking and only fatal in combination:
 entrypoint-path check) now runs on every PR — it fails on all five of the
 above; `helm lint` and grep catch none of them.
 
+### 🛠 CI: the helm render gate no longer scrapes the releases API (issue 126)
+- Helm v4\u2019s \u201clatest\u201d release publishes only signature files as assets (binaries moved to get.helm.sh), so the gate\u2019s asset filter came up empty and every PR failed at \u201cInstall Helm\u201d. The workflow now pulls a pinned helm 3.21.0 from the official mirror, with the archive path explicit. Verified against the pinned binary: 3/3.
+
 ### 📚 Runbook & repo hygiene (issues 109, 110, 112, 114)
 - `deploy/` (the local values overlay) is now git-ignored; the stray
   `kubectl.sha256` is gone (`*.sha256` ignored).
