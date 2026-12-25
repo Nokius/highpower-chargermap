@@ -1,4 +1,4 @@
-* Status: in progress
+* Status: resolved (shipped in v0.7.5)
 * GitHub: #196
 * Deploy / image pull / chart
 
@@ -65,3 +65,21 @@ Until one of these lands, the `ghcr-pull` secret cannot pull them, and the
 chart fix alone cannot heal a live pull. The pre-flight check is what turns
 "found out 5 minutes after the upgrade, API in backoff" into "refused before
 the upgrade".
+## Follow-up (operator, post v0.7.5)
+
+The code-side fix is in (credential on every pod spec + pre-flight gate).
+The live cluster still cannot pull `highpower-chargermap` /
+`highpower-chargermap-api` because the `ghcr-pull` token has no read on
+them. To finish the heal:
+
+1. Determine which account/namespace owns those two image packages and
+   make them pullable: grant the token `packages: read` (a classic PAT
+   works; fine-grained tokens only read what their account can see —
+   these two are invisible to it) or set the packages to Public (they
+   carry no secrets — credentials are injected at runtime; the repo is
+   public).
+2. Refresh `ghcr-pull` in the cluster with the working credential.
+3. `GHCR_TOKEN=... bash tools/preflight-pull.sh -n chargermap -f
+   deploy/values.yaml` → all OK.
+4. `helm upgrade chargermap ./charge-map-chart -n chargermap -f
+   deploy/values.yaml`, watch the api pods come up.
