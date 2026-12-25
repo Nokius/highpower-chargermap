@@ -1,5 +1,5 @@
 * Status: resolved (shipped in v0.7.5)
-* GitHub: #196
+> **GitHub:** #196
 * Deploy / image pull / chart
 
 # Deploy: image pull 403/401 — no credential wired, package not pullable
