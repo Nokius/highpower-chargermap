@@ -246,7 +246,25 @@ const viewEngine = {
       // live QA). HDV-only operators (Milence) pass this naturally: every
       // one of their >=300 kW sites is marked hdv by the sync. The power band
       // still applies, so the slider narrows within the HDV set.
-      if (this.truckFocus) return this.passes(c) && c.is_truck;
+      if (this.truckFocus) {
+        // issue-131: a SINGLE-CPO truck focus (the per-row truck icon) needs
+        // issue-048's band fallback — over the HDV histogram — so a CPO whose
+        // HDV sites all sit below the selected band (EVN: 12 HDV sites at
+        // 300–360 kW at the default 400 band) shows "the next lower value"
+        // of its HDV sites instead of an empty map. The fallback follows the
+        // CPO only at the band the focus was created at (fallbackEntryBand);
+        // move the slider anywhere else and the filter is strict again.
+        // The Heavy-duty CPO master view (a MULTI-operator focus) stays strict
+        // — like Top 20 (issue-053): a cross-operator view must not widen
+        // every operator down to its own largest band.
+        if (!Array.isArray(this.active)) {
+          if (this.fallbackEntryBand !== Number(el("kw-slider").value)) {
+            return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)] && c.is_truck;
+          }
+          return c.is_truck && c.max_kw >= cpoEffectiveBand.forCpo(c.cpo, Number(el("kw-slider").value), true);
+        }
+        return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)] && c.is_truck;
+      }
       return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
     }
     // With a CPO focus: the charger's own CPO decides the band. If that CPO
@@ -849,10 +867,22 @@ function bandIndexForKw(kw) {
 // chargers at all), the selected band is kept (the view is empty either
 // way). Returns a band value usable as `c.max_kw >= band`.
 const cpoEffectiveBand = (() => {
-  const by = {}; // cpo -> band index -> charger count
-  const rebuild = () => {
-    for (const k in by) delete by[k];
+  // Two histograms: `by` counts every charger of the CPO (the issue-048
+  // fallback for a normal CPO focus); `hdvBy` counts only the HDV-marked
+  // ones. The truck focus (issue-129b) shows the HDV subset, so ITS fallback
+  // must find the highest lower band with an HDV charger — the "next smaller
+  // available value" of what the view actually shows (issue-131). Counting
+  // the whole fleet there would fall back to a band where the truck view is
+  // still empty (EVN: fleet to 500 kW, HDV sites only to 360 kW).
+  const by = {};
+  const hdvBy = {};
+  // cpo -> band index -> count; `onlyTruck` restricts the count to is_truck
+  // (is_truck is set by refreshTruckStats() before every rebuild).
+  const rebuild = (onlyTruck) => {
+    const table = onlyTruck ? hdvBy : by;
+    for (const k in table) delete table[k];
     for (const c of allChargers) {
+      if (onlyTruck && !c.is_truck) continue;
       const m = c.max_kw;
       if (!m || m <= 0) continue;
       let idx = -1;
@@ -860,11 +890,11 @@ const cpoEffectiveBand = (() => {
         if (m >= KW_STEPS[i]) idx = i; else break;
       }
       if (idx < 0) continue;
-      (by[c.cpo] = by[c.cpo] || new Array(KW_STEPS.length).fill(0))[idx]++;
+      (table[c.cpo] = table[c.cpo] || new Array(KW_STEPS.length).fill(0))[idx]++;
     }
   };
-  const forCpo = (cpo, selectedIdx) => {
-    const counts = by[cpo];
+  const forCpo = (cpo, selectedIdx, truckOnly = false) => {
+    const counts = (truckOnly ? hdvBy : by)[cpo];
     const selectedBand = KW_STEPS[selectedIdx];
     if (!counts) return selectedBand; // no chargers at all — keep the band
     // The CPO has charger(s) in (or above) the selected band: no fallback.
@@ -976,6 +1006,7 @@ async function load() {
   allChargers = await chargersRes.json();
   refreshTruckStats(); // per-charger truck flag + per-CPO truck share (issue-095)
   cpoEffectiveBand.rebuild(); // per-CPO band histogram for the fallback (issue-048)
+  cpoEffectiveBand.rebuild(true); // HDV-only histogram: the truck focus's fallback (issue-131)
   
   // Validate that we have chargers with valid coordinates before fitting bounds
   const validChargers = allChargers.filter(c => c.lat && c.lon);
@@ -1027,6 +1058,7 @@ function watchRefresh() {
       allChargers = d;
       refreshTruckStats(); // keep the truck pills/chips in sync (issue-095)
       cpoEffectiveBand.rebuild(); // refresh the per-CPO band histogram (issue-048)
+      cpoEffectiveBand.rebuild(true); // HDV-only histogram: the truck focus's fallback (issue-131)
       for (const c of allChargers) addMarker(c);
       // Only fit bounds if we have valid chargers with coordinates
       const validChargers = allChargers.filter(c => c.lat && c.lon);

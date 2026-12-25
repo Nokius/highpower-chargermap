@@ -145,3 +145,44 @@ Uno-X/Q8/ORLEN → "verified HDV sites". Data unchanged; labels only.
 Also committed: `tools/classify-hdv.mjs`, the data-driven re-verification aid
 (the "ORLEN logic" formalized) that re-derives tier candidates from the
 dataset with confidence grades for the next bulk human review pass.
+
+---
+
+## 131f — Truck focus skips the ≤400 kW band fallback (issue-048 regression)
+
+User report: "when a CPO is selected with ≤400 kW the next lower value would
+be selected — that no longer happens in dev." Reproduced (issue-048 itself
+still works for *normal* CPO focus — varo, max 396 kW, @400 band shows its
+2× 396 kW sites at the 350 band) but **the truck-icon focus** (129b) did not:
+`passFor()`'s `truckFocus` branch applied the strict band rule and skipped
+the per-CPO band fallback, so a CPO whose HDV sites all sit below the
+selected band rendered an empty map — EVN (12 HDV sites at 300–360 kW,
+default band 400) showed "0 of 13299 stations".
+
+Root cause: the 129b fix (`if (this.truckFocus) return this.passes(c) &&
+c.is_truck`) was inserted where issue-048's fallback lives a few lines below,
+and the truck branch short-circuited past it. The fallback was designed for
+the CPO focus; the truck focus inherited the shape of a CPO focus (single
+operator, back chip, snapshot/restore) without inheriting its band behaviour.
+
+**Fix (issue-131):** `cpoEffectiveBand` now keeps a second, **HDV-only** band
+histogram (rebuilt alongside the full one at the same two sites, after
+`refreshTruckStats()` sets `is_truck`). `forCpo(cpo, idx, truckOnly)` reads
+the matching table. The truck branch of `passFor` applies the same arming
+rule as issue-048 (fallback only at `fallbackEntryBand`, strict elsewhere —
+issue-057 preserved) but over the HDV histogram, so "the next smaller
+available value" means "the next lower band that still has an HDV site".
+Scope: the fallback applies to **single-CPO** truck focus only
+(`!Array.isArray(this.active)`); the Heavy-duty CPO master view (a
+multi-operator focus) stays strict, consistent with Top 20 (issue-053).
+Counting the whole fleet for the fallback would land on a band where the
+truck subset is still empty (EVN's fleet reaches 500 kW; its HDV sites only
+360) — that is exactly why a second histogram is needed rather than reusing
+the first.
+
+**Verified (fresh page loads, live dev build):** EVN truck focus @400 →
+**4 HDV sites @ 360 kW** (was 0), all `is_truck`; slider moved to 600 while
+focused → strict 0 (issue-057); master truck view @400 → 71 sites / 10
+operators unchanged (still strict); @1200 → 8 (milence 3, yaway 1, orlen 4);
+normal focus varo @400 → 2× 396 kW via the 350 band (issue-048 intact).
+`npm test` 94/94.
