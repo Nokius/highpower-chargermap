@@ -1,5 +1,12 @@
 # Changelog
 ## [Unreleased]
+- **135/#206** Sources page: a generated **"What's new"** section (below
+  "Support the project") shows the user-facing release notes for the
+  deployed version, with a link to the changelog pinned to the release tag.
+  Notes live in `docs/release-notes/vX.Y.Z.md` (plain language, no issue
+  numbers); `tools/gen-release-notes.mjs` bakes the section at release time
+  — no notes file → the section is hidden. The map app stays uncluttered:
+  no popup, footer untouched (decided with the user 2026-12-25).
 - **134** Fix: the `sources.html` meta description (the search-engine
   snippet) still said "18 europäische Länder" — now 20, matching the page
   and the registry. The only remaining stale country count (GH #205).

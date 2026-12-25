@@ -259,6 +259,17 @@
 .sources .donate:focus-visible { outline: 2px solid #f6c915; outline-offset: 2px; }
 .sources .donate svg { position: absolute; left: 7px; top: 6px; }
 .sources .donate > span { margin-left: 19px; }
+
+/* --- What's new (generated block, tools/gen-release-notes.mjs) ----------
+   Below "Support the project" (issue-135 / GH #206): the sources page
+   carries the release notes; the map app stays uncluttered. .rn-hidden is
+   baked in when the version has no notes file. */
+.sources .rn .rn-version { color: var(--muted, #8a97a5); font-weight: 400; font-size: 0.75em; margin-left: 8px; }
+.sources .rn-list { list-style: none; padding-left: 0; margin: 0 0 12px; }
+.sources .rn-list li { padding: 4px 0 4px 22px; position: relative; line-height: 1.45; }
+.sources .rn-list li::before { content: "\2192"; position: absolute; left: 4px; color: #f5b301; }
+.sources .rn-link { margin: 0; font-size: 0.9em; }
+.sources .rn.rn-hidden { display: none; }
 @media (max-width: 480px) {
   .sources-table .hdv-spark { display: none; } /* keep "39 ▲6 vs Jul 25" only */
 }

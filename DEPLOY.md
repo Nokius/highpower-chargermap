@@ -364,6 +364,16 @@ Bump the `*.image.tag` values to the new release tag when you cut it. The
 `Test` workflow must be green (it pins the `/api/status` contract shared by
 the Node and Go shapes, and the chart render gate) before you tag a release.
 
+Release checklist (the parts that are not one-liners):
+
+1. `docs/release-notes/vX.Y.Z.md` — 3–6 **user-facing** bullets (plain
+   language, no issue numbers; the `"- "` lines become the "What's new"
+   section on the sources page). This file is what the generator bakes in:
+2. `node tools/gen-release-notes.mjs` — after bumping `package.json` (it
+   reads the version from there; `--version v0.7.6` previews before the
+   bump). No notes file → the section is baked hidden; the test
+   `test/release-notes.test.mjs` guards both states.
+
 ## Tear down
 
 ```sh

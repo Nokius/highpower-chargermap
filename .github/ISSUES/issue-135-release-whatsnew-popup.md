@@ -1,63 +1,43 @@
 > **GitHub:** #206
-* Status: open — design discussion, no implementation
-* Area (proposed): `public/js/version-footer.js`, a new `docs/release-notes/`, CI bake step (same path as `version.json`)
+* Status: done — implemented 2026-12-25 (sources-page variant; footer sha link dropped)
+* Area: `public/sources.html` (generated block), `tools/gen-release-notes.mjs`, `docs/release-notes/`, `public/css/sources.css`, `test/release-notes.test.mjs`
 
-# Issue 135 — Release notes for users: "What's new" affordance + sha → changelog link
+# Issue 135 — Release notes for users: "What's new" section on the sources page
 
-## The two ideas
+## The two original ideas
 
 1. A popup / affordance in the map app showing the latest improvements of the
    current version.
 2. Link the commit sha in the footer (`0.7.5 (4432ef6)`) to the changelog in
    the repo, so users can read what changed.
 
-## Ground truth
+## Decisions (with the user, 2026-12-25)
 
-- `version-footer.js` (one script, all five pages) renders the version + short
-  sha as **plain text** with a tooltip. No link, no notes anywhere in the app.
-- `CHANGELOG.md` exists only in the GitHub repo — invisible from the site.
-- No release/announcement mechanism exists; we also don't create GitHub
-  Releases today.
+1. **No popup, map app untouched.** The sources page is where people already
+   go for project info — the notes live there; the map stays a map.
+2. **Placement: below "Support the project"** (the user's choice) — keeps the
+   data tables up top and the about-the-project block together.
+3. **The footer sha link was dropped** — keep the footer 100% untouched; the
+   sources page carries everything.
 
-## The core tension
+## Implementation
 
-This is a utility map: people open it in a hurry to find a charger. A modal
-that auto-pops on first load after every deploy greets every returning visitor
-with a dialog for content most won't read — and "most won't read" is true for
-every version after the first one they care about. That argues for a
-**passive affordance**, not a popup:
-
-- **Recommended:** a small "What's new" button next to the version in the
-  footer, shown only while `localStorage("hpcmSeenRelease") < currentVersion`.
-  One tap opens a light, non-blocking overlay (Esc / × / tap-outside closes;
-  the map stays usable); it lists 3–6 *user-facing* bullets plus a link to
-  the full changelog.
-- Alternative: auto-open once per version (same overlay, non-blocking).
-  More reach, roughly 10× the annoyance; easy to switch later since both use
-  the same stored-flag logic.
-
-## Content
-
-Curated **per release, for users** (3–5 plain-language bullets), not the raw
-`CHANGELOG.md` — that one is developer-oriented (issue numbers, chart
-versions, internal mechanics). Proposed source: `docs/release-notes/vX.Y.Z.md`
-in the repo, baked into the image at build time by the same CI mechanism that
-bakes `version.json`. A release without a notes file hides the button (dev
-builds naturally have none).
-
-## The sha deep link (small, independent)
-
-The footer's short sha becomes a link to the changelog **as of that version**
-— pinned to the tag, not `main` (which runs ahead of the deployed release):
-
-    https://github.com/Nokius/highpower-chargermap/blob/v0.7.6/CHANGELOG.md
-
-The overlay's "full changelog" link uses the same URL.
-
-## Open decisions
-
-1. Do it at all? Shape: passive footer button (recommended) /
-   auto-open-once / dedicated release-notes page?
-2. Where the user-facing notes live: repo file baked at build time
-   (recommended) / separate page / GitHub Releases?
-3. Confirm the tag-pinned changelog URL as the deep link.
+- `docs/release-notes/vX.Y.Z.md` per release: 3–6 plain-language,
+  user-facing bullets (`"- "` lines; `**bold**` becomes `<strong>`).
+  Deliberate split from `CHANGELOG.md` (dev-oriented: issue numbers,
+  internals).
+- `tools/gen-release-notes.mjs`: bakes the section between the
+  generated-block markers in `sources.html`, keyed off `package.json`'s
+  version (`--version vX.Y.Z` previews before the bump is committed).
+  No notes file → the section is baked **hidden and empty** (`.rn-hidden`),
+  so a missing file can never show an empty section. Idempotent.
+- Bullets are HTML-escaped before the bold pass — the notes land verbatim in
+  a public file.
+- Changelog link is **tag-pinned** (`blob/v0.7.6/CHANGELOG.md`) — exactly
+  what that release shipped, not where `main` is heading.
+- `test/release-notes.test.mjs` (4 tests, scratch repo via `HPCM_ROOT`):
+  bullets + bold + escaping, hidden-empty state, idempotency, committed file
+  carries the release state. 100/100 suite.
+- QA: Playwright, desktop + mobile — section order, bold rendering,
+  tag-pinned link, zero console errors.
+- Release checklist (notes file + generator run) added to `DEPLOY.md`.
