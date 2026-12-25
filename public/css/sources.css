@@ -263,11 +263,16 @@
 /* --- What's new (generated block, tools/gen-release-notes.mjs) ----------
    Below "Support the project" (issue-135 / GH #206): the sources page
    carries the release notes; the map app stays uncluttered. .rn-hidden is
-   baked in when the version has no notes file. */
-.sources .rn .rn-version { color: var(--muted, #8a97a5); font-weight: 400; font-size: 0.75em; margin-left: 8px; }
+   baked in when the version has no notes file.
+   Visual language (2026-12-25 QA pass): the only color in the block is the
+   link blue already used by the page for interactive text — the version chip
+   uses it as a quiet accent. The yellow is reserved for the Liberapay CTA
+   above, so it does not repeat here. Bullets use the muted dot, not the
+   yellow arrow of the first draft. */
+.sources .rn .rn-version { display: inline-block; margin-left: 10px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; color: var(--accent, #74c0fc); background: var(--panel, #1a212b); vertical-align: 1px; }
 .sources .rn-list { list-style: none; padding-left: 0; margin: 0 0 12px; }
-.sources .rn-list li { padding: 4px 0 4px 22px; position: relative; line-height: 1.45; }
-.sources .rn-list li::before { content: "\2192"; position: absolute; left: 4px; color: #f5b301; }
+.sources .rn-list li { padding: 5px 0 5px 18px; position: relative; line-height: 1.5; color: var(--text); }
+.sources .rn-list li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); position: absolute; left: 3px; top: 11px; }
 .sources .rn-link { margin: 0; font-size: 0.9em; }
 .sources .rn.rn-hidden { display: none; }
 @media (max-width: 480px) {
