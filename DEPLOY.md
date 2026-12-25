@@ -59,8 +59,10 @@ point `*.image.tag` at a branch commit SHA tag if CI has pushed one.
 > (2 Deployments, 3 Services, 1 StatefulSet, 2 ConfigMaps, 20 CronJobs,
 > Ingress, cert-manager objects) cleanly — pinned by `npm run test:chart`.
 > The chart is deployed in production (see "Install") and watched by the
-> `live-canary` workflow (every 30 min, including a per-source data-freshness
-> check since issue 136).
+> `live-canary` workflow (every 30 min): the page loads with ≥1000 stations,
+> a per-source **data-freshness** check (issue 136), and a per-country
+> **data-volume** check (marker + HDV counts per version — a deploy that
+> serves fewer markers for a country, or drops one, goes red).
 
 ## Prerequisites on the cluster
 
@@ -207,11 +209,13 @@ red gate means stop and fix that stage, not press on.
    ```
 
 6. **Let the canary take over.** The `live-canary` workflow runs every
-   30 min against the live URL: page loads, ≥1000 stations, and (issue 136)
+   30 min against the live URL: page loads with ≥1000 stations; (issue 136)
    per-source data freshness against each tier's own window — a live-tier
-   feed older than its cadence + slack fails the run and names the source.
-   That is your standing "is the deployment healthy" check; nothing else is
-   scheduled.
+   feed older than its cadence + slack fails the run and names the source;
+   and a per-country data-volume check that records each version's marker
+   and HDV counts and flags any country serving fewer markers than the
+   previous version (or a country that vanishes). That is your standing
+   "is the deployment healthy" check; nothing else is scheduled.
 
 ### The values overlay
 
@@ -424,7 +428,24 @@ curl -s https://<host>/version.json     # version/commit = the release you cut
 # 5. Verify the data is fresh — the same check the canary runs (issue 136):
 #    per-source age vs. its own tier's window; a live-tier breach is red.
 node tools/canary-freshness.mjs        # HPCM_URL defaults to the live host
+
+# 6. Verify the data VOLUME matches the previous version — the canary runs
+#    this too, but it is the one that catches a deploy changing what the map
+#    shows (see the note below). A marker drop for a country, or a country
+#    disappearing, exits non-zero.
+node tools/canary-volume.mjs           # HPCM_URL defaults to the live host
 ```
+
+> **Marker-shape changes land per country, one sync later.** A deploy
+> changes the *code*, but each country's cached markers were *written* by
+> whichever sync job last ran for it — so a change to what a marker carries
+> (e.g. the HDV flag being stamped at sync time) does not appear for a
+> country until that country's next sync fires. Daily-tier countries can
+> therefore show the old shape for up to a day after an otherwise-good
+> deploy, while 6-hourly live countries pick it up within the hour. This is
+> expected, self-resolves on the next slot, and is exactly what the
+> data-volume check (step 6) is watching so a *regression* — a country
+> actually serving fewer markers than before — is not mistaken for the ramp.
 
 **Roll back** (old pods' image refs stay in the Helm release history; the
 old overlay is whatever you had before step 1):
