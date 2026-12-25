@@ -651,7 +651,12 @@ const viewEngine = {
   scopeLabel(scope) {
     if (!scope) return "";
     if (this.activeType === "cpo") {
-      if (!Array.isArray(scope)) return cpoDisplay(scope);
+      if (!Array.isArray(scope)) {
+        // A single CPO: the display name, with "HDV only" appended when the
+        // focus is the truck icon's HDV-only view (issue-129) — the chip must
+        // name what the user got (only the truck sites), not the whole fleet.
+        return cpoDisplay(scope) + (this.truckFocus ? " · HDV only" : "");
+      }
       // Exactly the top-20 set (and nothing else) reads "Top 20" — the
       // master box's own name — instead of the bare count (issue-046).
       // Compare against the FULL top-20 list, never the (mirrored)
@@ -1359,14 +1364,33 @@ function buildCpoFilter() {
     // refreshTruckStats() ran before buildCpoFilter(), so the share is current.
     const tshare = truckStats[cpo];
   if (tshare && (tshare.oriented || tshare.truck > 0)) {
-    const tb = document.createElement("span");
+    const tb = document.createElement("button");
+    tb.type = "button";
     tb.className = "cpo-truck-badge";
     tb.title = tshare.hdvTier === "only"
       ? `Heavy-duty-only operator — all ${tshare.total} chargers in this dataset are truck facilities`
       : tshare.hdvTier === "operator"
         ? `Verified HDV network — ${tshare.truck} of ${tshare.total} chargers in this dataset are marked for heavy vehicles`
         : `CPO for heavy-duty transport — ${tshare.truck} of ${tshare.total} chargers in this dataset are truck pads`;
+    tb.title += " — show only this operator's HDV locations";
     tb.innerHTML = TRUCK_ICON_SVG;
+    // The truck icon is a BUTTON, not a label decoration (issue-129): the
+    // row's checkbox toggles the operator's WHOLE fleet into the filter, so
+    // a click landing in this <label> used to select all its sites — exactly
+    // what the truck icon promises NOT to do. stopPropagation keeps the
+    // label's default checkbox toggle out of it; the click enters the
+    // HDV-only focus for this one operator (the truck view's is_truck gate
+    // in passFor shows only the HDV-marked sites, and back returns to the
+    // pre-click selection). A CPO with no HDV-marked sites gets no badge —
+    // a button that would fly to an empty map is worse than none.
+    tb.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!truckStats[cpo] || truckStats[cpo].truck < 1) return;
+      viewEngine.pendingPre = [...activeCpos];
+      viewEngine.focusCpos([cpo], true, false, false, true);
+      viewEngine.editRestored = true; // the label toggle must not also run
+    });
     label.append(tb);
   }
     box.append(label);
@@ -1690,9 +1714,15 @@ function openCpoDetail(cpo, country) {
   const tshare = truckStats[cpo];
   const tier = hdvTier(cpo);
   let hdvBlock = "";
-  if (tier && (tshare ? tshare.truck > 0 : false)) {
+  // The HDV block is shown for ANY operator with HDV-marked sites (matching
+  // the truck icon's contract in the list — issue-129): tiered operators get
+  // the identity badge (HDV-only / verified HDV network), non-tiered ones get
+  // the same share bar + breakdown without a badge, so the card never hides
+  // the HDV story behind the tier table. Zero-HDV operators keep the plain
+  // stats grid (no "0 truck pads" row either — absence is the answer).
+  if (tshare && tshare.truck > 0) {
     const share = tshare.total ? Math.round((100 * tshare.truck) / tshare.total) : 0;
-    const badge = tier.hdv === "only" ? "HDV-only" : "verified HDV network";
+    const badge = tier ? (tier.hdv === "only" ? "HDV-only" : "verified HDV network") : "";
     const mw = (tshare.total ? mine.filter((c) => c.is_truck).reduce((s, c) => s + (c.max_kw || 0), 0) / 1000 : 0).toFixed(1);
     const mcs = mine.filter((c) => c.is_truck && (c.connectors || []).some((cn) => cn === "mcs" || cn === "type3")).length;
     // Per-signal breakdown (the "why" behind each marked site).
@@ -1700,24 +1730,19 @@ function openCpoDetail(cpo, country) {
     for (const c of mine) if (c.is_truck) { const s = c.hdv_source || "name"; by[s] = (by[s] || 0) + 1; }
     const labels = { name: "site name", mcs: "1 MW cabling", anomaly: "1 MW power", hdv_only: "HDV-only operator", "no-nobil": "operator data" };
     const breakdown = Object.entries(by).map(([s, n]) => `${labels[s] || s} ×${n}`).join(" · ");
-    const note = tier.hdv === "only"
+    const note = tier && tier.hdv === "only"
       ? "Operator serves heavy vehicles only — every site is a truck facility."
-      : `${tier.display || cpoDisplay(cpo)} runs truck facilities among its car chargers (checked ${tier.verified}).`;
+      : tier
+        ? `${tier.display || cpoDisplay(cpo)} runs truck facilities among its car chargers (checked ${tier.verified}).`
+        : `Marked by the map's HDV signals (site name / 1 MW cabling / 1 MW power) — tap the truck icon in the list to see exactly these sites.`;
     hdvBlock = `
-      <div class="cpd-hdv"${tier.url ? ` data-basis="${escapeHtml(tier.basis || "")}"` : ""}>
-        <div class="cpd-hdv-top"><span class="cpd-hdv-title">${TRUCK_ICON_SVG} ${tshare.truck} of ${tshare.total} sites for trucks <span class="cpd-hdv-badge">${badge}</span></span></div>
-        <div class="cpd-hdv-bar" role="img" aria-label="${share} % of this operator's sites are for trucks"><i style="width:${share}%"></i></div>
+      <div class="cpd-hdv" data-share="${share}"${tier && tier.url ? ` data-basis="${escapeHtml(tier.basis || "")}"` : ""}>
+        <div class="cpd-hdv-top"><span class="cpd-hdv-title">${TRUCK_ICON_SVG} ${tshare.truck} of ${tshare.total} sites for trucks${badge ? ` <span class="cpd-hdv-badge">${badge}</span>` : ""}</span></div>
+        <div class="cpd-hdv-bar" role="img" aria-label="${share} % of this operator's sites are for trucks"><i class="cpd-hdv-barfill"></i></div>
         <div class="cpd-hdv-nums"><span><b>${mw} MW</b> truck power</span><span><b>${mcs}</b> × 1 MW (MCS) guns</span></div>
-        ${tier.hdv === "operator" && breakdown ? `<div class="cpd-hdv-break">marked because: ${breakdown}</div>` : ""}
+        ${breakdown ? `<div class="cpd-hdv-break">marked because: ${breakdown}</div>` : ""}
         <div class="cpd-hdv-note">${note}</div>
       </div>`;
-  } else if (tshare && tshare.truck > 0) {
-    // No committed tier for this CPO yet: keep the honest plain count.
-    stats.push(
-      tshare.oriented
-        ? ["CPO for heavy-duty transport", ""]
-        : [`${tshare.truck} truck pad${tshare.truck === 1 ? "" : "s"}`, `of ${tshare.total} in this dataset`],
-    );
   }
   const flagsTitle = countries.join(", ");
   body.innerHTML = `
@@ -1744,7 +1769,18 @@ function openCpoDetail(cpo, country) {
   return `<div class="cpd-stat${cls}"${attr}><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span>${l ? `<span class="l">${escapeHtml(l)}</span>` : ""}</div>`;
       }).join("")}
     </div>
+    ${hdvBlock}
   `;
+  if (hdvBlock) {
+    // Share-bar width via CSSOM (el.style.width), not an HTML style attribute:
+    // the CSP (style-src without unsafe-inline, issue-037) blocks style
+    // attributes in innerHTML but not DOM style writes.
+    const barEl = body.querySelector(".cpd-hdv");
+    if (barEl) {
+      const f = barEl.querySelector(".cpd-hdv-barfill");
+      if (f) f.style.width = barEl.dataset.share + "%";
+    }
+  }
   body.querySelector(".cpd-close").addEventListener("click", closeCpoDetail);
   // Remember the trigger so we can return focus on close (aria-modal contract).
   lastFocusedBeforeDetail = document.activeElement;

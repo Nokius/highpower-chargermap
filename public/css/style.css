@@ -258,8 +258,17 @@ html, body {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
+  /* It is a <button> (issue-129b): reset the default button chrome so it
+     still reads as the muted glyph, but is a real interactive control. */
+  border: 0;
+  background: none;
+  padding: 2px;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 3px;
 }
 #panel .cpo-card .cpo-truck-badge:hover { color: var(--text); }
+#panel .cpo-card .cpo-truck-badge:focus-visible { outline: 2px solid #4a86e8; outline-offset: 1px; }
 
 /* master “All” + “Top 20” checkboxes – one sticky row at the top of the list */
 #panel .cpo-card .filter-list .cpo-masters {

@@ -37,7 +37,11 @@ test("tier table: delisting / reclassifying is a data change, not a code change"
   // they must not blanket-mark their fleets.
   assert.equal(hdvTierForCpo("esg"), undefined);
   assert.equal(hdvTierForCpo("posten"), undefined);
-  assert.equal(hdvTierForCpo("orlen"), undefined); // 1 MW hubs are marked by the anomaly, not a tier
+  // ORLEN DOES carry a tier now (issue-129): its 1.2 MW "HUB ładowania ORLEN
+  // MOP" megawatt hubs are a verified truck program (the anomaly rule flags
+  // them), so it needs the badge + Heavy-duty filter membership. Still a
+  // mixed "operator", not "only" — its car forecourts stay unmarked.
+  assert.equal(hdvTierForCpo("orlen")?.hdv, "operator");
 });
 
 test("resolver: full operator names and register spelling variants hit the same entry", () => {
