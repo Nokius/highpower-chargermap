@@ -125,6 +125,7 @@ services:
     command: ["node", "app/sync-country.js"]
     environment:
       COUNTRY: "SE"
+      NO_NOBIL_API_KEY: ${NO_NOBIL_API_KEY:-}   # Sweden's register is NOBIL's (shared with NO)
       REDIS_URL: "redis://redis:6379"
     depends_on:
       - redis
@@ -232,6 +233,9 @@ services:
       # issued (name + value); empty = the source contributes no markers.
       GB_FASTNED_HEADER_KEY: "${GB_FASTNED_HEADER_KEY:-}"
       GB_FASTNED_HEADER_VALUE: "${GB_FASTNED_HEADER_VALUE:-}"
+      # Gridserve's own OCPI API (issue-140): the `ec-subscription-key`
+      # header value; empty = the source contributes no markers.
+      GB_GRIDSERVE_API_KEY: "${GB_GRIDSERVE_API_KEY:-}"
     depends_on:
       - redis
     restart: unless-stopped

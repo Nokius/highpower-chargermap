@@ -12,7 +12,7 @@
  *   PL -> pl-eipa       (UDT EIPA register, eipa.udt.gov.pl)
  *   LT -> lt-vialietuva (data.gov.lt / ev.vialietuva.lt, DATEX2 publication)
  *   DE -> de-bundesnetz (Bundesnetzagentur Ladesäulenregister CSV)
- *   SE -> se-trafficdata (TrafficData.SE CKAN -> Eco-Movement DATEX-II XML)
+ *   SE -> se-nobil        (NOBIL national register, countrycode=SWE, shared key)
  *   CY -> cy-traffic4cyprus (fixcyprus.cy DATEX-II XML)
  *   PT -> pt-mobie    (MOBI.Data national access point)
  *   ES -> es-ripree   (MITECO RIPREE national register, datos.gob.es, keyless daily export)
@@ -48,7 +48,7 @@ import { load as loadFrance } from "./providers/fr-irve.js";
 import { load as loadPoland } from "./providers/pl-eipa.js";
 import { load as loadLithuania } from "./providers/lt-vialietuva.js";
 import { load as loadGermany } from "./providers/de-bundesnetz.js";
-import { load as loadSweden } from "./providers/se-trafficdata.js";
+import { load as loadSweden } from "./providers/se-nobil.js";
 import { load as loadCyprus } from "./providers/cy-traffic4cyprus.js";
 import { load as loadPortugal } from "./providers/pt-mobie.js";
 import { load as loadSpain } from "./providers/es-ripree.js";
@@ -61,6 +61,7 @@ import { load as loadMFG } from "./providers/gb-mfg.js";
 import { load as loadFastnedUK } from "./providers/gb-fastned.js";
 import { load as loadBeEV } from "./providers/gb-be-ev.js";
 import { load as loadOspreyUK } from "./providers/gb-osprey.js";
+import { load as loadGridserveUK } from "./providers/gb-gridserve.js";
 import { load as loadNoNobil } from "./providers/no-nobil.js";
 import { sourceForProvider, tierForProvider } from "./source-meta.js";
 
@@ -223,7 +224,7 @@ export const OWNERSHIP = {
   PL: "pl-eipa",
   LT: "lt-vialietuva",
   DE: "de-bundesnetz",
-  SE: "se-trafficdata",
+  SE: "se-nobil",
   CY: "cy-traffic4cyprus",
   PT: "pt-mobie",
   ES: "es-ripree", // MITECO RIPREE national register (datos.gob.es, keyless daily export)
@@ -246,7 +247,7 @@ export const PROVIDERS = {
   "pl-eipa": { load: loadPoland, countries: ["PL"] },
   "lt-vialietuva": { load: loadLithuania, countries: ["LT"] },
   "de-bundesnetz": { load: loadGermany, countries: ["DE"] },
-  "se-trafficdata": { load: loadSweden, countries: ["SE"] },
+  "se-nobil": { load: loadSweden, countries: ["SE"] },
   "cy-traffic4cyprus": { load: loadCyprus, countries: ["CY"] },
   "pt-mobie": { load: loadPortugal, countries: ["PT"] },
   "es-ripree": { load: loadSpain, countries: ["ES"] },
@@ -259,6 +260,7 @@ export const PROVIDERS = {
   "gb-fastned": { load: loadFastnedUK, countries: ["GB"] },
   "gb-be-ev": { load: loadBeEV, countries: ["GB"] },
   "gb-osprey": { load: loadOspreyUK, countries: ["GB"] },
+  "gb-gridserve": { load: loadGridserveUK, countries: ["GB"] },
   "no-nobil": { load: loadNoNobil, countries: ["NO"] },
 };
 
@@ -301,7 +303,7 @@ export function providerForCountry(country) {
 // Go shape diverged from the Node shape and half the CPO Top 20 / many logos
 // never matched a data key (issue-125).
 
-const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging", "charg-electra": "electra" };
+const CPO_ALIASES = { edri: "e.on", vincharge: "eliso", bilkraft: "eviny", q8h: "q8", power: "powerdot", iberdrola: "charging", "charg-electra": "electra", "gridserve-grd": "gridserve", lir: "z-kw", heavy: "q8", eon: "e.on", "re&amp;go": "re&go" }; // "GRIDSERVE-GRD" (party id) = Gridserve (issue-140); SE NOBIL spells the Z-kW brand (lirteknik.se) as "LIR Teknik AB / Z-kW …" (first word lir) (issue-143); "Heavy Duty OKQ8 SE" (first word heavy) is Q8's truck arm in SE — one q8 row (issue-143). "BEV_R CHARGE" is its own CPO (bevr.se) — no alias; the register lists one E.ON site as bare "Eon" (Norrköping Importgatan 2) while the rest say "E.ON" (issue-143)
 
 /**
  * Normalise a CPO/operator name to its canonical first-word brand key:

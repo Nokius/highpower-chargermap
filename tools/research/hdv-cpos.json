@@ -1,5 +1,5 @@
 {
-  "_comment": "HDV CPO classification (issue-095 G). Committed research, reviewed by a human. `hdv: only` => EVERY >=300 kW site of this CPO is marked HDV (the operator serves heavy vehicles only — no light-vehicle customers). `hdv: operator` => the CPO runs a verified HDV division/product line; only site-level signals (name, MCS, operator vehicle-class field, power anomaly) mark sites, but the CPO carries a verified-HDV badge in the detail card. Entries must carry a basis (user confirmation / quoted site evidence / data-shape heuristic) and a verified date; marketing pages drift, so the per-release audit re-checks them (see app/hdv-cpos.mjs, generated from this file by tools/gen-cpo-manifest.mjs). Deliberately EXCLUDED (checked, not HDV): esg (solar PV company, 'vom Eigenheim bis in den Megawattbereich'), posten (PostNord's own logistics-fleet hubs, not a public truck network).",
+  "_comment": "HDV CPO classification (issue-095 G). Committed research, reviewed by a human. `hdv: only` => EVERY >=300 kW site of this CPO is marked HDV (the operator serves heavy vehicles only — no light-vehicle customers). `hdv: operator` => the CPO runs a verified HDV division/product line; only site-level signals (name, MCS, operator vehicle-class field, power anomaly) mark sites, but the CPO carries a verified-HDV badge in the detail card. Entries must carry a basis (user confirmation / quoted site evidence / data-shape heuristic) and a verified date; marketing pages drift, so the per-release audit re-checks them (see app/hdv-cpos.mjs, generated from this file by tools/gen-cpo-manifest.mjs). Deliberately EXCLUDED (checked, not HDV): esg (solar PV company, 'vom Eigenheim bis in den Megawattbereich'), posten (PostNord's own logistics-fleet hubs, not a public truck network), erinion (general fleet telematics — serves cars and trucks; its 3 SE charge sites sit at Scania plants, i.e. on-site fleet charging, not a truck network; the register lists none of them as truck-class and the name signal is 0).",
   "cpos": {
     "milence": {
       "hdv": "only",
@@ -62,6 +62,20 @@
       "display": "ORLEN",
       "verified": "2026-12-25",
       "basis": "data-shape heuristic (re-verify against ORLEN's truck-hub program before relying on it hard): 4x 1.2 MW (1 MW class) DC hubs named 'HUB ładowania ORLEN MOP' at service stations — flagged by the mislabel power-anomaly rule; petrol forecourts do not deploy 1.2 MW car chargers, so these are truck megawatt hubs alongside the car network (PL, issue-129)"
+    },
+    "gito": {
+      "hdv": "only",
+      "display": "GITO",
+      "verified": "2026-12-26",
+      "basis": "own site: 'Laddstationer där tunga transporter behöver dem' (title) + 'helhetslösningar för laddning av tunga transporter' (meta description, gito.se) — heavy-transport-only intent, no car offering. Data shape (SE NOBIL, issue-142): 20 stations, all DC ≥150 kW (18 ≥300), zero AC, zero car-only sites",
+      "url": "https://gito.se/"
+    },
+    "einride": {
+      "hdv": "only",
+      "display": "Einride",
+      "verified": "2026-12-26",
+      "basis": "100% truck company (autonomous electric trucks; einride.tech: 'electric truck' x4, no car-charging offering) — every station is an 'Einride Station' charging its truck network (SE NOBIL, issue-142: 6 stations, 4 ≥300 kW, no AC). Grade B: small fleet, positioning from company rather than a public truck-charging statement",
+      "url": "https://einride.tech/"
     }
   }
 }

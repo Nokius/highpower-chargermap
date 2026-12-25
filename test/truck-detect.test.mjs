@@ -52,6 +52,15 @@ test("the shipped TRUCK_NAME_RE detects the known truck names", () => {
     "AGROLA Konolfingen LKW",
     "Messe Fabrik LKW",
     "Vattenfall - Lastbil - Iduns väg 102",
+    // Swedish truck family (issue-143): lastbil + its compounds. lastbil\w*
+    // catches the plural and the "truck charger" / "truck charging" words the
+    // NOBIL SE register uses; a bare \b(lastbil)\b missed all of these.
+    "Lecab | Lastbilar",
+    "Toveks Lastbilar Falköping snabbladdare",
+    "Börjessons Lastbilar AB Alingsås HPC",
+    "Alecta F - Norrtälje Lastbilsladdning",
+    "LIR TEKNIK Z-kW Lastbilsladdare - STRÖMSUND",
+    "kWatt Umeå Lastbil",
   ];
   for (const name of truck) assert.ok(TRUCK.test(name), `expected TRUCK: ${name}`);
 });
@@ -70,6 +79,9 @@ test("the shipped TRUCK_NAME_RE does not false-match ordinary station names", ()
     "Transporter Depot Ladepunkt",
     // a street name containing the letters l-k-w must not match (word boundary)
     "Laden an der Melkweg",
+    // a car/van site whose name merely contains the letters l-a-s-t in another
+    // word must not be truck ("lastbil" only counts from the word start)
+    "Allego - Solna Lasta 4",
   ];
   for (const name of notTruck) assert.ok(!TRUCK.test(name), `expected NOT truck: ${name}`);
 });

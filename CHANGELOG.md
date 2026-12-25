@@ -1,6 +1,71 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.7.7] - 2026-12-25 — Sweden national register (NOBIL), UK Gridserve, HDV truck detection, volume canary
+- **142** Sweden now pulls the **real national register**, not test data:
+  the Energimyndigheten developer page shows the Swedish charging
+  register is run by **NOBIL** (Svea Vägen) — the same operator, API and
+  key as Norway's register. `no-nobil.js` became a shared per-country core
+  (`makeNobil(cfg)`); Norway keeps its exact config, and new `se-nobil.js`
+  wraps the same core with `countrycode=SWE`. One `NO_NOBIL_API_KEY` covers
+  both countries. The old `se-trafficdata` provider (Trafikverket's
+  Eco-Movement feed, catalogue-labelled “TEST … Static”, ~16 markers, no
+  live status) is deleted. Verified live 2026-12-25 with the shared key:
+  10,741 stations (10,631 marked public), updated through today —
+  1,106 DC ≥300 kW markers (max 1,300 kW), re-counted independently
+  from the raw dump. `Vehicle type` is present on every station, so
+  the heavy-transport mark works from the register itself.
+  The “test data” hint on /sources is replaced; docs and the Go status
+  fixture follow.
+- **143** SE CPO identity: the NOBIL register spells several Swedish
+  operators in forms that fragment the CPO rows — `bev_r` (its own
+  operator, bevr.se — **not** Z-kW), `lir` (the register's spelling of
+  Z-kW, "LIR Teknik AB / Z-kW"), `heavy` ("Heavy Duty OKQ8 SE" = Q8's
+  truck arm, one row with DK's Q8H), `eon` (one site), and 11 operators
+  whose names carry HTML entities (`re&amp;go` — 230 stations). A shared
+  `decodeEntities` in the NOBIL parser fixes the new writes; aliases cover
+  the pre-decode caches. 20 operator icons added from the operators'
+  websites (Virta, Preem, Z-kW, GITO, Einride, …).
+- **143/volume canary** `tools/canary-volume.mjs` (in `live-canary.yml`,
+  state via `actions/cache`): records each country's marker and HDV counts
+  per version — a country serving **fewer** markers than the previous
+  version (or a country vanishing) fails the run; an HDV drop warns. The
+  freshness canary (136) sees stale data; this one sees a deploy that
+  quietly changes what the map shows.
+- **095 (HDV continued)** GITO (`hdv: only`, grade A — "laddstationer där
+  tunga transporter behöver dem", 20 stations all DC, 18 ≥300 kW, zero AC)
+  and Einride (100% truck company, 4 sites ≥300 kW) added to
+  `hdv-cpos.json`; Erinion deliberately excluded (general fleet telematics,
+  on-site plant charging). SE HDV 103 → 125. The name detector now catches
+  the Swedish `lastbil*` family (`lastbilar`, `lastbilsladdning`,
+  `lastbilsladdare` — the old `\b(lastbil)\b` matched only the singular):
+  23 more Swedish truck-charger sites marked, 0 false positives on the
+  car-name test set.
+- **DEPLOY.md** documents the volume canary and the marker-shape deploy
+  ramp (a marker-shape change lands per country on its next sync; the
+  volume check distinguishes that ramp from a regression).
+- **140/#214** New UK source: **Gridserve's own OCPI open-data API**
+  (PCPR, `api.gridserve.com/ocpi/v1`), gated by a single
+  `ec-subscription-key` header (`GB_GRIDSERVE_API_KEY`). Reuses the shared
+  OCPI mapper (it can't drift from the other four UK OCPI feeds), reads
+  the `{locations:[…]}` envelope, registered as a sixth GB source (daily
+  tier). Until the key is supplied it fails cleanly and the other UK
+  sources run. Verified live (2026-12-25, maintainer key): 225 locations,
+  102 DC ≥300 kW markers, 300–400 kW — 98 under CPO **Gridserve** (the
+  feed stamps operator "GRIDSERVE-GRD"/"Gridserve Electric Freightway";
+  one alias merges them) plus a handful of partner-operated chargers
+  (GXO, Yusen, Nissan) kept under their own CPOs. Compose/chart
+  passthrough, the usual docs, and a token-free mapping contract test
+  included.
+- **139** The "What's new" section on the sources page lost its
+  "Full changelog" footer link on the real v0.7.6 notes: the
+  renderer suppresses the link when the notes already mention the
+  changelog, and the test guarded the *word* in the text while the
+  actual notes said "…with a link to the full changelog." in plain
+  prose. The guard now checks for the `CHANGELOG.md` path in the raw
+  body (the only real duplicate), so the link always renders and
+  points at the deployed tag's changelog.
 - **138/#210** Release tooling: first live run (v0.7.6) exposed two
   defects, now fixed. `build-image.yml` passed `--verify` to
   `gh release create` — a flag the runner's gh does not have, so the
@@ -12,6 +77,24 @@
   exchanges it first), so the wait timed out although all three images
   were present; the probe now performs the same token dance as
   `tools/preflight-pull.sh`. Next release ships unaided end-to-end.
+
+### For users
+- **Sweden is now real data.** The Swedish part of the map comes from the
+  national charging register (NOBIL, the same operator and key as
+  Norway's register) — 10,000+ stations replacing the old test feed.
+- **Swedish operators read right.** 230 stations that said "RE&GO" now
+  show their proper names, operators are grouped the way they brand
+  themselves, and 20 Swedish operators got their logos.
+- **More truck chargers in the Heavy-duty view.** The Swedish truck-charging
+  names ("lastbilar", "lastbilsladdning", "lastbilsladdare") are now
+  recognised, and two more truck-only operators — GITO and Einride — are in
+  the view.
+- **New UK source: Gridserve's truck fast-charging network** (own open-data
+  API; shows up once its access key is configured server-side — the other
+  five UK sources are unaffected either way).
+- **A quieter safety net:** the deploy check now also records how many
+  chargers each country shows per version, so any release that would shrink
+  a country's map is flagged immediately instead of by eye.
 ## [0.7.6] - 2026-12-25 — HDV view, license column, release tooling
 - **136** Sync CronJobs now pin `timeZone: UTC` (chart 0.3.13). Without it
   the control plane used its own local time — on IONOS mk8s that is

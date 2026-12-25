@@ -13,6 +13,7 @@ import { toCharger, readTokens } from "../app/providers/gb-eco-movement.js";
 import { toCharger as toFastned, readAuth as readFastnedAuth } from "../app/providers/gb-fastned.js";
 import { toCharger as toBeEV } from "../app/providers/gb-be-ev.js";
 import { toCharger as toOsprey, extractToken as extractOspreyToken } from "../app/providers/gb-osprey.js";
+import { toCharger as toGridserve, readKey as readGridserveKey } from "../app/providers/gb-gridserve.js";
 import { passesDataRule } from "../app/merge.js";
 
 // The provider is multi-token: one labeled token per CPO fleet. The mapping
@@ -290,4 +291,71 @@ test("osprey: extractToken finds the token in the common login-response shapes",
   // extractToken still as a string.
   assert.equal(extractOspreyToken("  raw  "), "raw");
   assert.equal(extractOspreyToken({}), "");
+});
+
+// ---------------------------------------------------------------------------
+// Gridserve (issue-140): a sixth provider for GB — its own OCPI open-data API
+// (PCPR) behind a single `ec-subscription-key` header. Gridserve's envelope is
+// {locations:[…]} rather than the OCPI-standard {data:[…]}, so the mapping is
+// pinned here against the documented shape. The key gates the live endpoint;
+// the mapping + key-reader are exercised without it.
+// ---------------------------------------------------------------------------
+const GRIDSERVE_SAMPLE = [
+  // A DC HPC site straight from the doc's shape (UUID id, GBR, CCS2 350 kW).
+  {
+    id: "27b13b5e-77c1-4943-b209-d128b0fd3690",
+    name: "Gridserve HPC — Example Location",
+    address: "1 Example Street",
+    city: "Example City",
+    postal_code: "EC1A 1AA",
+    country: "GBR",
+    // The doc pairs the London post code EC1A 1AA with lon -126 (Alaska) — a
+    // self-inconsistent example; a real record is plausibly located, so the
+    // sample uses a genuine London coordinate to pass the isPlausible guard.
+    coordinates: { latitude: 51.515, longitude: -0.092 },
+    operator: { name: "Gridserve" },
+    evses: [
+      { uid: "g1", status: "AVAILABLE", connectors: [{ id: "c1", standard: "IEC_62196_T2_COMBO", max_voltage: 500, max_amperage: 700, max_electric_power: 350000 }] },
+    ],
+  },
+  // AC-only site — maps fine but must be dropped by the DC>=300 rule.
+  {
+    id: "ac-1",
+    name: "Gridserve AC",
+    city: "London",
+    country: "GBR",
+    coordinates: { latitude: 51.5, longitude: 0.1 },
+    operator: { name: "Gridserve" },
+    evses: [{ uid: "a1", status: "AVAILABLE", connectors: [{ id: "ca", standard: "IEC_62196_T2", max_electric_power: 22000 }] }],
+  },
+];
+
+test("gridserve: toCharger maps a location to the app's charger schema", () => {
+  const c = toGridserve(GRIDSERVE_SAMPLE[0]);
+  assert.equal(c.id, "gb:gridserve:27b13b5e-77c1-4943-b209-d128b0fd3690"); // country-scoped, UUID kept
+  assert.equal(c.country, "GB");
+  assert.equal(c.cpo, "Gridserve"); // first-words to the `gridserve` key
+  assert.equal(c.max_kw, 350);
+  assert.ok(c.connectors.includes("ccs2"));
+  assert.equal(c.provider, "gb-gridserve");
+  assert.ok(passesDataRule(c)); // 350 kW DC passes
+});
+
+test("gridserve: only the DC >=300 kW sites survive (AC-only dropped)", () => {
+  const mapped = GRIDSERVE_SAMPLE.map((loc) => toGridserve(loc)).filter(Boolean);
+  const kept = mapped.filter(passesDataRule);
+  assert.deepEqual(
+    kept.map((c) => c.id),
+    ["gb:gridserve:27b13b5e-77c1-4943-b209-d128b0fd3690"], // the 22 kW AC site is excluded
+  );
+});
+
+test("gridserve: readKey reads the subscription key (trimmed, empty when unset)", () => {
+  const prev = process.env.GB_GRIDSERVE_API_KEY;
+  process.env.GB_GRIDSERVE_API_KEY = "  gs-secret-123  ";
+  assert.equal(readGridserveKey(), "gs-secret-123");
+  delete process.env.GB_GRIDSERVE_API_KEY;
+  // Unset -> blank; the provider then throws its actionable "set the key" error.
+  assert.equal(readGridserveKey(), "");
+  if (prev !== undefined) process.env.GB_GRIDSERVE_API_KEY = prev;
 });

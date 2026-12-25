@@ -116,13 +116,13 @@ const EV_ICON_SVG = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17"
 // false-matching. This string is the single source of truth —
 // test/truck-detect.test.mjs reads it back from here, and app/hdv-history.js
 // asserts the sync-side copy is byte-identical.
-const TRUCK_NAME_RE = /\b(truck|trucks|lkw|lastbil|lasten|lastwagen|camions|camion|poids[ -]lourds|tungtransport)\b/i;
+const TRUCK_NAME_RE = /\b(truck|trucks|lkw|lastbil\w*|lasten|lastwagen|camions|camion|poids[ -]lourds|tungtransport)\b/i;
 // Address fallback: only DEDICATED truck-area wording marks a site (the name
 // is a bare operator label but the registered address says "LKW Parkplatz").
 // (a) unambiguous truck words, or (b) truck/camion + a parking/depot/stop
 // word — and capability notes ("trucks possible" / "möglich") are rejected:
 // "a truck could fit" is not "designed for trucks" (2 NL sites, 2026-12-25).
-const TRUCK_ADDR_DEDICATED = /\b(lkw|lastwagen|lastbil|poids[ -]lourds|tungtransport)\b/i;
+const TRUCK_ADDR_DEDICATED = /\b(lkw|lastwagen|lastbil\w*|poids[ -]lourds|tungtransport)\b/i;
 const TRUCK_ADDR_AREA = /\b(truck|trucks|camion)\b/i;
 const TRUCK_ADDR_ZONE = /\b(parking|parkplatz|stellplatz|depot|stop|zone|aire|hal|b[åa]sen)\b/i;
 const TRUCK_ADDR_NOT = /\b(truck|trucks|lkw)\s*(possible|m\u00f6glich|mogelijk|mulig)\b/i;
@@ -150,6 +150,7 @@ const HDV_REASON = {
   anomaly: (c) => `register lists ${(c.connectors || []).join(", ")}, but ${fmtPower(c.max_kw)} is only possible on a 1 MW (MCS) gun`,
   hdv_only: (c) => `${cpoDisplay(c.cpo)} operates a heavy-duty-only network — every site is a truck facility`,
   "no-nobil": (c) => `NOBIL register classifies the points for ${c.hdv_class === "bus" ? "buses" : "trucks"}`,
+  "se-nobil": (c) => `NOBIL register classifies the points for ${c.hdv_class === "bus" ? "buses" : "trucks"}`,
 };
 function hdvReason(c) {
   const r = HDV_REASON[c.hdv_source];
@@ -1878,7 +1879,7 @@ function openCpoDetail(cpo, country) {
     // Per-signal breakdown (the "why" behind each marked site).
     const by = {};
     for (const c of mine) if (c.is_truck) { const s = c.hdv_source || "name"; by[s] = (by[s] || 0) + 1; }
-    const labels = { name: "site name", mcs: "1 MW cabling", anomaly: "1 MW power", hdv_only: "HDV-only operator", "no-nobil": "operator data" };
+    const labels = { name: "site name", mcs: "1 MW cabling", anomaly: "1 MW power", hdv_only: "HDV-only operator", "no-nobil": "operator data", "se-nobil": "operator data" };
     const breakdown = Object.entries(by).map(([s, n]) => `${labels[s] || s} ×${n}`).join(" · ");
     const note = tier && tier.hdv === "only"
       ? "Operator serves heavy vehicles only — every site is a truck facility."

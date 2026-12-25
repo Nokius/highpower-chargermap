@@ -198,6 +198,15 @@ test("render: a body without 'changelog' gets the tag-pinned changelog link", ()
   assert.equal(p.children[0].attrs.href, "https://github.com/Nokius/highpower-chargermap/blob/v0.7.6/CHANGELOG.md");
 });
 
+test("render: a body that merely MENTIONS 'changelog' in prose still gets the link (issue-135)", () => {
+  // The real v0.7.6 notes end with "…with a link to the full changelog."
+  // The old textContent-based guard read that word and dropped the footer.
+  const { bodyDiv } = renderedSection("- **New: this section** — the release notes live here, with a link to the full changelog.");
+  const p = bodyDiv.children.find((c) => c.classes.has("rn-link"));
+  assert.ok(p, "footer link appended despite the prose mention");
+  assert.equal(p.children[0].attrs.href, "https://github.com/Nokius/highpower-chargermap/blob/v0.7.6/CHANGELOG.md");
+});
+
 test("render: an empty body refuses (section stays hidden)", () => {
   const { ok } = renderedSection("   ");
   assert.equal(ok, false);

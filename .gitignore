@@ -27,3 +27,4 @@ deploy/
 # The Go API is built in CI from api/main.go; never check in the binary
 # (it embeds the local build path). See issue-123.
 api/api
+tools/.canary-volume-state.json

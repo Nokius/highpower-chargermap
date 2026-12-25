@@ -11,6 +11,8 @@ logins, no paid APIs. No cookies, no tracking, no analytics.
 
 🌍 **Live site:** [hpcm.nokius.net](https://hpcm.nokius.net)
 
+![The map — high-power DC fast chargers across Europe, each marker with its operator's logo](docs/assets/hero-map.jpg)
+
 ## At a glance
 
 | | |
@@ -42,6 +44,11 @@ logins, no paid APIs. No cookies, no tracking, no analytics.
 - **Fast by design** — the dataset is served from cache, so a page load
   never waits on a network fetch; the fresh set swaps in as soon as a
   background sync lands.
+- **Heavy-duty view** — one checkbox shows only the chargers the dataset
+  marks for heavy-duty transport (truck/bus pads), grouped by the CPOs that
+  run them, with per-operator truck counts.
+
+  ![The Heavy-duty CPO view — truck-only operators, map fitted to their sites](docs/assets/hdv-view.jpg)
 
 ## Covered countries
 
@@ -260,7 +267,7 @@ app/providers/        one module per national source, each: load() -> {chargers}
   pl-eipa.js          PL  UDT EIPA register
   lt-vialietuva.js    LT  data.gov.lt / ev.vialietuva.lt DATEX II
   de-bundesnetz.js    DE  Bundesnetzagentur Ladesäulenregister CSV
-  se-trafficdata.js   SE  TrafficData.SE CKAN -> Eco-Movement DATEX-II XML
+  se-nobil.js         SE  NOBIL national register (countrycode=SWE) — shared key with NO
   cy-traffic4cyprus.js CY fixcyprus.cy DATEX-II XML
   pt-mobie.js         PT  Mobi.e MOBI.Data (NAP) stations.json, live status
   es-ripree.js        ES  MITECO RIPREE national register (datos.gob.es)
