@@ -2580,6 +2580,13 @@
       "file": "logos/alfredsson.png",
       "confidence": "high",
       "note": "SE CPO: stations in the NOBIL register (issue-142); site alfredsson.energy. Icon: user-supplied favicon."
+    },
+    "gridserve": {
+      "display": "Gridserve",
+      "domain": "gridserve.com",
+      "file": "logos/gridserve.png",
+      "confidence": "high",
+      "note": "UK CPO (issue-140): the sixth GB source on its own OCPI open-data API (api.gridserve.com, ec-subscription-key). The feed stamps operator \"GRIDSERVE-GRD\" / \"Gridserve Electric Freightway\" -> key gridserve. Icon: the site favicon (gridserve.com, WordPress upload, rasterized to the 32x32 standard)."
     }
   }
 }

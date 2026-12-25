@@ -37,7 +37,7 @@ window.CPO_LOGOS = {
   "joya": { display: "JOYA", file: "logos/joya-swisscharge.png", domain: "joya.ch" },
   "sparki": { display: "Sparki", file: "logos/sparki.png", domain: "sparki.be" },
   "virta": { display: "Virta", file: "logos/virta.png", domain: "virta.global" },
-  "gridserve": { display: "Gridserve", file: "", domain: "" },
+  "gridserve": { display: "Gridserve", file: "logos/gridserve.png", domain: "gridserve.com" },
   "abc": { display: "ABC! LATAUS", file: "logos/abc-lataus.png", domain: "abcasemat.fi" },
   "q8": { display: "Q8", file: "logos/q8.png", domain: "q8.dk" },
   "jolt": { display: "Jolt Energy", file: "logos/jolt-energy.png", domain: "jolt.energy" },
