@@ -37,6 +37,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mergeAll, providerNames } from "./merge.js";
+import { makeHdvEntry, upsertHdvDayMap } from "./hdv-history.js";
 import { TIERS, SOURCES } from "./source-meta.js";
 
 
@@ -130,6 +131,7 @@ const state = {
   chargers: null, // last good charger list
   retained: {}, // per-provider retained state (e.g. Swiss status map)
   sourceInfo: {}, // per-source freshness: { name: { country, publisher, …, fetchedAt, publishedAt, error } }
+  hdvHistory: {}, // F (issue-095): { CC: [{d, hdv, total}] } — one sample per UTC day
   error: null,
   stats: {},
 };
@@ -143,6 +145,8 @@ async function loadCacheFile() {
       state.chargers = parsed.chargers;
       state.retained = parsed.retained || {};
       state.sourceInfo = parsed.sourceInfo || {};
+      state.hdvHistory =
+        parsed.hdvHistory && typeof parsed.hdvHistory === "object" ? parsed.hdvHistory : {};
     }
   } catch {
     /* no cache yet */
@@ -159,6 +163,7 @@ async function saveCacheFile() {
       chargers: state.chargers,
       retained: state.retained,
       sourceInfo: state.sourceInfo,
+      hdvHistory: state.hdvHistory,
     }),
   );
 }
@@ -202,6 +207,16 @@ function scheduleRefresh() {
         state.error = null;
         state.stats = result.stats;
         if (result.sourceInfo) state.sourceInfo = result.sourceInfo;
+        // F (issue-095): one HDV sample per UTC day per country, from the exact
+        // merged set now served (same source of truth as the k8s worker; the
+        // file-backed cache stores the series here). A failed refresh appends
+        // nothing — the series shows an honest gap, never a fake zero.
+        for (const cc of new Set(state.chargers.map((c) => c.country))) {
+          state.hdvHistory = upsertHdvDayMap(
+            state.hdvHistory, cc,
+            makeHdvEntry(state.chargers.filter((c) => c.country === cc)),
+          );
+        }
         // persist asynchronously — the cache write must never block requests
         saveCacheFile().catch((e) => console.error("cache write failed:", e.message));
         console.log(`synced ${result.chargers.length} chargers from ${providerNames().join(", ")} (${JSON.stringify(result.stats)})`);
@@ -279,14 +294,19 @@ function reqAcceptsGzip(req) {
  *    deploy flow, and ETag lets the revalidation be a cheap 304.
  */
 // Security headers for every response (issue-029 / QA S2). The CSP is strict
-// (no inline script/style; the page's only third-party origins are the
-// Leaflet CDN and the OSM tile servers) and was made possible by moving all
+// (no inline script/style; the page's third-party origins are the Leaflet
+// CDN, the OSM tile servers and — for the sources page's "What's new"
+// (issue-135) — api.github.com) and was made possible by moving all
 // former inline <script> blocks into public/js/*.js. frame-ancestors 'none'
 // blocks clickjacking; the rest are cheap hardening defaults. HSTS is NOT set
 // here: it is ignored on plain-HTTP responses and belongs on the TLS edge
 // (reverse proxy), so it is added in nginx.conf.
 const SECURITY_HEADERS = {
-  "content-security-policy": "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  // Keep in sync with nginx.conf and charge-map-chart/templates/nginx-configmap.yaml
+  // (the TLS edge) — the sources page's "What's new" fetches the release notes
+  // from api.github.com (issue-135); dev serves the same policy so local
+  // testing matches production.
+  "content-security-policy": "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org; connect-src 'self' https://api.github.com; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   "x-frame-options": "DENY",
   "referrer-policy": "strict-origin-when-cross-origin",
   "permissions-policy": "geolocation=(), camera=(), microphone=()",
@@ -474,6 +494,7 @@ const server = http.createServer(async (req, res) => {
         tiers: Object.fromEntries(
           Object.entries(TIERS).map(([k, v]) => [k, { label: v.label, intervalMs: v.intervalMs }]),
         ),
+        hdvHistory: state.hdvHistory, // { CC: [{d, hdv, total}] } — F, issue-095 (optional field: Go omits when empty)
         error: state.error,
         providers: providerNames(),
         version: versionInfo.version,

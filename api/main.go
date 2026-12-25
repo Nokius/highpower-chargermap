@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"sort"
 	"strings"
 	"time"
 
@@ -86,12 +87,55 @@ func statusHandler(w http.ResponseWriter, _ *http.Request) {
 	// and /api/status is polled on every page load. The output is keyed by
 	// the key suffix ("GB", "gb-mfg", …) exactly as before (status contract,
 	// issue-032), so the response shape is unchanged.
-	resp := buildStatusResponse(meta, sourceKeys(ctx), cacheTS)
+	resp := buildStatusResponse(meta, sourceKeys(ctx), hdvHistory(ctx, meta), cacheTS)
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)
 }
 
 const sourceKeyPrefix = "metadata:sources:"
+
+// hdvSample is one per-country heavy-duty-transport sample (issue-095 F):
+// how many of that country's >=300 kW sites are designed for HDV and on which
+// UTC day, as written by the sync workers (app/hdv-history.js) into the
+// hdv:history:<CC> hash (field = "YYYY-MM-DD", value = this JSON object).
+type hdvSample struct {
+	D     string `json:"d"`
+	Hdv   int    `json:"hdv"`
+	Total int    `json:"total"`
+}
+
+// hdvHistory reads the per-country HDV series. It is intentionally small:
+// each hash holds at most ~400 fields (daily, capped by the sync worker), so
+// these HGETALLs on top of /api/status are the same order as the existing
+// per-source reads. A corrupt sample is skipped — one bad field must never
+// make /api/status fail. Countries with no series yet are simply absent, and
+// the field is omitted from the response when nothing at all is present, so
+// an old sync-worker fleet (pre-F) keeps the pre-F /api/status shape.
+func hdvHistory(ctx context.Context, meta map[string]string) map[string][]hdvSample {
+	out := map[string][]hdvSample{}
+	for cc := range meta {
+		vals, err := rdb.HGetAll(ctx, "hdv:history:"+strings.ToUpper(cc)).Result()
+		if err != nil || len(vals) == 0 {
+			continue
+		}
+		samples := make([]hdvSample, 0, len(vals))
+		for d, raw := range vals {
+			var s hdvSample
+			if json.Unmarshal([]byte(raw), &s) != nil {
+				continue
+			}
+			if s.D == "" {
+				s.D = d // the hash field is authoritative
+			}
+			samples = append(samples, s)
+		}
+		sort.Slice(samples, func(i, j int) bool { return samples[i].D < samples[j].D })
+		if len(samples) > 0 {
+			out[strings.ToUpper(cc)] = samples
+		}
+	}
+	return out
+}
 
 func sourceKeys(ctx context.Context) map[string]map[string]string {
 	var cursor uint64
@@ -123,8 +167,9 @@ func sourceKeys(ctx context.Context) map[string]map[string]string {
 //
 //	meta      = the "metadata:refresh" hash (cc -> last refresh ts)
 //	sources   = per-source hash maps, keyed by the redis key suffix (cc)
+//	hdv       = per-country HDV series (issue-095 F), empty when nothing stored
 //	cacheBuiltAt = when the in-memory charger cache was last built
-func buildStatusResponse(meta map[string]string, sources map[string]map[string]string, cacheBuiltAt time.Time) map[string]any {
+func buildStatusResponse(meta map[string]string, sources map[string]map[string]string, hdv map[string][]hdvSample, cacheBuiltAt time.Time) map[string]any {
 	type countryInfo struct {
 		Country   string `json:"country"`
 		Refreshed string `json:"refreshed,omitempty"`
@@ -174,6 +219,12 @@ func buildStatusResponse(meta map[string]string, sources map[string]map[string]s
 	}
 	if len(srcOut) > 0 {
 		resp["sources"] = srcOut
+	}
+	// Optional presence: absent while no sync worker has written a sample yet
+	// (e.g. during the first hours after a deploy); strict shape when present
+	// (test/status-contract.mjs pins the same rule in both deployment shapes).
+	if len(hdv) > 0 {
+		resp["hdvHistory"] = hdv
 	}
 	return resp
 }

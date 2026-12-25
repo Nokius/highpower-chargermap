@@ -258,8 +258,17 @@ html, body {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
+  /* It is a <button> (issue-129b): reset the default button chrome so it
+     still reads as the muted glyph, but is a real interactive control. */
+  border: 0;
+  background: none;
+  padding: 2px;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 3px;
 }
 #panel .cpo-card .cpo-truck-badge:hover { color: var(--text); }
+#panel .cpo-card .cpo-truck-badge:focus-visible { outline: 2px solid #4a86e8; outline-offset: 1px; }
 
 /* master “All” + “Top 20” checkboxes – one sticky row at the top of the list */
 #panel .cpo-card .filter-list .cpo-masters {
@@ -905,6 +914,33 @@ a.badge:hover {
 }
 .popup-truck .truck-icon { width: 15px; height: 12px; }
 
+/* HDV mark in the map popup (issue-095): headline + the per-signal reason
+   line, so every marked site is explainable at a glance (see HDV_REASON). */
+.popup-hdv {
+  margin-top: 6px;
+  border: 1px solid #d3f9d8;
+  background: #f4fcf6;
+  border-radius: 7px;
+  padding: 5px 9px 6px;
+}
+.popup-hdv-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2b8a3e;
+}
+.popup-hdv-h .truck-icon { width: 15px; height: 12px; }
+.popup-hdv-r {
+  display: block;
+  font-size: 11px;
+  color: #5c6c5f;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+.popup-hdv-r b { color: #2b8a3e; font-weight: 600; }
+
 .popup-status {
   display: inline-block;
   font-size: 13px;
@@ -1067,6 +1103,68 @@ a.badge:hover {
 }
 .cpd-stat.cpd-stat-click .v {
   color: var(--text);
+}
+/* HDV profile block in the CPO detail card (issue-095 G): share bar + the
+   two tiers from the committed research table (public/js/hdv-cpos.js). */
+.cpd-hdv {
+  margin-top: 14px;
+  background: rgba(47, 158, 68, 0.08);
+  border: 1px solid rgba(47, 158, 68, 0.4);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.cpd-hdv-top { display: flex; align-items: center; }
+.cpd-hdv-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #7fd08f;
+}
+.cpd-hdv-title .truck-icon { width: 15px; height: 12px; }
+.cpd-hdv-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-left: 4px;
+}
+.cpd-hdv-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line, #2c3a4c);
+  overflow: hidden;
+  margin: 8px 0 6px;
+}
+.cpd-hdv-bar i { display: block; height: 100%; background: var(--accent); }
+.cpd-hdv-nums {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.cpd-hdv-nums b { color: var(--text); font-weight: 600; }
+.cpd-hdv-break {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 7px;
+  line-height: 1.5;
+  border-top: 1px dashed var(--line, #2c3a4c);
+  padding-top: 6px;
+}
+.cpd-hdv-break b { color: #7fd08f; font-weight: 600; }
+.cpd-hdv-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: #7fd08f;
+  margin-top: 6px;
+  line-height: 1.45;
 }
 .cpd-countries {
   margin-top: 12px;
@@ -2414,6 +2512,11 @@ header .src-link:focus-visible {
 /* Zebra striping for readability */
 .sources table.sources-table tbody tr:nth-child(even) {
   background: rgba(255, 255, 255, 0.02);
+}
+
+/* License column: "No license published" is honest emptiness, not a grant — mute it */
+#live-table td.license-none {
+  color: var(--muted);
 }
 
 /* Hover state for row tracking */

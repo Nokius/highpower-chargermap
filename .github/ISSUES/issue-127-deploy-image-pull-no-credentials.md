@@ -1,5 +1,5 @@
-* Status: in progress
-* GitHub: #196
+* Status: resolved (shipped in v0.7.5, deployed 2026-12-25, rev 12)
+> **GitHub:** #196
 * Deploy / image pull / chart
 
 # Deploy: image pull 403/401 — no credential wired, package not pullable
@@ -65,3 +65,48 @@ Until one of these lands, the `ghcr-pull` secret cannot pull them, and the
 chart fix alone cannot heal a live pull. The pre-flight check is what turns
 "found out 5 minutes after the upgrade, API in backoff" into "refused before
 the upgrade".
+## Follow-up (operator, post v0.7.5)
+
+The code-side fix is in (credential on every pod spec + pre-flight gate).
+The live cluster still cannot pull `highpower-chargermap` /
+`highpower-chargermap-api` because the `ghcr-pull` token has no read on
+them. To finish the heal:
+
+1. Determine which account/namespace owns those two image packages and
+   make them pullable: grant the token `packages: read` (a classic PAT
+   works; fine-grained tokens only read what their account can see —
+   these two are invisible to it) or set the packages to Public (they
+   carry no secrets — credentials are injected at runtime; the repo is
+   public).
+2. Refresh `ghcr-pull` in the cluster with the working credential.
+3. `GHCR_TOKEN=... bash tools/preflight-pull.sh -n chargermap -f
+   deploy/values.yaml` → all OK.
+4. `helm upgrade chargermap ./charge-map-chart -n chargermap -f
+   deploy/values.yaml`, watch the api pods come up.
+## Resolution (2026-12-25)
+
+Two independent faults, both real, neither the token:
+
+1. **The secret's `auths` key was `https://ghcr.io`** (the `docker login
+   https://ghcr.io` footgun). The kubelet matches the image's registry
+   (`ghcr.io`) against the key, finds no match, and **silently ignores the
+   secret** → anonymous pull → 401 on private packages. This is the answer
+   to "why is the secret not used": it was there, and it was ignored.
+   Fixed in-cluster by rewriting the key to `ghcr.io`.
+2. **The pre-flight presented the credential wrong**: `Bearer <token>` with
+   a mangled scope, while docker/buildah/kubelets send
+   `Authorization: Basic base64(user:token)` + `?account=user` — and GHCR's
+   `/token` endpoint rejects classic PATs as Bearer (401). The pre-flight now
+   performs the real pull dance; it also detects and reports the `https://`
+   key fault explicitly.
+
+Verified: buildah pulled `highpower-chargermap:v0.7.5` with the same token
+(its log shows the Basic+account exchange succeeding); the pre-flight went
+3× OK; `helm upgrade` (rev 12) rolled the api + frontend out cleanly and the
+footer now reports 0.7.5.
+
+Lessons encoded so it does not recur:
+- pre-flight is a hard step of the upgrade runbook (DEPLOY.md)
+- the render gate asserts `imagePullSecrets` on every image-consuming pod
+- the pre-flight's own credential handling (Basic+account, full-scope
+  encoding, `https://`-key detection) is unit-visible in its output

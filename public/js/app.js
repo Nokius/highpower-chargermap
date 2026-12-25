@@ -35,6 +35,56 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
 
 const markers = new Map(); // charger id -> marker
 let allChargers = [];
+// Debug probe for automated QA (enabled by ?debug): counts exactly what the
+// map would render under the current (selection, slider) state — passFor is
+// the single source of truth for "what the user sees".
+if (new URLSearchParams(location.search).has("debug")) {
+  window.__hpcm = {
+    cpo: () => [...activeCpos],
+    count: () => allChargers.filter((c) => viewEngine.passFor(c)).length,
+    countTruck: () => allChargers.filter((c) => viewEngine.passFor(c) && c.is_truck).length,
+    // What the disc stage would actually render under the current focus — the
+    // same predicate showDiscs() uses (passFor + the CPO/country scope), so
+    // QA measures the user-visible number, not the global selection.
+    focusCount: () => {
+      let n = 0;
+      for (const c of allChargers) {
+        if (!viewEngine.passFor(c, viewEngine.active)) continue;
+        if (viewEngine.activeType === "cpo") {
+          const s = Array.isArray(viewEngine.active) ? viewEngine.active : [viewEngine.active];
+          if (!s.includes(c.cpo)) continue;
+        }
+        if (viewEngine.activeType === "country" && viewEngine.active && c.country !== viewEngine.active) continue;
+        n++;
+      }
+      return n;
+    },
+    focus: () => ({ type: viewEngine.activeType, active: viewEngine.active, truckFocus: viewEngine.truckFocus, topFocus: viewEngine.topFocus }),
+    // Where the map currently points (for QA: verify a focus centred on the
+    // chargers' real positions with no drift). null while the view is undefined.
+    center: () => { const c = map.getCenter(); return { lat: c.lat, lng: c.lng, zoom: map.getZoom() }; },
+    zoomTo: (z) => { map.setView(map.getCenter(), z); },
+    traceOn: () => {
+      window.__calls = window.__calls || [];
+      if (window.__calls.wired) return;
+      window.__calls.wired = true;
+      for (const fn of ["focusCpos", "showAllCpos", "dismissCpoFocus", "restoreList"]) {
+        const o = viewEngine[fn];
+        viewEngine[fn] = function (...a) { window.__calls.push({ fn, args: a.slice(0, 4).map((x) => Array.isArray(x) ? `[${x.length}]` : x) }); return o.apply(this, a); };
+      }
+    },
+    calls: () => window.__calls || [],
+    truckCount: () => allChargers.filter((c) => c.is_truck).length,
+    truckKeys: () => truckHdvKeys(),
+    slider: () => Number(document.getElementById("kw-slider").value),
+    setSlider: (i) => {
+      const s = document.getElementById("kw-slider");
+      s.value = i;
+      s.dispatchEvent(new Event("input"));
+      s.dispatchEvent(new Event("change"));
+    },
+  };
+}
 const activeCpos = new Set();
 
 /* ------------------------------------------------------------------ *\\
@@ -54,13 +104,28 @@ const activeCpos = new Set();
 const EV_ICON_SVG = `<svg class="ev-station-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.77,7.23L19.78,7.22L16.06,3.5L15,4.56L17.11,6.67C16.17,7.03 15.5,7.93 15.5,9A2.5,2.5 0 0,0 18,11.5C18.36,11.5 18.69,11.42 19,11.29V18.5A1,1 0 0,1 18,19.5A1,1 0 0,1 17,18.5V14A2,2 0 0,0 15,12H14V5A2,2 0 0,0 12,3H6A2,2 0 0,0 4,5V21H14V13.5H15.5V18.5A2.5,2.5 0 0,0 18,21A2.5,2.5 0 0,0 20.5,18.5V9C20.5,8.31 20.22,7.68 19.77,7.23M18,10A1,1 0 0,1 17,9A1,1 0 0,1 18,8A1,1 0 0,1 19,9A1,1 0 0,1 18,10M8,18V13.5H6L10,6V11H12L8,18Z"/></svg>`;
 
 // A truck pad (HPC at a motorway rest stop / parking garage serving trucks)
-// is signalled in the site *name* by the sources — no feed exposes a vehicle
-// class yet — so truck orientation is detected from the name. Per-language
-// truck vocabulary; word-boundaries keep "transport"/"lkw" from false-matching
-// (issue-095). "lasten"/"lastwagen" are valid German that no live station used
-// on 2026-12-23 but stay so a future feed can surface them. This string is the
-// single source of truth — test/truck-detect.test.mjs reads it back from here.
-const TRUCK_NAME_RE = /\b(truck|lkw|lastbil|lasten|lastwagen|transporter)\b/i;
+// is signalled by the sources in the site *name* — or, where the name is a bare
+// operator label ("Milence", "Shell Deutschland GmbH"), in the *address*.
+// Precision rule (issue-095, user 2026-12-25): a marked site must be CLEARLY
+// for heavy-duty transport; capability ("trucks possible", plain CCS) never
+// marks, and ambiguous words are excluded — "Transporter" is a VAN in German,
+// "Nutzfahrzeug" any commercial vehicle. The name list therefore holds only
+// unambiguous truck words (2026-12-25 audit: incl. plural "trucks", FR
+// "camions", "poids lourd", NO "tungtransport"); word boundaries keep
+// "transport" and street names like "Melkweg" (letters l-k-w) from
+// false-matching. This string is the single source of truth —
+// test/truck-detect.test.mjs reads it back from here, and app/hdv-history.js
+// asserts the sync-side copy is byte-identical.
+const TRUCK_NAME_RE = /\b(truck|trucks|lkw|lastbil|lasten|lastwagen|camions|camion|poids[ -]lourds|tungtransport)\b/i;
+// Address fallback: only DEDICATED truck-area wording marks a site (the name
+// is a bare operator label but the registered address says "LKW Parkplatz").
+// (a) unambiguous truck words, or (b) truck/camion + a parking/depot/stop
+// word — and capability notes ("trucks possible" / "möglich") are rejected:
+// "a truck could fit" is not "designed for trucks" (2 NL sites, 2026-12-25).
+const TRUCK_ADDR_DEDICATED = /\b(lkw|lastwagen|lastbil|poids[ -]lourds|tungtransport)\b/i;
+const TRUCK_ADDR_AREA = /\b(truck|trucks|camion)\b/i;
+const TRUCK_ADDR_ZONE = /\b(parking|parkplatz|stellplatz|depot|stop|zone|aire|hal|b[åa]sen)\b/i;
+const TRUCK_ADDR_NOT = /\b(truck|trucks|lkw)\s*(possible|m\u00f6glich|mogelijk|mulig)\b/i;
 
 // Re-derived after every /api/chargers load (initial + the 24 h silent
 // refresh) so the truck pills/chips track the live dataset. Tags each charger
@@ -69,30 +134,93 @@ const TRUCK_NAME_RE = /\b(truck|lkw|lastbil|lasten|lastwagen|transporter)\b/i;
 const truckStats = {};
 const TRUCK_ORIENTED_MIN_SHARE = 0.25; // >=25% of a CPO's >=300 kW fleet is truck
 const TRUCK_ORIENTED_MIN_COUNT = 2; // and at least two pads (a single 100% CPO is noise)
+// Name is the primary signal; the address fallback catches sites whose name is
+// a bare operator label but whose address is a dedicated truck area (6 DE
+// "LKW Parkplatz" sites, 2026-12-25 audit). Capability notes never mark.
+// The server stamps the full signal stack (operator field E, name/address A,
+// 1 MW MCS cabling, mislabel power anomaly D, HDV-only CPO tier G) onto every
+// charger as `hdv_source` (issue-095, app/hdv-cpos.mjs). The client trusts it
+// and renders the matching reason line; hasTruckSignal() below is only the
+// fallback for responses from a pre-stack sync (so an old API still shows the
+// name-based marks instead of nothing). The tier table behind the reason text
+// is public/js/hdv-cpos.js (generated from tools/research/hdv-cpos.json).
+const HDV_REASON = {
+  name: () => "site name or registered address says so",
+  mcs: (c) => (c.max_kw >= 1000 ? "1 MW cabling — only heavy vehicles plug into MCS" : "MCS (1 MW class) cabling — heavy-vehicle design"),
+  anomaly: (c) => `register lists ${(c.connectors || []).join(", ")}, but ${fmtPower(c.max_kw)} is only possible on a 1 MW (MCS) gun`,
+  hdv_only: (c) => `${cpoDisplay(c.cpo)} operates a heavy-duty-only network — every site is a truck facility`,
+  "no-nobil": (c) => `NOBIL register classifies the points for ${c.hdv_class === "bus" ? "buses" : "trucks"}`,
+};
+function hdvReason(c) {
+  const r = HDV_REASON[c.hdv_source];
+  if (r) return r(c);
+  // provider E without a recognised source name (future feeds)
+  return "operator data marks this site for heavy vehicles";
+}
+function hasTruckSignal(c) {
+  if (TRUCK_NAME_RE.test(c.name || "")) return true;
+  const ad = (c.address || "") + " " + (c.city || "");
+  if (TRUCK_ADDR_DEDICATED.test(ad)) return true;
+  if (TRUCK_ADDR_AREA.test(ad) && TRUCK_ADDR_ZONE.test(ad) && !TRUCK_ADDR_NOT.test(ad)) return true;
+  return false;
+}
 function refreshTruckStats() {
   for (const k of Object.keys(truckStats)) delete truckStats[k];
   for (const c of allChargers) {
-    c.is_truck = TRUCK_NAME_RE.test(c.name || "");
+    // Server flag first (full stack, incl. anomaly + HDV-only tier); the
+    // client name/address rule is the fallback for pre-stack responses.
+    c.is_truck = c.hdv_source ? true : hasTruckSignal(c);
     const s = (truckStats[c.cpo] = truckStats[c.cpo] || { truck: 0, total: 0 });
     s.total++;
     if (c.is_truck) s.truck++;
+    // The committed HDV tier table (issue-095 G) states the operator identity:
+    // "only" CPOs are 100 % truck by definition; "operator" CPOs carry a
+    // verified badge. Both keep `oriented` so the per-row chip stays dense —
+    // the master box no longer reads this flag (it selects every CPO with a
+    // single HDV-marked site, truckHdvKeys, issue-132/#203 refinement).
+    const t = hdvTier(c.cpo);
+    if (t) s.hdvTier = t.hdv;
   }
   for (const k of Object.keys(truckStats)) {
     const s = truckStats[k];
-    s.oriented = s.truck >= TRUCK_ORIENTED_MIN_COUNT
-      && s.total > 0 && (s.truck / s.total) >= TRUCK_ORIENTED_MIN_SHARE;
+    s.oriented = s.hdvTier === "only" || s.hdvTier === "operator"
+      || (s.truck >= TRUCK_ORIENTED_MIN_COUNT
+        && s.total > 0 && (s.truck / s.total) >= TRUCK_ORIENTED_MIN_SHARE);
   }
+}
+// Tier-table lookup mirroring the server resolver (app/hdv-cpos.mjs): raw
+// key, first word (full operator names in c.cpo), then a normalised alias
+// pass (g&v == g-v). The generated table is keyed by the research key.
+function hdvTier(cpo) {
+  const t = window.HDV_CPOS || {};
+  if (t[cpo]) return t[cpo];
+  const first = String(cpo ?? "").trim().split(/\s+/)[0];
+  if (first && t[first]) return t[first];
+  const n = (x) => String(x ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const nk = n(cpo);
+  const nf = n(first);
+  for (const k of Object.keys(t)) {
+    const nk2 = n(k);
+    if (nk2 === nk || nf && nk2 === nf) return t[k];
+  }
+  return null;
 }
 // Small inlined truck glyph for the CPO filter row (Font Awesome Free
 // "truck", CC BY 4.0 — see README Attribution; the MDI truck we first tried
 // is a stroke icon that fills in as a black blob at 13 px, so the FA variant,
 // whose cab/wheels stay legible, is the one we ship). Same pattern as the
 // ev-station icon: inlined, CSP-safe, sized by class. Issue-095.
-// The CPOs currently wearing the truck chip (the "Heavy-duty CPO" master box selects
-// exactly this set). Derived from truckStats, which refreshTruckStats() keeps
-// current after every /api/chargers load.
-function truckOrientedKeys() {
-  return Object.keys(truckStats).filter((k) => truckStats[k].oriented);
+// The CPOs with HDV-marked chargers (the "Heavy-duty CPO" master box selects
+// exactly this set, via truckHdvKeys()). Derived from truckStats, which
+// refreshTruckStats() keeps current after every /api/chargers load.
+// The master box's selection set (issue-095, refined 2026-12-25 per #203):
+// EVERY operator with at least one HDV-marked charger — the exact set whose
+// rows wear the per-row truck icon. The box and the chips must agree, or the
+// list advertises an operator the box refuses to select. `oriented` (the
+// >=2-sites / >=25%-share rule) still steers the per-row chip, not the master
+// box: a CPO with a single verified HDV hub is still an HDV CPO.
+function truckHdvKeys() {
+  return Object.keys(truckStats).filter((k) => truckStats[k].truck > 0);
 }
 const TRUCK_ICON_SVG = `<svg class="truck-icon" viewBox="0 0 640 512" width="15" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M624 352h-16V243.9c0-12.7-5.1-24.9-14.1-33.9L494 110.1c-9-9-21.2-14.1-33.9-14.1H416V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48v320c0 26.5 21.5 48 48 48h16c0 53 43 96 96 96s96-43 96-96h128c0 53 43 96 96 96s96-43 96-96h48c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16zM160 464c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm320 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm80-208H416V144h44.1l99.9 99.9V256z"/></svg>`;
 
@@ -161,15 +289,52 @@ const viewEngine = {
   // in which it has chargers.
   passFor(c, scope) {
     // Without a CPO focus this is exactly passes() — the fallback must not
-    // touch the all-operators or country views.
-    if (this.activeType !== "cpo") return this.passes(c);
+    // touch the all-operators view. Exception (issue-132/#204): a COUNTRY
+    // focus entered from the Heavy-duty CPO (truck) view composes with the
+    // view's HDV gate — the gate is a property of the view, not of the CPO
+    // focus, so clicking the Germany badge while the truck box is checked
+    // must show Germany's HDV sites, not its whole ≥400 kW fleet (which
+    // used to fly there: 373 instead of 20).
+    if (this.activeType !== "cpo") {
+      if (this.activeType === "country" && this.truckFocus) {
+        return this.passes(c) && c.is_truck;
+      }
+      return this.passes(c);
+    }
     if (!activeCpos.has(c.cpo)) return false;
     // The Top 20 view is a strict band filter ACROSS its operators — the
     // per-CPO fallback must not apply there (issue-053), or at the 1 MW
     // band it would widen every operator down to its own largest band and
     // show e.g. 607 sub-1 MW stations. The fallback only serves the
     // "focus one or a few CPOs" case, where an empty map is the problem.
-    if (this.topFocus || this.truckFocus) return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
+    if (this.topFocus || this.truckFocus) {
+      // The Heavy-duty CPO (truck) view shows only the HDV-marked sites of the
+      // selected operators — a mixed CPO (Uno-X, Q8, St1…) must not dump its
+      // whole car fleet into a truck view (issue-095 showstopper, 2026-12-25
+      // live QA). HDV-only operators (Milence) pass this naturally: every
+      // one of their >=300 kW sites is marked hdv by the sync. The power band
+      // still applies, so the slider narrows within the HDV set.
+      if (this.truckFocus) {
+        // issue-131: a SINGLE-CPO truck focus (the per-row truck icon) needs
+        // issue-048's band fallback — over the HDV histogram — so a CPO whose
+        // HDV sites all sit below the selected band (EVN: 12 HDV sites at
+        // 300–360 kW at the default 400 band) shows "the next lower value"
+        // of its HDV sites instead of an empty map. The fallback follows the
+        // CPO only at the band the focus was created at (fallbackEntryBand);
+        // move the slider anywhere else and the filter is strict again.
+        // The Heavy-duty CPO master view (a MULTI-operator focus) stays strict
+        // — like Top 20 (issue-053): a cross-operator view must not widen
+        // every operator down to its own largest band.
+        if (!Array.isArray(this.active)) {
+          if (this.fallbackEntryBand !== Number(el("kw-slider").value)) {
+            return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)] && c.is_truck;
+          }
+          return c.is_truck && c.max_kw >= cpoEffectiveBand.forCpo(c.cpo, Number(el("kw-slider").value), true);
+        }
+        return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)] && c.is_truck;
+      }
+      return c.max_kw >= KW_STEPS[Number(el("kw-slider").value)];
+    }
     // With a CPO focus: the charger's own CPO decides the band. If that CPO
     // has chargers in the selected band the band stays the selected one
     // (identical to passes); if not, it steps down to the highest lower band
@@ -263,6 +428,20 @@ const viewEngine = {
         // The Top 20 / Heavy-duty CPO (truck) views return to the home view — ALL CPOs —
         // regardless of what was selected before they were checked (issue-046).
         this.showAllCpos();
+      } else if (this.activeType === "country" && this.truckFocus) {
+        // A country focus drilled in FROM the truck view: back goes up one
+        // level — to the truck view (the box stays checked), not home
+        // (issue-132/#204: the gate is a view property; the country drill is
+        // a refinement inside it, like the slider is).
+        const keys = truckHdvKeys();
+        if (keys.length) {
+          this.active = null;
+          this.activeType = null;
+          this.fallbackEntryBand = null;
+          this.focusCpos(keys, true, false, false, true);
+          return;
+        }
+        this.showAllCpos();
       } else {
         const wasCpo = this.activeType === "cpo";
         this.active = null;
@@ -299,7 +478,9 @@ const viewEngine = {
   focusCountry(cc) {
     this.active = cc;
     this.activeType = "country"; // vs "cpo" — one focus at a time
-    const pts = this.bubbles.get(cc).pts.filter(this.passes);
+    // passFor, not passes: under the truck view the fly-to bounds are the
+    // country's HDV sites (issue-132/#204); otherwise passFor IS passes.
+    const pts = this.bubbles.get(cc).pts.filter((c) => this.passFor(c));
     if (pts.length) {
       const bounds = L.latLngBounds(pts.map((c) => [c.lat, c.lon]));
       this.destZoom = Math.min(Math.max(map.getBoundsZoom(bounds, false, [30, 30]), 6), 8);
@@ -356,7 +537,7 @@ const viewEngine = {
     const on = new Set(keys);
     const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
     const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
-    const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+    const truckKeys = truckHdvKeys().filter((k) => allKeys.includes(k));
     const rows = {};
     for (const k of allKeys) rows[k] = on.has(k);
     this.listSnapshot = {
@@ -380,7 +561,7 @@ const viewEngine = {
     for (const cpo of cpos) activeCpos.add(cpo);
     const allKeys = [...new Set(allChargers.map((c) => c.cpo))];
     const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
-    const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+    const truckKeys = truckHdvKeys().filter((k) => allKeys.includes(k));
     const allCb = box.querySelector(".cpo-all:not(.cpo-top-all):not(.cpo-truck-all) input");
     const topCb = box.querySelector(".cpo-top-all input");
     const truckCb = box.querySelector(".cpo-truck-all input");
@@ -572,7 +753,22 @@ const viewEngine = {
   scopeLabel(scope) {
     if (!scope) return "";
     if (this.activeType === "cpo") {
-      if (!Array.isArray(scope)) return cpoDisplay(scope);
+      if (!Array.isArray(scope)) {
+        // A single CPO: the display name, with a tier-aware qualifier when the
+        // focus came from the truck icon (issue-129) — the chip must name what
+        // the user got (only the truck sites), not the whole fleet. The phrase
+        // is tier-aware (mirroring the detail-card badge) so "HDV-only" is
+        // NEVER used for a mixed operator: Uno-X/Q8/St1 run truck facilities
+        // among car chargers and must read as HDV *sites of* that operator,
+        // not as an HDV-only network (that phrase is reserved for Milence/
+        // ElectroFleet/nanuq, whose whole fleet is truck facilities).
+        if (this.truckFocus) {
+          const t = hdvTier(scope);
+          const qual = t ? (t.hdv === "only" ? "HDV-only network" : "verified HDV sites") : "truck sites";
+          return cpoDisplay(scope) + " · " + qual;
+        }
+        return cpoDisplay(scope);
+      }
       // Exactly the top-20 set (and nothing else) reads "Top 20" — the
       // master box's own name — instead of the bare count (issue-046).
       // Compare against the FULL top-20 list, never the (mirrored)
@@ -582,9 +778,9 @@ const viewEngine = {
       const topKeys = (window.CPO_TOP20 || []).filter((k) => allKeys.includes(k));
       if (topKeys.length > 0 && scope.length === topKeys.length
           && topKeys.every((k) => scope.includes(k))) return "Top 20";
-      // Exactly the truck-oriented set (and nothing else) reads "Heavy-duty CPO" — the
+      // Exactly the HDV set (and nothing else) reads "Heavy-duty CPO" — the
       // master box's own name (issue-095), not the bare count.
-      const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+      const truckKeys = truckHdvKeys().filter((k) => allKeys.includes(k));
       if (truckKeys.length > 0 && scope.length === truckKeys.length
           && truckKeys.every((k) => scope.includes(k))) return "Heavy-duty CPO";
       return scope.length + " operators";
@@ -618,8 +814,10 @@ const viewEngine = {
       return;
     }
     this.backChip.style.display = this.active ? "block" : "none";
+    const suffix = this.activeType === "cpo" ? "all operators"
+      : this.truckFocus ? "Heavy-duty CPO" : "All countries";
     this.backChip.textContent = "← " + escapeHtml(this.active ? this.scopeLabel(this.active) : "All")
-      + " · " + (this.activeType === "cpo" ? "all operators" : "All countries");
+      + " · " + suffix;
   },
 
   showBadges() {
@@ -755,10 +953,22 @@ function bandIndexForKw(kw) {
 // chargers at all), the selected band is kept (the view is empty either
 // way). Returns a band value usable as `c.max_kw >= band`.
 const cpoEffectiveBand = (() => {
-  const by = {}; // cpo -> band index -> charger count
-  const rebuild = () => {
-    for (const k in by) delete by[k];
+  // Two histograms: `by` counts every charger of the CPO (the issue-048
+  // fallback for a normal CPO focus); `hdvBy` counts only the HDV-marked
+  // ones. The truck focus (issue-129b) shows the HDV subset, so ITS fallback
+  // must find the highest lower band with an HDV charger — the "next smaller
+  // available value" of what the view actually shows (issue-131). Counting
+  // the whole fleet there would fall back to a band where the truck view is
+  // still empty (EVN: fleet to 500 kW, HDV sites only to 360 kW).
+  const by = {};
+  const hdvBy = {};
+  // cpo -> band index -> count; `onlyTruck` restricts the count to is_truck
+  // (is_truck is set by refreshTruckStats() before every rebuild).
+  const rebuild = (onlyTruck) => {
+    const table = onlyTruck ? hdvBy : by;
+    for (const k in table) delete table[k];
     for (const c of allChargers) {
+      if (onlyTruck && !c.is_truck) continue;
       const m = c.max_kw;
       if (!m || m <= 0) continue;
       let idx = -1;
@@ -766,11 +976,11 @@ const cpoEffectiveBand = (() => {
         if (m >= KW_STEPS[i]) idx = i; else break;
       }
       if (idx < 0) continue;
-      (by[c.cpo] = by[c.cpo] || new Array(KW_STEPS.length).fill(0))[idx]++;
+      (table[c.cpo] = table[c.cpo] || new Array(KW_STEPS.length).fill(0))[idx]++;
     }
   };
-  const forCpo = (cpo, selectedIdx) => {
-    const counts = by[cpo];
+  const forCpo = (cpo, selectedIdx, truckOnly = false) => {
+    const counts = (truckOnly ? hdvBy : by)[cpo];
     const selectedBand = KW_STEPS[selectedIdx];
     if (!counts) return selectedBand; // no chargers at all — keep the band
     // The CPO has charger(s) in (or above) the selected band: no fallback.
@@ -882,6 +1092,7 @@ async function load() {
   allChargers = await chargersRes.json();
   refreshTruckStats(); // per-charger truck flag + per-CPO truck share (issue-095)
   cpoEffectiveBand.rebuild(); // per-CPO band histogram for the fallback (issue-048)
+  cpoEffectiveBand.rebuild(true); // HDV-only histogram: the truck focus's fallback (issue-131)
   
   // Validate that we have chargers with valid coordinates before fitting bounds
   const validChargers = allChargers.filter(c => c.lat && c.lon);
@@ -933,6 +1144,7 @@ function watchRefresh() {
       allChargers = d;
       refreshTruckStats(); // keep the truck pills/chips in sync (issue-095)
       cpoEffectiveBand.rebuild(); // refresh the per-CPO band histogram (issue-048)
+      cpoEffectiveBand.rebuild(true); // HDV-only histogram: the truck focus's fallback (issue-131)
       for (const c of allChargers) addMarker(c);
       // Only fit bounds if we have valid chargers with coordinates
       const validChargers = allChargers.filter(c => c.lat && c.lon);
@@ -1019,7 +1231,7 @@ function buildCpoFilter() {
   truckCb.title = "Show only the truck / heavy-duty transport operators";
   // Both master boxes mirror the state derived from the individual checks.
   const syncMasters = () => {
-    const truckKeys = truckOrientedKeys();
+    const truckKeys = truckHdvKeys();
     allCb.checked = cpos.every((k) => activeCpos.has(k));
     // The Top 20 box reflects "this selection IS the top 20" (issue-046),
     // not "all top 20 happen to be on" — the latter is true whenever the
@@ -1158,9 +1370,9 @@ function buildCpoFilter() {
       applyFilters();
       return;
     }
-    const truckKeys = truckOrientedKeys();
+    const truckKeys = truckHdvKeys();
     if (truckCb.checked) {
-      if (!truckKeys.length) return; // nothing is oriented — no truck view
+      if (!truckKeys.length) return; // no HDV sites anywhere — no truck view
       for (const k of cpos) {
         if (truckKeys.includes(k)) activeCpos.add(k); else activeCpos.delete(k);
       }
@@ -1279,13 +1491,36 @@ function buildCpoFilter() {
     // share of this CPO's >=300 kW chargers in the dataset are truck pads.
     // refreshTruckStats() ran before buildCpoFilter(), so the share is current.
     const tshare = truckStats[cpo];
-    if (tshare && tshare.oriented) {
-      const tb = document.createElement("span");
-      tb.className = "cpo-truck-badge";
-      tb.title = `CPO for heavy-duty transport — ${tshare.truck} of ${tshare.total} chargers in this dataset are truck pads (site names)`;
-      tb.innerHTML = TRUCK_ICON_SVG;
-      label.append(tb);
-    }
+  if (tshare && (tshare.oriented || tshare.truck > 0)) {
+    const tb = document.createElement("button");
+    tb.type = "button";
+    tb.className = "cpo-truck-badge";
+    tb.title = tshare.hdvTier === "only"
+      ? `Heavy-duty-only operator — all ${tshare.total} chargers in this dataset are truck facilities`
+      : tshare.hdvTier === "operator"
+        ? `Verified HDV network — ${tshare.truck} of ${tshare.total} chargers in this dataset are marked for heavy vehicles`
+        : `CPO for heavy-duty transport — ${tshare.truck} of ${tshare.total} chargers in this dataset are truck pads`;
+    tb.title += " — show only this operator's HDV locations";
+    tb.innerHTML = TRUCK_ICON_SVG;
+    // The truck icon is a BUTTON, not a label decoration (issue-129): the
+    // row's checkbox toggles the operator's WHOLE fleet into the filter, so
+    // a click landing in this <label> used to select all its sites — exactly
+    // what the truck icon promises NOT to do. stopPropagation keeps the
+    // label's default checkbox toggle out of it; the click enters the
+    // HDV-only focus for this one operator (the truck view's is_truck gate
+    // in passFor shows only the HDV-marked sites, and back returns to the
+    // pre-click selection). A CPO with no HDV-marked sites gets no badge —
+    // a button that would fly to an empty map is worse than none.
+    tb.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!truckStats[cpo] || truckStats[cpo].truck < 1) return;
+      viewEngine.pendingPre = [...activeCpos];
+      viewEngine.focusCpos([cpo], true, false, false, true);
+      viewEngine.editRestored = true; // the label toggle must not also run
+    });
+    label.append(tb);
+  }
     box.append(label);
     cpoRows.push({ cpo, label, inTop: top.includes(cpo) });
   }
@@ -1379,7 +1614,7 @@ const endMapFocus = (e) => {
         // input carries no class; the label does). Checked shows exactly the
         // truck-oriented operators; unchecked returns to ALL CPOs. The box's
         // own handler then finalizes the masters/redraw and defers to this.
-        const truckKeys = truckOrientedKeys().filter((k) => allKeys.includes(k));
+        const truckKeys = truckHdvKeys().filter((k) => allKeys.includes(k));
         if (input.checked) {
           if (viewEngine.truckFocus) {
             // Re-checking while the truck view is up: no-op.
@@ -1471,6 +1706,28 @@ const endMapFocus = (e) => {
   // refines a CPO focus (issue-043). Only "back", a badge re-click or
   // another country ends the scope.
   if (viewEngine.activeType === "country" && e.type === "input") return;
+  // #204: a box edit while the truck view is composed into a country focus
+  // LEAVES the truck view — a plain drop below would null the focus but keep
+  // truckFocus armed and let the re-derived box re-check itself (contradiction).
+  // Re-checking the truck box re-enters the truck view; anything else goes home
+  // (issue-046's leave-to-home rule).
+  if (viewEngine.activeType === "country" && viewEngine.truckFocus) {
+    const isTruck = input && (input.classList.contains("cpo-truck-all")
+      || (input.closest && input.closest(".cpo-truck-all")));
+    if (isTruck && input.checked) {
+      viewEngine.active = null;
+      viewEngine.activeType = null;
+      viewEngine.fallbackEntryBand = null;
+      viewEngine.focusCpos(truckHdvKeys(), true, false, false, true);
+      viewEngine.editHandled = true;
+      viewEngine.sync();
+      return;
+    }
+    viewEngine.showAllCpos();
+    viewEngine.editHandled = true;
+    viewEngine.sync();
+    return;
+  }
   viewEngine.active = null;
   viewEngine.activeType = null;
   viewEngine.fallbackEntryBand = null;
@@ -1596,18 +1853,46 @@ function openCpoDetail(cpo, country) {
     [maxKw ? fmtPower(maxKw) : "—", "strongest"],
   ];
   if (isTop) stats.push(["yes", "top 20 by EVSE count"]);
-  // Truck pads for this operator, counted from site names (issue-095).
-  // Shown for ANY share — "2 of 7" is an honest, useful fact for mixed
-  // fleets; the filter-row chip is what marks the strongly truck-oriented ones.
+  // HDV profile (issue-095 G): the committed tier table states the operator
+  // identity — "only" = 100 % truck network (every site is a truck facility,
+  // whatever its name), "operator" = verified HDV network (a truck division
+  // alongside car charging). The block below the stats grid makes that
+  // visible with a share bar, the truck MW a driver plans with, the 1 MW
+  // (MCS) gun count, and — for mixed networks — the per-signal breakdown,
+  // which doubles as the audit surface for the 98 % precision rule. CPOs
+  // outside the table keep the old count row ("18 truck pads / of 120").
   const tshare = truckStats[cpo];
+  const tier = hdvTier(cpo);
+  let hdvBlock = "";
+  // The HDV block is shown for ANY operator with HDV-marked sites (matching
+  // the truck icon's contract in the list — issue-129): tiered operators get
+  // the identity badge (HDV-only / verified HDV network), non-tiered ones get
+  // the same share bar + breakdown without a badge, so the card never hides
+  // the HDV story behind the tier table. Zero-HDV operators keep the plain
+  // stats grid (no "0 truck pads" row either — absence is the answer).
   if (tshare && tshare.truck > 0) {
-    // Strongly truck-oriented CPOs are presented by what they are — a CPO for
-    // heavy-duty transport; the raw share lives in the filter-row chip's
-    // tooltip, not here. Mixed fleets keep the plain count ("18 truck pads /
-    // of 120 …").
-    stats.push(tshare.oriented
-      ? ["CPO for heavy-duty transport", ""]
-      : [`${tshare.truck} truck pad${tshare.truck === 1 ? "" : "s"}`, `of ${tshare.total} in this dataset`]);
+    const share = tshare.total ? Math.round((100 * tshare.truck) / tshare.total) : 0;
+    const badge = tier ? (tier.hdv === "only" ? "HDV-only" : "verified HDV network") : "";
+    const mw = (tshare.total ? mine.filter((c) => c.is_truck).reduce((s, c) => s + (c.max_kw || 0), 0) / 1000 : 0).toFixed(1);
+    const mcs = mine.filter((c) => c.is_truck && (c.connectors || []).some((cn) => cn === "mcs" || cn === "type3")).length;
+    // Per-signal breakdown (the "why" behind each marked site).
+    const by = {};
+    for (const c of mine) if (c.is_truck) { const s = c.hdv_source || "name"; by[s] = (by[s] || 0) + 1; }
+    const labels = { name: "site name", mcs: "1 MW cabling", anomaly: "1 MW power", hdv_only: "HDV-only operator", "no-nobil": "operator data" };
+    const breakdown = Object.entries(by).map(([s, n]) => `${labels[s] || s} ×${n}`).join(" · ");
+    const note = tier && tier.hdv === "only"
+      ? "Operator serves heavy vehicles only — every site is a truck facility."
+      : tier
+        ? `${tier.display || cpoDisplay(cpo)} runs truck facilities among its car chargers (checked ${tier.verified}).`
+        : `Marked by the map's HDV signals (site name / 1 MW cabling / 1 MW power) — tap the truck icon in the list to see exactly these sites.`;
+    hdvBlock = `
+      <div class="cpd-hdv" data-share="${share}"${tier && tier.url ? ` data-basis="${escapeHtml(tier.basis || "")}"` : ""}>
+        <div class="cpd-hdv-top"><span class="cpd-hdv-title">${TRUCK_ICON_SVG} ${tshare.truck} of ${tshare.total} sites for trucks${badge ? ` <span class="cpd-hdv-badge">${badge}</span>` : ""}</span></div>
+        <div class="cpd-hdv-bar" role="img" aria-label="${share} % of this operator's sites are for trucks"><i class="cpd-hdv-barfill"></i></div>
+        <div class="cpd-hdv-nums"><span><b>${mw} MW</b> truck power</span><span><b>${mcs}</b> × 1 MW (MCS) guns</span></div>
+        ${breakdown ? `<div class="cpd-hdv-break">marked because: ${breakdown}</div>` : ""}
+        <div class="cpd-hdv-note">${note}</div>
+      </div>`;
   }
   const flagsTitle = countries.join(", ");
   body.innerHTML = `
@@ -1634,7 +1919,18 @@ function openCpoDetail(cpo, country) {
   return `<div class="cpd-stat${cls}"${attr}><span class="v" title="${escapeHtml(flagsTitle)}">${v}</span>${l ? `<span class="l">${escapeHtml(l)}</span>` : ""}</div>`;
       }).join("")}
     </div>
+    ${hdvBlock}
   `;
+  if (hdvBlock) {
+    // Share-bar width via CSSOM (el.style.width), not an HTML style attribute:
+    // the CSP (style-src without unsafe-inline, issue-037) blocks style
+    // attributes in innerHTML but not DOM style writes.
+    const barEl = body.querySelector(".cpd-hdv");
+    if (barEl) {
+      const f = barEl.querySelector(".cpd-hdv-barfill");
+      if (f) f.style.width = barEl.dataset.share + "%";
+    }
+  }
   body.querySelector(".cpd-close").addEventListener("click", closeCpoDetail);
   // Remember the trigger so we can return focus on close (aria-modal contract).
   lastFocusedBeforeDetail = document.activeElement;
@@ -1887,10 +2183,12 @@ function popupHtml(c) {
   const statusClass = "status-" + (c.status ?? "UNKNOWN").toLowerCase();
   const kw = c.max_kw ? fmtPower(c.max_kw) : "power unknown";
   const conn = c.connectors?.length ? ` · ${c.connectors.map(prettyPlug).join(" + ")}` : "";
-  // Truck pads are signalled in the site name (no feed exposes a vehicle
-  // class); the pill makes a truck facility obvious at a glance (issue-095).
+  // HDV mark (issue-095): headline says what it means for the driver; the
+  // reason line names the signal (server-stamped c.hdv_source) so the mark
+  // is always explainable; for a mislabelled 1 MW gun it also explains the
+  // feeds wrong connector label. No source = pre-stack fallback (name rule).
   const truckPill = c.is_truck
-    ? `<div class="popup-truck">${TRUCK_ICON_SVG}<span>truck pad</span></div>`
+    ? `<div class="popup-hdv"><span class="popup-hdv-h">${TRUCK_ICON_SVG} For heavy trucks</span><span class="popup-hdv-r">${escapeHtml(c.hdv_source ? hdvReason(c) : "named as a truck site")}</span></div>`
     : "";
   return `
     <div class="popup">

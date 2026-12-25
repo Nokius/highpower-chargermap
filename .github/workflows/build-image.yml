@@ -75,6 +75,50 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  # The sources page's "What's new" section (issue-135) renders the GitHub
+  # Release body of the deployed version, fetched by the browser at page load.
+  # This job makes the release the single source of truth for user-facing
+  # notes: the per-release writing moment is this command, and the notes are
+  # the CHANGELOG's "### For users" subsection (last in the version section)
+  # — no second notes file, nothing to remember. Runs on tag pushes only,
+  # independent of the image jobs: if it fails, the images still ship and
+  # the section simply stays hidden. The version header must match the tag
+  # ("0.7.6" in the file, "v0.7.6" the tag) so a tag cut from a tree that
+  # never bumped can't publish another version's notes.
+  create-release:
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Extract the For-users notes
+        id: notes
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          # The release section is "## [<tag>]"; its LAST subsection,
+          # "### For users", runs to the next "## " header and is the
+          # user-facing body (tools/release-notes.mjs, tested in test/).
+          if node tools/release-notes.mjs "$tag" > release-notes.md; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No \"### For users\" notes under \"## [${tag}]\" in CHANGELOG.md — skipping release creation; the What's new section stays hidden."
+          fi
+
+      - name: Create the release
+        if: steps.notes.outputs.ok == 'true'
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "${GITHUB_REF_NAME#v}" \
+            --notes-file release-notes.md \
+            --verify
+          gh release view "${GITHUB_REF_NAME}" --json url -q .url
+
   # The Go API is a separate, much smaller image built from api/ (distroless).
   # The chart expects <repo>-api so we tag the repo with the -api suffix.
   build-and-push-api:

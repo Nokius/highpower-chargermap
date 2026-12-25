@@ -4,6 +4,13 @@
 
 Status: **FIXED** (wired + verified against a real pull) · Severity: data-coverage · Milestone: 0.7.3
 
+> **Related:** the NOBIL dump carries a per-EVSE `Vehicle type` attribute
+> ("Rechargeable Medium or heavy truck" / "Rechargeable buses and trucks")
+> that this provider currently discards. The 2026-12-25 raw-feed audit
+> (issue-095 / #157) found it is populated for 938 truck/bus-class EVSEs
+> (~191 stations) — a structured heavy-duty signal a future phase could parse
+> instead of relying on site-name matching. See issue-095.
+
 ## What
 
 Wire NOBIL — the Norwegian national charging register, operated by **Enova SF**

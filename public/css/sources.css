@@ -215,3 +215,70 @@
 .sources h2 + .lead + ul li a:hover {
   text-decoration: underline;
 }
+
+/* Heavy-duty transport section (issue-095 F): beta badge + trend cells */
+.sources .badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 1px 6px 2px;
+  border-radius: 6px;
+  border: 1px solid var(--line, #333);
+  color: var(--muted, #888);
+  vertical-align: 2px;
+}
+.sources .badge.beta { border-color: var(--accent, #3a7); color: var(--accent, #3a7); }
+.sources .hdv-summary { margin: 10px 0 6px; font-size: 14px; }
+.sources .hdv-spark { vertical-align: -2px; color: var(--accent, #3a7); }
+.sources .hdv-up { color: #2a7; }
+.sources .hdv-down { color: #c55; }
+.sources #hdv .hint { font-size: 12px; margin-top: 8px; }
+
+/* "Support the project" donate button (sources page): same look as the map
+   header's, but the header rule is scoped to #app header, so the sources
+   page carries its own copy. Inlined markup + outbound link only (issue-090
+   approach) — no widget script, no CSP change. */
+.sources .donate {
+  position: relative;
+  display: inline-block;
+  background: #f6c915;
+  color: #1a171b;
+  border-radius: 4px;
+  font-family: "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  padding: 5px 10px 3px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .12s ease;
+}
+.sources .donate:hover { background: #fbce1a; }
+.sources .donate:focus-visible { outline: 2px solid #f6c915; outline-offset: 2px; }
+.sources .donate svg { position: absolute; left: 7px; top: 6px; }
+.sources .donate > span { margin-left: 19px; }
+
+/* --- What's new (issue-135 / GH #206) --------------------------------
+   Below "Support the project": the sources page carries the release notes;
+   the map app stays uncluttered. The section is EMPTY in the markup —
+   public/js/release-notes.js fills it at page load from the GitHub Release
+   of the deployed version (the release is created at tag time from the
+   CHANGELOG's "For users" lines). .rn-hidden is the default state: it is
+   removed only once the release body has loaded and rendered; any failure
+   (no version, no release, network, rate limit) leaves it hidden.
+   Visual language (2026-12-25 QA pass): the only colors in the block are
+   the page's link blue (interactive text) and the app accent green in the
+   version chip (4.7:1 on panel, AA) — the yellow is reserved for the
+   Liberapay CTA above, so it does not repeat here. Bullets use the muted
+   dot, not the yellow arrow of the first draft. */
+.sources .rn .rn-version { display: inline-block; margin-left: 10px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; color: var(--accent, #74c0fc); background: var(--panel, #1a212b); vertical-align: 1px; }
+.sources .rn-list { list-style: none; padding-left: 0; margin: 0 0 12px; }
+.sources .rn-list li { padding: 5px 0 5px 18px; position: relative; line-height: 1.5; color: var(--text); }
+.sources .rn-list li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); position: absolute; left: 3px; top: 11px; }
+.sources .rn-link { margin: 0; font-size: 0.9em; }
+.sources .rn.rn-hidden { display: none; }
+@media (max-width: 480px) {
+  .sources-table .hdv-spark { display: none; } /* keep "39 ▲6 vs Jul 25" only */
+}

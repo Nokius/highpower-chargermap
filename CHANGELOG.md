@@ -1,4 +1,55 @@
 # Changelog
+
+## [Unreleased]
+## [0.7.6] - 2026-12-25 — HDV view, license column, release tooling
+- **136** Sync CronJobs now pin `timeZone: UTC` (chart 0.3.13). Without it
+  the control plane used its own local time — on IONOS mk8s that is
+  Europe/Berlin, which shifted every slot one hour off its UTC label (the
+  "03:00" sync ran at 02:00 UTC). The canary also no longer misses stale
+  data: a new `tools/canary-freshness.mjs` step in `live-canary.yml`
+  asserts each source's last fetch is within its own tier's window for the
+  current time of day (schedule-aware, so healthy daily registers never
+  false-alarm). Live-tier breach → red run; daily-tier breach → warning.
+  Built after the running site was found serving 6-hourly feeds ~9.5h old
+  (one sync slot had produced no data) — a state the old canary, which only
+  counts stations, could not see.
+- **135/#206** Sources page: a **"What's new"** section (below
+  "Support the project") shows the user-facing release notes for the
+  deployed version. The notes live in `CHANGELOG.md` under each release's
+  "For users" subsection — the single source of truth; at tag time
+  `build-image.yml` creates the GitHub Release from those lines, and
+  `public/js/release-notes.js` fetches the release body at page load and
+  renders it (CSP allows `api.github.com`). No notes → the section stays
+  hidden. The map app stays uncluttered: no popup, footer untouched
+  (decided with the user 2026-12-25).
+- **134** Fix: the `sources.html` meta description (the search-engine
+  snippet) still said "18 europäische Länder" — now 20, matching the page
+  and the registry. The only remaining stale country count (GH #205).
+- **133** Fix: in the Heavy-duty CPO view, clicking a country badge no longer
+  shows non-HDV sites — the `is_truck` gate now holds through the country
+  drill (was 373 German stations, now the 20 HDV ones). Back from a country
+  drilled in from the truck view returns to the truck view; the chip reads
+  "Germany · Heavy-duty CPO" (GH #204).
+- **132/#203** The "Heavy-duty CPO" checkbox now selects **every operator
+  with at least one HDV-marked EVSE** — the exact set whose rows wear the
+  per-row truck icon (box and chips now agree; 52 operators / 143 sites
+  instead of 11 / 71). QA confirmed no car sites leak (the `is_truck` gate
+  holds for all operators at every slider band) and unchecking is unchanged
+  (all CPOs, identical to the Top 20 box).
+- **131** Sources page: the "Live countries" table's **Link** column is
+  replaced by a **License** column (issue #202). 24 sources audited: 9 now
+  carry a recorded license (DE/IE/ES/GR/LT/BE/DK/NO = CC BY 4.0, FR =
+  Open Licence 2.0, SE = CC Attribution); the rest read "No license
+  published" — never guessed, muted in the UI. The source URL remains in
+  the cell's tooltip.
+
+
+### For users
+- **New: the Heavy-duty view.** Every fast charger a truck, bus or van can actually use — 52 operators, 143 sites — marked from fleet intent, not guesswork. One click from the CPO list.
+- **Truck view holds up under focus:** pick any country while it's active and the map shows only that country's truck-capable chargers — the truck filter now follows you, and the operators listed are exactly the ones marked with the truck icon.
+- **The sources table now shows each register's license** — CC BY, open licence, or "no license published" — so you can see at a glance which national data you're allowed to reuse.
+- **New: a "Support the project" section on the sources page** — how this map is funded (spoiler: it isn't — no ads, no tracking; donations are welcome and optional).
+- **New: this "What's new" section** — the release notes live on the sources page, with a link to the full changelog.
 ## [0.7.4] - 2026-12-24 — live (v0.7.3) deployment hardening, part 2 (chart 0.3.12)
 
 ### 🖥 Live-vs-dev UI comparison follow-ups (issues 121–122, 124–125)

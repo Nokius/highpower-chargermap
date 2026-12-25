@@ -38,6 +38,7 @@
  */
 
 import { load as loadSwiss } from "./providers/swiss-ocpi.js";
+import { stampHdvCpoTiers } from "./hdv-cpos.mjs";
 import { load as loadFinland } from "./providers/finland-afir.js";
 import { load as loadNetherlands } from "./providers/ndw-ocpi.js";
 import { load as loadBelgium } from "./providers/be-eco-nap.js";
@@ -654,6 +655,12 @@ export async function mergeAll({ retained = {}, prevChargers = [], prevSourceInf
   });
   const chargersOut = ensureUniqueIds(dedupeChargers(owned));
   stats.dcOnly = { before: kept.length, after: chargersOut.length, minKw: MIN_KW };
+  // F/E/G (issue-095): mark HDV sites so the single-container /api/chargers and
+  // /api/status carry the same flag the k8s worker stamps in sync-country.js.
+  // Providers set c.hdv from structured fields (E) before this; the stamper
+  // adds name/address (A), 1 MW MCS cabling, the mislabel power anomaly (D)
+  // and the HDV-only CPO tier (G). Idempotent.
+  stampHdvCpoTiers(chargersOut);
 
   return {
     chargers: chargersOut,

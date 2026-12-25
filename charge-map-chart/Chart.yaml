@@ -2,7 +2,7 @@ apiVersion: v2
 name: charge-map
 description: High‑power EV charger map – micro‑service stack (Redis, per‑country sync, Go API, Nginx front‑end)
 type: application
-version: 0.3.12
+version: 0.3.13
 appVersion: "0.7.5"
 maintainers:
   - name: jjann

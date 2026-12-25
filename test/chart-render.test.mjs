@@ -49,6 +49,15 @@ test("chart renders and every document parses", () => {
   assert.equal(kinds.get("Deployment"), 2, `expected 2 Deployments, found ${kinds.get("Deployment")}`);
 });
 
+test("every sync CronJob pins timeZone: UTC (issue-136)", () => {
+  const docs = [...yaml.loadAll(render())].filter((d) => d && typeof d === "object");
+  const cronjobs = docs.filter((d) => d.kind === "CronJob");
+  assert.equal(cronjobs.length, 20);
+  for (const c of cronjobs) {
+    assert.equal(c.spec.timeZone, "UTC", `${c.metadata.name} missing timeZone: UTC`);
+  }
+});
+
 test("every image ref is a valid registry/name:tag", () => {
   const docs = [...yaml.loadAll(render())].filter((d) => d && typeof d === "object");
   const images = [];
