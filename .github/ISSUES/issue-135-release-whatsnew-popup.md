@@ -1,6 +1,6 @@
 > **GitHub:** #206
-* Status: done — implemented 2026-12-25 (sources-page variant; footer sha link dropped)
-* Area: `public/sources.html` (generated block), `tools/gen-release-notes.mjs`, `docs/release-notes/`, `public/css/sources.css`, `test/release-notes.test.mjs`
+* Status: done — implemented 2026-12-25 (final design: runtime, GitHub Release as source of truth)
+* Area: `public/sources.html` + `public/js/release-notes.js` (new), CSP in `nginx.conf` / chart configmap / `app/server.js`, `.github/workflows/build-image.yml` (release creation), `tools/release-notes.mjs` (new, extractor), `CHANGELOG.md` ("For users" convention), `test/release-notes.test.mjs`, `test/ui-smoke.spec.mjs`
 
 # Issue 135 — Release notes for users: "What's new" section on the sources page
 
@@ -15,42 +15,61 @@
 
 1. **No popup, map app untouched.** The sources page is where people already
    go for project info — the notes live there; the map stays a map.
-2. **Placement: below "Support the project"** (the user's choice) — keeps the
-   data tables up top and the about-the-project block together.
-3. **The footer sha link was dropped** — keep the footer 100% untouched; the
-   sources page carries everything.
+2. **Placement: below "Support the project."**
+3. **The footer sha link was dropped** — footer 100% untouched.
+4. **No second notes file.** A separate `docs/release-notes/vX.Y.Z.md` was
+   the first implementation and got rejected as duplication: it says the
+   same thing as the changelog in other words, and duplications drift. The
+   industry answer is that the **GitHub Release is the notes** — so it
+   became the single source of truth.
+5. **Runtime, not build-time.** The page fetches the release body of the
+   deployed version from the GitHub API when it loads. The per-release
+   action is exactly the `gh release create` the release process already
+   performs — no repo file, no generator run, no rebuild ordering.
 
 ## Implementation
 
-- `docs/release-notes/vX.Y.Z.md` per release: 3–6 plain-language,
-  user-facing bullets (`"- "` lines; `**bold**` becomes `<strong>`).
-  Deliberate split from `CHANGELOG.md` (dev-oriented: issue numbers,
-  internals).
-- `tools/gen-release-notes.mjs`: bakes the section between the
-  generated-block markers in `sources.html`, keyed off `package.json`'s
-  version (`--version vX.Y.Z` previews before the bump is committed).
-  No notes file → the section is baked **hidden and empty** (`.rn-hidden`),
-  so a missing file can never show an empty section. Idempotent.
-- Bullets are HTML-escaped before the bold pass — the notes land verbatim in
-  a public file.
-- Changelog link is **tag-pinned** (`blob/v0.7.6/CHANGELOG.md`) — exactly
-  what that release shipped, not where `main` is heading.
-- `test/release-notes.test.mjs` (4 tests, scratch repo via `HPCM_ROOT`):
-  bullets + bold + escaping, hidden-empty state, idempotency, committed file
-  carries the release state. 100/100 suite.
-- QA: Playwright, desktop + mobile — section order, bold rendering,
-  tag-pinned link, zero console errors.
-- Release checklist (notes file + generator run) added to `DEPLOY.md`.
+- **Convention:** each release section in `CHANGELOG.md` carries a
+  **"For users" subsection** (last in the section) — 3–6 plain-language,
+  user-facing bullets, no issue numbers. That IS the user-facing content;
+  nothing else carries it.
+- **`tools/release-notes.mjs <version|unreleased>`** extracts the body from
+  the right section (runs to the next `###`/`##` heading — a dev subsection
+  placed after "For users" can't leak in). Tested: 0.7.5 → its line,
+  unreleased → the 5 bullets, missing version / missing subsection → exit 1.
+- **`build-image.yml` → `create-release` job** (tag pushes only, independent
+  of the image jobs): extracts with the tool and runs
+  `gh release create <tag> --title <version> --notes-file release-notes.md`.
+  No "For users" lines → warning, no release, images still ship, the
+  section simply stays hidden.
+- **`public/js/release-notes.js`** (fetched at page load, `sources.html`
+  only): version from `/api/status` → `/version.json`; fetches the release
+  for that version; renders **markdown-lite** (`**bold**`, `*italic*`,
+  `` `code` ``, `[text](url)`, "- " bullets) into a single list. Every
+  fragment is built via `textContent`/`setAttribute` — no innerHTML; link
+  hrefs are **whitelisted to github.com** (full URLs, `/owner/repo/…`
+  paths; `..`, external, `javascript:` dropped to plain text). Empty body /
+  404 / network / no version → the section keeps `.rn-hidden`.
+- **CSP:** `connect-src 'self' https://api.github.com` in nginx.conf, the
+  chart configmap and the dev server (three copies, kept in sync with a
+  comment) — the only new network surface.
+- **Tests:** `test/release-notes.test.mjs` (11: extraction incl. failure
+  paths; href whitelist incl. traversal attempts; token parsing; DOM
+  rendering with a stub — chip, strong, noopener, tag-pinned changelog
+  link, empty body refused) + 2 Playwright tests in `ui-smoke` (mocked
+  API: rendered with version chip; 404 and network-failure → hidden, page
+  unaffected). 111/111 green.
+- **QA:** mocked-runtime desktop render verified (chip, bold leads, clean
+  list, "changelog" mention in the body suppresses the redundant footer
+  link); zero console errors on a successful fetch.
+- Visual language (QA pass): version chip in the app accent (4.7:1, AA);
+  muted-dot bullets like the "Report issues" list; link blue for
+  interactive text; the yellow is reserved for the Liberapay CTA.
 
-## Visual QA revision (2026-12-25, after first screenshots)
+## What died on the way here
 
-The first draft tinted the version and the arrow bullets with the Liberapay
-yellow — the same yellow as the donate button directly above, so the CTA
-color lost its uniqueness and the arrows read listicle-y. Revision:
-- version as a quiet **chip** in the app accent green (4.7:1 on panel — AA)
-- bullets with the **muted dot** the "Report issues" list already uses
-- only interactive text in the page's link blue
-- body text 17.8:1; verified at 1280 and 375, zero console errors
-
-Rule of thumb kept: the yellow is reserved for the one thing that wants to
-be clicked.
+- The first draft's yellow arrows + yellow version → replaced (see above).
+- `docs/release-notes/vX.Y.Z.md` + `tools/gen-release-notes.mjs` (baked
+  block) → deleted: duplication, two writing moments, a second file to
+  remember. Replaced by the "For users" subsection + Release + runtime
+  fetch.

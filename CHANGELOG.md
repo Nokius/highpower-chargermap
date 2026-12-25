@@ -1,12 +1,14 @@
 # Changelog
 ## [Unreleased]
-- **135/#206** Sources page: a generated **"What's new"** section (below
+- **135/#206** Sources page: a **"What's new"** section (below
   "Support the project") shows the user-facing release notes for the
-  deployed version, with a link to the changelog pinned to the release tag.
-  Notes live in `docs/release-notes/vX.Y.Z.md` (plain language, no issue
-  numbers); `tools/gen-release-notes.mjs` bakes the section at release time
-  — no notes file → the section is hidden. The map app stays uncluttered:
-  no popup, footer untouched (decided with the user 2026-12-25).
+  deployed version. The notes live in `CHANGELOG.md` under each release's
+  "For users" subsection — the single source of truth; at tag time
+  `build-image.yml` creates the GitHub Release from those lines, and
+  `public/js/release-notes.js` fetches the release body at page load and
+  renders it (CSP allows `api.github.com`). No notes → the section stays
+  hidden. The map app stays uncluttered: no popup, footer untouched
+  (decided with the user 2026-12-25).
 - **134** Fix: the `sources.html` meta description (the search-engine
   snippet) still said "18 europäische Länder" — now 20, matching the page
   and the registry. The only remaining stale country count (GH #205).
@@ -28,6 +30,13 @@
   published" — never guessed, muted in the UI. The source URL remains in
   the cell's tooltip.
 
+
+### For users
+- **New: the Heavy-duty view.** Every fast charger a truck, bus or van can actually use — 52 operators, 143 sites — marked from fleet intent, not guesswork. One click from the CPO list.
+- **Truck view holds up under focus:** pick any country while it's active and the map shows only that country's truck-capable chargers — the truck filter now follows you, and the operators listed are exactly the ones marked with the truck icon.
+- **The sources table now shows each register's license** — CC BY, open licence, or "no license published" — so you can see at a glance which national data you're allowed to reuse.
+- **New: a "Support the project" section on the sources page** — how this map is funded (spoiler: it isn't — no ads, no tracking; donations are welcome and optional).
+- **New: this "What's new" section** — the release notes live on the sources page, with a link to the full changelog.
 ## [0.7.4] - 2026-12-24 — live (v0.7.3) deployment hardening, part 2 (chart 0.3.12)
 
 ### 🖥 Live-vs-dev UI comparison follow-ups (issues 121–122, 124–125)

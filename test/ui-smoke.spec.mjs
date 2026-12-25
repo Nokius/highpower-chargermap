@@ -191,3 +191,49 @@ test("the CPO filter narrows the displayed set", async ({ page }) => {
   expect(after).toBeGreaterThan(0);
   expect(await readTotal()).toBe(total); // the dataset itself is unchanged
 }, { timeout: 40000 });
+
+// "What's new" on the sources page (issue-135 / GH #206): the section
+// renders the GitHub Release body of the deployed version, fetched from
+// api.github.com (CSP allowlisted). These tests run against the local
+// server only — they mock the GitHub API so they stay hermetic, and cover
+// both the happy path (release exists → rendered) and the failure paths
+// (404 / network error → the section stays hidden, the page is unaffected).
+if (!IS_LIVE) {
+  const API = "https://api.github.com/repos/Nokius/highpower-chargermap/releases/tags/v0.7.5";
+  const FAKE_BODY =
+    "- **New:** the heavy view\n- [Full notes](https://github.com/Nokius/highpower-chargermap) and **bold** too\n- plain line";
+
+  test("sources: release notes render from the (mocked) release, hidden on 404", async ({ page }) => {
+    // happy path
+    await page.route(API, (route) =>
+      route.fulfill({ contentType: "application/json", body: JSON.stringify({ body: FAKE_BODY }) })
+    );
+    await page.goto(BASE + "/sources.html", { waitUntil: "domcontentloaded" });
+    await page
+      .locator(".sources .rn-list li")
+      .first()
+      .waitFor({ state: "visible", timeout: 10000 });
+    const text = await page.locator("section.rn").textContent();
+    expect(text).toContain("the heavy view");
+    expect(text).toContain("Full notes");
+    expect(text).toContain("v0.7.5"); // version chip
+    const links = await page.locator("section.rn a[href^=\"https://github.com/\"]").count();
+    expect(links).toBeGreaterThan(0);
+
+    // 404 → hidden again
+    await page.unroute(API);
+    await page.route(API, (route) => route.fulfill({ status: 404, body: "{}" }));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(1500);
+    await expect(page.locator("section.rn")).toHaveClass(/rn-hidden/);
+  }, { timeout: 40000 });
+
+  test("sources: a network failure leaves the section hidden (and the page working)", async ({ page }) => {
+    await page.route(API, (route) => route.abort("failed"));
+    await page.goto(BASE + "/sources.html", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(1500);
+    await expect(page.locator("section.rn")).toHaveClass(/rn-hidden/);
+    // the rest of the page is unaffected
+    expect((await page.locator("h2").allTextContents()).join(" ")).toContain("Live countries");
+  }, { timeout: 40000 });
+}

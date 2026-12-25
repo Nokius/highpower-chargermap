@@ -294,14 +294,19 @@ function reqAcceptsGzip(req) {
  *    deploy flow, and ETag lets the revalidation be a cheap 304.
  */
 // Security headers for every response (issue-029 / QA S2). The CSP is strict
-// (no inline script/style; the page's only third-party origins are the
-// Leaflet CDN and the OSM tile servers) and was made possible by moving all
+// (no inline script/style; the page's third-party origins are the Leaflet
+// CDN, the OSM tile servers and — for the sources page's "What's new"
+// (issue-135) — api.github.com) and was made possible by moving all
 // former inline <script> blocks into public/js/*.js. frame-ancestors 'none'
 // blocks clickjacking; the rest are cheap hardening defaults. HSTS is NOT set
 // here: it is ignored on plain-HTTP responses and belongs on the TLS edge
 // (reverse proxy), so it is added in nginx.conf.
 const SECURITY_HEADERS = {
-  "content-security-policy": "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  // Keep in sync with nginx.conf and charge-map-chart/templates/nginx-configmap.yaml
+  // (the TLS edge) — the sources page's "What's new" fetches the release notes
+  // from api.github.com (issue-135); dev serves the same policy so local
+  // testing matches production.
+  "content-security-policy": "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org; connect-src 'self' https://api.github.com; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   "x-frame-options": "DENY",
   "referrer-policy": "strict-origin-when-cross-origin",
   "permissions-policy": "geolocation=(), camera=(), microphone=()",

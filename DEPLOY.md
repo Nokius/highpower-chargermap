@@ -366,13 +366,15 @@ the Node and Go shapes, and the chart render gate) before you tag a release.
 
 Release checklist (the parts that are not one-liners):
 
-1. `docs/release-notes/vX.Y.Z.md` — 3–6 **user-facing** bullets (plain
-   language, no issue numbers; the `"- "` lines become the "What's new"
-   section on the sources page). This file is what the generator bakes in:
-2. `node tools/gen-release-notes.mjs` — after bumping `package.json` (it
-   reads the version from there; `--version v0.7.6` previews before the
-   bump). No notes file → the section is baked hidden; the test
-   `test/release-notes.test.mjs` guards both states.
+1. In `CHANGELOG.md`: the version section for the release carries a
+   **"For users" subsection** (last in the section) with 3–6 plain-language,
+   user-facing bullets — no issue numbers, no file names. This is the
+   single source of truth for user-facing notes; there is no second file.
+   Preview with `node tools/release-notes.mjs 0.7.6`.
+2. Merge the version bump to `main` and cut the tag. The `build-image`
+   workflow creates the GitHub Release from those lines (a tag without them
+   skips the release and warns; the sources page's "What's new" section
+   then stays hidden — nothing breaks).
 
 ## Tear down
 

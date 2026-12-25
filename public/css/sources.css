@@ -260,10 +260,14 @@
 .sources .donate svg { position: absolute; left: 7px; top: 6px; }
 .sources .donate > span { margin-left: 19px; }
 
-/* --- What's new (generated block, tools/gen-release-notes.mjs) ----------
-   Below "Support the project" (issue-135 / GH #206): the sources page
-   carries the release notes; the map app stays uncluttered. .rn-hidden is
-   baked in when the version has no notes file.
+/* --- What's new (issue-135 / GH #206) --------------------------------
+   Below "Support the project": the sources page carries the release notes;
+   the map app stays uncluttered. The section is EMPTY in the markup —
+   public/js/release-notes.js fills it at page load from the GitHub Release
+   of the deployed version (the release is created at tag time from the
+   CHANGELOG's "For users" lines). .rn-hidden is the default state: it is
+   removed only once the release body has loaded and rendered; any failure
+   (no version, no release, network, rate limit) leaves it hidden.
    Visual language (2026-12-25 QA pass): the only colors in the block are
    the page's link blue (interactive text) and the app accent green in the
    version chip (4.7:1 on panel, AA) — the yellow is reserved for the
