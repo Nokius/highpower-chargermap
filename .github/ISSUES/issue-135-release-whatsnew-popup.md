@@ -41,3 +41,16 @@
 - QA: Playwright, desktop + mobile — section order, bold rendering,
   tag-pinned link, zero console errors.
 - Release checklist (notes file + generator run) added to `DEPLOY.md`.
+
+## Visual QA revision (2026-12-25, after first screenshots)
+
+The first draft tinted the version and the arrow bullets with the Liberapay
+yellow — the same yellow as the donate button directly above, so the CTA
+color lost its uniqueness and the arrows read listicle-y. Revision:
+- version as a quiet **chip** in the app accent green (4.7:1 on panel — AA)
+- bullets with the **muted dot** the "Report issues" list already uses
+- only interactive text in the page's link blue
+- body text 17.8:1; verified at 1280 and 375, zero console errors
+
+Rule of thumb kept: the yellow is reserved for the one thing that wants to
+be clicked.
