@@ -1,7 +1,7 @@
 # Issue 140 — UK: Gridserve own OCPI open-data API (ec-subscription-key)
 
 > **GitHub:** #214
-> **Status:** done on dev (live fetch verified 2026-12-25 with the maintainer key)
+> **Status:** open — implemented on dev and live-verified 2026-12-25 with the maintainer key; ships with the next release (then close #214)
 > **Area:** providers (GB), deployment, docs
 > **Date:** 2026-12-25
 
