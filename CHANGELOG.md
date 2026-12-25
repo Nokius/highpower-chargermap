@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.7.7] - 2026-12-25 — Sweden national register (NOBIL), UK Gridserve, HDV truck detection, volume canary
 - **142** Sweden now pulls the **real national register**, not test data:
   the Energimyndigheten developer page shows the Swedish charging
   register is run by **NOBIL** (Svea Vägen) — the same operator, API and
