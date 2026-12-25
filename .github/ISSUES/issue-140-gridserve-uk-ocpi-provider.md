@@ -59,7 +59,8 @@ real operator, and labelling them "Gridserve" would be guessing against the
 
 - Ship: the key goes into the k8s Secret for prod (local `.env` is set);
   the next release carries the provider.
-- A Gridserve logo (until then the app shows the initial badge).
+- ~~A Gridserve logo~~ done — the site favicon (gridserve.com) is in the manifest
+  at the 32x32 standard (`public/logos/gridserve.png`).
 - The doc's example record is self-inconsistent (London post code with
   longitude −126 ≈ Alaska) — the test uses a real London coordinate; the
   live fetch above is the real plausibility check and all 225 sit in GB.
