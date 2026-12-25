@@ -132,8 +132,11 @@
 
     if (lines.length) buildList(bodyDiv, lines);
 
-    // footer link — only if the body didn't already link the changelog
-    if (bodyDiv.textContent.indexOf("changelog") === -1) {
+    // footer link — only if the body didn't already link the changelog.
+    // Check the raw body for the file path, not the rendered text for the
+    // word: "…with a link to the full changelog" is prose, not a link, and
+    // the word match suppressed the footer on the real v0.7.6 notes.
+    if (body.indexOf("CHANGELOG.md") === -1) {
       var p = document.createElement("p");
       p.className = "rn-link";
       var a = document.createElement("a");

@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Unreleased]
+- **139** The "What's new" section on the sources page lost its
+  "Full changelog" footer link on the real v0.7.6 notes: the
+  renderer suppresses the link when the notes already mention the
+  changelog, and the test guarded the *word* in the text while the
+  actual notes said "…with a link to the full changelog." in plain
+  prose. The guard now checks for the `CHANGELOG.md` path in the raw
+  body (the only real duplicate), so the link always renders and
+  points at the deployed tag's changelog.
 - **138/#210** Release tooling: first live run (v0.7.6) exposed two
   defects, now fixed. `build-image.yml` passed `--verify` to
   `gh release create` — a flag the runner's gh does not have, so the
