@@ -20,7 +20,7 @@ REPO="Nokius/highpower-chargermap"
 IMG="ghcr.io/nokius/highpower-chargermap"          # lowercase — GHCR image names must be
 NS="chargermap"
 
-for c in gh kubectl helm node; do command -v $c >/dev/null || { echo "✗ '$c' not found"; exit 1; }; done
+for c in gh kubectl helm node curl; do command -v $c >/dev/null || { echo "✗ '$c' not found"; exit 1; }; done
 
 # --- 0. GHCR pull token (explicit env wins; else read the cluster secret) ----
 if [ -z "${GHCR_TOKEN:-}" ]; then
@@ -44,19 +44,20 @@ if git rev-parse "refs/tags/$TAG" >/dev/null 2>&1; then
   exit 1
 fi
 
-# the notes must exist in the tree the tag will point at — check with the
-# same extractor the workflow uses (HPCM_ROOT points at the tagged file)
+# the notes must exist in the tree the tag will point at — extracted with
+# the SAME tool the workflow uses (HPCM_ROOT points at the tagged file).
 tmpdir=$(mktemp -d)
 git show origin/main:CHANGELOG.md > "$tmpdir/CHANGELOG.md" || { echo "✗ could not read CHANGELOG.md at origin/main"; rm -rf "$tmpdir"; exit 1; }
-if ! HPCM_ROOT="$tmpdir" node tools/release-notes.mjs "$VERSION" > "$tmpdir/notes.md" 2>/dev/null; then
-  echo "✗ the [${VERSION}] section on origin/main has no '### For users' notes — the release would ship with no What's new content."
-  echo "  Add the subsection (3–6 plain-language bullets) to CHANGELOG.md, re-merge, then re-run."
+if ! body_preview=$(HPCM_ROOT="$tmpdir" node tools/release-notes.mjs "$VERSION" 2>/dev/null); then
+  echo "✗ the [${VERSION}] section on origin/main has no (or empty) '### For users' notes —"
+  echo "  the release would ship with no What's new content. Add the subsection to"
+  echo "  CHANGELOG.md, re-merge, then re-run this script."
   rm -rf "$tmpdir"
   exit 1
 fi
-echo "✓ origin/main carries the [${VERSION}] For-users notes (preview):"
-sed 's/^/    /' "$tmpdir/notes.md"
 rm -rf "$tmpdir"
+echo "✓ origin/main carries the [${VERSION}] For-users notes (preview):"
+printf '%s\n' "$body_preview" | sed 's/^/    /'
 
 # --- 2. tag + push (CI builds the images from this commit) -------------------
 echo "Tagging $(git rev-parse --short origin/main) as $TAG and pushing…"
@@ -66,7 +67,13 @@ echo "✓ $TAG pushed — CI is building: $IMG:$TAG, $IMG-api:$TAG, $IMG-fronten
 
 # --- 3. wait for the images ---------------------------------------------------
 image_exists() {
-  gh api -H "Authorization: Bearer $GHCR_TOKEN" "ghcr/v2/$1/manifests/$2" >/dev/null 2>&1
+  # GHCR (not api.github.com): HEAD the manifest with the pull token.
+  local code
+  code=$(curl -sI -o /dev/null -w '%{http_code}' \
+    -H "Authorization: Bearer $GHCR_TOKEN" \
+    -H "Accept: application/vnd.oci.image.manifest.v1+json" \
+    "https://ghcr.io/v2/$1/manifests/$2" 2>/dev/null) || return 1
+  [ "$code" = "200" ]
 }
 echo "Waiting for the three images on GHCR (≤15 min)…"
 for i in $(seq 1 60); do

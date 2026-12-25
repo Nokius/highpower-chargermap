@@ -28,28 +28,30 @@ if (!version) {
 }
 
 const header = version === "unreleased" ? "Unreleased" : version.replace(/\./g, "\\.");
+const label = version === "unreleased" ? "Unreleased" : version;
 const sectionRe = new RegExp(`^## \\[${header}\\][^\n]*$`, "m");
 const m = text.match(sectionRe);
 if (!m) {
-  console.error(`no "## [${version}]" section in CHANGELOG.md`);
+  console.error(`no "## [${label}]" section in CHANGELOG.md`);
   process.exit(1);
 }
 
-// the section runs to the next "## " header
+// the section runs to the next version header ("## " with a space — "### "
+// subsections belong to the section, only a new "## [x]" ends it)
 const rest = text.slice(m.index + m[0].length);
 const nextHeader = rest.search(/^## /m);
 const section = nextHeader >= 0 ? rest.slice(0, nextHeader) : rest;
 
 const um = section.match(/^### For users\s*$/m);
 if (!um) {
-  console.error(`"## [${version}]" has no "### For users" subsection`);
+  console.error(`"## [${label}]" has no "### For users" subsection`);
   process.exit(1);
 }
 
-// the body runs to the next subsection (any ### or ## heading) — a dev
+// the body runs to the next heading of ANY level (### or ##) — a dev
 // subsection placed after "For users" must not leak into the release
 const after = um.index + um[0].length;
-const nextSub = section.slice(after).search(/^##(\S|$)/m);
+const nextSub = section.slice(after).search(/^##[# ]/m);
 const end = nextSub >= 0 ? after + nextSub : section.length;
 const body = section
   .slice(um.index + um[0].length, end)
@@ -59,7 +61,7 @@ const body = section
   .trim();
 
 if (!body) {
-  console.error(`"### For users" under "## [${version}]" is empty`);
+  console.error(`"### For users" under "## [${label}]" is empty`);
   process.exit(1);
 }
 process.stdout.write(body + "\n");

@@ -1,24 +1,14 @@
 #!/usr/bin/env bash
-# release-prepare.sh — cut a release on dev: close Unreleased, bump versions,
-# verify the "For users" notes, run the full test gate, commit.
+# release-prepare.sh — cut a release on dev: verify the "For users" notes,
+# run the full test gate, THEN close Unreleased, bump versions, and commit.
 #
 #   scripts/release-prepare.sh 0.7.6 "HDV view + license column"
 #
+# Safety: nothing is modified until the notes exist AND the tests pass. A
+# failure at any check leaves the working tree exactly as it was.
+#
 # Then:  git push origin dev && gh pr create  →  human reviews → merge.
 #        scripts/release-ship.sh 0.7.6        (after the merge landed)
-#
-# What this does (in order):
-#   1. guards: clean tree, on dev, gh available
-#   2. CHANGELOG.md: "## [Unreleased]" becomes "## [0.7.6] - <date> — <desc>"
-#      and a fresh empty "## [Unreleased]" is opened above it
-#   3. verifies the section carries a non-empty "### For users" subsection
-#      (tools/release-notes.mjs — the single source of truth for the
-#      sources page's "What's new" and for the GitHub Release created at
-#      tag time) and prints a preview of exactly what users will see
-#   4. bumps: package.json, package-lock.json, values.yaml image tags,
-#      Chart.yaml (patch)
-#   5. runs the full test gate (node suites, chart render, playwright)
-#   6. commits. Nothing is pushed — you push, open the PR, and merge.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -27,45 +17,60 @@ DESC="${2:-}"
 [ -n "$VERSION" ] || { echo "usage: scripts/release-prepare.sh <version> [short description]"; echo "  e.g. scripts/release-prepare.sh 0.7.6 \"HDV view + license column\""; exit 2; }
 VERSION="${VERSION#v}"
 
-# --- guards ---------------------------------------------------------------
+# --- guards ------------------------------------------------------------------
 [ -z "$(git status --porcelain)" ] || { echo "✗ working tree not clean — commit or stash first"; exit 1; }
 branch=$(git rev-parse --abbrev-ref HEAD)
 [ "$branch" = "dev" ] || { echo "✗ on '$branch', expected dev (prepare runs on dev)"; exit 1; }
-command -v gh >/dev/null || echo "⚠ gh not found — fine now, needed later for the PR"
 
 OLD=$(node -p "require('./package.json').version")
 [ "$OLD" != "$VERSION" ] || { echo "✗ package.json is already at $VERSION — nothing to prepare"; exit 1; }
 echo "Preparing release v$VERSION (from $OLD)"
 
-# --- 1. close Unreleased, open a fresh one ---------------------------------
-node - "$VERSION" "$DESC" <<'EOF'
-const [v, desc] = [process.argv[2], process.argv[3] || ""];
-const fs = require("fs");
-let s = fs.readFileSync("CHANGELOG.md", "utf8");
-if (!/^## \[Unreleased\]\s*$/m.test(s)) {
-  throw new Error("no standalone '## [Unreleased]' header — close it out by hand first");
-}
-const today = new Date().toISOString().slice(0, 10);
-s = s.replace(/^## \[Unreleased\]\s*$/m,
-  `## [${v}] - ${today}${desc ? " — " + desc : ""}\n\n## [Unreleased]`);
-fs.writeFileSync("CHANGELOG.md", s);
-console.log(`  changelog: Unreleased closed as [${v}], fresh Unreleased opened`);
-EOF
-
-# --- 2. the user-facing notes exist (and preview them) ---------------------
+# --- 1. the user-facing notes exist (preview them) — before touching anything -
+# The notes are written in Unreleased as the release develops; closing it makes
+# them the [version] section. So we preview/read them from Unreleased now.
 echo
-echo "User-facing notes that will become the GitHub Release:"
-echo "──────────────────────────────────────────────────────"
-if ! node tools/release-notes.mjs "$VERSION"; then
-  echo
-  echo "✗ no (or empty) '### For users' subsection in the [${VERSION}] section."
-  echo "  Add 3–6 plain-language bullets at the END of the section in CHANGELOG.md"
+echo "User-facing notes that will become the GitHub Release (from Unreleased):"
+echo "────────────────────────────────────────────────────────────"
+if ! node tools/release-notes.mjs unreleased; then
+  echo "────────────────────────────────────────────────────────────"
+  echo "✗ the [Unreleased] section has no '### For users' subsection (or it's empty)."
+  echo "  Add 3–6 plain-language bullets at the END of that section in CHANGELOG.md"
   echo "  (no issue numbers, no file names), then re-run this script."
   exit 1
 fi
-echo "──────────────────────────────────────────────────────"
+echo "────────────────────────────────────────────────────────────"
 
-# --- 3. bump the version everywhere ----------------------------------------
+# --- 2. the full test gate — still before touching anything -------------------
+echo
+echo "Running the test gate (this is what CI will re-run)…"
+npm run --silent test
+npm run --silent test:chart
+npm run --silent test:ui
+echo "✓ all tests green"
+
+# --- 3. now, and only now, make the changes -----------------------------------
+# 3a. CHANGELOG: the original "## [Unreleased]" header (sitting right above
+# the in-development content) is renamed to [version]; a fresh, empty
+# "## [Unreleased]" is inserted at the very top of the file (after the
+# title) — so the content ends up under the renamed header, and next
+# release's notes go into the new empty section.
+node - "$VERSION" "$DESC" <<'EOF'
+const v = process.argv[2];
+const desc = process.argv[3] || "";
+const fs = require("fs");
+let s = fs.readFileSync("CHANGELOG.md", "utf8");
+const re = /^## \[Unreleased\]\s*$/m;
+if (!re.test(s)) throw new Error("no standalone '## [Unreleased]' header");
+const today = new Date().toISOString().slice(0, 10);
+s = s.replace(re, () => `## [${v}] - ${today}${desc ? " — " + desc : ""}`);
+s = s.replace(/^# .*\n/m, (m) => m + "\n## [Unreleased]\n");  // fresh empty section at the top
+fs.writeFileSync("CHANGELOG.md", s);
+console.log(`  changelog: Unreleased closed as [${v}]; fresh empty Unreleased opened at the top`);
+EOF
+
+# 3b. bump the version everywhere (including the local, git-ignored deploy
+# overlay — its tag overrides would otherwise keep pulling the old image)
 node - "$OLD" "$VERSION" <<'EOF'
 const [old, v] = [process.argv[2], process.argv[3]];
 const fs = require("fs");
@@ -84,18 +89,29 @@ const m = chart.match(/^version: (\d+)\.(\d+)\.(\d+)/m);
 if (!m) throw new Error("Chart.yaml version not found");
 const next = [m[1], m[2], Number(m[3]) + 1].join(".");
 fs.writeFileSync("charge-map-chart/Chart.yaml", chart.replace(/^version: \d+\.\d+\.\d+/m, `version: ${next}`));
-console.log(`  versions: package.json ${old} → ${v}, ${n} image tags in values.yaml, Chart.yaml ${m[1]}.${m[2]}.${m[3]} → ${next}`);
+let overlayNote = `  versions: package.json ${old} → ${v}, ${n} image tags in values.yaml, Chart.yaml ${m[1]}.${m[2]}.${m[3]} → ${next}`;
+if (fs.existsSync("deploy/values.yaml")) {
+  let ov = fs.readFileSync("deploy/values.yaml", "utf8");
+  const on = ov.split(`tag: "v${old}"`).length - 1;
+  if (on > 0) {
+    fs.writeFileSync("deploy/values.yaml", ov.split(`tag: "v${old}"`).join(`tag: "v${v}"`));
+    overlayNote += `; deploy/values.yaml (local overlay) ${on} tags`;
+  }
+}
+console.log(overlayNote);
 EOF
 
-# --- 4. the full test gate --------------------------------------------------
-echo
-echo "Running the test gate (this is what CI will re-run)…"
-npm run --silent test
-npm run --silent test:chart
-npm run --silent test:ui
-echo "✓ all tests green"
+# --- 4. sanity: the just-closed section must now carry the notes --------------
+# Catches the class of bug where the rewrite moved the content to the wrong
+# section. Roll the tree back so we never commit a broken state.
+if ! node tools/release-notes.mjs "$VERSION" >/dev/null; then
+  echo "✗ the [${VERSION}] section does not carry the For-users notes after the rewrite — aborting."
+  git checkout -- .
+  exit 1
+fi
+echo "✓ the [${VERSION}] section carries the release notes"
 
-# --- 5. commit ---------------------------------------------------------------
+# --- 5. commit -----------------------------------------------------------------
 git add -A
 git commit -q -m "Release v${VERSION}: close Unreleased, bump versions" \
   -m "package.json / package-lock.json / values.yaml image tags / Chart.yaml;

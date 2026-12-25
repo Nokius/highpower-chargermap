@@ -364,17 +364,37 @@ Bump the `*.image.tag` values to the new release tag when you cut it. The
 `Test` workflow must be green (it pins the `/api/status` contract shared by
 the Node and Go shapes, and the chart render gate) before you tag a release.
 
-Release checklist (the parts that are not one-liners):
+## Releasing (two commands)
 
-1. In `CHANGELOG.md`: the version section for the release carries a
-   **"For users" subsection** (last in the section) with 3–6 plain-language,
-   user-facing bullets — no issue numbers, no file names. This is the
-   single source of truth for user-facing notes; there is no second file.
-   Preview with `node tools/release-notes.mjs 0.7.6`.
-2. Merge the version bump to `main` and cut the tag. The `build-image`
-   workflow creates the GitHub Release from those lines (a tag without them
-   skips the release and warns; the sources page's "What's new" section
-   then stays hidden — nothing breaks).
+The release is **the version section in CHANGELOG.md** — everything else
+follows from it. A release section carries a **"### For users" subsection**
+(last in the section) with 3–6 plain-language, user-facing bullets (no issue
+numbers, no file names). That subsection is the single source of truth for
+user-facing notes: at tag time the `build-image` workflow creates the GitHub
+Release from it, and the sources page's "What's new" section renders that
+release body at page load. No second notes file exists.
+
+```sh
+# 1. On dev, with the release section finished: close Unreleased as
+#    [0.7.6], verify the For-users notes (prints a preview), run the full
+#    test gate, bump package.json / lock / values.yaml image tags /
+#    Chart.yaml / the local deploy overlay, and commit. Fails before
+#    touching anything if the notes are missing.
+scripts/release-prepare.sh 0.7.6 "HDV view + license column"
+
+# 2. Push, open the PR, wait for the human merge to main — then:
+#    tags the merged commit, waits for the three GHCR images, makes sure
+#    the GitHub Release exists (creates it from the tagged tree if the
+#    workflow didn't), verifies the body is non-empty, syncs dev back to
+#    main, and does the pre-flight + helm upgrade + rollout check.
+scripts/release-ship.sh 0.7.6
+```
+
+`node tools/release-notes.mjs <version|unreleased>` previews exactly what
+the release (and the page) will show, at any point during development.
+A failure at any step of `release-ship.sh` leaves the previous version
+running; a tag without "For users" lines skips the release (with a warning)
+and the sources page's section simply stays hidden — nothing breaks.
 
 ## Tear down
 
