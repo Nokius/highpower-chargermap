@@ -235,6 +235,30 @@
 .sources .hdv-up { color: #2a7; }
 .sources .hdv-down { color: #c55; }
 .sources #hdv .hint { font-size: 12px; margin-top: 8px; }
+
+/* "Support the project" donate button (sources page): same look as the map
+   header's, but the header rule is scoped to #app header, so the sources
+   page carries its own copy. Inlined markup + outbound link only (issue-090
+   approach) — no widget script, no CSP change. */
+.sources .donate {
+  position: relative;
+  display: inline-block;
+  background: #f6c915;
+  color: #1a171b;
+  border-radius: 4px;
+  font-family: "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  padding: 5px 10px 3px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .12s ease;
+}
+.sources .donate:hover { background: #fbce1a; }
+.sources .donate:focus-visible { outline: 2px solid #f6c915; outline-offset: 2px; }
+.sources .donate svg { position: absolute; left: 7px; top: 6px; }
+.sources .donate > span { margin-left: 19px; }
 @media (max-width: 480px) {
   .sources-table .hdv-spark { display: none; } /* keep "39 ▲6 vs Jul 25" only */
 }
