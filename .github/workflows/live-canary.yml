@@ -15,6 +15,14 @@
 # passing once the site is live. The empty-dataset case is still caught —
 # the spec requires ≥1000 stations in live mode, so a deployed-but-empty site
 # fails the canary.
+#
+# A second check (tools/canary-freshness.mjs) covers what the UI spec
+# cannot: STALE data. It asserts each source's last successful fetch is
+# within its own tier's window for the current time of day (live: since the
+# most recent 6-hourly slot; daily: since 03:00), plus a slack that covers
+# the per-attempt job cap, cron/controller drift and clock skew. Live-tier
+# breaches fail the run; daily-tier breaches only warn (a static register a
+# few hours past its slot is not a user-facing outage).
 name: Live canary
 
 on:
@@ -60,3 +68,16 @@ jobs:
         env:
           HPCM_URL: https://hpcm.nokius.net
         run: npm run test:ui
+      # Data freshness — the ≥1000 station check above cannot see stale data
+      # (stale still counts), so a live feed that stops refreshing is
+      # invisible. This reads /api/status and asserts each source's last
+      # successful fetch is within its own tier's budget for the current time
+      # of day (slot-aware, so it never false-fails a healthy daily register
+      # mid-day). A live-tier breach (or a failing live source) turns the run
+      # red; a daily-tier breach only warns. See tools/canary-freshness.mjs
+      # for the thresholds and why they are shaped this way.
+      - name: Check data freshness (per-source, schedule-aware)
+        if: steps.pre.outputs.deployed == 'true'
+        env:
+          HPCM_URL: https://hpcm.nokius.net
+        run: node tools/canary-freshness.mjs

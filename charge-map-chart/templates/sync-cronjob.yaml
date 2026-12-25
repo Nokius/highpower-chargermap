@@ -8,6 +8,11 @@ metadata:
   labels:
     {{- include "charge-map.labels" $ | nindent 4 }}
 spec:
+  # Issue 136: without timeZone the control plane uses its own local time.
+  # IONOS mk8s control planes run Europe/Berlin, which shifted every slot one
+  # hour off its UTC label (the 03:00 slot fired at 02:00 UTC). Pin UTC so
+  # the schedule matches its name everywhere it's installed.
+  timeZone: UTC
   {{- $sched := $.Values.sync.schedule }}
   {{- if has $country $.Values.sync.liveCountries }}
   {{- $sched = $.Values.sync.liveSchedule }}

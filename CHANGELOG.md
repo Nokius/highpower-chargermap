@@ -1,5 +1,16 @@
 # Changelog
 ## [Unreleased]
+- **136** Sync CronJobs now pin `timeZone: UTC` (chart 0.3.13). Without it
+  the control plane used its own local time — on IONOS mk8s that is
+  Europe/Berlin, which shifted every slot one hour off its UTC label (the
+  "03:00" sync ran at 02:00 UTC). The canary also no longer misses stale
+  data: a new `tools/canary-freshness.mjs` step in `live-canary.yml`
+  asserts each source's last fetch is within its own tier's window for the
+  current time of day (schedule-aware, so healthy daily registers never
+  false-alarm). Live-tier breach → red run; daily-tier breach → warning.
+  Built after the running site was found serving 6-hourly feeds ~9.5h old
+  (one sync slot had produced no data) — a state the old canary, which only
+  counts stations, could not see.
 - **135/#206** Sources page: a **"What's new"** section (below
   "Support the project") shows the user-facing release notes for the
   deployed version. The notes live in `CHANGELOG.md` under each release's
