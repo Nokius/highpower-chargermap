@@ -43,6 +43,7 @@ test("aliases: the raw spellings that used to be missing from the live data", ()
   assert.equal(normalizeCPO("EDRI Poland"), "e.on"); // E.ON brand (issue-021)
   assert.equal(normalizeCPO("IBERDROLA CLIENTES"), "charging"); // BP Pulse arm (issue-099)
   assert.equal(normalizeCPO("CHARG-ELECTRA SPAIN SL"), "electra"); // (issue-099)
+  assert.equal(normalizeCPO("ZES Şarj İstasyonları"), "electrip"); // TR rebrand: EPDK renamed ZES -> Electrip
 });
 
 test("first-word chop + country-token strip + diacritics", () => {
@@ -60,6 +61,7 @@ test("idempotent — write-time (sync) and merge-time passes must not drift", ()
     "Q8H", "Power Dot", "Bilkraft", "Circle K", "EDRI Poland",
     "CHARG-ELECTRA SPAIN SL", "MERCEDes-BENZ HIGH-POWER CHARGING",
     "IBERDROLA CLIENTES", "eleport", "powerdot", "e.on",
+    "ZES ŞARJ İSTASYONLARI A.Ş.", // TR rebrand -> electrip must be stable
   ];
   for (const s of samples) {
     const once = normalizeCPO(s);

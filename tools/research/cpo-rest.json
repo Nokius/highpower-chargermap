@@ -467,7 +467,7 @@
       "domain": "electripglobal.com",
       "confidence": "high",
       "file": "logos/electrip.png",
-      "note": "present in both the PL and GR feeds"
+      "note": "present in the PL, GR and TR feeds (TR: the 2026 rebrand of ZES)"
     },
     "rüdinger": {
       "display": "Rüdinger",
@@ -1975,12 +1975,6 @@
     "öamtc": {
       "display": "ÖAMTC",
       "domain": "oeamtc.at",
-      "confidence": "high"
-    },
-    "zes": {
-      "display": "ZES",
-      "domain": "zes.net",
-      "file": "logos/zes.png",
       "confidence": "high"
     },
     "astor": {

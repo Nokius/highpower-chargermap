@@ -10,7 +10,7 @@ _Last updated: 2026-12-17._
 > **Türkiye (TR) is now live** (v0.4.1) — the EPDK national register API
 > (`apigateway.epdk.gov.tr/sarjIstasyonlari/`, one keyless call, 17,000+
 > stations) is wired in `app/providers/tr-epdk.js`. It adds 495 DC ≥300 kW
-> chargers (300–720 kW, top CPOs: ZES, Astor, Doğuş, Trugo, Eşarj). Quirk:
+> chargers (300–720 kW, top CPOs: Electrip — renamed from ZES in the 2026 EPDK register — Astor, Doğuş, Trugo, Eşarj). Quirk:
 > the gateway rejects a bodyless GET (400), so the provider sends a JSON `{}`
 > body via raw `node:https` and backs off on 429. It no longer belongs in this
 > "future" list — kept mentioned here only for provenance.
