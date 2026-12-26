@@ -22,6 +22,14 @@
 - **Panel** the persistent "Live availability" legend card is gone from the
   filter panel — the one-line legend inside each dot popup is the legend
   (it sits where you're looking), and the panel is real estate (issue-154/#232).
+- **Fix (map)** zooming in sat on the old badges/clusters for a second (and
+  briefly went blank) because the disc stage built its ~1,000 icons in one
+  synchronous pass after each zoom. The first chunk now lands in the same
+  frame the old stage clears — no blank — and the rest streams in over
+  following frames; stage transitions always land correctly, on desktop and
+  mobile (issue-155/#233).
+- **CPO logos** Q1 (rebranded domain), Flensburger, Ignitis and Team Energie
+  now show their current marks — four icons added/fixed, manifest regenerated.
 
 ### For users
 - **iPhone: the map no longer freezes when you zoom in to the chargers.**

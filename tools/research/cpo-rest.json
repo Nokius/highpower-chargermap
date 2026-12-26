@@ -199,10 +199,10 @@
     },
     "ignitis": {
       "display": "Ignitis",
-      "domain": "ignitis.lv",
+      "domain": "ignitis.lt",
       "confidence": "high",
       "file": "logos/ignitis.png",
-      "note": "Ignitis (ignitis.lv); official favicon via Google service rendered to 32×32 PNG"
+      "note": "Ignitis Group (ignitis.lt / ignitis.lv — the .lv site 403s, favicon served from .lt). Replaced 2026-12-26: the previous asset was a 100%-transparent PNG (a failed Google-service render), so the disc looked empty (issue: ignitis no icon in LT/LV)."
     },
     "eldrive": {
       "display": "Eldrive",
@@ -284,10 +284,10 @@
     },
     "q1": {
       "display": "Q1",
-      "domain": "q1autostrom.de",
+      "domain": "q1.eu",
       "confidence": "high",
       "file": "logos/q1.png",
-      "note": "Q1 Autostrom (q1autostrom.de); 8 chargers in DE from Bundesnetzagentur"
+      "note": "Q1 Autostrom (q1.eu — the old q1autostrom.de domain stopped resolving in 2026); 8 chargers in DE from Bundesnetzagentur. Favicon from q1.eu Drupal /sites/default/files/favicons/ (32x32 PNG, white bg)."
     },
     "chargeforce": {
       "display": "CUT POWER AG",
@@ -771,8 +771,10 @@
     },
     "flensburger": {
       "display": "Flensburger",
-      "domain": "",
-      "confidence": "low"
+      "domain": "flig.de",
+      "confidence": "high",
+      "file": "logos/flensburger.png",
+      "note": "FLIG GmbH (flig.de) = Flensburger Ladeinfrastrukturgesellschaft mbH; favicon from flig.de /assets/favicon (embedded 284px PNG flattened to the 32x32 standard)"
     },
     "eisenacher": {
       "display": "Eisenacher",
@@ -2581,6 +2583,13 @@
       "file": "logos/gridserve.png",
       "confidence": "high",
       "note": "UK CPO (issue-140): the sixth GB source on its own OCPI open-data API (api.gridserve.com, ec-subscription-key). The feed stamps operator \"GRIDSERVE-GRD\" / \"Gridserve Electric Freightway\" -> key gridserve. Icon: the site favicon (gridserve.com, WordPress upload, rasterized to the 32x32 standard)."
+    },
+    "team": {
+      "display": "Team Energie",
+      "domain": "team.de",
+      "confidence": "high",
+      "file": "logos/team.png",
+      "note": "Team Energie (team.de); /favicon.ico is a 96x96 PNG — flattened to the 32x32 standard"
     }
   }
 }

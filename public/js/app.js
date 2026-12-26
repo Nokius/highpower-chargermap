@@ -880,26 +880,57 @@ const viewEngine = {
       if (!b.contains([c.lat, c.lon])) continue;
       shouldHave.add(c.id);
     }
-    const on = this._discOn;
-    const adds = [], drops = [];
-    for (const id of shouldHave) {
-      if (!on.has(id)) adds.push(id);
-    }
+    // "what is missing from the DOM" (a Set lookup per candidate — O(on),
+    // idempotent: independent of the bookkeeping Set, so a re-entrant sync
+    // while a chunk stream is still landing never produces holes).
+    const adds = [...shouldHave].filter((id) => {
+      const m = markers.get(id);
+      return m && !map.hasLayer(m);
+    });
+    const drops = [];
     if (!additive) {
-      for (const id of on) {
+      for (const id of this._discOn) {
         if (!shouldHave.has(id)) drops.push(id);
       }
     }
-    for (const id of adds) {
+    // Chunked build (issue-155/#233): the disc stage at a wide low zoom
+    // holds ~1k icons; building them in ONE synchronous pass blocked the
+    // main thread for ~1 s right after zoomend — the map sat on its old
+    // stage (badges/clusters) through the whole zoom and then went blank:
+    // the "stuck" markers. The FIRST chunk lands synchronously, in the same
+    // frame the old stage clears, so there is never a blank map; the rest
+    // streams in over following animation frames. `adds` is computed from
+    // the real layer state (idempotent), so a pan or the final zoomend
+    // reconciliation that re-enters showDiscs mid-stream just bumps the
+    // generation below and the stale stream stops on its next frame.
+    const CHUNK = 150;
+    const on = this._discOn;
+    const first = adds.slice(0, CHUNK);
+    const rest = adds.slice(CHUNK);
+    for (const id of first) {
       const m = markers.get(id);
-      if (m && !map.hasLayer(m)) m.addTo(map);
+      if (m) map.addLayer(m);
+      on.add(id);
     }
     for (const id of drops) {
+      on.delete(id);
       const m = markers.get(id);
       if (m && map.hasLayer(m)) map.removeLayer(m);
     }
-    on.clear();
-    for (const id of shouldHave) on.add(id);
+    if (rest.length) {
+      const gen = (this._discGen = (this._discGen || 0) + 1);
+      const pump = () => {
+        if (gen !== this._discGen) return; // a newer sync owns the view now
+        const next = rest.splice(0, CHUNK);
+        for (const id of next) {
+          const m = markers.get(id);
+          if (m && !map.hasLayer(m)) map.addLayer(m);
+          on.add(id); // keep the bookkeeping exact even if the stream stops
+        }
+        if (rest.length) requestAnimationFrame(pump);
+      };
+      requestAnimationFrame(pump);
+    }
     this.setMeta(n, scope);
   },
 
@@ -940,6 +971,11 @@ const viewEngine = {
     }
     for (const cell of cells.values()) {
       if (cell.length === 1) {
+        // Through the layerGroup, not the map: a direct map.addLayer here
+        // put lone-charge discs OUTSIDE the group, so the next stage change
+        // (clearAll only detaches the group + the disc-stage Set) orphaned
+        // them on the map — they stayed at the old zoom, the "stuck" marker
+        // at the badge→cluster transition (issue-155/#233).
         this.clusterLayer.addLayer(markers.get(cell[0].id));
       } else {
         const lat = cell.reduce((a, c) => a + c.lat, 0) / cell.length;
