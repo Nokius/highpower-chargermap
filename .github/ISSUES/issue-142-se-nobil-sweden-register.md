@@ -1,7 +1,7 @@
 # Issue 142 — Sweden: switch from the Eco-Movement test feed to the NOBIL national register
 
 > **GitHub:** #216 (linked)
-> **Status:** open — implemented on dev; ships with the next release (then close #216)
+> **Status:** done (shipped in v0.7.7, 2026-12-25)
 > **Area:** SE data source
 > **Date:** 2026-12-25
 
