@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOCKUP — V2 inside the real Leaflet popup</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/mockup-connectors.css">
+<link rel="stylesheet" href="/mockup-plugs.css">
+<style>
+  body{margin:0}
+  header{position:static;border-bottom:1px solid var(--line)}
+  #map{background:#dde3e8}
+  .mk-note{font-size:10.5px;color:var(--dim);margin:4px 0 0}
+  .leaflet-popup-content-wrapper{padding:0;border-radius:12px}
+  .leaflet-popup-content{margin:12px 14px;width:250px !important}
+  .leaflet-popup-content .leaflet-popup-content-wrap{overflow:visible}
+  .leaflet-popup-tip-container{padding:4px 0}
+.mk-dot-wrap{background:none;border:none}
+.mk-dot{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(20,30,40,.4)}
+.mk-dot.mk-free{background:#40c057}
+.mk-dot.mk-busy{background:#4d96e8}
+.mk-dot.mk-err{background:#c92a2a}
+.mk-dot.mk-na{background:#9aa4af}
+</style>
+</head>
+<body>
+<header>
+  <span class="mo">MOCKUP</span><h1>V2 inside the real Leaflet popup — one popup per marker, nothing added</h1>
+  <div class="sub">The five sites from the preview, now as real map markers. Click any marker — the connector
+  rows live <b>inside the existing popup</b> (same box as name, CPO, kW, status, address). Click a second marker
+  to compare. No extra popups, no side panels. Icons: <span class="dot d-free" style="display:inline-block;vertical-align:-1px"></span> free ·
+  <span class="dot d-busy" style="display:inline-block;vertical-align:-1px"></span> in use ·
+  <span class="dot d-unk" style="display:inline-block;vertical-align:-1px"></span> no live status.</div>
+</header>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/js/mockup-map.js"></script>
+</body>
+</html>
