@@ -4,36 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mockup C — dots where they fit, bar where they don't</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/mockup-compact-c.css">
 </head>
 <body>
 <header class="top">
-  <h1>Option C — the dot approach, with a ceiling</h1>
+  <h1>C — your dots, with a ceiling</h1>
   <p class="lead">
-    The approved dots stay for rows up to <strong id="thlbl">8</strong> sockets. Above the threshold the row
-    switches to a proportional bar, because past ~8 a row of 9-px circles stops reading as "one dot per socket"
-    and starts reading as a smudge. The threshold is one number — move it and watch the fleet.
+    Nothing about the approved design changes: every row up to <strong>8 sockets</strong> keeps its
+    one-dot-per-socket display. Only above the ceiling does a row become a proportional bar in the
+    same colours — because a line of 16+ circles reads as a smudge, not a count. The popups below
+    are the <strong>real map popups</strong> (same markup and stylesheet as the live app) for five real sites.
   </p>
   <div class="ctl">
-    <span class="lbl">Dot ceiling:</span>
+    <span class="lbl">Dot ceiling</span>
     <div class="steps" id="steps">
-      <button data-th="4">≤ 4</button>
       <button data-th="6">≤ 6</button>
       <button data-th="8" class="on">≤ 8</button>
       <button data-th="12">≤ 12</button>
     </div>
-    <span class="stat" id="stat"></span>
   </div>
   <div class="legend">
     <span><i class="sw f"></i>free</span>
     <span><i class="sw b"></i>in use</span>
-    <span><i class="sw r"></i>broken/offline</span>
+    <span><i class="sw r"></i>broken / offline</span>
     <span><i class="sw u"></i>no state from source</span>
-    <span class="barkey"><i></i>bar = above the ceiling</span>
+    <span class="bk"><i></i>bar = row above the ceiling</span>
   </div>
 </header>
-<main id="cards"></main>
+<section class="mapwrap"><div id="map"></div></section>
+<main id="popups"></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/leaflet-fallback.js"></script>
+<script src="js/cpo-logos.js"></script>
 <script type="module" src="js/mockup-compact-c.js"></script>
 </body>
 </html>

@@ -1,34 +1,43 @@
 *{box-sizing:border-box}
-body{background:#0d1117;color:#e6ebf2;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:28px 4vw 60px}
-.top{max-width:1160px;margin:0 auto 24px}
+body{background:#0a0e13;color:#e6ebf2;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:30px 4vw 60px}
+.top{max-width:1160px;margin:0 auto 22px}
 h1{font-size:23px;margin:0 0 10px}
 .lead{font-size:13.5px;color:#aab4c2;max-width:780px;margin:0 0 14px}
-.ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ctl{display:flex;align-items:center;gap:12px}
 .ctl .lbl{font-size:12.5px;color:#8a95a1}
 .steps{display:inline-flex;border:1px solid #2a323d;border-radius:8px;overflow:hidden}
 .steps button{background:#161d26;border:0;color:#aab4c2;font:600 12.5px system-ui;padding:6px 14px;cursor:pointer}
 .steps button.on{background:#4d96e8;color:#fff}
-.stat{font-size:12.5px;color:#8a95a1}
-.stat b{color:#e6ebf2}
-.legend{display:flex;gap:14px;margin-top:12px;font-size:12px;color:#8a95a1;flex-wrap:wrap}
+.legend{display:flex;gap:16px;margin-top:12px;font-size:12px;color:#8a95a1;flex-wrap:wrap}
 .legend .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.sw.f{background:#40c057}.sw.b{background:#fff;border:2px solid #4d96e8;width:7px;height:7px}
+.sw.f{background:#40c057}.sw.b{background:#fff;border:2px solid #4d96e8;width:6px;height:6px}
 .sw.r{background:#c92a2a}.sw.u{background:#dfe4ea;border:1px solid #c3ccd5}
-.barkey i{display:inline-block;width:18px;height:7px;border-radius:4px;background:#3a4452;margin-right:5px;vertical-align:-1px}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;max-width:1160px;margin:0 auto}
-/* production popup chrome, scaled up slightly for the page background */
-.popup{background:#161d26 !important;border:1px solid #2a3341 !important;border-radius:10px;padding:12px 14px;width:100%}
-.popup-name{font-size:15px !important}
-.meta{font-size:11.5px;color:#8a95a1;margin:2px 0 8px}
-.meta b{color:#aab4c2;font-weight:600}
-/* the C switch: bar rendering for rows above the ceiling */
-.crow .bar{margin-left:auto;display:flex;height:10px;width:112px;border-radius:5px;overflow:hidden;background:#2a323d;flex:none}
+.legend .bk i{display:inline-block;width:20px;height:9px;border-radius:4px;background:#3a4452;margin-right:5px;vertical-align:-1px}
+.mapwrap{max-width:1160px;margin:0 auto 26px}
+#map{height:300px;border-radius:10px;border:1px solid #232b36;background:#0f1520}
+#map .leaflet-tile{filter:brightness(.85) contrast(1.05) saturate(.85)}
+/* one tunable: rows above the ceiling render as a proportional bar —
+   1px seams so the segments read as sockets, not paint */
+.crow .bar{margin-left:auto;display:flex;gap:1px;height:12px;width:118px;border-radius:5px;overflow:hidden;background:#2a323d;flex:none}
 .crow .bar i{display:block;height:100%}
-.crow .bar i.f{background:#40c057}.crow .bar i.b{background:#4d96e8}
-.crow .bar i.r{background:#c92a2a}.crow .bar i.u{background:#4a5563}
-.crow .free{font-size:12px;min-width:52px;text-align:right}
-.crow .free b{color:#40c057}
+.crow .bar i.f{background:#40c057}
+.crow .bar i.b{background:#4d96e8}
+.crow .bar i.r{background:#c92a2a}
+.crow .bar i.u{background:#5a6575}
+.crow .free{font-size:12px;min-width:54px;text-align:right;white-space:nowrap}
+.crow .free b{color:#2b8a3e}
 .crow .free b.zero{color:#c92a2a}
-.swap{display:inline-block;font-size:9.5px;color:#5b83b8;background:#1a2534;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
-/* production style.css uses light-theme defaults in places; pin the popup text colors here */
-.popup-kw,.popup-status,.popup-addr,.popup-src{color:#aab4c2 !important}
+/* the popup grid: the real leaflet popup wrapper, laid out for the page */
+#popups{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;max-width:1160px;margin:0 auto;align-items:start}
+#popups .leaflet-popup{position:static;width:auto !important}
+#popups .leaflet-popup-content-wrapper{width:300px}
+#popups .leaflet-popup-content{margin:12px 14px}
+#popups .leaflet-popup-tip{display:none}
+#popups .leaflet-popup{position:static;width:auto !important}
+#popups .leaflet-popup-content-wrapper{width:336px;padding:12px 14px}
+#popups .leaflet-popup-content{margin:0}
+.pcap{font-size:11.5px;color:#8a95a1;text-align:center;margin-top:7px}
+
+#popups .crow .ct{min-width:56px}
+#popups .crow .ckw{min-width:44px;font-size:11.5px}
+#popups .crow .bar{width:104px}
