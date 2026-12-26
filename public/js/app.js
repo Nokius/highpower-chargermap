@@ -2508,14 +2508,6 @@ load().catch((err) => {
 // "Filters" button in the header collapses the panel so the map can take the
 // full height; the chevron flips to show the panel is hidden. State lives on
 // <body class="panel-collapsed"> so the CSS alone does the reflow.
-// S2 (issue 144/#221): fill the panel's persistent legend with the same
-// glyph objects the popups render, so the two can never drift apart.
-(function fillLegend() {
-  const el = document.getElementById("dot-legend");
-  if (!el) return;
-  el.innerHTML = DOT_LEGEND;
-})();
-
 (function () {
   const btn = document.getElementById("panel-toggle");
   if (!btn) return;
