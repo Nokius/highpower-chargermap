@@ -58,6 +58,23 @@ test("every sync CronJob pins timeZone: UTC (issue-136)", () => {
   }
 });
 
+test("no sync CronJob pod template carries a job-name label (issue-151)", () => {
+  // Kubernetes v1.36+ validates that the pod template's `job-name` label equals
+  // the Job's FULL name (which the cron controller derives as name + a
+  // schedule-hash suffix, e.g. …-sync-at-29970900). A static label can never
+  // satisfy that, so every job creation is rejected (FailedCreate) and the
+  // data goes silently stale — the 2026-12-26 outage. The template must simply
+  // not set the label; the Job API adds its own managed labels.
+  const docs = [...yaml.loadAll(render())].filter((d) => d && typeof d === "object");
+  const cronjobs = docs.filter((d) => d.kind === "CronJob");
+  assert.equal(cronjobs.length, 20);
+  for (const c of cronjobs) {
+    const labels = c.spec.jobTemplate.spec.template.metadata?.labels || {};
+    assert.equal(labels["job-name"], undefined,
+      `${c.metadata.name} sets job-name in its pod template — a static value can't match the suffixed Job name, so every run is rejected on k8s v1.36+`);
+  }
+});
+
 test("every image ref is a valid registry/name:tag", () => {
   const docs = [...yaml.loadAll(render())].filter((d) => d && typeof d === "object");
   const images = [];

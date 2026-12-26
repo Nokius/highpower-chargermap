@@ -2,6 +2,32 @@
 
 ## [Unreleased]
 
+## [0.7.8] - 2026-12-26 — Hotfix: the data refresh stopped after a cluster upgrade
+- **151/#226** After the hosting cluster moved to Kubernetes v1.36, every sync
+  job was rejected at creation time: the chart set a static `job-name` label in
+  the pod template, and the new API validation requires it to equal the Job's
+  full name — which cron jobs carry with a schedule suffix a static value can
+  never match. No pod started, no log was written, and the freshness canary
+  only sees data age, so the breakage sat silent until data was ~28 h old.
+  The chart no longer sets the label, and `test/chart-render.test.mjs` now
+  fails on any reintroduction — the bug is caught at chart-test time, not at
+  03:00 the next morning.
+- **151** Finished sync jobs are reaped promptly
+  (`successfulJobsHistoryLimit: 1`, `failedJobsHistoryLimit: 1`): the sync
+  pods request 2 GiB and k8s kept the last 3 finished jobs, so their requests
+  piled up on the small nodes and the next dense sync window could not
+  schedule (every new job stuck Pending). Found while recovering the missed
+  runs — the live backfill hit exactly this.
+
+### For users
+- **Your map data will stop going quietly stale.** The hosting cluster was
+  upgraded, and the upgrade broke the daily data refresh in a way that looked
+  healthy — no error, no failed sync, just numbers that slowly aged. It is
+  fixed now, and a test guards against it coming back silently.
+- Nothing about the map changed. This release only repairs the refresh
+  pipeline behind the data; the markers, the HDV view and the sources page
+  are exactly as before.
+
 ## [0.7.7] - 2026-12-25 — Sweden national register (NOBIL), UK Gridserve, HDV truck detection, volume canary
 - **142** Sweden now pulls the **real national register**, not test data:
   the Energimyndigheten developer page shows the Swedish charging

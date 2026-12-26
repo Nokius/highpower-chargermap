@@ -19,6 +19,14 @@ spec:
   {{- end }}
   schedule: "{{ $sched }}"
   concurrencyPolicy: Forbid
+  # Reap finished jobs promptly (issue 151): the sync pods request 2Gi and a
+  # node only has ~2.7Gi free, while k8s keeps the last 3 successful jobs by
+  # default — their 2Gi requests linger until the next run replaces them, so a
+  # dense multi-country window (03:00) can find no node with room and the new
+  # jobs sit Pending. Cap both histories at 1: one finished job per country is
+  # plenty to inspect, and it frees the slot for the next window.
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
   jobTemplate:
     spec:
       # Hard per-attempt cap (issue-120): a worker stuck on a silently-dead
@@ -26,9 +34,11 @@ spec:
       # the next cron slot (concurrencyPolicy: Forbid) forever.
       activeDeadlineSeconds: {{ $.Values.sync.activeDeadlineSeconds }}
       template:
+        # No job-name label here. The Job API validates it (v1.36+): it must
+        # equal the Job's full name, which includes the schedule-suffix the
+        # cron controller appends (…sync-at-29970900) — a static value can't
+        # satisfy that, so every run is rejected at creation (issue 151).
         metadata:
-          labels:
-            job-name: {{ include "charge-map.fullname" $ }}-sync-{{ lower $country }}
         spec:
           restartPolicy: OnFailure
           {{- with $.Values.global.imagePullSecrets }}
