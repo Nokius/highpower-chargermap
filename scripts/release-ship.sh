@@ -22,33 +22,33 @@ NS="chargermap"
 
 for c in gh kubectl helm node curl; do command -v $c >/dev/null || { echo "✗ '$c' not found"; exit 1; }; done
 
-# --- 0. GHCR pull token (explicit env wins; else read the cluster secret) ----
-GHCR_USER=""
-if [ -n "${GHCR_TOKEN:-}" ] && [[ "$GHCR_TOKEN" == *:* ]]; then
-  GHCR_USER="${GHCR_TOKEN%%:*}"; GHCR_TOKEN="${GHCR_TOKEN#*:}"
+# --- 0. GHCR pull credentials (explicit env wins; else read the cluster) ----
+# The probe reads a small JSON credential file and parses it in node. The
+# previous version printed "user\n token" to stdout and split it in bash
+# (${PARSED%%$'\n'*}) — but inside a single-quoted bash line the JS string
+# "\n" is a literal backslash+n, NOT a linefeed, so the split never happened,
+# the "user" became the whole garbage string and every probe 401'd: the wait
+# loop spun its full 15 minutes with the images sitting on GHCR (the v0.7.7
+# ship, 2026-12-25; issue 138's sibling). No string-splitting = no failure.
+GHCR_CRED_FILE="$(mktemp)"
+trap 'rm -f "$GHCR_CRED_FILE"' EXIT
+if [ -n "${GHCR_TOKEN:-}" ]; then
+  # explicit env: "user:token" (a bare token = empty username)
+  node -e 'const [u,t]=process.argv[1].includes(":")?process.argv[1].split(":"):["",process.argv[1]];require("fs").writeFileSync(process.env.HPCM_CRED,JSON.stringify({auths:{"ghcr.io":{username:u,password:t}}}))' "$GHCR_TOKEN" HPCM_CRED="$GHCR_CRED_FILE"
+else
+  # a missing KUBECONFIG in the invoking shell makes this read fail *silently*
+  # (kubectl falls back to ~/.kube/config, which is not the hpcm cluster),
+  # which then looks like "no token". Fail at the door instead.
+  if ! kubectl -n "$NS" get secret ghcr-pull >/dev/null 2>&1; then
+    echo "✗ kubectl cannot read the '$NS/ghcr-pull' secret."
+    echo "  Is KUBECONFIG set for this shell? (kubectl silently falls back to"
+    echo "  ~/.kube/config, which may not be the hpcm cluster.)"
+    exit 1
+  fi
+  kubectl -n "$NS" get secret ghcr-pull -o jsonpath='{.data.\.dockerconfigjson}' 2>/dev/null | base64 -d > "$GHCR_CRED_FILE"
 fi
-if [ -z "${GHCR_TOKEN:-}" ]; then
-  # One physical line on purpose: inside $( ) a backslash-newline does NOT
-  # continue the line, so wrapping the pipeline would truncate node's -e
-  # argument mid-expression ("missing ) after argument list"), which then
-  # reads as "no GHCR token" even though the secret is fine.
-  PARSED="$(kubectl -n "$NS" get secret ghcr-pull -o jsonpath='{.data.\.dockerconfigjson}' 2>/dev/null | base64 -d 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const a=JSON.parse(s).auths["ghcr.io"]||{};console.log((a.username||"")+"\\n"+(a.password||""))}catch(e){}})')"
-  GHCR_USER="${PARSED%%$'\n'*}"
-  GHCR_TOKEN="${PARSED#*$'\n'}"
-fi
-# kubectl must actually reach the cluster: a missing KUBECONFIG in the
-# invoking shell makes the ghcr-pull read fail *silently* (2>/dev/null),
-# which then reads as "no GHCR token" and exits after nothing was done —
-# the failure the v0.7.7 ship hit (2026-12-25). Fail at the door instead.
-if ! kubectl -n "$NS" get secret ghcr-pull >/dev/null 2>&1; then
-  echo "✗ kubectl cannot read the '$NS/ghcr-pull' secret."
-  echo "  Is KUBECONFIG set for this shell? (kubectl silently falls back to"
-  echo "  ~/.kube/config, which may not be the hpcm cluster.)"
-  exit 1;
-fi
-
-[ -n "$GHCR_TOKEN" ] || {
-  echo "✗ no GHCR token — set GHCR_TOKEN or create the cluster's ghcr-pull secret."
+[ -s "$GHCR_CRED_FILE" ] || {
+  echo "✗ no GHCR credentials — set GHCR_TOKEN or create the cluster's ghcr-pull secret."
   echo "  (You can still tag; just verify the images by hand before deploying.)"
   exit 1;
 }
@@ -90,9 +90,14 @@ echo "✓ $TAG pushed — CI is building: $IMG:$TAG, $IMG-api:$TAG, $IMG-fronten
 # /v2/.../manifests — GHCR exchanges it first (Basic user:token + ?account),
 # and the raw-PAT form just 404s, which reads as "images never arrived".
 image_exists() {
-  HPCM_USER="$GHCR_USER" HPCM_TOKEN="$GHCR_TOKEN" HPCM_PKG="$1" HPCM_TAG="$2" node -e '
-    const pkg = process.env.HPCM_PKG, tag = process.env.HPCM_TAG;
-    const user = process.env.HPCM_USER || "", tok = process.env.HPCM_TOKEN;
+  HPKG_CRED="$GHCR_CRED_FILE" HPCM_PKG="$1" HPCM_TAG="$2" node -e '
+    const pkg = process.env.HPCM_PKG.replace(/^ghcr\.io\//, ""), tag = process.env.HPCM_TAG;
+    // The credential comes from a JSON file (parsed here, not split in bash —
+    // see the token-source note above): {"auths":{"ghcr.io":{"username","password"}}},
+    // the dockerconfigjson the ghcr-pull secret / the kubelet use.
+    const creds = JSON.parse(require("fs").readFileSync(process.env.HPKG_CRED, "utf8"));
+    const a = creds.auths?.["ghcr.io"] || {};
+    const user = a.username || "", tok = a.password || "";
     const enc = (x) => x.replace(/:/g, "%3A").replace(/\//g, "%2F");
     (async () => {
       let t = "";
