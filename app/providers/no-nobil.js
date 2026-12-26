@@ -98,6 +98,8 @@ export function makeNobil(cfg) {
     if (!pos) return null;
 
     const connectors = new Set();
+    const perType = new Map(); // plug name -> { n, kw }
+    let nConnectors = 0;
     const evseIds = [];
     let best = 0;
     let hdvClass = null; // truck | bus — from the per-EVSE "Vehicle type" attr
@@ -124,6 +126,15 @@ export function makeNobil(cfg) {
       if (plug) connectors.add(plug);
       // A biogas-only column carries no electric power; ignore its "capacity".
       if (hasDC && kw > best) best = kw;
+      // Additive enrichment (issue 144/S2): one conn group = one EVSE's
+      // connector set; per-type breakdown tracks the strongest per type.
+      if (plug) {
+        nConnectors += 1;
+        const t = perType.get(plug) || { n: 0, kw: 0 };
+        t.n += 1;
+        if (kw > t.kw) t.kw = kw;
+        perType.set(plug, t);
+      }
     }
     if (!connectors.size) return null; // no connector info at all
 
@@ -150,7 +161,12 @@ export function makeNobil(cfg) {
       max_kw: best,
       status: "unknown", // the register has no live availability in this dump
       connectors: [...connectors],
+      n_connectors: nConnectors,
+      connectors_detail: [...perType.entries()]
+        .map(([type, t]) => ({ type, n: t.n, kw: t.kw }))
+        .sort((a, b) => b.kw - a.kw),
       evse_ids: evseIds,
+      n_evse: evseIds.length,
       // E (issue-095): the NOBIL register classifies EVSEs by vehicle type
       // ("Rechargeable medium or heavy truck", "…buses and trucks"); a station
       // with at least one truck-class EVSE is designed for HDV. hdv_source

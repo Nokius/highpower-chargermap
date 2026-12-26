@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOCKUP — CPO enrichment preview (dev only, not production)</title>
+<link rel="stylesheet" href="/mockup-enrichment.css">
+</head>
+<body>
+<header>
+  <span class="mo">MOCKUP</span><h1>CPO enrichment preview — connectors, adhoc pricing, availability</h1>
+  <div class="sub">Dev-environment preview of the enrichment pipeline (issue 144 / #218). Not part of the production app; production code is untouched.</div>
+</header>
+<main>
+  <div class="banner">
+    <b>What this is:</b> the live dataset as served by <b>this dev server</b>, with the enrichment
+    fields rendered in the UI. Fields the production extraction already emits at sync time —
+    <b>connector count, per-connector breakdown, EVSE count</b> (and availability where the feed
+    has it) — are <b>real, straight from the data</b>. The adhoc price is a <b>preview value</b>
+    (verified against the live Fastned tariff endpoint; per-site prices arrive with the provider
+    work). The point of this page: what the shipped feature will look like, and what each
+    enrichment costs. Nothing here writes to production.
+  </div>
+
+  <div class="stat" id="stats"></div>
+  <p class="legend">
+    Provider capability (from the S0 field matrix):
+    <span class="pill s">in feed</span> extracted today ·
+    <span class="pill r">to add</span> in the raw feed, extraction pending ·
+    <span class="pill n">n/a</span> not present in that API — the UI shows "not provided", never a guess
+  </p>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Enriched charger detail <span class="note">— click a row</span></h2>
+        <p class="count" id="listcount"></p>
+        <div id="list"></div>
+        <div class="note">Sample spans providers that do (and don't) carry each field — so the "not provided" states the UI must handle honestly are visible.</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card cost">
+        <h2>Cost &amp; time to ship (the decision panel)</h2>
+        <table>
+          <tr><th>Enrichment</th><th>Reach</th><th>Effort</th></tr>
+          <tr><td><b>Connector count + breakdown</b></td><td class="legend">UK ×6 + DE + NO/SE done &amp; tested; ~14 more registers to confirm</td><td><span class="eff e-low">~half day</span></td></tr>
+          <tr><td><b>Adhoc pricing</b></td><td class="legend">3 UK feeds ready (Fastned verified £0.6583/kWh, Osprey, Gridserve); n/a for NO/SE/DE</td><td><span class="eff e-med">~1–2 days</span></td></tr>
+          <tr><td><b>Availability shown</b></td><td class="legend">Already live for UK OCPI + FR; wire up NO/SE; n/a for static registers</td><td><span class="eff e-low">small</span></td></tr>
+          <tr><td><b>EVSE / free-socket count</b></td><td class="legend">Already in the raw data — just surfaced</td><td><span class="eff e-low">done</span></td></tr>
+          <tr><td><b>Higher-frequency pulls</b></td><td class="legend">Pays off for the live feeds (availability only); static registers can't gain liveness</td><td><span class="eff e-med">design + canary</span></td></tr>
+          <tr><td><b>Historical (last-used, offline %)</b></td><td class="legend">Needs a small time-series store (Redis ring buffer) + retention policy</td><td><span class="eff e-high">later stage</span></td></tr>
+        </table>
+        <div class="note">
+          Suggested order, each a separate issue + PR (revertable on its own):
+          <b>1</b> ship connector count/breakdown (extraction already in place &amp; tested — only
+          the UI read is new), <b>2</b> adhoc pricing for the 3 UK feeds, <b>3</b> availability +
+          EVSE counts in the popup, <b>4</b> frequency/historical once the rest proves out.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Safety — why this can't break prod</h2>
+        <div class="note">
+          The new fields are <b>additive</b>: the mappers emit <kbd>n_connectors</kbd>,
+          <kbd>connectors_detail</kbd>, <kbd>n_evse</kbd> in addition to the existing ones. The
+          Go API serves Redis verbatim, the existing client ignores unknown keys, and the full
+          test suite (126/126) is green with the fields in place. So shipping the data is
+          backward-compatible; the only production change is reading the keys in the popup —
+          small, isolated, and this page is the preview of that exact UI.
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer>
+  Mockup page — served by the dev server only (<kbd>/mockup-enrichment.html</kbd>), never linked from
+  the production app; delete after review. Enrichment extraction: <kbd>app/ocpi-map.js</kbd>,
+  <kbd>app/providers/no-nobil.js</kbd> (NO+SE), <kbd>app/providers/de-bundesnetz.js</kbd>.
+</footer>
+
+<script src="/js/mockup-enrichment.js"></script>
+</body>
+</html>

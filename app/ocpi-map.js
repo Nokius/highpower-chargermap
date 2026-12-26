@@ -100,16 +100,31 @@ export function toCharger(loc, { country, iso3, idPrefix, provider, source }) {
 
   const connectors = new Set();
   let best = 0;
+  let nConnectors = 0;
+  const perType = new Map(); // plug name -> { n, kw } (strongest per type)
   const statuses = [];
   for (const ev of evses) {
     statuses.push(statusFromOcpi(ev.status));
     for (const c of ev.connectors || []) {
       const kw = connectorKw(c);
       if (kw > best) best = kw;
+      nConnectors += 1;
       const pl = PLUG_NAMES[c.standard] || (c.standard ? String(c.standard).toLowerCase() : null);
-      if (pl) connectors.add(pl);
+      if (pl) {
+        connectors.add(pl);
+        const t = perType.get(pl) || { n: 0, kw: 0 };
+        t.n += 1;
+        if (kw > t.kw) t.kw = kw;
+        perType.set(pl, t);
+      }
     }
   }
+  // Additive enrichment (issue 144/S2): how many connectors the site carries
+  // and the per-type breakdown. Existing fields above are untouched; a client
+  // that ignores the new keys is unaffected (the Go API serves Redis verbatim).
+  const connectorsDetail = [...perType.entries()]
+    .map(([type, t]) => ({ type, n: t.n, kw: t.kw }))
+    .sort((a, b) => b.kw - a.kw);
 
   const operator =
     loc.operator?.name || loc.suboperator?.name || loc.operator?.party_id || "unknown";
@@ -126,7 +141,11 @@ export function toCharger(loc, { country, iso3, idPrefix, provider, source }) {
     max_kw: best,
     status: bestStatusFor(statuses),
     connectors: [...connectors],
+    n_connectors: nConnectors,
+    connectors_detail: connectorsDetail,
     evse_ids: evses.map((e) => e.uid).filter(Boolean),
+    n_evse: evses.length,
+    n_evse_available: statuses.filter((s) => s === "available").length,
     provider,
     source,
   };
