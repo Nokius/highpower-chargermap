@@ -100,16 +100,54 @@ export function toCharger(loc, { country, iso3, idPrefix, provider, source }) {
 
   const connectors = new Set();
   let best = 0;
+  let nConnectors = 0;
+  const perType = new Map(); // plug name -> { n, kw } (strongest per type)
   const statuses = [];
+  // Per-socket state buckets (issue 144/S2): the popup renders one dot per
+  // socket and must be able to tell free / in use / broken apart, so the
+  // aggregation keeps all three — dropping the chips leaves the dots as the
+  // single place availability is read.
+  const bucketFor = (st) =>
+    st === "available" ? "free"
+    : st === "faulted" || st === "unavailable" ? "broken"
+    : st === "charging" || st === "occupied" || st === "plug_connected" || st === "reserved" ? "busy"
+    : null; // "unknown" etc. — carries no state, not counted in status_known
   for (const ev of evses) {
-    statuses.push(statusFromOcpi(ev.status));
+    const evStatus = statusFromOcpi(ev.status);
+    statuses.push(evStatus);
+    const bucket = bucketFor(evStatus);
     for (const c of ev.connectors || []) {
       const kw = connectorKw(c);
       if (kw > best) best = kw;
+      nConnectors += 1;
       const pl = PLUG_NAMES[c.standard] || (c.standard ? String(c.standard).toLowerCase() : null);
-      if (pl) connectors.add(pl);
+      if (pl) {
+        connectors.add(pl);
+        // One socket = one plug, so the socket's live status is the status
+        // of this connector (status matched to type + power).
+        const t = perType.get(pl) || { n: 0, kw: 0, free: 0, busy: 0, broken: 0 };
+        t.n += 1;
+        if (kw > t.kw) t.kw = kw;
+        if (bucket === "free") t.free += 1;
+        else if (bucket === "busy") t.busy += 1;
+        else if (bucket === "broken") t.broken += 1;
+        perType.set(pl, t);
+      }
     }
   }
+  // Additive enrichment (issue 144/S2). Per type: n sockets, strongest kw,
+  // and the state split. status_known = sockets that carry ANY state; a
+  // source that publishes none sets it 0, so "0 free but live" and "no
+  // status at all" render differently. Existing fields are untouched.
+  const connectorsDetail = [...perType.entries()]
+    .map(([type, t]) => ({
+      type, n: t.n, kw: t.kw,
+      available: t.free,
+      in_use: t.busy,
+      faulted: t.broken,
+      status_known: t.free + t.busy + t.broken,
+    }))
+    .sort((a, b) => b.kw - a.kw);
 
   const operator =
     loc.operator?.name || loc.suboperator?.name || loc.operator?.party_id || "unknown";
@@ -126,7 +164,11 @@ export function toCharger(loc, { country, iso3, idPrefix, provider, source }) {
     max_kw: best,
     status: bestStatusFor(statuses),
     connectors: [...connectors],
+    n_connectors: nConnectors,
+    connectors_detail: connectorsDetail,
     evse_ids: evses.map((e) => e.uid).filter(Boolean),
+    n_evse: evses.length,
+    n_evse_available: statuses.filter((s) => s === "available").length,
     provider,
     source,
   };

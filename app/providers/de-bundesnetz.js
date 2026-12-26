@@ -169,6 +169,8 @@ export async function load() {
     // One facility can list up to six connector slots; a slot may hold
     // several semicolon-separated types. Power belongs to the slot.
     const connectors = new Set();
+    const perType = new Map(); // plug name -> { n, kw } (additive enrichment, issue 144/S2)
+    let nConnectors = 0;
     const evses = [];
     let best = 0;
     for (let k = 0; k < 6; k++) {
@@ -179,7 +181,14 @@ export async function load() {
       if (power > 3000) continue; // corrupt value -> ignore
       for (const t2 of t.split(";")) {
         for (const p of plugsFromGermanType(t2)) {
-          if (p && !p.startsWith("ac")) connectors.add(p);
+          if (p && !p.startsWith("ac")) {
+            connectors.add(p);
+            nConnectors += 1;
+            const dt = perType.get(p) || { n: 0, kw: 0 };
+            dt.n += 1;
+            if (power > dt.kw) dt.kw = power;
+            perType.set(p, dt);
+          }
         }
       }
       const ev = slotEvse[k] >= 0 ? (r[slotEvse[k]] || "").trim() : "";
@@ -206,7 +215,12 @@ export async function load() {
       max_kw: best,
       status: "unknown", // the register carries no live availability
       connectors: [...connectors],
+      n_connectors: nConnectors,
+      connectors_detail: [...perType.entries()]
+        .map(([type, t]) => ({ type, n: t.n, kw: t.kw, available: 0, in_use: 0, faulted: 0, status_known: 0 }))
+        .sort((a, b) => b.kw - a.kw),
       evse_ids: evses,
+      n_evse: evses.length,
       provider: "de-bundesnetz",
       source: "Bundesnetzagentur Ladesäulenregister",
     });

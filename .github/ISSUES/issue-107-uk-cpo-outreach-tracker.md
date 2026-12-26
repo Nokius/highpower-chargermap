@@ -31,7 +31,7 @@ Reference source list: `tools/research/zapmap-cpos-2026-7.md`
 | IONITY | `ionity` | yes | access granted | **yes (88)** | Eco-Movement PCPR token |
 | Shell Recharge | `shell` | yes | access granted | **yes (53)** | own Shell token (`gb-be-ev`) |
 | Fastned | `fastned` | yes | access granted | **yes (40)** | own Fastned API key (`gb-fastned`) |
-| Osprey | `osprey` | yes | access granted | **yes (55)** | Eco-Movement PCPR token |
+| Osprey | `osprey` | yes | access granted | **yes (56)** | Eco-Movement PCPR token |
 | Be EV | `be.ev` | yes | access granted | **yes (20)** | Eco-Movement PCPR token |
 | Evyve | `evyve` | yes | access granted | **yes (8)** | Eco-Movement PCPR token |
 | Applegreen | `applegreen` | yes | pending | no (UK) | contacted; awaiting reply. 5 chargers present **from IE** (TII), not UK |
@@ -41,7 +41,7 @@ Reference source list: `tools/research/zapmap-cpos-2026-7.md`
 | EV on the move | — | no | — | no | open, nothing done yet |
 | evolt Network | — | no | — | no | open, nothing done yet (new to the 2026/7 table) |
 | ezo | — | no | — | no | open, nothing done yet |
-| Gridserve Electric Highway | — | yes | pending | no | contacted; awaiting reply |
+| Gridserve Electric Highway | `gridserve` | yes | access granted | **yes (97)** | integrated 2026-12-26 (v0.7.7): gridserve.com **OCPI open-data** API, `ec-subscription-key` auth (`gb-gridserve`) |
 | InstaVolt | — | yes | pending | no | contacted; awaiting reply |
 | LIDL | `lidl` | no | — | no (UK) | not contacted. 24 `lidl` chargers present **from FI/FR**, not UK |
 | Pogo Charge | — | no | — | no | open, nothing done yet |
@@ -49,20 +49,26 @@ Reference source list: `tools/research/zapmap-cpos-2026-7.md`
 | Tesla Supercharger | `tesla` | no | — | no (UK) | no contact details available. 40 `tesla` chargers present **from other countries**, not UK |
 | Milence | `milence` | yes | pending | no (UK) | contacted; awaiting reply (London-based; not in the Zapmap 20). 33 chargers present **from BE/NL/DK/FR/DE**, not UK |
 
-**Integrated (UK) total:** 7 CPOs / 391 GB chargers.
-**Contacted, awaiting reply:** 6 CPOs (Applegreen, Arnold Clark Charge,
-bp pulse, Gridserve, InstaVolt, Milence).
+**Integrated (UK) total:** 8 CPOs / 489 GB chargers (live count 2026-12-26; the PCPR
+feed also carries a handful of small operators — yusen, gxo, nissan — that are not
+Zapmap-20 rows).
+**Contacted, awaiting reply:** 5 CPOs (Applegreen, Arnold Clark Charge,
+bp pulse, InstaVolt, Milence).
 **Not contacted / open:** 8 CPOs.
+
+*Updated 2026-12-26:* Gridserve integrated (issue 140 / #214 — the outreach
+reply came in the form of an OCPI open-data subscription); its Mayflower,
+St Ives, Sheffield and Reading HGV sites are live on the map. Osprey 55 → 56.
 
 ## Will NOT integrate (with reasons)
 
 **None — all 21 are integration targets.** If a CPO ever refuses or turns out
 impossible (no data access path), that goes here with the reason.
 
-## TODO (so the remaining 14 happen)
+## TODO (so the remaining 13 happen)
 
-- **Chase the 6 pending replies:** Applegreen, Arnold Clark Charge, bp pulse,
-  Gridserve, InstaVolt, Milence.
+- **Chase the 5 pending replies:** Applegreen, Arnold Clark Charge, bp pulse,
+  InstaVolt, Milence.
 - **Contact the 8 not-yet-contacted:** e-on Drive, LIDL, Tesla (no contact
   details — find a route), EV on the move, evolt Network, ezo, Pogo Charge,
   Smart Charge.

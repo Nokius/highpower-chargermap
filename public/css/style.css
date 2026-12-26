@@ -551,6 +551,32 @@ html, body {
   border: 2px solid var(--accent);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
 }
+/* S2 (issue 144/#221): persistent availability legend at the top of the
+   filter panel — users learn the popup glyphs before the first marker
+   click. Compact by design: the panel is real estate above the map. */
+#panel .legend-card {
+  padding: 8px 12px;
+  border-bottom: 1px solid #222b38;
+}
+#panel .legend-card .legend-head {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7d8a99;
+  margin-bottom: 5px;
+}
+#panel .legend-card .legend-body {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: #aab4c2;
+}
+#panel .legend-card .lg { display: inline-flex; align-items: center; gap: 4px; }
+#panel .legend-card .dg { width: 10px; height: 10px; flex: none; }
+#panel .legend-card .dg svg { display: block; width: 100%; height: 100%; }
+
 .panel-section.m2-2 {
   width: 100%;
 }
@@ -2709,3 +2735,33 @@ footer .footer-secondary a:hover {
   color: #5a6775 !important; /* Slightly darker on hover */
   text-decoration: underline;
 }
+
+/* S2 per-connector rows (issue 144/#221, design E): the SHAPE is the state —
+   full dot free, half-moon in use, cross broken/offline, ring no live state —
+   so it reads in grayscale and for red-green colour-blind users; colour is a
+   bonus. One glyph per socket up to 6, then a +N chip carrying the same
+   glyph. With rows present the site-level free line and the Available/
+   Charging chip are omitted (redundant). */
+.conn-rows{margin-top:7px}
+.crow{display:flex;align-items:center;gap:7px;font-size:12.5px;padding:3px 0}
+.crow .ct{font-weight:600;min-width:74px}
+.crow .ckw{color:#8a95a1}
+.crow .dots{display:inline-flex;gap:3px;align-items:center;margin-left:auto}
+.crow .dg{width:11px;height:11px;flex:none}
+.crow .dg svg{display:block;width:100%;height:100%}
+.crow .ovf{display:inline-flex;gap:3px;align-items:center}
+.crow .oc{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;border-radius:99px;padding:1px 6px 1px 5px;line-height:1.6}
+.crow .oc .dg{width:9px;height:9px}
+.crow .oc.f{background:#e6f7ec;color:#1f8a44}
+.crow .oc.b{background:#e8f0fb;color:#1c63c9}
+.crow .oc.r{background:#fbe9e9;color:#c92a2a}
+.crow .oc.u{background:#eef1f4;color:#5c6672}
+.crow .plug-ico{width:14px;height:14px;flex:none;color:#39424c;vertical-align:-2px}
+.crow .plug-ico svg{width:14px;height:14px;display:block}
+/* the in-popup legend: one dim line under the rows, only when dots render */
+.popup-legend{display:flex;gap:8px;align-items:center;font-size:10px;color:#8a95a1;margin-top:7px;flex-wrap:wrap}
+.popup-legend .lg{display:inline-flex;align-items:center;gap:3px}
+.popup-legend .dg{width:9px;height:9px}
+/* the freshness line under the legend: our last pull + the publisher's stamp */
+.popup-fresh{font-size:10.5px;color:#8a95a1;margin-top:6px;display:flex;align-items:center;gap:5px}
+.popup-fresh::before{content:"";width:6px;height:6px;border-radius:50%;background:#40c057;flex:none}

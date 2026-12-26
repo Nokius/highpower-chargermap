@@ -1,0 +1,45 @@
+*{box-sizing:border-box}
+body{background:#0a0e13;color:#e6ebf2;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:30px 4vw 60px}
+.top{max-width:1160px;margin:0 auto 22px}
+h1{font-size:23px;margin:0 0 10px}
+.lead{font-size:13.5px;color:#aab4c2;max-width:820px;margin:0 0 14px}
+.legend{display:flex;gap:18px;align-items:center;font-size:12.5px;color:#aab4c2;flex-wrap:wrap}
+.legend .ovf{color:#8a95a1}
+.note{font-size:12px;color:#8a95a1;margin-top:12px}
+.gray{cursor:pointer}
+.gray input{vertical-align:-2px;margin-right:5px}
+/* grayscale view: strip hue, keep the shapes */
+body.gray #map, body.gray #popups, body.gray .legend, body.gray .g{filter:grayscale(1)}
+.mapwrap{max-width:1160px;margin:0 auto 26px}
+#map{height:300px;border-radius:10px;border:1px solid #232b36;background:#0f1520}
+#map .leaflet-tile{filter:brightness(.85) contrast(1.05) saturate(.85)}
+#popups{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;max-width:1160px;margin:0 auto;align-items:start}
+#popups .leaflet-popup{position:static;width:auto !important}
+#popups .leaflet-popup-content-wrapper{width:336px;padding:12px 14px}
+#popups .leaflet-popup-content{margin:0}
+#popups .leaflet-popup-tip{display:none}
+#popups .popup{background:transparent}
+#popups .crow .ct{min-width:56px}
+#popups .crow .ckw{min-width:44px;font-size:11.5px}
+.pcap{font-size:11.5px;color:#8a95a1;text-align:center;margin-top:7px}
+/* the glyphs: 10px, drawn as SVG so the shape is crisp and CSP-safe.
+   Shape is the signal; the fill colour is a secondary cue only. */
+.crow .dots{display:inline-flex;gap:4px;align-items:center}
+.g{display:inline-block;width:11px;height:11px;flex:none}
+.g svg{display:block;width:100%;height:100%}
+/* overflow chips carry the same glyph, so the state survives past the 6-dot cap */
+.crow .ovf{display:inline-flex;gap:3px;align-items:center;margin-left:2px}
+.crow .oc{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;border-radius:99px;padding:1px 6px 1px 5px;line-height:1.6}
+.crow .oc .g{width:9px;height:9px}
+.crow .oc.f{background:#1c3a22;color:#63e08b}
+.crow .oc.b{background:#1c2c44;color:#7db1f0}
+.crow .oc.r{background:#432020;color:#e08a8a}
+.crow .oc.u{background:#2a323d;color:#aab4c2}
+
+/* the in-popup legend: one dim line, only when dots are rendered */
+.popup-legend{display:flex;gap:8px;align-items:center;font-size:10px;color:#8a95a1;margin-top:7px;flex-wrap:wrap}
+.popup-legend .lg{display:inline-flex;align-items:center;gap:3px}
+.popup-legend .g{width:9px;height:9px}
+.legend .lgp{display:inline-flex;align-items:center;gap:4px}
+.legend .g{width:10px;height:10px}
+.legend .hint{color:#5f6b78}

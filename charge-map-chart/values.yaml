@@ -59,7 +59,7 @@ sync:
     - FR   # live status re-join; the 131 MB register stays on the daily cadence (issue-016)
   image:
     repository: "nokius/highpower-chargermap"
-    tag: "v0.7.8"
+    tag: "v0.7.9"
   # Extra environment for every sync worker. Leave empty in the repo — fill it
   # in your own overlay. Credentials (e.g. AT_LADESTELLEN_API_KEY, NO_NOBIL_API_KEY,
   # DK_ECO_MOVEMENT_TOKEN (the Danish NAP Bearer token), and
@@ -120,7 +120,7 @@ api:
   replicaCount: 2
   image:
     repository: "nokius/highpower-chargermap-api"
-    tag: "v0.7.8"
+    tag: "v0.7.9"
   service:
     type: ClusterIP
     port: 8080
@@ -143,7 +143,7 @@ frontend:
     # (frontend/Dockerfile, job build-and-push-frontend in
     # .github/workflows/build-image.yml).
     repository: "nokius/highpower-chargermap-frontend"
-    tag: "v0.7.8"
+    tag: "v0.7.9"
   service:
     type: LoadBalancer   # change to ClusterIP if you expose via Ingress
     port: 80

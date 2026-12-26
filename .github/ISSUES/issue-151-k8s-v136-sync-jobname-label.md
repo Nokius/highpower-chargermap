@@ -5,7 +5,7 @@
 > backfill episode, memory arithmetic) live in `~/.hpcm-issues/`
 > `issue-151-k8s-v136-sync-jobname-label.md`. This file is the scrubbed
 > record: what was done and why, per the sensitive-issues rule.
-> Status: **fixed** (2026-12-26, live + chart) — v0.7.8 via PR #225
+> Status: **FIXED / shipped** (2026-12-26) — v0.7.8, PR #227, helm rev 16; data fresh, all 25 sources
 > Follow-on to #136 (cron timezone), a *different* failure mode.
 
 ## Symptom

@@ -90,6 +90,13 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
+    env:
+      # The job-level permissions block above scopes the token down; `gh`
+      # only uses it when GH_TOKEN is set — without it `gh release create`
+      # aborts ("set the GH_TOKEN environment variable"), which is why the
+      # v0.7.6 and v0.7.7 releases had to be created by the ship script's
+      # fallback (the job has been dead since introduction, issue 138).
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOCKUP — S2 connector detail in the map popup (4 variants)</title>
+<link rel="stylesheet" href="/mockup-connectors.css">
+</head>
+<body>
+<header>
+  <span class="mo">MOCKUP</span><h1>S2 — connector count &amp; status in the map popup</h1>
+  <div class="sub">Four layout variants, each column showing the <b>same five real sites</b> (live from this dev server)
+  so you can compare directly. Popups use the production popup's look. Nothing here touches the production app.</div>
+</header>
+
+<div class="legendbar">
+  <span class="lg"><i class="dot d-free"></i> free now</span>
+  <span class="lg"><i class="dot d-busy"></i> in use</span>
+  <span class="lg"><i class="dot d-unk"></i> no live status from this source</span>
+  <span class="lg note">
+    All five popups are <b>real sites from the live dev server</b>: <b>1</b> mixed (free + in use, two speeds),
+    <b>2</b> fully occupied, <b>3</b> mostly free with two speeds, <b>4–5</b> registers that publish <i>no</i> live state.
+    Note: NOBIL (NO/SE) <i>can</i> mark individual sockets, but does so on ~0.2% of connectors, so in practice the
+    per-socket status currently comes from the UK OCPI feeds (100% of sockets).
+  </span>
+</div>
+
+<main id="grid"></main>
+
+<footer>
+  Data is fetched live from <kbd>/api/chargers</kbd> and rendered with the same per-connector values the popup will use:
+  <kbd>connectors_detail [{type, n, kw, available, status_known, vehicle}]</kbd>. Where a source carries no live state,
+  the variants show the fallback — the design goal is that <b>"not provided" is visible and dignified, never a zero.</b>
+</footer>
+<script src="/js/mockup-connectors.js"></script>
+</body>
+</html>

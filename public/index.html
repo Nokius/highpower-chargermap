@@ -63,6 +63,15 @@
     </header>
     <div id="main">
       <aside id="panel">
+        <!-- S2 (issue 144/#221): persistent legend so the popup's state
+             glyphs (dot = free, half-moon = in use, cross = broken, ring =
+             no state) are learned once, before the first marker click.
+             The glyphs are injected by app.js from the same objects the
+             popups render, so the two can never drift apart. -->
+        <section class="legend-card" aria-label="Live availability legend">
+          <div class="legend-head">Live availability</div>
+          <div class="legend-body" id="dot-legend"></div>
+        </section>
         <section class="cpo-card">
           <h2>Charge Point Operator (CPO)</h2>
           <div id="cpo-filter" class="filter-list">

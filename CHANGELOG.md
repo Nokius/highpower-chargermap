@@ -2,6 +2,72 @@
 
 ## [Unreleased]
 
+## [0.7.9] - 2026-12-26 — Per-socket availability in map popups (UK first)
+- **144/#221** Map popups now show availability **per connector** for the
+  enriched feeds: one mark per socket next to each connector type — full dot
+  free, half-moon in use, cross broken/offline, ring "no live state from this
+  source". The shape carries the state, colour is a bonus, so the display
+  reads in grayscale and for red-green colour-blind users. Up to 6 marks per
+  row; anything beyond that becomes a `+N` chip carrying the same mark, so
+  dots + chips always sum to the site's socket total. A legend is shown in
+  every popup that uses the display, plus a persistent one in the filter
+  panel. Sites whose source carries no per-socket state keep the old display.
+- **144/#221** Rollout is **opt-in per provider** (`S2_PROVIDERS`): the six UK
+  OCPI feeds ship it (they report real free/in-use/broken per socket); NOBIL
+  (NO/SE) and the German register keep the old display for now — Germany in
+  particular would render as walls of hollow "no data" marks, which is noise.
+  Widening the rollout is one line in that set once a source is proven.
+- **144/#221** The providers that ship it now report per-socket state
+  (`available` / `in_use` / `faulted` plus a `status_known` counter) instead
+  of a single site-wide number — honest about which sockets the source can
+  actually see. The popup also states the freshness: when we last pulled the
+  source and, when the publisher stamps it, when the publisher last updated.
+- **152/#228** Türkiye: the EPDK register renamed the **ZES** network to
+  **Electrip**; the map follows the register, a `zes → electrip` alias keeps
+  any pre-rebrand value on the one current key, the dead logo is pruned by
+  the manifest generator, and docs are corrected.
+- **Sources page** tidied: the Sweden note is gone (the table row already
+  names the publisher), the Norway note keeps its non-public-locations line,
+  and the table was regenerated — the Sweden row still showed the retired
+  Trafikverket/DATEX II feed and the GB Gridserve row was missing.
+- **DEPLOY.md** post-v0.7.8 corrections: install step 4 no longer justifies
+  the forced job name via the removed `job-name` label (that rationale was
+  the exact mechanism the issue-151 fix deleted), the object count reads 30,
+  and the first-run notes explain why the job-history limits matter on small
+  nodes.
+- **Enrichment tooling**: `tools/cpo-enrichment-audit.mjs` (per-provider
+  coverage report over the field matrix, with a `--patch` mode) and the
+  field-matrix research note — the basis for the remaining pipeline stages
+  (S3 ad-hoc pricing, S4 higher-frequency pulls, S5 historical series).
+- **Release tooling** `release-ship.sh` now fails loudly at the door when
+  `kubectl` cannot reach the cluster (missing `KUBECONFIG` in the invoking
+  shell): before, the ghcr-pull read failed silently behind a `2>/dev/null`
+  and the script exited with the misleading "no GHCR token" message after
+  nothing had been done — exactly what the v0.7.7 ship hit.
+- **Images**: the S2 design mockups (`public/mockup-*.html` + their CSS/JS)
+  stay out of the shipped image via `.dockerignore` — dev carries them for
+  design review, the public image carries only the finished app.
+
+### For users
+- **UK fast-charging stations now tell you what's free, per socket.** Open a
+  station's popup and each connector type shows one small mark per socket: a
+  green dot is free, a blue one is in use, a red one is out of order, and a
+  hollow one means the operator's feed doesn't report that socket's state. If
+  a station has more than six sockets of a type, the rest are shown as a
+  small "+number" — the exact count is never hidden.
+- **You can always tell how fresh the numbers are.** The popup states when we
+  last pulled the data and, where the operator stamps it, when the operator
+  last updated it — so a freshly pulled but stale feed reads honestly.
+- **Truck marks are explained, not guessed.** The filter panel carries a
+  small legend for the availability marks, and every popup that uses them
+  repeats it, so nothing is left to guessing.
+- **The UK feeds lead the rollout on purpose.** Other countries show the new
+  display only once their source reliably reports per-socket state; until
+  then they keep the familiar "N free" line.
+- **Turkey's ZES is now Electrip.** The operator rebranded in the national
+  register; the map followed, and the old name no longer appears as its own
+  entry.
+
 ## [0.7.8] - 2026-12-26 — Hotfix: the data refresh stopped after a cluster upgrade
 - **151/#226** After the hosting cluster moved to Kubernetes v1.36, every sync
   job was rejected at creation time: the chart set a static `job-name` label in

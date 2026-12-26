@@ -7,7 +7,7 @@ import { RateLimitError } from '../errors.js';
  * Verified 2026-12-16: GET https://apigateway.epdk.gov.tr/sarjIstasyonlari/
  * with an empty JSON body returns the whole country in one call
  * (~17,400 stations, per-socket power + connector type, WGS84 coords).
- * 503 stations carry a DC socket of >=300 kW (ZES, Astor, Doğuş, Trugo,
+ * 503 stations carry a DC socket of >=300 kW (Electrip [formerly ZES], Astor, Doğuş, Trugo,
  * Eşarj, BoreNco, OTOJET, Shell & Turcas, AKSA, WAT, …).
  *
  * Quirks worth knowing (so nobody "simplifies" it back to broken):
