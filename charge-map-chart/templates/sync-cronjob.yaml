@@ -19,6 +19,14 @@ spec:
   {{- end }}
   schedule: "{{ $sched }}"
   concurrencyPolicy: Forbid
+  # Reap finished jobs promptly (issue 151): the sync pods request 2Gi and a
+  # node only has ~2.7Gi free, while k8s keeps the last 3 successful jobs by
+  # default — their 2Gi requests linger until the next run replaces them, so a
+  # dense multi-country window (03:00) can find no node with room and the new
+  # jobs sit Pending. Cap both histories at 1: one finished job per country is
+  # plenty to inspect, and it frees the slot for the next window.
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
   jobTemplate:
     spec:
       # Hard per-attempt cap (issue-120): a worker stuck on a silently-dead
