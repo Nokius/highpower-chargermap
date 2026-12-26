@@ -98,8 +98,9 @@ export function makeNobil(cfg) {
     if (!pos) return null;
 
     const connectors = new Set();
-    const perType = new Map(); // plug name -> { n, kw }
+    const perType = new Map(); // plug name -> { n, kw, available, statusKnown }
     let nConnectors = 0;
+    let statusKnown = 0; // sockets whose state the register reports (0..nConnectors)
     const evseIds = [];
     let best = 0;
     let hdvClass = null; // truck | bus — from the per-EVSE "Vehicle type" attr
@@ -107,6 +108,7 @@ export function makeNobil(cfg) {
       let plug = null;
       let kw = 0;
       let hasDC = false;
+      let connStatus = null; // "available" | "charging" — null when the register marks no state
       for (const a of Object.values(group || {})) {
         if (!a) continue;
         if (a.attrname === "Connector") plug = plugFromNobil(a.trans);
@@ -115,6 +117,12 @@ export function makeNobil(cfg) {
           hasDC = /DC/i.test(a.trans || "");
         }
         if (a.attrname === "EVSE UID" && a.attrval) evseIds.push(a.attrval);
+        // The register marks some sockets "Vacant"/"Busy (charging)" per
+        // connector (sparse — most are unmarked); map 0=free, 1=busy.
+        if (a.attrname === "Connector status") {
+          if (a.attrval === "0") connStatus = "available";
+          else if (a.attrval === "1") connStatus = "charging";
+        }
         // The Vehicle type entry lives in the same conn group (per EVSE); a
         // station is HDV when any EVSE is classified for trucks/buses. truck
         // beats bus (a site serving both is a truck site for our purposes).
@@ -130,9 +138,12 @@ export function makeNobil(cfg) {
       // connector set; per-type breakdown tracks the strongest per type.
       if (plug) {
         nConnectors += 1;
-        const t = perType.get(plug) || { n: 0, kw: 0 };
+        const t = perType.get(plug) || { n: 0, kw: 0, available: 0, statusKnown: 0 };
         t.n += 1;
         if (kw > t.kw) t.kw = kw;
+        if (connStatus === "available") t.available += 1;
+        if (connStatus) t.statusKnown += 1;
+        if (connStatus) statusKnown += 1;
         perType.set(plug, t);
       }
     }
@@ -163,10 +174,15 @@ export function makeNobil(cfg) {
       connectors: [...connectors],
       n_connectors: nConnectors,
       connectors_detail: [...perType.entries()]
-        .map(([type, t]) => ({ type, n: t.n, kw: t.kw }))
+        .map(([type, t]) => ({ type, n: t.n, kw: t.kw, available: t.available, status_known: t.statusKnown }))
         .sort((a, b) => b.kw - a.kw),
       evse_ids: evseIds,
       n_evse: evseIds.length,
+      // Per-connector state is sparse in the register (only some sockets are
+      // marked Vacant/Busy). statusKnown = how many sockets carry a state, so
+      // the UI can say "3 free (9 unreported)" instead of a false "3 of 16".
+      n_evse_available: statusKnown ? [...perType.values()].reduce((a, t) => a + t.available, 0) : null,
+      n_evse_status: statusKnown || null,
       // E (issue-095): the NOBIL register classifies EVSEs by vehicle type
       // ("Rechargeable medium or heavy truck", "…buses and trucks"); a station
       // with at least one truck-class EVSE is designed for HDV. hdv_source

@@ -104,7 +104,8 @@ export function toCharger(loc, { country, iso3, idPrefix, provider, source }) {
   const perType = new Map(); // plug name -> { n, kw } (strongest per type)
   const statuses = [];
   for (const ev of evses) {
-    statuses.push(statusFromOcpi(ev.status));
+    const evStatus = statusFromOcpi(ev.status);
+    statuses.push(evStatus);
     for (const c of ev.connectors || []) {
       const kw = connectorKw(c);
       if (kw > best) best = kw;
@@ -112,18 +113,27 @@ export function toCharger(loc, { country, iso3, idPrefix, provider, source }) {
       const pl = PLUG_NAMES[c.standard] || (c.standard ? String(c.standard).toLowerCase() : null);
       if (pl) {
         connectors.add(pl);
-        const t = perType.get(pl) || { n: 0, kw: 0 };
+        // One socket = one plug, so the socket's live status is the status of
+        // this connector (issue 144/S2: status matched to type + power).
+        const available = evStatus === "available";
+        const t = perType.get(pl) || { n: 0, kw: 0, available: 0 };
         t.n += 1;
         if (kw > t.kw) t.kw = kw;
+        if (available) t.available += 1;
         perType.set(pl, t);
       }
     }
   }
   // Additive enrichment (issue 144/S2): how many connectors the site carries
-  // and the per-type breakdown. Existing fields above are untouched; a client
-  // that ignores the new keys is unaffected (the Go API serves Redis verbatim).
+  // and the per-type breakdown. `available` is the count of that type's
+  // sockets the feed reports as free right now (OCPI: per-socket status).
+  // Existing fields above are untouched; a client that ignores the new keys
+  // is unaffected (the Go API serves Redis verbatim).
+  // OCPI reports a live status on every socket, so status_known = n (all
+  // marked). This keeps a site that is "0 free but live" visually distinct
+  // from a source that publishes no state at all (status_known = 0).
   const connectorsDetail = [...perType.entries()]
-    .map(([type, t]) => ({ type, n: t.n, kw: t.kw }))
+    .map(([type, t]) => ({ type, n: t.n, kw: t.kw, available: t.available, status_known: t.n }))
     .sort((a, b) => b.kw - a.kw);
 
   const operator =
