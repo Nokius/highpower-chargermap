@@ -1,7 +1,7 @@
 # Issue 147 — CPO enrichment S2: connector count + breakdown in the map UI
 
 **GitHub:** #221
-**Status:** open (extraction done; UI read remaining)
+**Status:** open — design approved (V2 dots + pictograms + freshness line, in-popup); implementation in app.js is the remaining step
 **Part of:** CPO enrichment pipeline (issue 144 / #218)
 
 ## Goal
@@ -31,6 +31,29 @@ registers are `to-add` cells in the S0 matrix and extend the same way.
 - Shows nothing (no zero, no guess) for rows without the fields.
 - Existing popup content unchanged otherwise.
 - UI smoke tests extended.
+
+## Decisions (2026-12-26, user-approved after mockups)
+- **Layout: V2 (dots)** — one dot per socket, green = free / blue = in use /
+  hollow = no live status; a free-count chip next to the dots is authoritative
+  (dots are decorative). Chosen over rows/pills/bars.
+- **Plug pictograms next to each type name** — hand-drawn 14 px inline SVGs
+  (currentColor, one set for popup/filter list/CPO card): CCS2, CHAdeMO,
+  MCS (hexagonal), Type 2, Type 1 + a dashed-circle fallback.
+- **Pictogram tracking table** (full inventory from the dataset):
+  CCS2 27,601 sockets (DE/SE/NO/GB) · CHAdeMO 2,670 (GB/NO/SE/DE) ·
+  Type 2 1,036 (NO/GB/SE/DE) · MCS 45 (NO/SE/DE) · Type 1 8 (SE) ·
+  "unspecified" 1 (SE — mapper bug, untrimmed NOBIL string, fix not icon) ·
+  Domestic F 1 (DE — fallback today, own glyph if it ever grows).
+  The audit tool's new-type check is the tripwire for any future type.
+- **Freshness line in the popup** — "Data: fetched X ago" + the publisher's
+  own update stamp where the feed provides one (e.g. Fastned DE: fetched 5 h
+  ago, publisher updated 18 days ago — both shown, honestly).
+- **Integration rule:** the rows go INSIDE the existing Leaflet popup
+  (one popup per marker, nothing added) — the mockup map page demonstrates
+  this against the real tile server.
+- **Honesty rule (implemented in the data layer):** `status_known` per
+  type row — OCPI rows are all-known (a "0 free" site is live-but-occupied),
+  NOBIL rows are 0..n. Absent data renders "no status", never a zero.
 
 ## Cost
 ~half a day (UI read + tests). The expensive part — parsing every feed

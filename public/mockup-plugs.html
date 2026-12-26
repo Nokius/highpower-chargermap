@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOCKUP — V2 popup with plug pictograms</title>
+<link rel="stylesheet" href="/mockup-connectors.css">
+<link rel="stylesheet" href="/mockup-plugs.css">
+</head>
+<body>
+<header>
+  <span class="mo">MOCKUP</span><h1>V2 with plug pictograms — icon next to the name, one dot per socket</h1>
+  <div class="sub">Three V2 micro-variants over the same 5 live sites, plus the full pictogram set
+  (everything the dataset contains today, with socket counts — this doubles as the tracking table).</div>
+</header>
+<div class="legendbar">
+  <span class="lg"><i class="dot d-free"></i> free now</span>
+  <span class="lg"><i class="dot d-busy"></i> in use</span>
+  <span class="lg"><i class="dot d-unk"></i> no live status</span>
+  <span class="lg note">Icons are drawn at their real 14 px size (top row shows them at 3× for inspection).</span>
+</div>
+<main>
+  <section class="plugs" id="plugs">
+    <h2>Pictogram set — full inventory from the dataset</h2>
+    <div class="pgrid" id="pgrid"></div>
+    <p class="ptable-note">Tracked: <b>unspecified</b> (1 socket, SE) is a mapper bug — an untrimmed NOBIL string — and will be fixed in the S2 change, not given an icon. <b>Domestic F</b> (1 socket, DE) uses the generic fallback today; if it ever becomes common it gets its own glyph.</p>
+  </section>
+  <div id="grid"></div>
+</main>
+<footer>
+  Pictograms are 14 px inline SVGs drawn with <kbd>currentColor</kbd>, so they inherit the row colour and work
+  in the popup, the filter list and the CPO card from one definition. The set is closed: five real types +
+  one fallback, verified against all 8,070 enriched sites.
+</footer>
+<script src="/js/mockup-plugs.js"></script>
+</body>
+</html>
