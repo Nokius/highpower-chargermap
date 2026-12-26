@@ -1,7 +1,7 @@
 # Issue 147 — CPO enrichment S2: connector count + breakdown in the map UI
 
 **GitHub:** #221
-**Status:** open — design approved (V2 dots + pictograms + freshness line, in-popup); implementation in app.js is the remaining step
+**Status:** DONE — shipped in v0.7.9 (2026-12-26). Approved design E: shape-coded per-socket marks (dot free / half-moon in use / cross broken / ring no-data), 6-cap + '+N' chips, legend in every popup and in the filter panel, opt-in per provider (S2_PROVIDERS, the 6 GB OCPI feeds). Widening the rollout is one line.
 **Part of:** CPO enrichment pipeline (issue 144 / #218)
 
 ## Goal
