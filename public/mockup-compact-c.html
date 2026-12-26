@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup C — dots where they fit, bar where they don't</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mockup-compact-c.css">
+</head>
+<body>
+<header class="top">
+  <h1>Option C — the dot approach, with a ceiling</h1>
+  <p class="lead">
+    The approved dots stay for rows up to <strong id="thlbl">8</strong> sockets. Above the threshold the row
+    switches to a proportional bar, because past ~8 a row of 9-px circles stops reading as "one dot per socket"
+    and starts reading as a smudge. The threshold is one number — move it and watch the fleet.
+  </p>
+  <div class="ctl">
+    <span class="lbl">Dot ceiling:</span>
+    <div class="steps" id="steps">
+      <button data-th="4">≤ 4</button>
+      <button data-th="6">≤ 6</button>
+      <button data-th="8" class="on">≤ 8</button>
+      <button data-th="12">≤ 12</button>
+    </div>
+    <span class="stat" id="stat"></span>
+  </div>
+  <div class="legend">
+    <span><i class="sw f"></i>free</span>
+    <span><i class="sw b"></i>in use</span>
+    <span><i class="sw r"></i>broken/offline</span>
+    <span><i class="sw u"></i>no state from source</span>
+    <span class="barkey"><i></i>bar = above the ceiling</span>
+  </div>
+</header>
+<main id="cards"></main>
+<script type="module" src="js/mockup-compact-c.js"></script>
+</body>
+</html>
