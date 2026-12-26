@@ -2709,3 +2709,25 @@ footer .footer-secondary a:hover {
   color: #5a6775 !important; /* Slightly darker on hover */
   text-decoration: underline;
 }
+
+/* S2 per-connector rows (issue 144/#221): the dots ARE the availability
+   display. Green free, blue in use, red broken/offline, hollow = the source
+   reports no state for this socket (status_known). One dot per socket,
+   capped at 12 (+N). With rows present the site-level free line and the
+   Available/Charging chip are omitted (redundant). */
+.conn-rows{margin-top:7px}
+.crow{display:flex;align-items:center;gap:7px;font-size:12.5px;padding:3px 0}
+.crow .ct{font-weight:600;min-width:74px}
+.crow .ckw{color:#8a95a1}
+.crow .dots{display:inline-flex;gap:3px;align-items:center;margin-left:auto}
+.crow .dt{width:9px;height:9px;border-radius:50%;flex:none}
+.crow .dt.f{background:#40c057}
+.crow .dt.b{background:#fff;border:2px solid #4d96e8}
+.crow .dt.r{background:#c92a2a}
+.crow .dt.u{background:#dfe4ea;border:1px solid #c3ccd5}
+.crow .dtmore{font-size:10px;color:#8a95a1;margin-left:3px}
+.crow .plug-ico{width:14px;height:14px;flex:none;color:#39424c;vertical-align:-2px}
+.crow .plug-ico svg{width:14px;height:14px;display:block}
+/* the freshness line under the rows: our last pull + the publisher's stamp */
+.popup-fresh{font-size:10.5px;color:#8a95a1;margin-top:6px;display:flex;align-items:center;gap:5px}
+.popup-fresh::before{content:"";width:6px;height:6px;border-radius:50%;background:#40c057;flex:none}
