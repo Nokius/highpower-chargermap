@@ -118,17 +118,29 @@
     var bodyDiv = section.querySelector(".rn-body");
     while (bodyDiv.firstChild) bodyDiv.removeChild(bodyDiv.firstChild);
 
-    // release bodies here are the changelog's "For users" lines; treat every
-    // non-empty, non-noise line as a list item ("- " bullets and plain text
-    // alike — a one-paragraph body and a bullet list render identically)
-    var lines = body.split(/\r?\n/)
-      .map(function (l) { return l.trim(); })
-      .filter(function (l) {
-        if (!l) return false;
-        if (l[0] === "#" || l[0] === "!" || l[0] === ">") return false; // title, images, quotes
-        return true;
-      })
-      .map(function (l) { return l.replace(/^[\-•*]\s*/, ""); });
+    // release bodies are the changelog's "For users" text, written as
+    // WRAPPED lines (~72 chars) in CHANGELOG.md. So a logical bullet spans
+    // several physical lines: a block starts at a bullet marker (or at a
+    // plain line after a blank line) and every following non-blank line
+    // until the next marker or blank line continues it. Rendering one <li>
+    // per physical line — the pre-0.7.9 behaviour — turned 5 bullets into
+    // ~20 one-line fragments (issue-153/#230).
+    var blocks = [];
+    var cur = null;
+    body.split(/\r?\n/).forEach(function (raw) {
+      var l = raw.trim();
+      if (!l) { cur = null; return; } // blank line: block boundary
+      if (l[0] === "#" || l[0] === "!" || l[0] === ">") { cur = null; return; } // title, images, quotes
+      var isBullet = /^[-•*+]\s+/.test(l);
+      var content = l.replace(/^[-•*+]\s+/, "");
+      if (isBullet || cur === null) {
+        cur = [content];
+        blocks.push(cur);
+      } else {
+        cur.push(content); // wrapped continuation of the open block
+      }
+    });
+    var lines = blocks.map(function (b) { return b.join(" "); });
 
     if (lines.length) buildList(bodyDiv, lines);
 

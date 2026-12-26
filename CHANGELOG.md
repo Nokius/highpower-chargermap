@@ -1,6 +1,29 @@
 # Changelog
 
 ## [Unreleased]
+- **Fix** "What's new" on the sources page: release bodies written as wrapped
+  lines rendered one bullet per physical line (~20 fragments for the v0.7.9
+  notes). Lines now fold into logical blocks — a wrapped bullet is one item
+  again (issue-153/#230).
+- **Fix (iOS)** zooming in to individual chargers could freeze the whole
+  browser: the disc stage added every matching marker (14k+) in one go, and
+  every marker's popup HTML was pre-built at page load. The disc stage is
+  now viewport-culled — only what's on screen lives in the DOM, pans swap
+  the delta — and popup content builds on first open. Verified with an
+  iPhone 13 profile: the freeze scenario (overview → city zoom) now peaks
+  at a handful of marker nodes instead of fourteen thousand; desktop
+  behaviour is unchanged (issue-153/#230).
+- **Release tooling** `release-ship.sh` kicks the daily sync jobs after an
+  upgrade so a release that changes the data shape writes fresh data in
+  minutes instead of waiting for the next 03:00 UTC run (the v0.7.9 dots
+  sat off for the same reason; issue-153/#230).
+
+### For users
+- **iPhone: the map no longer freezes when you zoom in to the chargers.**
+  Deep zooms now draw only what fits on screen, so Safari stays responsive;
+  desktop looks and behaves exactly as before.
+- **The "What's new" list on the sources page is readable again** — one
+  bullet per point, instead of one per wrapped line.
 
 ## [0.7.9] - 2026-12-26 — Per-socket availability in map popups (UK first)
 - **144/#221** Map popups now show availability **per connector** for the

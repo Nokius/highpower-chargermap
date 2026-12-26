@@ -471,7 +471,10 @@ const viewEngine = {
     if (!this.mapHooksBound) {
       this.mapHooksBound = true;
       map.on("zoomend", () => this.sync());
-      map.on("moveend", () => { if (this.view === "clusters") this.sync(); });
+      // clusters AND discs follow pans: the disc stage is viewport-culled
+      // (issue-153/#230), so a pan must bring the entered chargers in and
+      // take the exited ones out — otherwise a panned view shows holes.
+      map.on("moveend", () => { if (this.view === "clusters" || this.view === "discs") this.sync(); });
     }
     this.sync();
   },
@@ -736,10 +739,15 @@ const viewEngine = {
   },
 
   clearAll() {
+    // hasLayer is a Set lookup in Leaflet 1.9 (O(1)), so a full scan over
+    // the registered markers is cheap AND authoritative: it also takes down
+    // any marker a non-ladder code path (legacy strongest mode) put on the
+    // map, which the disc-stage Set would miss.
     for (const c of allChargers) {
       const m = markers.get(c.id);
       if (m && map.hasLayer(m)) map.removeLayer(m);
     }
+    if (this._discOn) this._discOn.clear(); // the disc Set is now stale
     for (const b of this.bubbles.values()) if (map.hasLayer(b.marker)) map.removeLayer(b.marker);
     if (this.clusterLayer) {
       map.removeLayer(this.clusterLayer);
@@ -838,21 +846,60 @@ const viewEngine = {
     this.setMeta(total, null);
   },
 
+  // Discs (zoom 7+): individual CPO discs. VIEWPORT-CULLED — only chargers
+  // inside the current view (padded 15% against pan jitter) live in the DOM.
+  // Pre-v0.7.9 fix (issue-153/#230) this added EVERY charger matching the
+  // filter at once: 14k divIcon markers with favicons, and on iPhone that
+  // froze all of Safari at the zoom-6→7 transition. The delta below keeps
+  // the existing marker DOM and only adds the newly-entered / removes the
+  // newly-exited chargers, so a pan is a handful of DOM ops, never a
+  // 14k-node rebuild. During a flyTo flight we are additive-only (no
+  // removals): the in-flight view is a moving target and the destination's
+  // zoomend/moveend sync reconciles for real — that costs one full pass at
+  // the end, which is exactly when the user stops interacting. A changed
+  // scope or dataset (filter, focus, refresh) still clears and rebuilds.
   showDiscs(scope) {
-    this.clearAll();
-    let n = 0;
-    // CPO focus: scope to one operator. Country focus (or none): the usual
-    // passes() — the original code already drew every matching disc, so the
-    // label stays exactly what the user selected.
     const cpoScope = this.activeType === "cpo" ? scope : null;
+    const sig = this.activeType + "|" + (scope ? JSON.stringify(scope) : "") + "|" + allChargers.length;
+    if (this._discSig !== sig) {
+      this.clearAll();
+      this._discSig = sig;
+      this._discOn = new Set();
+    }
+    if (!this._discOn) this._discOn = new Set();
+    // additive-only while a flight is in progress (see above)
+    const additive = !!this.flight;
+    const b = map.getBounds().pad(0.15);
+    const shouldHave = new Set();
+    let n = 0;
     for (const c of allChargers) {
       if (!this.passFor(c, scope)) continue;
-      // scope is the raw key (single focus) or the key array (multi focus)
       if (cpoScope && !cpoScope.includes(c.cpo)) continue;
       if (this.activeType === "country" && scope && c.country !== scope) continue;
-      markers.get(c.id).addTo(map);
       n++;
+      if (!b.contains([c.lat, c.lon])) continue;
+      shouldHave.add(c.id);
     }
+    const on = this._discOn;
+    const adds = [], drops = [];
+    for (const id of shouldHave) {
+      if (!on.has(id)) adds.push(id);
+    }
+    if (!additive) {
+      for (const id of on) {
+        if (!shouldHave.has(id)) drops.push(id);
+      }
+    }
+    for (const id of adds) {
+      const m = markers.get(id);
+      if (m && !map.hasLayer(m)) m.addTo(map);
+    }
+    for (const id of drops) {
+      const m = markers.get(id);
+      if (m && map.hasLayer(m)) map.removeLayer(m);
+    }
+    on.clear();
+    for (const id of shouldHave) on.add(id);
     this.setMeta(n, scope);
   },
 
@@ -2312,8 +2359,15 @@ function addMarker(charger) {
   // Registers the marker (icon + popup) in the markers map; it is NOT added
   // to the map here — the zoom-ladder engine (viewEngine) places it in the
   // right stage (badges / clusters / discs) as the user zooms or filters.
+  // The popup content is a FUNCTION: built on first open, not at marker
+  // creation. With 14k chargers, pre-building every popup's HTML (and its
+  // closure) at boot doubled startup cost for the ~0.1% that get opened;
+  // on iPhone that boot cost was part of the main-thread freeze reported
+  // post-v0.7.9 (issue-153/#230). Leaflet 1.9.4 evaluates function content
+  // in Popup._updateContent; openPopup() → getPopup() still returns the
+  // popup after first open, so the strongest-marker badge code is untouched.
   const icon = cpoIcon(charger.cpo);
-  const marker = L.marker([charger.lat, charger.lon], { icon }).bindPopup(popupHtml(charger));
+  const marker = L.marker([charger.lat, charger.lon], { icon }).bindPopup(() => popupHtml(charger));
   // S2: the freshness line reads the /api/status snapshot at OPEN time, so a
   // sync that lands while the page is open (watchRefresh) shows the new
   // "fetched X ago" without rebuilding the popup.

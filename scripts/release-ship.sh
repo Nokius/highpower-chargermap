@@ -172,6 +172,38 @@ kubectl -n "$NS" rollout status deploy/$NS-charge-map-frontend --timeout=120s \
   || { echo "✗ frontend rollout did not finish — kubectl -n $NS get pods; helm rollback $NS -n $NS"; exit 1; }
 kubectl -n "$NS" rollout status deploy/$NS-charge-map-api --timeout=120s 2>/dev/null || true
 echo
+
+# --- 6b. kick the daily syncs -------------------------------------------------
+# A release that changes what a provider WRITES (new fields, renames, new
+# providers) leaves the cache in the previous release's shape until each
+# country's next scheduled run — for the daily tier that is up to ~24h of
+# stale-shape data (v0.7.9's dots sat off because the GB sync had run as
+# v0.7.8 minutes before the upgrade; issue-153/#230). Kick every DAILY
+# cronjob (schedule "0 3 * * *") now: the new pods write the new shape
+# within ~3 min. The 6-hourly live feeds keep their own cadence — they
+# re-run within the hour and their consumers tolerate either shape for a
+# while. Job names carry the tag so repeats and history are readable.
+if [ "${HPCM_NO_SYNC_KICK:-0}" != "1" ]; then
+  echo "Kicking the daily syncs so the new code writes the new data shape…"
+  # daily tier = schedule "0 3 * * *" (the 6-hourly live feeds are "0 3/6…"
+  # and re-run within the hour on their own)
+  for cj in $(kubectl -n "$NS" get cronjob -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.schedule}{"\n"}{end}' 2>/dev/null); do
+    name=$(echo "$cj" | cut -f1)
+    sched=$(echo "$cj" | cut -f2)
+    [ "$sched" = "0 3 * * *" ] || continue
+    cc=$(echo "$name" | sed 's/.*sync-//')
+    # k8s names are DNS-1123 (no dots): v0.7.9 → v079
+    tagshort="${TAG//./}"
+    job="sync-${tagshort}-${cc}"
+    kubectl -n "$NS" create job "$job" --from=cronjob="$name" >/dev/null 2>&1 \
+      && echo "  ✓ $job" \
+      || echo "  ! could not create $job (already running? skipping)"
+  done
+  echo "  verify in a few minutes: kubectl -n $NS get jobs | grep ${TAG//./}"
+  echo "  (HPCM_NO_SYNC_KICK=1 skips this step when a kick is unwanted)"
+fi
+
+echo
 kubectl -n "$NS" get pods -o wide
 echo
 echo "Live smoke: open https://hpcm.nokius.net/sources.html → 'What's new $TAG' under Support the project."

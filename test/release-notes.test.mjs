@@ -125,7 +125,11 @@ globalThis.document = {
   readyState: "complete",
   querySelector: (sel) => (sel === ".sources .rn" ? fakeSection : null),
   createElement: (tag) => new El(tag),
-  createTextNode: (t) => new El("#text"),
+  createTextNode: (t) => {
+    const e = new El("#text");
+    e._text = String(t);
+    return e;
+  },
   addEventListener: () => {},
 };
 await import("../public/js/release-notes.js");
@@ -196,6 +200,29 @@ test("render: a body without 'changelog' gets the tag-pinned changelog link", ()
   const p = bodyDiv.children.find((c) => c.classes.has("rn-link"));
   assert.ok(p, "changelog link appended");
   assert.equal(p.children[0].attrs.href, "https://github.com/Nokius/highpower-chargermap/blob/v0.7.6/CHANGELOG.md");
+});
+
+test("render: wrapped bullet lines fold into ONE list item (issue-153/#230)", () => {
+  // the release bodies are written wrapped at ~72 chars: one logical bullet
+  // spans several physical lines. Pre-fix this rendered as 4 fragments.
+  const body =
+    "- **New:** first line of a bullet that\n" +
+    "  wraps onto a second physical line\n" +
+    "  and a third, with the **bold** lead intact.\n" +
+    "- Second bullet, single line.\n" +
+    "\n" +
+    "A plain paragraph that is\nalso wrapped.\n";
+  const { ok, bodyDiv } = renderedSection(body);
+  assert.ok(ok);
+  const ul = bodyDiv.children.find((c) => c.classes.has("rn-list"));
+  assert.equal(ul.children.length, 3, "bullet-block + bullet + paragraph = 3 items");
+  const first = ul.children[0];
+  // the stub DOM concatenates element text without the separators a real DOM
+  // keeps, so verify the fold via the text-node fragments + the strong lead
+  const parts = [first._text, ...first.children.map((c) => (c._text || c.textContent) + c.children.map((x) => x._text).join(""))].join(" ");
+  assert.ok(parts.includes("second physical line"), "second wrap folded into the same item: " + parts.slice(0, 80));
+  assert.ok(parts.includes("and a third"), "third wrap folded in too");
+  assert.ok(first.children.some((c) => c.tag === "strong" && c.textContent === "New:"), "bold lead survives the fold");
 });
 
 test("render: a body that merely MENTIONS 'changelog' in prose still gets the link (issue-135)", () => {
