@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup E — shape carries the state, 6-dot ceiling</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mockup-compact-e.css">
+</head>
+<body>
+<header class="top">
+  <h1>E — anyone can read it, in any colour vision</h1>
+  <p class="lead">
+    Green vs red is a coin flip for the ~8% of men who can't tell them apart — two solid dots that
+    differ only in hue. So here the <strong>shape</strong> carries the state and colour is just a
+    bonus: a <strong>full dot</strong> is free, a <strong>half-moon</strong> is in use, an
+    <strong>✕</strong> is broken, a <strong>ring</strong> is "no state from the source". Read the
+    legend in grayscale and it still works. Maximum <strong>6 dots</strong> per row; the rest is a
+    <strong>+N</strong> chip that carries the same little glyph.
+  </p>
+  <div class="legend">
+    <span><i class="g f"></i>free</span>
+    <span><i class="g b"></i>in use</span>
+    <span><i class="g r"></i>broken / offline</span>
+    <span><i class="g u"></i>no state from source</span>
+    <span class="ovf"><i class="g f"></i>+5 = more free sockets beyond 6</span>
+  </div>
+  <p class="note">Toggle to see it in grayscale — the states stay distinct:
+    <label class="gray"><input type="checkbox" id="gray"> view in grayscale</label>
+  </p>
+</header>
+<section class="mapwrap"><div id="map"></div></section>
+<main id="popups"></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/leaflet-fallback.js"></script>
+<script src="js/cpo-logos.js"></script>
+<script type="module" src="js/mockup-compact-e.js"></script>
+</body>
+</html>
