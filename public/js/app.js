@@ -2194,22 +2194,38 @@ const PLUG_ICONS = {
 };
 const PLUG_LABEL = { ccs2: "CCS2", chademo: "CHAdeMO", mcs: "MCS 1 MW", type2: "Type 2", type1: "Type 1", domestic_f: "Dom. F" };
 const plugIcon = (t) => (PLUG_ICONS[String(t || "").trim()] || PLUG_ICONS._fallback).replace("<svg ", '<svg class="plug-ico" ');
-// One dot per socket: green free, blue in use, red broken/offline, hollow =
-// the source reports no state for this socket (status_known). The dots ARE
-// the availability display — nothing else in the popup repeats the count.
+
+// ---- S2 availability glyphs (issue 144/#221, design E) ------------------
+// The STATE IS THE SHAPE, colour is a bonus: full dot = free, half-moon =
+// in use, cross = broken/offline, ring = no live state from the source.
+// Distinct in pure grayscale and for red-green colour-blind users; the +N
+// overflow chip carries the same glyph so the state survives past the cap.
+const DOT_GLYPHS = {
+  f: `<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.4" fill="#40c057"/></svg>`,
+  b: `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.6 A 4.4 4.4 0 0 0 5 9.4 Z" fill="#4d96e8"/></svg>`,
+  r: `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2 L8 8 M8 2 L2 8" stroke="#c92a2a" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+  u: `<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" fill="none" stroke="#9aa4b0" stroke-width="1.6"/></svg>`,
+};
+const DOT_NAMES = { f: "free", b: "in use", r: "broken or offline", u: "no live state from this source" };
+const DOT_CAP = 6; // one glyph per socket, up to this many, then a +N chip
+const DOT_LEGEND = [["f", "free"], ["b", "in use"], ["r", "broken"], ["u", "no data"]]
+  .map(([k, w]) => `<span class="lg"><span class="dg ${k}">${DOT_GLYPHS[k]}</span>${w}</span>`).join("");
+
+// Greedy in state order (free, busy, broken, unknown — the sockets the
+// feeds report first); dots + chips always sum to d.n.
 function dotsFor(d) {
-  const free = d.available || 0;
-  const busy = d.in_use || 0;
-  const broken = d.faulted || 0;
-  const out = [];
-  for (let i = 0; i < d.n; i++) {
-    if (i < free) out.push(`<span class="dt f" title="free"></span>`);
-    else if (i < free + busy) out.push(`<span class="dt b" title="in use"></span>`);
-    else if (i < free + busy + broken) out.push(`<span class="dt r" title="broken or offline"></span>`);
-    else out.push(`<span class="dt u" title="no live state from this source"></span>`);
+  const a = d.available || 0, b = d.in_use || 0, r = d.faulted || 0;
+  const u = (d.n || 0) - a - b - r;
+  let out = "", pos = 0;
+  const chips = [];
+  for (const [c, n] of [["f", a], ["b", b], ["r", r], ["u", u]]) {
+    const taken = Math.max(0, Math.min(n, DOT_CAP - pos));
+    for (let i = 0; i < taken; i++) out += `<span class="dg ${c}" title="${DOT_NAMES[c]}">${DOT_GLYPHS[c]}</span>`;
+    const left = n - taken;
+    if (left > 0) chips.push(`<span class="oc ${c}" title="${DOT_NAMES[c]}: ${left} more"><span class="dg ${c}">${DOT_GLYPHS[c]}</span>+${left}</span>`);
+    pos += n;
   }
-  if (d.n > 12) out.push(`<span class="dtmore">+${d.n - 12}</span>`);
-  return out.join("");
+  return `<span class="dots">${out}</span>` + (chips.length ? `<span class="ovf">${chips.join("")}</span>` : "");
 }
 // The freshness line: when WE last pulled this source, plus (when the
 // publisher stamps it) when the publisher last updated — both, so a fresh
@@ -2251,8 +2267,9 @@ function popupHtml(c) {
   const hasRows = c.connectors_detail?.length > 0;
   const rows = hasRows
     ? `<div class="conn-rows">${c.connectors_detail.map((d) =>
-        `<div class="crow">${plugIcon(d.type)}<span class="ct">${PLUG_LABEL[String(d.type || "").trim()] || escapeHtml(String(d.type).trim())}</span><span class="ckw">${d.kw ? d.kw + " kW" : ""}</span><span class="dots">${dotsFor(d)}</span></div>`
+        `<div class="crow">${plugIcon(d.type)}<span class="ct">${PLUG_LABEL[String(d.type || "").trim()] || escapeHtml(String(d.type).trim())}</span><span class="ckw">${d.kw ? d.kw + " kW" : ""}</span>${dotsFor(d)}</div>`
       ).join("")}</div>
+       <div class="popup-legend" role="note">${DOT_LEGEND}</div>
        <div class="popup-fresh" data-fresh="${escapeHtml(String(c.provider || ""))}"></div>`
     : "";
   const kwLine = hasRows ? "" : `<div class="popup-kw">${kw}${conn}</div>`;
@@ -2421,6 +2438,14 @@ load().catch((err) => {
 // "Filters" button in the header collapses the panel so the map can take the
 // full height; the chevron flips to show the panel is hidden. State lives on
 // <body class="panel-collapsed"> so the CSS alone does the reflow.
+// S2 (issue 144/#221): fill the panel's persistent legend with the same
+// glyph objects the popups render, so the two can never drift apart.
+(function fillLegend() {
+  const el = document.getElementById("dot-legend");
+  if (!el) return;
+  el.innerHTML = DOT_LEGEND;
+})();
+
 (function () {
   const btn = document.getElementById("panel-toggle");
   if (!btn) return;
