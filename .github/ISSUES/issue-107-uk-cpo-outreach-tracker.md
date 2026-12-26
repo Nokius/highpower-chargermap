@@ -65,10 +65,10 @@ St Ives, Sheffield and Reading HGV sites are live on the map. Osprey 55 → 56.
 **None — all 21 are integration targets.** If a CPO ever refuses or turns out
 impossible (no data access path), that goes here with the reason.
 
-## TODO (so the remaining 14 happen)
+## TODO (so the remaining 13 happen)
 
-- **Chase the 6 pending replies:** Applegreen, Arnold Clark Charge, bp pulse,
-  Gridserve, InstaVolt, Milence.
+- **Chase the 5 pending replies:** Applegreen, Arnold Clark Charge, bp pulse,
+  InstaVolt, Milence.
 - **Contact the 8 not-yet-contacted:** e-on Drive, LIDL, Tesla (no contact
   details — find a route), EV on the move, evolt Network, ezo, Pogo Charge,
   Smart Charge.
