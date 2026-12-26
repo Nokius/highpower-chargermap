@@ -2208,6 +2208,20 @@ const DOT_GLYPHS = {
 };
 const DOT_NAMES = { f: "free", b: "in use", r: "broken or offline", u: "no live state from this source" };
 const DOT_CAP = 6; // one glyph per socket, up to this many, then a +N chip
+// Rollout gate: the new dot display is OPT IN per provider. Today it is on
+// for the GB OCPI feeds only, because they carry true per-socket live state
+// (free/in use/broken). NOBIL (NO/SE) reports state sparsely and the DE
+// register never does (all rows would be hollow rings) — they keep the old
+// "N free" display until proven in the field. Add a provider here to switch
+// it over; sites without the enrichment are unaffected either way.
+const S2_PROVIDERS = new Set([
+  "gb-eco-movement", // Shell Recharge, evyve, IONITY… (per-CPO tokens)
+  "gb-fastned",
+  "gb-gridserve",
+  "gb-mfg",
+  "gb-osprey",
+  "gb-be-ev",
+]);
 const DOT_LEGEND = [["f", "free"], ["b", "in use"], ["r", "broken"], ["u", "no data"]]
   .map(([k, w]) => `<span class="lg"><span class="dg ${k}">${DOT_GLYPHS[k]}</span>${w}</span>`).join("");
 
@@ -2262,9 +2276,11 @@ function popupHtml(c) {
   // S2 (issue 144/#221): per-connector rows with the dots as the sole
   // availability display (approved layout — dots only). With rows present the
   // site-level "N free now" line and the Available/Charging chip are dropped:
-  // the dots already carry that, per plug type and per socket. Sites WITHOUT
-  // the enrichment (un-enriched registers) keep the old display untouched.
-  const hasRows = c.connectors_detail?.length > 0;
+  // the dots already carry that, per plug type and per socket. Two gates:
+  // the provider must be in the S2 rollout allowlist (it is an OPT-IN —
+  // NOBIL/DE carry the data but keep the old display for now) AND the site
+  // must actually have the enrichment. Everything else keeps the old display.
+  const hasRows = S2_PROVIDERS.has(c.provider) && c.connectors_detail?.length > 0;
   const rows = hasRows
     ? `<div class="conn-rows">${c.connectors_detail.map((d) =>
         `<div class="crow">${plugIcon(d.type)}<span class="ct">${PLUG_LABEL[String(d.type || "").trim()] || escapeHtml(String(d.type).trim())}</span><span class="ckw">${d.kw ? d.kw + " kW" : ""}</span>${dotsFor(d)}</div>`
