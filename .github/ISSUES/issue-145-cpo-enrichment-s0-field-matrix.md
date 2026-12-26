@@ -1,7 +1,7 @@
 # Issue 145 — CPO enrichment S0: field-availability matrix across all providers
 
 > **GitHub:** #219
-> **Status:** open — in progress (S1 audit + S2 extraction decisions read from it)
+> **Status:** done — matrix landed as tools/research/field-matrix.md (2026-12-26)
 > **Area:** CPO enrichment pipeline (umbrella CPO enrichment pipeline — detect new CPO… / stage issue)
 > **Date:** 2026-12-26
 
