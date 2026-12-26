@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased]
+- **Tooling** `release-ship.sh`: the post-deploy sync kick silently created
+  zero jobs (a word-split swallowed the schedule, and the `--from=cronjob=`
+  form is rejected by current kubectl clients). The loop now reads the
+  cronjob list line-by-line, uses the supported `--from=cronjob/name` syntax,
+  and warns loudly if a kick creates nothing (issue-156/#234). Shipped to the
+  operator's machine; reaches `main` with the next release.
 
 ## [0.7.10] - 2026-12-26 — iOS map fix, readable release notes, post-deploy sync kick
 - **Fix** "What's new" on the sources page: release bodies written as wrapped
@@ -30,11 +36,6 @@
   mobile (issue-155/#233).
 - **CPO logos** Q1 (rebranded domain), Flensburger, Ignitis and Team Energie
   now show their current marks — four icons added/fixed, manifest regenerated.
-- **Tooling** `release-ship.sh`: the post-deploy sync kick silently created
-  zero jobs (a word-split swallowed the schedule, and the `--from=cronjob=`
-  form is rejected by current kubectl clients). The loop now reads the
-  cronjob list line-by-line, uses the supported `--from=cronjob/name` syntax,
-  and warns loudly if a kick creates nothing (issue-156/#234).
 
 ### For users
 - **iPhone: the map no longer freezes when you zoom in to the chargers.**
