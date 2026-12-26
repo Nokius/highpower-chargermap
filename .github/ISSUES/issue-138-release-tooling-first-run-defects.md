@@ -1,7 +1,7 @@
 # Issue 138 — release tooling: two defects surfaced by the first live run
 
 > **GitHub:** #210
-> **Status:** done (fixed in repo; first run degraded to a manual finish)
+> **Status:** open — implemented on dev (first-run defects + the GH_TOKEN fix for `create-release`, `c94cf1d`); ships with the next release (then close #210)
 > **Area:** CI (build-image.yml), scripts/release-ship.sh
 > **Date:** 2026-12-25
 
