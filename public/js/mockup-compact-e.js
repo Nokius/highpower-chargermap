@@ -14,6 +14,9 @@ const G = {
   u: `<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" fill="none" stroke="#8a95a1" stroke-width="1.6"/></svg>`,
 };
 const NAME = { f:"free", b:"in use", r:"broken or offline", u:"no state from this source" };
+// one shared legend, reused in the popup and the persistent UI legend
+const LEGEND = [["f","free"],["b","in use"],["r","broken"],["u","no data"]]
+  .map(([k,w]) => `<span class="lg"><span class="g ${k}">${G[k]}</span>${w}</span>`).join("");
 
 const [chargers, status] = await Promise.all([
   (await fetch("api/chargers", { cache: "no-store" })).json(),
@@ -65,19 +68,18 @@ function popupBody(c) {
       <div class="popup-name">${esc(c.name)}</div>
       <div class="popup-cpo">${logo} <span class="cpo-name">${esc((window.CPO_LOGOS||{})[key]?.display || c.cpo)}</span></div>
       ${c.connectors_detail.map(row).join("")}
+      ${c.connectors_detail.length ? `<div class="popup-legend">${LEGEND}</div>` : ""}
       ${fresh(c)}
       <div class="popup-addr">${esc([c.address, c.postal_code, c.city, c.country].filter(Boolean).join(", "))}</div>
       ${c.source ? `<div class="popup-src">source: ${esc(c.source)}</div>` : ""}
     </div>`;
 }
 
-// legend glyphs in the page header
-document.querySelector(".legend").innerHTML = `
-  <span><span class="g f">${G.f}</span> free</span>
-  <span><span class="g b">${G.b}</span> in use</span>
-  <span><span class="g r">${G.r}</span> broken / offline</span>
-  <span><span class="g u">${G.u}</span> no state from source</span>
-  <span class="ovf"><span class="g f">${G.f}</span>+5 = more free sockets beyond 6</span>`;
+// header legend glyphs (same G object the popups use)
+for (const k of ["f","b","r","u"]) {
+  const el = document.getElementById("lg-" + k);
+  if (el) el.innerHTML = G[k];
+}
 
 const sites = [
   pick(c=>c.name?.includes("Banbridge")),              // 16 CCS (0f/12b/4r) + 4 CHAdeMO

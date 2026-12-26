@@ -35,3 +35,11 @@ body.gray #map, body.gray #popups, body.gray .legend, body.gray .g{filter:graysc
 .crow .oc.b{background:#1c2c44;color:#7db1f0}
 .crow .oc.r{background:#432020;color:#e08a8a}
 .crow .oc.u{background:#2a323d;color:#aab4c2}
+
+/* the in-popup legend: one dim line, only when dots are rendered */
+.popup-legend{display:flex;gap:8px;align-items:center;font-size:10px;color:#8a95a1;margin-top:7px;flex-wrap:wrap}
+.popup-legend .lg{display:inline-flex;align-items:center;gap:3px}
+.popup-legend .g{width:9px;height:9px}
+.legend .lgp{display:inline-flex;align-items:center;gap:4px}
+.legend .g{width:10px;height:10px}
+.legend .hint{color:#5f6b78}

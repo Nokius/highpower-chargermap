@@ -20,11 +20,12 @@
     <strong>+N</strong> chip that carries the same little glyph.
   </p>
   <div class="legend">
-    <span><i class="g f"></i>free</span>
-    <span><i class="g b"></i>in use</span>
-    <span><i class="g r"></i>broken / offline</span>
-    <span><i class="g u"></i>no state from source</span>
-    <span class="ovf"><i class="g f"></i>+5 = more free sockets beyond 6</span>
+    <span class="lgp"><span class="g f" id="lg-f"></span> free</span>
+    <span class="lgp"><span class="g b" id="lg-b"></span> in use</span>
+    <span class="lgp"><span class="g r" id="lg-r"></span> broken / offline</span>
+    <span class="lgp"><span class="g u" id="lg-u"></span> no data</span>
+    <span class="ovf">＋N = more sockets beyond 6</span>
+    <span class="hint">…and the same legend lives in every popup that shows dots.</span>
   </div>
   <p class="note">Toggle to see it in grayscale — the states stay distinct:
     <label class="gray"><input type="checkbox" id="gray"> view in grayscale</label>
