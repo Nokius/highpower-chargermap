@@ -98,7 +98,7 @@ export function makeNobil(cfg) {
     if (!pos) return null;
 
     const connectors = new Set();
-    const perType = new Map(); // plug name -> { n, kw, available, statusKnown }
+    const perType = new Map(); // plug name -> { n, kw, free, busy, broken, known }
     let nConnectors = 0;
     let statusKnown = 0; // sockets whose state the register reports (0..nConnectors)
     const evseIds = [];
@@ -108,7 +108,7 @@ export function makeNobil(cfg) {
       let plug = null;
       let kw = 0;
       let hasDC = false;
-      let connStatus = null; // "available" | "charging" — null when the register marks no state
+      let connBucket = null; // "free" | "busy" — null when the register marks no state
       for (const a of Object.values(group || {})) {
         if (!a) continue;
         if (a.attrname === "Connector") plug = plugFromNobil(a.trans);
@@ -120,8 +120,8 @@ export function makeNobil(cfg) {
         // The register marks some sockets "Vacant"/"Busy (charging)" per
         // connector (sparse — most are unmarked); map 0=free, 1=busy.
         if (a.attrname === "Connector status") {
-          if (a.attrval === "0") connStatus = "available";
-          else if (a.attrval === "1") connStatus = "charging";
+          if (a.attrval === "0") connBucket = "free";
+          else if (a.attrval === "1") connBucket = "busy";
         }
         // The Vehicle type entry lives in the same conn group (per EVSE); a
         // station is HDV when any EVSE is classified for trucks/buses. truck
@@ -138,12 +138,12 @@ export function makeNobil(cfg) {
       // connector set; per-type breakdown tracks the strongest per type.
       if (plug) {
         nConnectors += 1;
-        const t = perType.get(plug) || { n: 0, kw: 0, available: 0, statusKnown: 0 };
+        const t = perType.get(plug) || { n: 0, kw: 0, free: 0, busy: 0, broken: 0 };
         t.n += 1;
         if (kw > t.kw) t.kw = kw;
-        if (connStatus === "available") t.available += 1;
-        if (connStatus) t.statusKnown += 1;
-        if (connStatus) statusKnown += 1;
+        if (connBucket === "free") t.free += 1;
+        else if (connBucket === "busy") t.busy += 1;
+        if (connBucket) { t.known = (t.known || 0) + 1; statusKnown += 1; }
         perType.set(plug, t);
       }
     }
@@ -174,7 +174,13 @@ export function makeNobil(cfg) {
       connectors: [...connectors],
       n_connectors: nConnectors,
       connectors_detail: [...perType.entries()]
-        .map(([type, t]) => ({ type, n: t.n, kw: t.kw, available: t.available, status_known: t.statusKnown }))
+        .map(([type, t]) => ({
+          type, n: t.n, kw: t.kw,
+          available: t.free || 0,
+          in_use: t.busy || 0,
+          faulted: 0, // the register has no fault state
+          status_known: t.known || 0,
+        }))
         .sort((a, b) => b.kw - a.kw),
       evse_ids: evseIds,
       n_evse: evseIds.length,

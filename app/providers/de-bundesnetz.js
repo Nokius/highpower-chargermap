@@ -217,7 +217,7 @@ export async function load() {
       connectors: [...connectors],
       n_connectors: nConnectors,
       connectors_detail: [...perType.entries()]
-        .map(([type, t]) => ({ type, n: t.n, kw: t.kw, available: 0, status_known: 0 }))
+        .map(([type, t]) => ({ type, n: t.n, kw: t.kw, available: 0, in_use: 0, faulted: 0, status_known: 0 }))
         .sort((a, b) => b.kw - a.kw),
       evse_ids: evses,
       n_evse: evses.length,

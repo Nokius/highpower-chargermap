@@ -103,9 +103,19 @@ export function toCharger(loc, { country, iso3, idPrefix, provider, source }) {
   let nConnectors = 0;
   const perType = new Map(); // plug name -> { n, kw } (strongest per type)
   const statuses = [];
+  // Per-socket state buckets (issue 144/S2): the popup renders one dot per
+  // socket and must be able to tell free / in use / broken apart, so the
+  // aggregation keeps all three — dropping the chips leaves the dots as the
+  // single place availability is read.
+  const bucketFor = (st) =>
+    st === "available" ? "free"
+    : st === "faulted" || st === "unavailable" ? "broken"
+    : st === "charging" || st === "occupied" || st === "plug_connected" || st === "reserved" ? "busy"
+    : null; // "unknown" etc. — carries no state, not counted in status_known
   for (const ev of evses) {
     const evStatus = statusFromOcpi(ev.status);
     statuses.push(evStatus);
+    const bucket = bucketFor(evStatus);
     for (const c of ev.connectors || []) {
       const kw = connectorKw(c);
       if (kw > best) best = kw;
@@ -113,27 +123,30 @@ export function toCharger(loc, { country, iso3, idPrefix, provider, source }) {
       const pl = PLUG_NAMES[c.standard] || (c.standard ? String(c.standard).toLowerCase() : null);
       if (pl) {
         connectors.add(pl);
-        // One socket = one plug, so the socket's live status is the status of
-        // this connector (issue 144/S2: status matched to type + power).
-        const available = evStatus === "available";
-        const t = perType.get(pl) || { n: 0, kw: 0, available: 0 };
+        // One socket = one plug, so the socket's live status is the status
+        // of this connector (status matched to type + power).
+        const t = perType.get(pl) || { n: 0, kw: 0, free: 0, busy: 0, broken: 0 };
         t.n += 1;
         if (kw > t.kw) t.kw = kw;
-        if (available) t.available += 1;
+        if (bucket === "free") t.free += 1;
+        else if (bucket === "busy") t.busy += 1;
+        else if (bucket === "broken") t.broken += 1;
         perType.set(pl, t);
       }
     }
   }
-  // Additive enrichment (issue 144/S2): how many connectors the site carries
-  // and the per-type breakdown. `available` is the count of that type's
-  // sockets the feed reports as free right now (OCPI: per-socket status).
-  // Existing fields above are untouched; a client that ignores the new keys
-  // is unaffected (the Go API serves Redis verbatim).
-  // OCPI reports a live status on every socket, so status_known = n (all
-  // marked). This keeps a site that is "0 free but live" visually distinct
-  // from a source that publishes no state at all (status_known = 0).
+  // Additive enrichment (issue 144/S2). Per type: n sockets, strongest kw,
+  // and the state split. status_known = sockets that carry ANY state; a
+  // source that publishes none sets it 0, so "0 free but live" and "no
+  // status at all" render differently. Existing fields are untouched.
   const connectorsDetail = [...perType.entries()]
-    .map(([type, t]) => ({ type, n: t.n, kw: t.kw, available: t.available, status_known: t.n }))
+    .map(([type, t]) => ({
+      type, n: t.n, kw: t.kw,
+      available: t.free,
+      in_use: t.busy,
+      faulted: t.broken,
+      status_known: t.free + t.busy + t.broken,
+    }))
     .sort((a, b) => b.kw - a.kw);
 
   const operator =
