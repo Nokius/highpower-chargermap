@@ -22,6 +22,11 @@ api/api
 test-results/
 .github/
 docs/
+# S2 design mockups (dev-only design artifacts — the approved design is in
+# the production app; nothing half-shipped reaches the public image)
+public/mockup-*.html
+public/mockup-*.css
+public/js/mockup-*.js
 nginx-limit.conf
 docker-compose.yml
 Dockerfile
