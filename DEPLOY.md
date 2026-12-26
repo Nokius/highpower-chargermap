@@ -55,9 +55,11 @@ You do **not** build images locally for a normal deploy. CI builds them when
 you merge to `main` / cut a `vX.Y.Z` tag. For a dev-branch test deploy you can
 point `*.image.tag` at a branch commit SHA tag if CI has pushed one.
 
-> Verified: `helm lint` passes and `helm template` renders all 31 objects
-> (2 Deployments, 3 Services, 1 StatefulSet, 2 ConfigMaps, 20 CronJobs,
-> Ingress, cert-manager objects) cleanly — pinned by `npm run test:chart`.
+> Verified: `helm lint` passes and `helm template` renders all 30 objects
+> (2 Deployments, 3 Services, 1 StatefulSet, 1 ConfigMap, 20 CronJobs,
+> Ingress, cert-manager Issuer + Certificate) cleanly — pinned by
+> `npm run test:chart`, which also asserts that no sync pod template carries
+> a `job-name` label (the v1.36 regression guard, issue 151).
 > The chart is deployed in production (see "Install") and watched by the
 > `live-canary` workflow (every 30 min): the page loads with ≥1000 stations,
 > a per-source **data-freshness** check (issue 136), and a per-country
@@ -190,8 +192,11 @@ red gate means stop and fix that stage, not press on.
    ```
 
 4. **Force the first sync** so the map isn't empty while waiting for the
-   03:00 slot. The job must carry the **same name** as its cronjob — the pod
-   template pins a `job-name` label and the API rejects a mismatch:
+   03:00 slot. `create job --from cronjob` gives the job the cronjob's name
+   and spec; the pod template carries **no** `job-name` label (it must not —
+   Kubernetes v1.36+ validates that label against the suffixed Job name and
+   a static value breaks every run, issue 151): the API stamps it itself and
+   every run is accepted:
 
    ```sh
    kubectl -n chargermap create job chargermap-charge-map-sync-de \
@@ -394,6 +399,12 @@ curl -sI https://<host>/ | head -3             # 200, valid cert for the host
   the rollout.
 - **Redis PVC**: on first deploy the PVC is provisioned from your
   StorageClass. If the class is missing the Redis pod stays `Pending`.
+- **Finished jobs don't pile up.** The chart caps each CronJob at one
+  successful and one failed Job object in history
+  (`successfulJobsHistoryLimit` / `failedJobsHistoryLimit: 1`). On small
+  nodes this matters: sync pods request 2 GiB, so a stack of 20 lingering
+  "Successful" job pods would eventually stop new syncs from scheduling.
+  `kubectl -n chargermap get jobs` should show at most one job per country.
 
 ## Upgrade / rollback
 
