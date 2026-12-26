@@ -551,32 +551,6 @@ html, body {
   border: 2px solid var(--accent);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
 }
-/* S2 (issue 144/#221): persistent availability legend at the top of the
-   filter panel — users learn the popup glyphs before the first marker
-   click. Compact by design: the panel is real estate above the map. */
-#panel .legend-card {
-  padding: 8px 12px;
-  border-bottom: 1px solid #222b38;
-}
-#panel .legend-card .legend-head {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #7d8a99;
-  margin-bottom: 5px;
-}
-#panel .legend-card .legend-body {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 11px;
-  color: #aab4c2;
-}
-#panel .legend-card .lg { display: inline-flex; align-items: center; gap: 4px; }
-#panel .legend-card .dg { width: 10px; height: 10px; flex: none; }
-#panel .legend-card .dg svg { display: block; width: 100%; height: 100%; }
-
 .panel-section.m2-2 {
   width: 100%;
 }
