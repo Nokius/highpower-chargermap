@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.7.10] - 2026-12-26 — iOS map fix, readable release notes, post-deploy sync kick
 - **Fix** "What's new" on the sources page: release bodies written as wrapped
   lines rendered one bullet per physical line (~20 fragments for the v0.7.9
   notes). Lines now fold into logical blocks — a wrapped bullet is one item
