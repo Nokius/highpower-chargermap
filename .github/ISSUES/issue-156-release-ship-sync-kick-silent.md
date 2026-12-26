@@ -1,8 +1,7 @@
 # Issue 156 — `release-ship.sh` sync kick created zero jobs (silent)
 
 **GitHub:** #234
-**Status:** fixed on dev — the v0.7.10 kick was run manually; the corrected
-script is committed
+**Status:** DONE — script fix committed to dev (reaches main with the next release); the v0.7.10 kick was completed manually with the corrected syntax; queued under [Unreleased]
 **Found:** 2026-12-26, verifying the v0.7.10 ship.
 
 ## Symptom
