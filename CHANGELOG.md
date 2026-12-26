@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.7.9] - 2026-12-26 — Per-socket availability in map popups (UK first)
 - **144/#221** Map popups now show availability **per connector** for the
   enriched feeds: one mark per socket next to each connector type — full dot
   free, half-moon in use, cross broken/offline, ring "no live state from this
