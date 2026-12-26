@@ -28,3 +28,4 @@ deploy/
 # (it embeds the local build path). See issue-123.
 api/api
 tools/.canary-volume-state.json
+tools/.cpo-enrichment.patch
