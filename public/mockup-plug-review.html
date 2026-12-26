@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOCKUP — plug pictogram review (redesigned for 14 px)</title>
+<link rel="stylesheet" href="/mockup-plug-review.css">
+</head>
+<body>
+<header>
+  <span class="mo">MOCKUP</span><h1>Plug pictograms — review the redesigned set</h1>
+  <div class="sub">Drawn for 14 px: bold silhouettes, big pins, minimal detail. Each card: the icon at 96 px on light and
+  dark, then at its real 14 px size in a popup row. Old set shown below for comparison.
+  Tell me which ones to keep / change.</div>
+</header>
+<main>
+  <section id="review"></section>
+  <section class="ctx">
+    <h2>In a real popup row (14 px, live data)</h2>
+    <div id="ctxrows"></div>
+  </section>
+  <section class="old">
+    <h2>Previous set (for comparison — this is what looked wrong)</h2>
+    <div id="oldrow"></div>
+  </section>
+</section>
+<footer>
+  Redesign principles: (1) each type has a <b>different silhouette</b> — circle + DC stub (CCS2), dotted circle (CHAdeMO),
+  circle + hook (Type 2), hexagon (MCS), square (Type 1), dashed ring (unknown);
+  (2) strokes and pins scaled up ~25% for legibility at 14 px; (3) <kbd>currentColor</kbd> throughout, so one
+  definition serves popup, list and card.
+</footer>
+<script src="/js/mockup-plug-review.js"></script>
+</body>
+</html>

@@ -11,12 +11,12 @@ const PLUG_ICONS = {
 const icon = (t) => PLUG_ICONS[t] || PLUG_ICONS._fallback;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const TLABEL = { ccs2:"CCS2", chademo:"CHAdeMO", mcs:"MCS 1 MW", type2:"Type 2", type1:"Type 1", domestic_f:"Dom. F" };
-const rowKnown = (d) => (d.status_known == null) ? true : d.status_known > 0;
+const rowKnown = (d) => (d.status_known || 0) > 0;
 const siteFree = (c) => (c.connectors_detail || []).reduce((a, d) => a + (rowKnown(d) ? (d.available || 0) : 0), 0);
 
 function dots(d) {
   const known = rowKnown(d);
-  const marked = known ? (d.status_known ?? d.n) : 0;
+  const marked = known ? (d.status_known || 0) : 0;
   const out = [];
   for (let i = 0; i < d.n; i++) {
     if (!known || i >= marked) out.push(`<span class="dt u" title="no live status"></span>`);
