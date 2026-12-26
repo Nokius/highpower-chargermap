@@ -26,9 +26,11 @@ spec:
       # the next cron slot (concurrencyPolicy: Forbid) forever.
       activeDeadlineSeconds: {{ $.Values.sync.activeDeadlineSeconds }}
       template:
+        # No job-name label here. The Job API validates it (v1.36+): it must
+        # equal the Job's full name, which includes the schedule-suffix the
+        # cron controller appends (…sync-at-29970900) — a static value can't
+        # satisfy that, so every run is rejected at creation (issue 151).
         metadata:
-          labels:
-            job-name: {{ include "charge-map.fullname" $ }}-sync-{{ lower $country }}
         spec:
           restartPolicy: OnFailure
           {{- with $.Values.global.imagePullSecrets }}
