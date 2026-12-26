@@ -17,6 +17,9 @@
   upgrade so a release that changes the data shape writes fresh data in
   minutes instead of waiting for the next 03:00 UTC run (the v0.7.9 dots
   sat off for the same reason; issue-153/#230).
+- **Panel** the persistent "Live availability" legend card is gone from the
+  filter panel — the one-line legend inside each dot popup is the legend
+  (it sits where you're looking), and the panel is real estate (issue-154/#232).
 
 ### For users
 - **iPhone: the map no longer freezes when you zoom in to the chargers.**
