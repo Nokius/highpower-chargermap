@@ -187,18 +187,28 @@ if [ "${HPCM_NO_SYNC_KICK:-0}" != "1" ]; then
   echo "Kicking the daily syncs so the new code writes the new data shape…"
   # daily tier = schedule "0 3 * * *" (the 6-hourly live feeds are "0 3/6…"
   # and re-run within the hour on their own)
-  for cj in $(kubectl -n "$NS" get cronjob -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.schedule}{"\n"}{end}' 2>/dev/null); do
-    name=$(echo "$cj" | cut -f1)
-    sched=$(echo "$cj" | cut -f2)
+  #
+  # Read line-by-line (issue-156/#235): the first version used
+  # `for cj in $(kubectl … jsonpath 'name\tsched\n')` — but command
+  # substitution is word-split on IFS, and the tab is an IFS separator, so
+  # each iteration received ONLY the name; `sched` was always empty and
+  # every row silently skipped. The kick created zero jobs on every run
+  # (v0.7.9 and v0.7.10) and printed nothing.
+  created=0
+  while IFS=$'\t' read -r name sched; do
+    [ -n "$name" ] || continue
     [ "$sched" = "0 3 * * *" ] || continue
     cc=$(echo "$name" | sed 's/.*sync-//')
     # k8s names are DNS-1123 (no dots): v0.7.9 → v079
     tagshort="${TAG//./}"
     job="sync-${tagshort}-${cc}"
-    kubectl -n "$NS" create job "$job" --from=cronjob="$name" >/dev/null 2>&1 \
-      && echo "  ✓ $job" \
-      || echo "  ! could not create $job (already running? skipping)"
-  done
+    if kubectl -n "$NS" create job "$job" --from=cronjob/"$name" >/dev/null 2>&1; then
+      echo "  ✓ $job"; created=$((created+1))
+    else
+      echo "  ! could not create $job (already running? skipping)"
+    fi
+  done < <(kubectl -n "$NS" get cronjob -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.schedule}{"\n"}{end}' 2>/dev/null)
+  [ "$created" -gt 0 ] || echo "  ⚠ created NO sync jobs — check the cronjob list/schedules before relying on this kick"
   echo "  verify in a few minutes: kubectl -n $NS get jobs | grep ${TAG//./}"
   echo "  (HPCM_NO_SYNC_KICK=1 skips this step when a kick is unwanted)"
 fi
