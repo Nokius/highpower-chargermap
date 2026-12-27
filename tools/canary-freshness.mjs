@@ -54,11 +54,28 @@ export const DRIFT_H = 1.5;
 // 1h since the 03:00 slot -> max 3.25h; live at 02:00 UTC -> 5h since
 // yesterday's 21:00 slot -> max 7.25h; daily at 11:57 -> 8.95h since 03:00
 // -> max 11.2h.
+// Per-tier interval in hours (live = 6, daily = 24); used by the in-slot
+// grace below. (frequent has no hour slots — it uses the flat budget.)
+const INTERVAL_H = { live: 6, daily: 24 };
 export const maxAgeAt = (hourNow, tier = "live") => {
   const slots = SLOTS[tier] || SLOTS.daily;
-  const past = [...slots.filter((s) => s <= hourNow), ...slots.filter((s) => s > hourNow).map((s) => s - 24)];
+  const past = [...slots.filter((x) => x <= hourNow), ...slots.filter((x) => x > hourNow).map((x) => x - 24)];
   const since = hourNow - Math.max(...past);
-  return since + CAP_H + DRIFT_H;
+  let budget = since + CAP_H + DRIFT_H;
+  // In-slot grace: the latest slot's job may still be RUNNING (it starts at
+  // the slot, runs at most CAP_H, plus drift). While it is, the data
+  // legitimately still reflects the PREVIOUS slot — up to one full interval
+  // old. Without this the canary false-breaches whenever it lands a few
+  // minutes after a slot whose job is still running: the */30 cadence hit
+  // exactly this in v0.7.11 (09:03 UTC check, budget 2.3 h, the 09:00 FI job
+  // finished at 09:06 with data 6 h old → red run for a healthy feed).
+  // A genuinely missed slot still trips: once since > CAP_H + DRIFT_H the
+  // grace expires (a job can't outlive its deadline, and a failed one sets
+  // the row's error, which is caught separately).
+  if (since <= CAP_H + DRIFT_H) {
+    budget = Math.max(budget, since + (INTERVAL_H[tier] ?? 24));
+  }
+  return budget;
 };
 
 const hourNow = new Date().getUTCHours() + new Date().getUTCMinutes() / 60;

@@ -25,9 +25,23 @@ test("live at 11:36 UTC: last slot 09:00 -> 2.6h + cap + drift", () => {
   assert.ok(Math.abs(maxAgeAt(11.6) - expected) < 1e-9, `got ${maxAgeAt(11.6)}, want ${expected}`);
 });
 
-test("live just after the 03:00 slot: small budget (the fresh window)", () => {
+test("live just after the 03:00 slot: budget tolerates the previous slot's data", () => {
+  // The 03:00 job may still be RUNNING right after the slot (it runs at most
+  // CAP_H, plus DRIFT of controller lag). While it is, the data legitimately
+  // still reflects the PREVIOUS slot — up to one full interval old. So the
+  // budget here must be ~one interval, not a small "fresh window" — the old
+  // small budget is exactly what false-breach'd the 09:00 run in v0.7.11.
   const b = maxAgeAt(3.02);
-  assert.ok(b < 3.5, `expected a small budget right after a slot, got ${b}h`);
+  assert.ok(b >= 6 - 0.5 && b <= 6.5, `expected ~1 interval budget in the grace window, got ${b}h`);
+});
+
+test("regression (issue-158): the 09:00 FI run — a still-running slot must not false-breach", () => {
+  // v0.7.11, 09:03 UTC: the 09:00 FI job was still running (finished 09:06)
+  // and the data was from the 03:00 run (6.01h old). The old budget was
+  // since+cap+drift = 2.3h < 6.01h -> red run for a healthy feed. With the
+  // in-slot grace the budget is ~since+interval = 6.06h > 6.01h -> healthy.
+  const b = maxAgeAt(9 + 3.8 / 60); // 09:03:48
+  assert.ok(b > 6.01, `expected the grace budget to exceed 6.01h, got ${b}h`);
 });
 
 test("live before the first slot (02:00): last slot was yesterday 21:00 -> 5h + cap + drift", () => {
