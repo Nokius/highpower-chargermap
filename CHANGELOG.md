@@ -8,6 +8,12 @@
   the v0.7.11 kick of the daily countries — no data was ever lost, but the
   jobs red-alerted). "Nothing due" is now a clean success: the run skips
   the redundant rewrite and just signals the cache (issue-158/#237).
+- **Fix** the freshness canary false-alarmed for the first few minutes
+  after each sync slot: while a slot's job is still running (up to its 15-min
+  cap + controller lag), the data legitimately reflects the previous slot,
+  so the budget tolerates that window — without it, a healthy feed read as
+  "6 h old, over budget" three minutes after its own refresh ran
+  (issue-158/#237).
 - **Tooling** the release sync kick also kicks countries on the 30-min
   (frequent) tier, so a country that just moved to a faster cadence refreshes
   its metadata at deploy time instead of on its next fast tick.
