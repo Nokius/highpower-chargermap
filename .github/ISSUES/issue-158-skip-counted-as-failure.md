@@ -1,7 +1,7 @@
 # Issue 158 — Per-provider tier skip miscounted as a sync failure
 
 **GitHub:** #237
-**Status:** fixed on dev — hotfix for v0.7.11
+**Status:** DONE — shipped in v0.7.12 (all kick jobs now Complete, zero Failed; canary green)
 **Found:** 2026-12-27, first live run of the S4 deploy-kick (v0.7.11)
 
 ## Symptom
