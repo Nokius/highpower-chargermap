@@ -208,6 +208,22 @@ if [ "${HPCM_NO_SYNC_KICK:-0}" != "1" ]; then
       echo "  ! could not create $job (already running? skipping)"
     fi
   done < <(kubectl -n "$NS" get cronjob -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.schedule}{"\n"}{end}' 2>/dev/null)
+  # Countries that just MOVED onto a faster tier (frequentCountries in the
+  # chart) were not in the daily list above — kick them too, or their stale
+  # metadata rows (tier, fetchedAt) sit at the old cadence until their next
+  # fast tick. (v0.7.11: GB moved daily->frequent; the 03:00 worker had
+  # already written the daily rows.)
+  frequent_ccs=$(sed -n -E '/^  frequentCountries:/,/^[[:space:]]{2}[a-z]/p' charge-map-chart/values.yaml 2>/dev/null | grep -oE '[A-Z]{2}$')
+  [ -n "$frequent_ccs" ] && {
+    for cc in $frequent_ccs; do
+      cj="charge-map-sync-${cc,,}"
+      if kubectl -n "$NS" get cronjob "$NS-$cj" >/dev/null 2>&1; then
+        kubectl -n "$NS" create job "sync-${TAG//./}-${cc,,}" --from=cronjob="$NS-$cj" >/dev/null 2>&1 \
+          && echo "  ✓ sync-${TAG//./}-${cc,,} (frequent tier)" \
+          || echo "  ! could not create sync-${TAG//./}-${cc,,}"
+      fi
+    done
+  }
   [ "$created" -gt 0 ] || echo "  ⚠ created NO sync jobs — check the cronjob list/schedules before relying on this kick"
   echo "  verify in a few minutes: kubectl -n $NS get jobs | grep ${TAG//./}"
   echo "  (HPCM_NO_SYNC_KICK=1 skips this step when a kick is unwanted)"

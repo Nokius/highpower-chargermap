@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+## [0.7.12] - 2026-12-27 — sync kick no longer crash-loops on fresh data
+- **Fix** a deploy kick that left every feed within its refresh window was
+  reported as a total sync failure and retried into a crash loop (seen in
+  the v0.7.11 kick of the daily countries — no data was ever lost, but the
+  jobs red-alerted). "Nothing due" is now a clean success: the run skips
+  the redundant rewrite and just signals the cache (issue-158/#237).
+- **Fix** the freshness canary false-alarmed for the first few minutes
+  after each sync slot: while a slot's job is still running (up to its 15-min
+  cap + controller lag), the data legitimately reflects the previous slot,
+  so the budget tolerates that window — without it, a healthy feed read as
+  "6 h old, over budget" three minutes after its own refresh ran
+  (issue-158/#237).
+- **Tooling** the release sync kick also kicks countries on the 30-min
+  (frequent) tier, so a country that just moved to a faster cadence refreshes
+  its metadata at deploy time instead of on its next fast tick.
+
+### For users
+- **Nothing to do — and no change to your data.** This is a fix for an
+  operational false alarm: after a release, the automatic data refresh could
+  report "sync failed" for countries whose data was in fact up to date, and
+  retry in a loop. Your chargers were never affected; now the quiet,
+  everything's-fresh case simply stays quiet.
+- **United Kingdom:** the 30-minute refresh of the live feeds (Eco-Movement,
+  Fastned, Osprey, Gridserve) is running on the live site as of v0.7.11 —
+  the sources page shows "30 min" for them, and MFG/Be.EV stay daily.
+
+
 ## [0.7.11] - 2026-12-27 — S4 30-min GB cadence, honest feed errors
 - **Diagnostics** when an upstream feed's TLS certificate expires (as MFG's
   did on 2026-12-26), the sources page now says so in plain terms instead of
