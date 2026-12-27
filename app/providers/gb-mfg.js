@@ -89,12 +89,21 @@ export async function load() {
         timeoutMs: FETCH_TIMEOUT_MS,
         tries: 3,
         baseMs: RATE_BACKOFF_BASE_MS,
-        onRetry: (s, w) => console.log(`gb-mfg: HTTP ${s}, retrying in ${w} ms (rate limit)`),
+        onRetry: (s, w) => console.log(`gb-mfg: ${s}, retrying in ${w} ms${String(s).includes("429") ? " (rate limit)" : ""}`),
       },
     );
   } catch (err) {
     if (String(err.message).includes("429")) {
       throw new Error(`RATE_LIMIT: MFG feed still rate-limited after 3 tries (${err.message})`);
+    }
+    // node's fetch hides TLS problems behind a generic "fetch failed"; the
+    // real code (e.g. CERT_HAS_EXPIRED) rides on err.cause. An upstream cert
+    // lapse must be recognisable in the log and the sources page in one
+    // glance — it recovers the moment the feed renews, and it is NOT a rate
+    // limit, so retrying and labelling it as one is actively misleading.
+    const cause = err?.cause?.code || err?.cause?.message || "";
+    if (/CERT|SSL|TLS/i.test(String(cause))) {
+      throw new Error(`MFG upstream TLS problem (cert expired or invalid — the feed is down until MFG renews; no action needed on our side): ${cause}`);
     }
     throw err;
   }

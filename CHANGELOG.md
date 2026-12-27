@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+- **Diagnostics** when an upstream feed's TLS certificate expires (as MFG's
+  did on 2026-12-26), the sources page now says so in plain terms instead of
+  the generic "fetch failed" — and the retry log stops calling it a rate
+  limit (issue-157/#236).
 - **S4 (CPO enrichment)** GB availability now refreshes every **30 min** —
   the sources page says "30 min" instead of "24 h" for the four live OCPI
   feeds (Eco-Movement, Fastned, Osprey, Gridserve). `frequent` is a new
