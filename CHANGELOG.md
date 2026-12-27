@@ -1,7 +1,6 @@
 # Changelog
 
 ## [Unreleased]
-## [Unreleased]
 - **Fix** a deploy kick that left every feed within its refresh window was
   reported as a total sync failure and retried into a crash loop (seen in
   the v0.7.11 kick of the daily countries — no data was ever lost, but the
@@ -10,6 +9,16 @@
 - **Tooling** the release sync kick also kicks countries on the 30-min
   (frequent) tier, so a country that just moved to a faster cadence refreshes
   its metadata at deploy time instead of on its next fast tick.
+
+### For users
+- **Nothing to do — and no change to your data.** This is a fix for an
+  operational false alarm: after a release, the automatic data refresh could
+  report "sync failed" for countries whose data was in fact up to date, and
+  retry in a loop. Your chargers were never affected; now the quiet,
+  everything's-fresh case simply stays quiet.
+- **United Kingdom:** the 30-minute refresh of the live feeds (Eco-Movement,
+  Fastned, Osprey, Gridserve) is running on the live site as of v0.7.11 —
+  the sources page shows "30 min" for them, and MFG/Be.EV stay daily.
 
 
 ## [0.7.11] - 2026-12-27 — S4 30-min GB cadence, honest feed errors
