@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.7.12] - 2026-12-27 — sync kick no longer crash-loops on fresh data
 - **Fix** a deploy kick that left every feed within its refresh window was
   reported as a total sync failure and retried into a crash loop (seen in
   the v0.7.11 kick of the daily countries — no data was ever lost, but the
