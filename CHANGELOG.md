@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Unreleased]
+- **S4 (CPO enrichment)** GB availability now refreshes every **30 min** —
+  the sources page says "30 min" instead of "24 h" for the four live OCPI
+  feeds (Eco-Movement, Fastned, Osprey, Gridserve). `frequent` is a new
+  per-provider tier: one 30-min cron per frequent country, and the worker
+  pulls each provider when its *own* tier is due — MFG and Be.EV stay daily
+  (their rate limits). Skipped providers re-serve last-good data, and the
+  freshness table / canary / Go API all know about the tier. The "24 h" label
+  users saw was the old daily tier: S4 simply never shipped (issue-149/#223).
 - **Tooling** `release-ship.sh`: the post-deploy sync kick silently created
   zero jobs (a word-split swallowed the schedule, and the `--from=cronjob=`
   form is rejected by current kubectl clients). The loop now reads the

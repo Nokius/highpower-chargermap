@@ -24,7 +24,7 @@
 import "./env.js"; // local .env (git-ignored) — must precede provider imports
 import { redis } from "./redis-client.js";
 import { PROVIDERS, COUNTRY_TO_PROVIDER, providerForCountry, providersForCountry, passesDataRule, dedupeChargers, ensureUniqueIds, normalizeCPO, MIN_KW } from "./merge.js";
-import { sourceForProvider } from "./source-meta.js";
+import { sourceForProvider, TIERS } from "./source-meta.js";
 import { failureReason } from "./sync-reasons.js";
 import { appendHdvHistory } from "./hdv-history.js";
 import { stampHdvCpoTiers } from "./hdv-cpos.mjs";
@@ -79,6 +79,26 @@ for (const { name } of providers) {
 // row is rewritten as a failure below).
 const perProvider = [];
 for (const { name, provider } of providers) {
+  // Per-provider cadence (issue-149/#223): a country can mix tiers (GB: four
+  // 30-min OCPI feeds + two daily rate-limited feeds). Each provider is pulled
+  // only when its OWN tier says it is due; a provider whose window has not
+  // elapsed is skipped — its last-good chargers are re-served (the same
+  // re-serve path a failed provider uses) and its metadata row is left
+  // untouched, so its real last-fetch time (and thus its tier's freshness) is
+  // preserved. The single-container server makes the same per-source decision
+  // in server.js (isDue), so both modes agree on which providers are fresh.
+  // First-ever run has no fetchedAt → lastFetch is 0 → every provider pulls.
+  const src = sourceForProvider(name) || {};
+  const tier = TIERS[src.tier || "daily"] || TIERS.daily;
+  const metaKey = name === entry.name ? COUNTRY : name;
+  const meta = await redis.hGetAll(`metadata:sources:${metaKey}`);
+  const lastFetch = meta.fetchedAt ? new Date(meta.fetchedAt).getTime() : 0;
+  const reserved = prevChargers.filter((c) => c.provider === name);
+  if (lastFetch > 0 && Date.now() - lastFetch < tier.intervalMs) {
+    console.log(`Sync ${COUNTRY}: ${name} not due (tier ${src.tier || "daily"}, fetched ${Math.round((Date.now()-lastFetch)/60000)} min ago) — re-serving last-good`);
+    perProvider.push({ name, chargers: reserved, final: [], publishedAt: null, newRetained: retainedByProvider[name] || {}, skipped: true, error: null });
+    continue;
+  }
   try {
     const { chargers, publishedAt, retained: newRetained } = await provider.load({
       retained: retainedByProvider[name] || {},
@@ -99,9 +119,12 @@ const good = perProvider.filter((p) => !p.error && p.final.length);
 // single-container merge uses, so both modes behave alike: the map never
 // loses a fleet while one source is down — its markers just keep their last
 // fetched status until the provider recovers).
-const failed = perProvider.filter((p) => p.error);
-for (const p of failed) {
-  p.reserved = prevChargers.filter((c) => c.provider === p.name);
+// Providers that did not pull fresh this run: a genuine error, or a tier
+// skip (its window has not elapsed — issue-149/#223). Both re-serve their
+// last-good chargers so a country's map is never missing a slower feed.
+const notFresh = perProvider.filter((p) => p.error || p.skipped);
+for (const p of notFresh) {
+  p.reserved = p.reserved || prevChargers.filter((c) => c.provider === p.name);
 }
 // Same de-dupe as merge.js so both modes produce the same map (one marker
 // per ~11 m point, strongest charger wins) across ALL of the country's
@@ -118,7 +141,7 @@ for (const p of failed) {
 // operator names ("circle k") that never match the CPO_TOP20 / logo keys the
 // front end filters on (issue-125). normalizeCPO is idempotent, so the
 // merge-time pass over this data is a no-op.
-const combined = [...good.flatMap((p) => p.final), ...failed.flatMap((p) => p.reserved)];
+const combined = [...good.flatMap((p) => p.final), ...notFresh.flatMap((p) => p.reserved || [])];
 const final = ensureUniqueIds(dedupeChargers(combined)).map((c) => {
   c.cpo = normalizeCPO(c.cpo);
   if (c.cpo === "borenco") c.cpo = "5sarj";
@@ -135,6 +158,18 @@ stampHdvCpoTiers(final);
 // secondaries use their provider name as the key so both appear as rows.
 const srcOf = (name) => sourceForProvider(name) || {};
 for (const p of perProvider) {
+  // A tier-skipped provider was NOT fetched this run; overwriting its row
+  // would stamp fetchedAt=now and make its own tier consider it always fresh
+  // (it would never be re-pulled). Leave the row — and its real last-fetch
+  // time and counts — exactly as the last provider that actually pulled it.
+  if (p.skipped) {
+    // Keep the row's real fetchedAt/counts/error; just sync the tier from
+    // the registry so a cadence change (issue-149/#223) is visible now.
+    const skSrc = srcOf(p.name);
+    const skKey = p.name === entry.name ? COUNTRY : p.name;
+    await redis.hSet(`metadata:sources:${skKey}`, { tier: skSrc.tier || "daily" });
+    continue;
+  }
   const src = srcOf(p.name);
   const metaKey = p.name === entry.name ? COUNTRY : p.name;
   await redis.del(`metadata:sources:${metaKey}`);

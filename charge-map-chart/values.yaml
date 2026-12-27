@@ -47,6 +47,15 @@ sync:
   # Keep in sync with the `live` tier in app/source-meta.js (single-container
   # mode uses that tier, Helm uses this list — they drifted once: GR and FR
   # were missing here, issue-015/016).
+  # Frequent-tier sources (live OCPI feeds with per-provider availability)
+  # refresh every 30 min. The worker pulls each provider when its OWN tier is
+  # due and skips the rest, so a frequent country re-serves its daily providers
+  # on the fast tick (issue-149/#223). Keep in sync with the `frequent` tier
+  # in app/source-meta.js (the single-container server uses that tier; Helm
+  # uses this list — they drifted once, issue-015/016).
+  frequentSchedule: "*/30 * * * *"   # 30-minly (00/30 each hour)
+  frequentCountries:
+    - GB
   liveSchedule: "0 3/6 * * *"   # live feeds: 6-hourly (03:00/09:00/15:00/21:00)
   liveCountries:
     - CH
