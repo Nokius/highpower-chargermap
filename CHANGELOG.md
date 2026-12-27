@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.7.11] - 2026-12-27 — S4 30-min GB cadence, honest feed errors
 - **Diagnostics** when an upstream feed's TLS certificate expires (as MFG's
   did on 2026-12-26), the sources page now says so in plain terms instead of
   the generic "fetch failed" — and the retry log stops calling it a rate
