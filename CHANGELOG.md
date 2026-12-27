@@ -1,6 +1,16 @@
 # Changelog
 
 ## [Unreleased]
+## [Unreleased]
+- **Fix** a deploy kick that left every feed within its refresh window was
+  reported as a total sync failure and retried into a crash loop (seen in
+  the v0.7.11 kick of the daily countries — no data was ever lost, but the
+  jobs red-alerted). "Nothing due" is now a clean success: the run skips
+  the redundant rewrite and just signals the cache (issue-158/#237).
+- **Tooling** the release sync kick also kicks countries on the 30-min
+  (frequent) tier, so a country that just moved to a faster cadence refreshes
+  its metadata at deploy time instead of on its next fast tick.
+
 
 ## [0.7.11] - 2026-12-27 — S4 30-min GB cadence, honest feed errors
 - **Diagnostics** when an upstream feed's TLS certificate expires (as MFG's

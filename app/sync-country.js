@@ -26,6 +26,7 @@ import { redis } from "./redis-client.js";
 import { PROVIDERS, COUNTRY_TO_PROVIDER, providerForCountry, providersForCountry, passesDataRule, dedupeChargers, ensureUniqueIds, normalizeCPO, MIN_KW } from "./merge.js";
 import { sourceForProvider, TIERS } from "./source-meta.js";
 import { failureReason } from "./sync-reasons.js";
+import { classifySyncRun } from "./sync-outcome.js";
 import { appendHdvHistory } from "./hdv-history.js";
 import { stampHdvCpoTiers } from "./hdv-cpos.mjs";
 
@@ -195,13 +196,29 @@ for (const p of perProvider) {
   });
 }
 
-if (!good.length) {
-  // Every provider failed — keep the last good chargers in Redis untouched
-  // (they stay served until the next successful sync); the metadata rows
-  // written above carry the errors. Non-zero exit so the cron alerts.
-  console.error(`Sync ${COUNTRY} failed (all providers): ${perProvider.map((p) => failureReason(p, { country: COUNTRY, minKw: MIN_KW })).join(" | ")}`);
+// Outcome (issue-158/#237): a run with genuine provider failures exits 1
+// (cron alerts, last-good data stays served); a run where every provider was
+// correctly tier-skipped (or pulled-but-kept-nothing) is a healthy steady
+// state, NOT a failure — before the fix, `!good.length` treated "all
+// skipped" as "all failed" and crash-looped the kick jobs.
+const outcome = classifySyncRun(perProvider);
+if (!outcome.ok) {
+  console.error(outcome.message);
   await redis.quit();
   process.exit(1);
+}
+// If nothing pulled fresh this run there is nothing new to write: the
+// re-serve equals the existing hash. Skip the del+rewrite (and the HDV
+// append) but still PUBLISH, so the Go API's in-memory cache — which only
+// rebuilds on the `chargers:refresh` pub/sub signal — reflects the
+// metadata rows written above.
+if (outcome.nothingAdvanced) {
+  await redis.publish("chargers:refresh", COUNTRY);
+  console.log(
+    `Sync ${COUNTRY}: nothing due (all providers within their tier windows) — last-good state kept, cache signalled`,
+  );
+  await redis.quit();
+  process.exit(0);
 }
 
 // Write the combined set (fresh pulls + re-served chargers of failed
