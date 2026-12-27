@@ -69,7 +69,7 @@ async function seedScratchCache() {
 // neither side of that difference is part of the shared contract.)
 const CONTRACT = {
   topLevel: ["sources", "tiers"],
-  tiersKeys: ["live", "daily"],
+  tiersKeys: ["frequent", "live", "daily"],
   // Structural: must be present AND non-null. `tier` must also be one of the
   // tiers keys so the freshness page's tiers[s.tier] lookup can't miss.
   perSourceRequired: ["country", "tier"],

@@ -1,7 +1,7 @@
 # Issue 154 — Remove the filter-panel "Live availability" legend; the in-popup legend is the one
 
 **GitHub:** #232
-**Status:** DONE on dev — rides the v0.7.10 hotfix (PR #231)
+**Status:** DONE — shipped in v0.7.10 (PR #231)
 **Implemented:** markup (`index.html`), `fillLegend()` injector (`app.js`)
 and the `#panel .legend-card` CSS block all removed. Verified in-browser:
 the panel now starts at the CPO card; the GB dot popup still shows its

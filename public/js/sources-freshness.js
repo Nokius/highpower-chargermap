@@ -23,12 +23,13 @@
   const esc = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const rows = entries.map(s => {
     const tier = tiers[s.tier]||{intervalMs:86400000,label:s.tier};
+    const cadence = s.tier==="frequent"?"30 min":s.tier==="live"?"6 h":"24 h";
     const stale = s.fetchedAt && (now-new Date(s.fetchedAt).getTime()) > tier.intervalMs;
     const cls = s.error?"err":(!s.fetchedAt||stale)?"warn":"ok";
     const state = s.error?"outdated":(!s.fetchedAt?"not fetched":(stale?"stale":"fresh"));
     const name = s.countryLabel || C[s.country] || s.country;
     const cell = s.country ? `${flag(s.country)} ${name}` : "–";
-    return `<tr class="${cls}"><td>${cell}</td><td>${fmtAbs(s.publishedAt)}</td><td>${s.tier==="live"?"6 h":"24 h"} <span class="muted">(${tier.label})</span></td><td>${fmtAbs(s.fetchedAt)} <span class="muted">${fmtRel(s.fetchedAt)}</span></td><td><span class="status-badge ${cls}">${state}</span></td></tr>`;
+    return `<tr class="${cls}"><td>${cell}</td><td>${fmtAbs(s.publishedAt)}</td><td>${cadence} <span class="muted">(${tier.label})</span></td><td>${fmtAbs(s.fetchedAt)} <span class="muted">${fmtRel(s.fetchedAt)}</span></td><td><span class="status-badge ${cls}">${state}</span></td></tr>`;
   });
   el.innerHTML = `<table class="sources-table" role="table" aria-label="Data freshness"><thead><tr><th scope="col">Country</th><th scope="col">Published</th><th scope="col">Cadence</th><th scope="col">Last Fetched</th><th scope="col">Status</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
   setTimeout(renderFreshness, 60000);

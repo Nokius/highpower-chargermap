@@ -476,6 +476,10 @@ const server = http.createServer(async (req, res) => {
           // country comes from the registry too: it drives the flag in the
           // freshness table, and a corrupted cache entry (a quoted "NO")
           // must not strip the flag while every other field is clean.
+          // tier from the registry (source of truth) so a freshly changed
+          // cadence (issue-149/#223) shows immediately — not on the next
+          // sync; the stored info.tier is the fallback.
+          tier: reg.tier ?? info.tier,
           country: reg.country ?? info.country,
           publisher: reg.publisher ?? info.publisher,
           source: reg.source ?? info.source,

@@ -176,12 +176,13 @@ func buildStatusResponse(meta map[string]string, sources map[string]map[string]s
 	}
 	resp := map[string]any{
 		"cacheBuiltAt": cacheBuiltAt.UTC().Format(time.RFC3339),
-		// Two-tier refresh cadence (mirrors app/source-meta.js in the
+		// Three-tier refresh cadence (mirrors app/source-meta.js in the
 		// single-container server) so the data-sources page can label each
 		// source and test staleness against its own window.
 		"tiers": map[string]any{
-			"live":  map[string]any{"label": "live feed · refresh every 6 h", "intervalMs": 6 * 3600 * 1000},
-			"daily": map[string]any{"label": "daily register · refresh once a day", "intervalMs": 24 * 3600 * 1000},
+			"frequent": map[string]any{"label": "live feed · refresh every 30 min", "intervalMs": 30 * 60 * 1000},
+			"live":     map[string]any{"label": "live feed · refresh every 6 h", "intervalMs": 6 * 3600 * 1000},
+			"daily":    map[string]any{"label": "daily register · refresh once a day", "intervalMs": 24 * 3600 * 1000},
 		},
 	}
 	var list []countryInfo

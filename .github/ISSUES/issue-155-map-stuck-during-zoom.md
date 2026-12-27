@@ -1,7 +1,7 @@
 # Issue 155 — Map stuck on badges/clusters while zooming in (dev)
 
 **GitHub:** #233
-**Status:** fixed on dev — chunked disc build + cluster lone-marker add path
+**Status:** DONE — shipped in v0.7.10 (PR #231)
 **Found:** 2026-12-26, while verifying the issue-153 viewport culling on the dev map.
 
 ## Symptom

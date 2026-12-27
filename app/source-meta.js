@@ -5,15 +5,21 @@
  *   data URL, a short description, and the refresh tier.
  *
  * Tiers drive the refresh policy (server.js / helm / compose):
+ *   frequent – the source is refreshed every 30 min (live OCPI feeds; the
+ *              k8s worker pulls each provider when its own tier says it is
+ *              due — issue-149/#223)
  *   live   – the source is refreshed at least every 6 h (live / very frequent)
  *   daily  – the source is refreshed once a day
- * Both tiers are "regular"; the difference is only the interval. Every source
- * here is refreshed at least daily — none is fetched less often.
+ * All tiers are "regular"; the difference is only the interval. Every source
+ * here is refreshed at least daily — none is fetched less often. A country
+ * can mix tiers per provider (GB: four 30-min OCPI feeds plus two daily
+ * rate-limited feeds).
  *
  * Keep the `name` keys in sync with the provider registry in app/merge.js.
  */
 
 export const TIERS = {
+  frequent: { label: "live feed · refresh every 30 min", intervalMs: 30 * 60 * 1000 },
   live: { label: "live feed · refresh every 6 h", intervalMs: 6 * 3600 * 1000 },
   daily: { label: "daily register · refresh once a day", intervalMs: 24 * 3600 * 1000 },
 };
@@ -209,7 +215,7 @@ export const SOURCES = {
     format: "OCPI",
     desc: "Each token is scoped to one charge-point operator, so UK coverage grows per CPO (IONITY, evyve and Shell Recharge live; ~149 sites ≥300 kW). More tokens are added per CPO (issue-066/071/089).",
     license: "No license published",
-    tier: "daily",
+    tier: "frequent",
   },
   "gb-mfg": {
     country: "GB",
@@ -231,7 +237,7 @@ export const SOURCES = {
     format: "OCPI",
     desc: "Fastned's own UK API (custom-header auth, header name + value issued by Fastned) — the UK half of the Fastned operator (the NL fleet comes from the NDW register; the two merge into one CPO in the app). Contributes markers only when GB_FASTNED_HEADER_KEY/GB_FASTNED_HEADER_VALUE are set (issue-069).",
     license: "No license published",
-    tier: "daily",
+    tier: "frequent",
   },
   "gb-be-ev": {
     country: "GB",
@@ -253,7 +259,7 @@ export const SOURCES = {
     format: "OCPI",
     desc: "Osprey Charging's own OCPI 2.2.1 open-data API (ospreycharging.co.uk), token-gated — a Bearer token issued against a username/password (issue-073). Pulled once a day.",
     license: "No license published",
-    tier: "daily",
+    tier: "frequent",
   },
   "gb-gridserve": {
     country: "GB",
@@ -264,7 +270,7 @@ export const SOURCES = {
     format: "OCPI",
     desc: "Gridserve's own OCPI open-data API (PCPR, api.gridserve.com), key-gated — a single `ec-subscription-key` header (GB_GRIDSERVE_API_KEY). Contributes markers only when the key is set; the other UK sources run either way. Pulled once a day.",
     license: "No license published",
-    tier: "daily",
+    tier: "frequent",
   },
   "no-nobil": {
     country: "NO",

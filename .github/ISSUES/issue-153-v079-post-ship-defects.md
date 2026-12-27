@@ -1,7 +1,7 @@
 # Issue 153 — v0.7.9 post-ship defects: per-line bullets in "What's new"; iOS Safari freeze at disc zoom
 
 **GitHub:** #230
-**Status:** fixed on dev — fixes below; PR for the next hotfix
+**Status:** DONE — shipped in v0.7.10 (PR #231)
 **Fixes (all on dev, verified in a real Chromium incl. an iPhone device profile):**
 1. `release-notes.js`: wrapped lines now fold into ONE list item per logical
    block (a block = a bullet/paragraph continuing until a blank line or the

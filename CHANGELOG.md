@@ -2,6 +2,38 @@
 
 ## [Unreleased]
 
+## [0.7.11] - 2026-12-27 — S4 30-min GB cadence, honest feed errors
+- **Diagnostics** when an upstream feed's TLS certificate expires (as MFG's
+  did on 2026-12-26), the sources page now says so in plain terms instead of
+  the generic "fetch failed" — and the retry log stops calling it a rate
+  limit (issue-157/#236).
+- **S4 (CPO enrichment)** GB availability now refreshes every **30 min** —
+  the sources page says "30 min" instead of "24 h" for the four live OCPI
+  feeds (Eco-Movement, Fastned, Osprey, Gridserve). `frequent` is a new
+  per-provider tier: one 30-min cron per frequent country, and the worker
+  pulls each provider when its *own* tier is due — MFG and Be.EV stay daily
+  (their rate limits). Skipped providers re-serve last-good data, and the
+  freshness table / canary / Go API all know about the tier. The "24 h" label
+  users saw was the old daily tier: S4 simply never shipped (issue-149/#223).
+- **Tooling** `release-ship.sh`: the post-deploy sync kick silently created
+  zero jobs (a word-split swallowed the schedule, and the `--from=cronjob=`
+  form is rejected by current kubectl clients). The loop now reads the
+  cronjob list line-by-line, uses the supported `--from=cronjob/name` syntax,
+  and warns loudly if a kick creates nothing (issue-156/#234). Shipped to the
+  operator's machine; reaches `main` with the next release.
+
+### For users
+- **United Kingdom: the live feeds are back to a 30-minute cadence.** Eco-Movement,
+  Fastned, Osprey and Gridserve now refresh twice the hour — the data-sources
+  page says "30 min" instead of "24 h". MFG and Be.EV stay daily: their
+  rate limits forbid faster polling.
+- **Honest errors when a feed is down.** If a feed's TLS certificate expires
+  (as MFG's did on 2026-12-26) the sources page now says so in plain words
+  instead of "fetch failed". Your data is never blanked by this — the last
+  good chargers keep showing until the feed recovers.
+- **Behind the scenes:** the post-deploy sync kick in the release tooling
+  actually kicks the sync jobs now (it silently created zero before).
+
 ## [0.7.10] - 2026-12-26 — iOS map fix, readable release notes, post-deploy sync kick
 - **Fix** "What's new" on the sources page: release bodies written as wrapped
   lines rendered one bullet per physical line (~20 fragments for the v0.7.9

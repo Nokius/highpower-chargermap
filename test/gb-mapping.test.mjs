@@ -359,3 +359,23 @@ test("gridserve: readKey reads the subscription key (trimmed, empty when unset)"
   assert.equal(readGridserveKey(), "");
   if (prev !== undefined) process.env.GB_GRIDSERVE_API_KEY = prev;
 });
+
+
+import { SOURCES, TIERS } from "../app/source-meta.js";
+
+// issue-149/#223 (S4): GB runs a 30-min tick for its four live OCPI feeds and
+// keeps its two rate-limited feeds daily. The split is a data decision — lock
+// it here so a bulk tier rewrite (or the source-meta/chart drift of issue-015)
+// cannot silently change what the sources page promises users.
+test("GB: four frequent (30 min) feeds + two daily rate-limited feeds", () => {
+  const frequent = ["gb-eco-movement", "gb-fastned", "gb-osprey", "gb-gridserve"];
+  const daily = ["gb-mfg", "gb-be-ev"];
+  for (const n of frequent) {
+    assert.equal(SOURCES[n]?.tier, "frequent", `${n} should be the frequent (30 min) tier`);
+  }
+  for (const n of daily) {
+    assert.equal(SOURCES[n]?.tier, "daily", `${n} stays daily (rate limit)`);
+  }
+  // the frequent tier must exist and be 30 min
+  assert.equal(TIERS.frequent?.intervalMs, 30 * 60 * 1000);
+});

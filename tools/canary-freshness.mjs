@@ -62,7 +62,10 @@ export const maxAgeAt = (hourNow, tier = "live") => {
 };
 
 const hourNow = new Date().getUTCHours() + new Date().getUTCMinutes() / 60;
-const MAX_AGE_H = { live: maxAgeAt(hourNow, "live"), daily: maxAgeAt(hourNow, "daily") };
+// The 30-min tier runs on the :00/:30 minutes — no hour slots to compute
+// against. Worst case is the interval itself plus job run/skew: a flat
+// 45-min budget (a dead 30-min cron trips within ~45 min of the last tick).
+const MAX_AGE_H = { frequent: 0.75, live: maxAgeAt(hourNow, "live"), daily: maxAgeAt(hourNow, "daily") };
 
 const main = async () => {
   const base = (process.env.HPCM_URL || "https://hpcm.nokius.net").replace(/\/$/, "");
@@ -98,19 +101,19 @@ const main = async () => {
       // A source currently failing — exactly the "feed went dead" bug
       // class; it must be visible, not counted as "stale".
       const msg = `${label}: last fetch failed: ${String(row.error).slice(0, 80)}`;
-      (tier === "live" ? errors : warns).push(msg);
+      (tier === "live" || tier === "frequent" ? errors : warns).push(msg);
       continue;
     }
     const ts = row.fetchedAt ? Date.parse(row.fetchedAt) : NaN;
     if (Number.isNaN(ts)) {
       const msg = `${label}: no successful fetch on record`;
-      (tier === "live" ? errors : warns).push(msg);
+      (tier === "live" || tier === "frequent" ? errors : warns).push(msg);
       continue;
     }
     const ageH = (Date.now() - ts) / 3600000;
     if (ageH > max) {
       const msg = `${label}: data ${ageH.toFixed(1)}h old, over the ${tier} budget of ${max.toFixed(1)}h for this time of day`;
-      (tier === "live" ? errors : warns).push(msg);
+      (tier === "live" || tier === "frequent" ? errors : warns).push(msg);
     }
   }
 
@@ -123,7 +126,7 @@ const main = async () => {
     const redisKey = providerForCountry(s.country)?.name === provider ? s.country : provider;
     if (!(redisKey in sources)) {
       const msg = `${redisKey} (${provider}): missing from /api/status — its metadata hash is absent (never synced or wiped)`;
-      (s.tier === "live" ? errors : warns).push(msg);
+      (s.tier === "live" || s.tier === "frequent" ? errors : warns).push(msg);
     }
   }
 
@@ -133,7 +136,7 @@ const main = async () => {
     console.error(`\n${errors.length} live-tier freshness breach(es) — run failing.`);
     process.exit(1);
   }
-  console.log(`✓ freshness OK — ${Object.keys(sources).length} sources within their cadence budgets (live ≤${MAX_AGE_H.live.toFixed(1)}h, daily ≤${MAX_AGE_H.daily.toFixed(1)}h now); ${warns.length} daily-tier warning${warns.length === 1 ? "" : "s"}.`);
+  console.log(`✓ freshness OK — ${Object.keys(sources).length} sources within their cadence budgets (frequent ≤${MAX_AGE_H.frequent.toFixed(2)}h, live ≤${MAX_AGE_H.live.toFixed(1)}h, daily ≤${MAX_AGE_H.daily.toFixed(1)}h now); ${warns.length} daily-tier warning${warns.length === 1 ? "" : "s"}.`);
 };
 
 // Run only when executed directly — importing the module (tests) must not
