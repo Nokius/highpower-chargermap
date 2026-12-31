@@ -15,7 +15,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "lru-cache": "^10.0.0",
+    "lru-cache": "^11.6.8",
     "redis": "^4.7.0"
   },
   "devDependencies": {
